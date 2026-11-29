@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import CatalogReviewAction from '@/features/catalog/components/CatalogReviewAction.vue'
 import { useCatalogReview } from '@/features/catalog/composables/useCatalogReview'
 import { getErrorMessage } from '@/shared/api/http'
@@ -12,6 +12,7 @@ import AudioLyricPlayer from './AudioLyricPlayer.vue'
 
 const props = defineProps<{ lesson: AudioLesson }>()
 const controller = new AbortController()
+const title = ref<HTMLHeadingElement>()
 const playback = ref<AudioPlayback>()
 const playerError = ref('')
 const loading = ref(false)
@@ -68,13 +69,14 @@ function audioEnded(): void {
   void loadWords()
 }
 
+onMounted(() => title.value?.focus())
 onUnmounted(() => controller.abort())
 void loadPlayback()
 </script>
 
 <template>
   <section class="vocab-card audio-player" aria-label="Trình phát bài nghe">
-    <h2>{{ lesson.title }}</h2>
+    <h2 ref="title" tabindex="-1">{{ lesson.title }}</h2>
     <AppLoading v-if="loading" compact label="Đang tải bài nghe…" />
     <div v-if="playerError" role="status">
       <p class="error">{{ playerError }}</p>
@@ -97,7 +99,7 @@ void loadPlayback()
             <div class="word-summary">
               <strong lang="ja">{{ word.word }}</strong>
               <span v-if="word.reading" class="word-reading" lang="ja">({{ word.reading }})</span>
-              <span>{{ word.meaning }}</span>
+              <span class="word-meaning">{{ word.meaning }}</span>
             </div>
             <div class="word-actions">
               <PronunciationButton :text="word.word" :reading="word.reading" />
@@ -113,6 +115,7 @@ void loadPlayback()
 
 <style scoped>
 .audio-player { margin-bottom: 16px; }
+.audio-player h2 { overflow-wrap: anywhere; scroll-margin-top: 1rem; }
 .word-section { margin-top: 16px; }
 .words { padding-inline-start: 2.1rem; }
 .words li { border-bottom: 1px solid #e8dccf; padding: 7px 0 7px 5px; animation: reveal-word 230ms ease-out both; }
@@ -124,4 +127,14 @@ void loadPlayback()
 .word-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 @keyframes reveal-word { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .words li { animation: none; } }
+@media (max-width: 620px) {
+  .audio-player { padding: 14px 10px; }
+  .audio-player h2 { margin: 0 4px 10px; font-size: clamp(1.125rem, 4.5vw, 1.375rem); }
+  .word-section { padding-inline: 4px; }
+  .words { padding-inline-start: 1.5rem; }
+  .words li { padding-block: 10px; }
+  .word-row { gap: 6px 12px; }
+  .word-meaning { flex-basis: 100%; }
+  .word-actions button { min-height: 44px; }
+}
 </style>

@@ -5,21 +5,21 @@ import KanjiPracticePanel from '@/features/kanji-drawing/components/KanjiPractic
 import { ApiError, getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import JapaneseExample from '@/shared/components/JapaneseExample.vue'
-import { JlptLevel, type PagedResult } from '@/shared/types/api'
+import KanjiReadings from '@/shared/components/KanjiReadings.vue'
+import type { PagedResult } from '@/shared/types/api'
 import { catalogApi } from '../api/catalog.api'
 import CatalogImportPanel from '../components/CatalogImportPanel.vue'
 import CatalogNavigation from '../components/CatalogNavigation.vue'
 import CatalogReviewAction from '../components/CatalogReviewAction.vue'
 import CatalogReviewPanel from '../components/CatalogReviewPanel.vue'
-import KanjiReadings from '../components/KanjiReadings.vue'
+import { useCatalogLevel } from '../composables/useCatalogLevel'
 import { useCatalogPermission } from '../composables/useCatalogPermission'
 import { useCatalogReview } from '../composables/useCatalogReview'
 import { catalog, type CatalogBrowseItem, type CatalogImportResult } from '../types'
 
 const props = defineProps<{ kind: 'kanji' | 'grammar' }>()
 const metadata = computed(() => catalog[props.kind])
-const levels = [JlptLevel.N5, JlptLevel.N4, JlptLevel.N3, JlptLevel.N2, JlptLevel.N1]
-const level = ref<JlptLevel | ''>('')
+const { levels, level } = useCatalogLevel()
 const searchInput = ref('')
 const search = ref('')
 const searchLabel = computed(() => props.kind === 'kanji' ? 'Tìm chữ, cách đọc hoặc nghĩa' : 'Tìm mẫu câu hoặc nghĩa')
@@ -267,7 +267,8 @@ onUnmounted(() => {
           </div>
         </div>
         <KanjiPracticePanel v-if="item.content.kind === 'kanji' && practicingId === item.id"
-          id="kanji-practice-panel" :character="item.title" @close="closePractice" />
+          id="kanji-practice-panel" :character="item.title" :meaning="item.content.meaning"
+          :on-yomi="item.content.onYomi" :kun-yomi="item.content.kunYomi" @close="closePractice" />
       </article>
     </div>
     <nav v-if="result && result.totalPages > 1" class="pagination" aria-label="Phân trang học liệu">

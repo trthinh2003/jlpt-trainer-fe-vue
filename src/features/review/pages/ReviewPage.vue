@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import KanjiReadings from '@/features/catalog/components/KanjiReadings.vue'
 import KanjiPracticePanel from '@/features/kanji-drawing/components/KanjiPracticePanel.vue'
 import type { KanjiPracticeMode } from '@/features/kanji-drawing/types'
 import VocabImagePreview from '@/features/vocab/components/VocabImagePreview.vue'
 import { ApiError, getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import JapaneseExample from '@/shared/components/JapaneseExample.vue'
+import KanjiReadings from '@/shared/components/KanjiReadings.vue'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
 import { CardType, type JlptLevel, ReviewGrade, type DueCard } from '@/shared/types/api'
 import { reviewApi, type DueCardFilters, type ReviewContent } from '../api/review.api'
@@ -303,7 +303,8 @@ onUnmounted(() => {
               @click="togglePractice">{{ isRevealed ? 'Luyện viết' : 'Viết từ trí nhớ' }}</button>
           </div>
           <KanjiPracticePanel v-if="practiceMode" :key="`${currentCard.reviewCardId}:${practiceMode}`"
-            id="review-kanji-practice" :mode="practiceMode" :character="content.prompt" @close="closePractice" />
+            id="review-kanji-practice" :mode="practiceMode" :character="content.prompt" :meaning="content.meaning"
+            :on-yomi="content.onYomi" :kun-yomi="content.kunYomi" @close="closePractice" />
           <footer class="card-controls">
             <template v-if="!isRevealed">
               <button

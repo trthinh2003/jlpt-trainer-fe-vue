@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import PronunciationButton from '@/shared/components/PronunciationButton.vue'
+import PronunciationButton from './PronunciationButton.vue'
 
 const props = defineProps<{ character: string; onYomi?: string | null; kunYomi?: string | null }>()
 const readings = computed(() => [

@@ -22,3 +22,10 @@ export interface ProgressStats {
   cardProgress: CardProgress[]
   mockTestTrend: MockTestTrend[]
 }
+
+export interface StudyRecommendation {
+  id: string
+  prompt: string
+  reading: string | null
+  meaning: string
+}

@@ -6,6 +6,7 @@ import CatalogImportPanel from '@/features/catalog/components/CatalogImportPanel
 import CatalogNavigation from '@/features/catalog/components/CatalogNavigation.vue'
 import CatalogReviewAction from '@/features/catalog/components/CatalogReviewAction.vue'
 import CatalogReviewPanel from '@/features/catalog/components/CatalogReviewPanel.vue'
+import { useCatalogLevel } from '@/features/catalog/composables/useCatalogLevel'
 import { useCatalogPermission } from '@/features/catalog/composables/useCatalogPermission'
 import { useCatalogReview } from '@/features/catalog/composables/useCatalogReview'
 import type { CatalogImportResult } from '@/features/catalog/types'
@@ -20,8 +21,7 @@ import type { Vocab } from '../types'
 
 const router = useRouter()
 const { currentUser } = useSession()
-const levels = [JlptLevel.N5, JlptLevel.N4, JlptLevel.N3, JlptLevel.N2, JlptLevel.N1]
-const level = ref<JlptLevel | ''>('')
+const { levels, level } = useCatalogLevel()
 const searchInput = ref('')
 const search = ref('')
 const page = ref(1)
@@ -211,6 +211,7 @@ async function logout(): Promise<void> {
       <div class="account">
         <RouterLink class="text-button" :to="{ name: 'review' }">Ôn tập</RouterLink>
         <RouterLink class="text-button" :to="{ name: 'dashboard' }">Tiến độ</RouterLink>
+        <RouterLink class="text-button" :to="{ name: 'onboarding' }">Quiz đầu vào</RouterLink>
         <RouterLink class="text-button" :to="{ name: 'change-password' }">Đổi mật khẩu</RouterLink>
         <span>{{ currentUser?.displayName }}</span>
         <button class="text-button" type="button" @click="logout">Đăng xuất</button>
@@ -334,6 +335,7 @@ async function logout(): Promise<void> {
 </template>
 
 <style scoped>
+.account { flex-wrap: wrap; }
 .vocab-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: flex-end; }
 .catalog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .editor-actions, .search-controls { display: flex; align-items: center; gap: 12px; }

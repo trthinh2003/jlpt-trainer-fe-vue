@@ -4,6 +4,7 @@ import { getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import { CardType, JlptLevel } from '@/shared/types/api'
 import { dashboardApi } from '../api/dashboard.api'
+import StudyRecommendationCard from '../components/StudyRecommendationCard.vue'
 import type { HeatmapEntry, ProgressStats } from '../types'
 
 const heatmapDays = 84
@@ -103,6 +104,7 @@ void loadDashboard()
         </nav>
       </header>
 
+      <StudyRecommendationCard />
       <AppLoading v-if="loading" label="Đang tải tiến độ…" />
       <section v-else-if="errorMessage" class="vocab-card">
         <p class="error" role="alert">{{ errorMessage }}</p>

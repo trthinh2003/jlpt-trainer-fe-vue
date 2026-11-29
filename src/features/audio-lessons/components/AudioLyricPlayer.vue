@@ -182,7 +182,7 @@ onUnmounted(stopClock)
       </div>
       <button ref="closeButton" type="button" class="text-button" @click="closeLookup">Đóng tra từ</button>
     </section>
-    <ol ref="lyricBox" class="lyrics" aria-label="Lời tiếng Nhật">
+    <ol ref="lyricBox" class="lyrics" aria-label="Lời bài hát">
       <li v-for="(line, index) in lyrics" :key="line.startMs" class="lyric-row"
         :class="{ active: index === activeLyric, seekable: canSeek(line.startMs) }" @click="seek(line.startMs)">
         <button type="button" class="lyric-time" :aria-current="index === activeLyric ? 'true' : undefined"
@@ -213,8 +213,12 @@ onUnmounted(stopClock)
 .caption-lines { overflow: auto; align-content: safe center; scrollbar-width: thin; }
 .cover-missing .caption { grid-column: 1 / -1; }
 .caption p { margin: 0; overflow-wrap: anywhere; }
-.caption-japanese { font-size: clamp(1.3rem, 3vw, 2.1rem); font-weight: 750; line-height: 1.5; }
-.caption-japanese { --lyric-word-color: #ffcb9f; }
+.caption-japanese {
+  --lyric-word-color: #ffcb9f;
+  font-size: clamp(1.3rem, 3vw, 2.1rem);
+  font-weight: 750;
+  line-height: 1.5;
+}
 .caption .caption-support { color: #e7d8d7; font-size: .975rem; margin-top: 4px; }
 .caption-idle { color: #e7d8d7; }
 .caption-progress { appearance: none; width: 100%; height: 5px; border: 0; border-radius: 6px; overflow: hidden; margin-top: 16px; background: #574b62; color: #f3b786; }
@@ -223,7 +227,7 @@ onUnmounted(stopClock)
 .caption-progress::-moz-progress-bar { background: #f3b786; }
 .cover-frame { margin: 0; border: 5px solid #f3e5de; border-radius: 10px; overflow: hidden; background: #2b2636; box-shadow: 0 8px 23px #16152192; }
 .cover-frame img { display: block; width: 100%; height: clamp(130px, 23vw, 240px); object-fit: contain; }
-audio { display: block; width: 100%; grid-column: 1 / -1; }
+audio { display: block; width: 100%; min-width: 0; grid-column: 1 / -1; }
 .lyrics { position: relative; max-height: 220px; overflow-y: auto; overscroll-behavior: contain; margin: 12px 0 0; padding: 8px; border-radius: 10px; background: #f1ede2; list-style: none; }
 .lyric-row { display: grid; grid-template-columns: 4.25rem minmax(0, 1fr); gap: 6px; align-items: start; padding: 9px 10px; border-radius: 8px; color: #514c41; overflow-wrap: anywhere; }
 .lyric-row.active { background: #fffdf8; color: #852229; }
@@ -232,11 +236,39 @@ audio { display: block; width: 100%; grid-column: 1 / -1; }
 .lyric-lookup { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: 4px 12px; margin-top: 10px; padding: 10px 12px; border: 1px solid #ded0c0; border-radius: 10px; background: #fffdf8; overflow-wrap: anywhere; }
 .lyric-lookup p { margin: 3px 0 0; }
 @media (max-width: 620px) {
-  .listening-stage { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .caption { height: 150px; grid-row: 2; }
+  .listening-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px;
+  }
+  .caption {
+    height: clamp(11.75rem, 46vw, 13.5rem);
+    grid-row: 2;
+    text-align: center;
+  }
   .cover-missing .caption { grid-row: 1; }
-  .cover-frame { grid-row: 1; }
-  .cover-frame img { height: 145px; }
-  .lyrics { max-height: 170px; }
+  .caption-lines { padding-inline: 4px; }
+  .caption-japanese { font-size: clamp(1.25rem, 5.35vw, 1.625rem); line-height: 1.45; }
+  .caption .caption-support { font-size: .9375rem; line-height: 1.5; margin-top: 6px; }
+  .caption-progress { margin-top: 10px; }
+  .cover-frame {
+    grid-row: 1;
+    justify-self: center;
+    width: clamp(128px, 42vw, 184px);
+    border-width: 3px;
+  }
+  .cover-frame img { height: clamp(92px, 28vw, 130px); }
+  .lyrics { max-height: min(13rem, 34vh); padding: 4px; }
+  .lyric-row {
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 3px 8px 3px 4px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  .lyric-row.active { box-shadow: inset 3px 0 #b7282e; }
+  .lyric-time { justify-self: stretch; min-height: 44px; }
+  .lyric-lookup button { min-height: 44px; }
 }
 </style>

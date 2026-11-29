@@ -1,5 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import { isAuthenticated } from '@/features/auth/store/session'
+import { useSession } from '@/features/auth/store/session'
+import { hasSeenPlacement } from '@/features/onboarding/visit'
+
+const { currentUser, isAuthenticated } = useSession()
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -26,6 +29,12 @@ export const router = createRouter({
       path: '/reset-password',
       name: 'reset-password',
       component: () => import('@/features/auth/pages/ResetPasswordPage.vue'),
+    },
+    {
+      path: '/onboarding',
+      name: 'onboarding',
+      component: () => import('@/features/onboarding/pages/PlacementPage.vue'),
+      meta: { requiresAuth: true },
     },
     {
       path: '/vocabs',
@@ -114,5 +123,10 @@ router.beforeEach((to) => {
 
   if (to.meta.guestOnly && isAuthenticated.value) {
     return { name: 'vocabs' }
+  }
+
+  if (to.name === 'vocabs' && to.fullPath === '/vocabs' && currentUser.value &&
+    !hasSeenPlacement(currentUser.value.userId)) {
+    return { name: 'onboarding' }
   }
 })

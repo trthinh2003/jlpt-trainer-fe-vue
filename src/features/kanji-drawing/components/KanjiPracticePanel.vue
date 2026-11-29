@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue'
 import AppLoading from '@/shared/components/AppLoading.vue'
+import KanjiReadings from '@/shared/components/KanjiReadings.vue'
 import completionSound from '../assets/practice-complete.wav'
 import { checkMemoryWriting, checkPracticeStroke, createStrokeGuide } from '../practice'
 import type { KanjiPracticeMode, Stroke } from '../types'
 import KanjiDrawingCanvas from './KanjiDrawingCanvas.vue'
 
-const props = withDefaults(defineProps<{ character: string; mode?: KanjiPracticeMode }>(), { mode: 'guided' })
+const props = withDefaults(defineProps<{
+  character: string
+  meaning: string
+  onYomi?: string | null
+  kunYomi?: string | null
+  mode?: KanjiPracticeMode
+}>(), { mode: 'guided' })
 const emit = defineEmits<{ close: [] }>()
 const titleId = useId()
 const helpId = useId()
@@ -88,9 +95,6 @@ function reset(): void {
     <p v-else-if="model.status === 'error'" class="error" role="alert">Chưa tải được mẫu nét. Hãy tải lại trang để thử lại.</p>
     <div v-else-if="model.status === 'ready'" class="practice-workspace">
       <audio ref="completionAudio" :src="completionSound" preload="auto" hidden />
-      <KanjiDrawingCanvas :strokes="strokes" :guide="!memory || hintVisible ? model.guide : undefined"
-        :disabled="allStrokesDrawn" :label="memory ? 'Ô viết từ trí nhớ' : `Ô luyện viết ${character}`"
-        :described-by="helpId" @stroke="submitStroke" @drawing="drawing = $event" />
       <div class="practice-status">
         <progress :value="strokes.length" :max="model.guide.length" aria-label="Tiến độ luyện viết" />
         <p :id="helpId" role="status" aria-atomic="true">
@@ -120,6 +124,17 @@ function reset(): void {
           <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener noreferrer">KanjiVG</a>
           · CC BY-SA 3.0</small>
       </div>
+      <KanjiDrawingCanvas class="practice-canvas" :strokes="strokes"
+        :guide="!memory || hintVisible ? model.guide : undefined"
+        :disabled="allStrokesDrawn" :label="memory ? 'Ô viết từ trí nhớ' : `Ô luyện viết ${character}`"
+        :described-by="helpId" @stroke="submitStroke" @drawing="drawing = $event" />
+      <div v-if="complete" class="practice-result">
+        <div class="practice-answer">
+          <strong lang="ja">{{ character }}</strong>
+          <p>{{ meaning }}</p>
+        </div>
+        <KanjiReadings :character="character" :on-yomi="onYomi" :kun-yomi="kunYomi" />
+      </div>
     </div>
   </section>
 </template>
@@ -130,13 +145,37 @@ function reset(): void {
 .practice-header { justify-content: space-between; margin-bottom: 10px; }
 .practice-header h3 { margin: 0; }
 .practice-header button, .practice-actions button { min-height: 40px; }
-.practice-workspace { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 12px 20px; }
+.practice-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  grid-template-areas: "canvas status" "canvas result";
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 12px 20px;
+}
+.practice-canvas { grid-area: canvas; }
+.practice-status { grid-area: status; }
 .practice-status progress { display: block; width: min(100%, 180px); height: 8px; accent-color: #287673; }
 .practice-status p { margin: 8px 0; }
 .practice-status p span, .practice-status small { display: block; }
 .practice-status small { margin-top: 8px; }
+.practice-result {
+  grid-area: result;
+  padding: 12px 14px;
+  border: 1px solid #b8d4cc;
+  border-radius: 10px;
+  background: #eff7f3;
+  overflow-wrap: anywhere;
+}
+.practice-answer { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.practice-answer strong { color: #205956; font-size: 1.875rem; line-height: 1.25; }
+.practice-answer p { margin: 0; }
+.practice-result :deep(.reading) { margin: 4px 0 0; }
 @media (max-width: 680px) {
-  .practice-workspace { grid-template-columns: minmax(0, 1fr); }
-  .practice-status { grid-row: 1; }
+  .practice-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "status" "canvas" "result";
+    grid-template-rows: auto;
+  }
 }
 </style>

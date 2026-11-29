@@ -86,7 +86,7 @@ void load()
 </script>
 
 <template>
-  <main class="content">
+  <main class="content audio-lessons">
     <header class="page-heading">
       <h1>Học qua audio</h1>
       <button v-if="canManageCatalog" type="button" class="primary-button" :aria-expanded="showEditor"
@@ -136,4 +136,11 @@ void load()
 .lesson { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .lesson h2 { overflow-wrap: anywhere; }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+@media (max-width: 620px) {
+  .audio-lessons .page-heading { margin-bottom: 20px; }
+  .audio-lessons .page-heading h1 { font-size: 1.75rem; }
+  .lesson { padding: 12px 14px; }
+  .lesson h2 { font-size: 1.125rem; }
+  .actions button { min-height: 44px; }
+}
 </style>

@@ -2,9 +2,10 @@ import assert from 'node:assert/strict'
 import { after, before, beforeEach, test } from 'node:test'
 import { createServer } from 'vite'
 
-let vite, http, session
+let vite, http, session, authApi
 const storage = new Map()
 const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+const sessionModule = '/src/features/auth/store/session.ts'
 
 before(async () => {
   Object.defineProperty(globalThis, 'localStorage', {
@@ -21,12 +22,13 @@ before(async () => {
     optimizeDeps: { noDiscovery: true, include: [] },
   })
   http = await vite.ssrLoadModule('/src/shared/api/http.ts')
-  session = await vite.ssrLoadModule('/src/features/auth/store/session.ts')
+  session = await vite.ssrLoadModule(sessionModule)
+  authApi = (await vite.ssrLoadModule('/src/features/auth/api/auth.api.ts')).authApi
 })
 
 beforeEach(() => {
   session.clearSession()
-  http.setUnauthorizedHandler(() => {})
+  configureSession()
 })
 
 after(async () => {
@@ -45,6 +47,40 @@ function waitForAbort(signal) {
 function signIn(token) {
   session.setSession({ userId: token, email: 'test@example.invalid', displayName: 'Test', token })
 }
+
+function configureSession(onUnauthorized = () => {}) {
+  http.configureHttpSession({
+    getToken: session.getToken,
+    onUnauthorized: () => {
+      session.clearSession()
+      onUnauthorized()
+    },
+  })
+}
+
+test('restores a stored session after reloading the module', async () => {
+  signIn('persisted-token')
+  const reloaded = await vite.ssrLoadModule(`${sessionModule}?reload`)
+  assert.equal(reloaded.getToken(), 'persisted-token')
+})
+
+test('starts, signs in and signs out when browser storage is blocked', async () => {
+  const availableStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get() { throw new DOMException('Storage blocked', 'SecurityError') },
+  })
+  try {
+    const blockedSession = await vite.ssrLoadModule(`${sessionModule}?blocked`)
+    assert.equal(blockedSession.isAuthenticated.value, false)
+    blockedSession.setSession({ userId: 'user', email: 'test@example.invalid', displayName: 'Test', token: 'token' })
+    assert.equal(blockedSession.getToken(), 'token')
+    blockedSession.clearSession()
+    assert.equal(blockedSession.isAuthenticated.value, false)
+  } finally {
+    Object.defineProperty(globalThis, 'localStorage', availableStorage)
+  }
+})
 
 test('times out while waiting for the response body', async t => {
   t.mock.method(globalThis, 'fetch', async (_url, { signal }) => {
@@ -84,7 +120,7 @@ test('keeps a new session when the old token receives 401', async t => {
     assert.equal(headers.get('Authorization'), 'Bearer old-token')
     return response
   })
-  http.setUnauthorizedHandler(() => { redirects++ })
+  configureSession(() => { redirects++ })
   signIn('old-token')
   const pending = http.request('/vocabs')
   signIn('new-token')
@@ -98,10 +134,10 @@ test('keeps a new session when the old token receives 401', async t => {
 test('preserves the session on login failure and clears it on a protected 401', async t => {
   let redirects = 0
   t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 401 }))
-  http.setUnauthorizedHandler(() => { redirects++ })
+  configureSession(() => { redirects++ })
   signIn('current-token')
 
-  await assert.rejects(http.request('/auth/login'), { status: 401 })
+  await assert.rejects(authApi.login({ email: 'test@example.invalid', password: 'wrong' }), { status: 401 })
   assert.equal(session.getToken(), 'current-token')
   assert.equal(redirects, 0)
 

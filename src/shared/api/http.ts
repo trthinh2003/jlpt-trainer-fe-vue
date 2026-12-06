@@ -1,13 +1,17 @@
-import { clearSession, getToken } from '@/features/auth/store/session'
-
 const baseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 const defaultTimeoutMs = 15_000
-let unauthorizedHandler: (() => void) | undefined
+let session: HttpSession | undefined
+
+interface HttpSession {
+  getToken: () => string | null
+  onUnauthorized: () => void
+}
 
 type ApiErrorKind = 'http' | 'network' | 'timeout' | 'aborted' | 'invalid-response'
 
 interface RequestOptions extends RequestInit {
   timeoutMs?: number
+  handleUnauthorized?: boolean
 }
 
 export class ApiError extends Error {
@@ -21,8 +25,8 @@ export class ApiError extends Error {
   }
 }
 
-export function setUnauthorizedHandler(handler: () => void): void {
-  unauthorizedHandler = handler
+export function configureHttpSession(configuration: HttpSession): void {
+  session = configuration
 }
 
 export async function request<T>(
@@ -30,13 +34,13 @@ export async function request<T>(
   options: RequestOptions = {},
   readBody: (response: Response) => Promise<T> = (response) => response.json(),
 ): Promise<T> {
-  const { signal, timeoutMs = defaultTimeoutMs, ...requestOptions } = options
+  const { signal, timeoutMs = defaultTimeoutMs, handleUnauthorized = true, ...requestOptions } = options
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > 2_147_483_647) {
     throw new RangeError('timeoutMs nằm ngoài khoảng hỗ trợ.')
   }
 
   const headers = new Headers(requestOptions.headers)
-  const token = getToken()
+  const token = session?.getToken()
 
   if (token) headers.set('Authorization', `Bearer ${token}`)
   if (requestOptions.body && !(requestOptions.body instanceof FormData)) {
@@ -58,10 +62,8 @@ export async function request<T>(
     controller.signal.throwIfAborted()
 
     if (!response.ok) {
-      if (response.status === 401 && token && getToken() === token &&
-          path !== '/auth/login' && path !== '/auth/register') {
-        clearSession()
-        unauthorizedHandler?.()
+      if (response.status === 401 && handleUnauthorized && token && session?.getToken() === token) {
+        session.onUnauthorized()
       }
 
       throw new ApiError(response.status, await readHttpErrorMessage(response))

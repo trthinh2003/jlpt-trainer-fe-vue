@@ -3,10 +3,10 @@ import type { AccountCapabilities, AuthResult, ChangePasswordRequest, LoginReque
 
 export const authApi = {
   login(payload: LoginRequest): Promise<AuthResult> {
-    return request('/auth/login', { method: 'POST', body: JSON.stringify(payload) })
+    return request('/auth/login', { method: 'POST', body: JSON.stringify(payload), handleUnauthorized: false })
   },
   register(payload: RegisterRequest): Promise<AuthResult> {
-    return request('/auth/register', { method: 'POST', body: JSON.stringify(payload) })
+    return request('/auth/register', { method: 'POST', body: JSON.stringify(payload), handleUnauthorized: false })
   },
   getCurrentAccount(signal?: AbortSignal): Promise<AccountCapabilities> {
     return request('/auth/me', { signal })

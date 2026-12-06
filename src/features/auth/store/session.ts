@@ -5,8 +5,12 @@ const TOKEN_KEY = 'jlpt_token'
 const USER_KEY = 'jlpt_user'
 
 function clearStoredSession(): void {
-  localStorage.removeItem(TOKEN_KEY)
-  localStorage.removeItem(USER_KEY)
+  try {
+    localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(USER_KEY)
+  } catch {
+    // The current session is managed in memory when storage is unavailable.
+  }
 }
 
 function readSession(): AuthResult | null {
@@ -47,12 +51,16 @@ export function getToken(): string | null {
 }
 
 export function setSession(result: AuthResult): void {
-  localStorage.setItem(TOKEN_KEY, result.token)
-  localStorage.setItem(USER_KEY, JSON.stringify(result))
   currentUser.value = result
+  try {
+    localStorage.setItem(TOKEN_KEY, result.token)
+    localStorage.setItem(USER_KEY, JSON.stringify(result))
+  } catch {
+    clearStoredSession()
+  }
 }
 
 export function clearSession(): void {
-  clearStoredSession()
   currentUser.value = null
+  clearStoredSession()
 }

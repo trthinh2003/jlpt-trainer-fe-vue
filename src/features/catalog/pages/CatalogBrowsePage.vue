@@ -6,13 +6,13 @@ import { ApiError, getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import JapaneseExample from '@/shared/components/JapaneseExample.vue'
 import KanjiReadings from '@/shared/components/KanjiReadings.vue'
-import type { PagedResult } from '@/shared/types/api'
 import { catalogApi } from '../api/catalog.api'
 import CatalogImportPanel from '../components/CatalogImportPanel.vue'
 import CatalogNavigation from '../components/CatalogNavigation.vue'
 import CatalogReviewAction from '../components/CatalogReviewAction.vue'
 import CatalogReviewPanel from '../components/CatalogReviewPanel.vue'
 import { useCatalogLevel } from '../composables/useCatalogLevel'
+import { useCatalogList } from '../composables/useCatalogList'
 import { useCatalogPermission } from '../composables/useCatalogPermission'
 import { useCatalogReview } from '../composables/useCatalogReview'
 import { catalog, type CatalogBrowseItem, type CatalogImportResult } from '../types'
@@ -20,13 +20,9 @@ import { catalog, type CatalogBrowseItem, type CatalogImportResult } from '../ty
 const props = defineProps<{ kind: 'kanji' | 'grammar' }>()
 const metadata = computed(() => catalog[props.kind])
 const { levels, level } = useCatalogLevel()
-const searchInput = ref('')
-const search = ref('')
 const searchLabel = computed(() => props.kind === 'kanji' ? 'Tìm chữ, cách đọc hoặc nghĩa' : 'Tìm mẫu câu hoặc nghĩa')
-const page = ref(1)
-const result = ref<PagedResult<CatalogBrowseItem> | null>(null)
-const loading = ref(false)
-const listError = ref('')
+const { searchInput, search, page, result, loading, listError, canSelectPage, setSearch, clearSearch, load } =
+  useCatalogList(level, (filters, signal) => catalogApi.getList(props.kind, filters, signal), () => props.kind)
 const actionError = ref('')
 const showImport = ref(false)
 const showDrawing = ref(false)
@@ -38,35 +34,12 @@ const saving = ref(false)
 const review = useCatalogReview({
   cardType: () => metadata.value.cardType,
   visibleIds: () => result.value?.items.map(item => item.id) ?? [],
-  canSelectPage: () => !loading.value && !listError.value && searchInput.value.trim() === search.value,
+  canSelectPage: () => canSelectPage.value,
   onMissing: () => { void load() },
 })
 const { canManageCatalog, permissionError, loadCatalogPermission, refreshAfterForbidden } = useCatalogPermission()
-let listRequest: AbortController | undefined
 let editRequest: AbortController | undefined
 let practiceTrigger: HTMLButtonElement | undefined
-
-async function load(): Promise<void> {
-  listRequest?.abort()
-  const request = new AbortController()
-  listRequest = request
-  loading.value = true
-  listError.value = ''
-  try {
-    const data = await catalogApi.getList(props.kind, {
-      level: level.value, page: page.value, search: search.value,
-    }, request.signal)
-    if (!request.signal.aborted) {
-      const lastPage = Math.max(1, data.totalPages)
-      if (page.value > lastPage) page.value = lastPage
-      else result.value = data
-    }
-  } catch (error) {
-    if (!request.signal.aborted) listError.value = getErrorMessage(error)
-  } finally {
-    if (listRequest === request) loading.value = false
-  }
-}
 
 function handleForbidden(): void {
   showImport.value = false
@@ -110,16 +83,10 @@ async function save(): Promise<void> {
   }
 }
 
-function clearSearch(): void {
-  searchInput.value = ''
-  search.value = ''
-}
-
 function chooseDrawnKanji(character: string): void {
   level.value = ''
   page.value = 1
-  searchInput.value = character
-  search.value = character
+  setSearch(character)
   showDrawing.value = false
 }
 
@@ -143,30 +110,18 @@ function refreshAfterImport(summary: CatalogImportResult): void {
 }
 
 watch(() => props.kind, () => {
-  result.value = null
   showImport.value = false
   showDrawing.value = false
   editing.value = null
   editRequest?.abort()
   saving.value = false
-  clearSearch()
   actionError.value = ''
-  page.value = 1
 })
-watch(searchInput, (value, _, onCleanup) => {
-  const timer = setTimeout(() => { search.value = value.trim() }, 250)
-  onCleanup(() => clearTimeout(timer))
-})
-watch([level, search], () => { page.value = 1 })
 watch([() => props.kind, level, search, page], () => {
   practicingId.value = undefined
   practiceTrigger = undefined
-  void load()
-}, { immediate: true })
-onUnmounted(() => {
-  listRequest?.abort()
-  editRequest?.abort()
 })
+onUnmounted(() => editRequest?.abort())
 </script>
 
 <template>

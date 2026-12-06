@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onUnmounted, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { clearSession, useSession } from '@/features/auth/store/session'
 import CatalogImportPanel from '@/features/catalog/components/CatalogImportPanel.vue'
@@ -7,6 +7,7 @@ import CatalogNavigation from '@/features/catalog/components/CatalogNavigation.v
 import CatalogReviewAction from '@/features/catalog/components/CatalogReviewAction.vue'
 import CatalogReviewPanel from '@/features/catalog/components/CatalogReviewPanel.vue'
 import { useCatalogLevel } from '@/features/catalog/composables/useCatalogLevel'
+import { useCatalogList } from '@/features/catalog/composables/useCatalogList'
 import { useCatalogPermission } from '@/features/catalog/composables/useCatalogPermission'
 import { useCatalogReview } from '@/features/catalog/composables/useCatalogReview'
 import type { CatalogImportResult } from '@/features/catalog/types'
@@ -14,7 +15,7 @@ import { ApiError, getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import JapaneseExample from '@/shared/components/JapaneseExample.vue'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
-import { CardType, JlptLevel, type PagedResult } from '@/shared/types/api'
+import { CardType, JlptLevel } from '@/shared/types/api'
 import { vocabApi } from '../api/vocab.api'
 import VocabImageEditor from '../components/VocabImageEditor.vue'
 import type { Vocab } from '../types'
@@ -22,12 +23,13 @@ import type { Vocab } from '../types'
 const router = useRouter()
 const { currentUser } = useSession()
 const { levels, level } = useCatalogLevel()
-const searchInput = ref('')
-const search = ref('')
-const page = ref(1)
-const result = ref<PagedResult<Vocab> | null>(null)
-const isLoading = ref(false)
-const listError = ref('')
+const { searchInput, search, page, result, loading: isLoading, listError, canSelectPage, clearSearch, load: loadVocabs } =
+  useCatalogList(level, (filters, signal) => vocabApi.getList({
+    level: filters.level === '' ? null : filters.level,
+    search: filters.search,
+    pageNumber: filters.page,
+    pageSize: 20,
+  }, signal))
 const actionError = ref('')
 const { canManageCatalog, permissionError, loadCatalogPermission, refreshAfterForbidden } = useCatalogPermission()
 const isSaving = ref(false)
@@ -35,7 +37,7 @@ const deletingId = ref<string | null>(null)
 const review = useCatalogReview({
   cardType: () => CardType.Vocab,
   visibleIds: () => result.value?.items.filter(item => item.id !== deletingId.value).map(item => item.id) ?? [],
-  canSelectPage: () => !isLoading.value && !listError.value && searchInput.value.trim() === search.value,
+  canSelectPage: () => canSelectPage.value,
   onMissing: () => { void loadVocabs() },
 })
 const { adding, added, selected, addingBatch } = review
@@ -53,41 +55,6 @@ const emptyCreateForm = { word: '', reading: '', level: JlptLevel.N5, ...emptyCo
 const createForm = reactive({ ...emptyCreateForm })
 const editForm = reactive({ ...emptyContent })
 const contentForm = computed(() => editingVocab.value ? editForm : createForm)
-let listRequest: AbortController | undefined
-
-async function loadVocabs(): Promise<void> {
-  listRequest?.abort()
-  const request = new AbortController()
-  listRequest = request
-  isLoading.value = true
-  listError.value = ''
-  try {
-    const data = await vocabApi.getList({
-      level: level.value === '' ? null : level.value,
-      search: search.value,
-      pageNumber: page.value,
-      pageSize: 20,
-    }, request.signal)
-    if (!request.signal.aborted) {
-      const lastPage = Math.max(1, data.totalPages)
-      if (page.value > lastPage) page.value = lastPage
-      else result.value = data
-    }
-  } catch (error) {
-    if (!request.signal.aborted) listError.value = getErrorMessage(error)
-  } finally {
-    if (listRequest === request) isLoading.value = false
-  }
-}
-
-watch(searchInput, (value, _, onCleanup) => {
-  const timer = setTimeout(() => { search.value = value.trim() }, 250)
-  onCleanup(() => clearTimeout(timer))
-})
-watch([level, search], () => { page.value = 1 })
-watch([level, search, page], () => { void loadVocabs() }, { immediate: true })
-
-onUnmounted(() => listRequest?.abort())
 
 function handleForbidden(): void {
   closeEditor()
@@ -136,11 +103,6 @@ function updateImageStatus(hasImage: boolean): void {
   if (!editingVocab.value) return
   editingVocab.value = { ...editingVocab.value, hasImage }
   void loadVocabs()
-}
-
-function clearSearch(): void {
-  searchInput.value = ''
-  search.value = ''
 }
 
 async function saveVocab(): Promise<void> {

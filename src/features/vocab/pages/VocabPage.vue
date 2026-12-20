@@ -304,7 +304,22 @@ async function logout(): Promise<void> {
 .search-field { max-width: 540px; }
 .search-controls input { flex: 1; min-width: 0; }
 .search-controls button { flex-shrink: 0; }
+.vocab-list { grid-template-columns: minmax(0, 1fr); }
+.vocab-card { overflow-wrap: anywhere; }
+.vocab-main { height: 100%; flex-direction: column; }
+.vocab-main > div { width: 100%; min-width: 0; }
+.vocab-actions { align-items: center; justify-content: flex-start; border-top: 1px solid #ebe4d7; padding-top: 10px; }
+@media (min-width: 860px) {
+  .vocab-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+}
 @media (max-width: 620px) {
+  .content { padding: 20px 14px 48px; }
+  .vocab-card { padding: 16px; }
+  .account { gap: 4px 14px; }
+  .search-controls, .pagination { flex-wrap: wrap; gap: 8px; }
+  .search-controls input { flex-basis: 170px; }
+  .pagination { justify-content: center; }
+  .vocab-actions :deep(button), .pagination button { min-height: 44px; }
   .vocab-main { flex-direction: column; }
   .vocab-actions { justify-content: flex-start; }
 }

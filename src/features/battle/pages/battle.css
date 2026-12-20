@@ -1,3 +1,4 @@
+:global(body:has(main.battle)) { min-width:0 }
 .levels { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:12px auto 6px; max-width:390px }
 .quiz .levels button { min-height:44px }
 .levels button[aria-pressed=true] { background:#302643; color:white }
@@ -14,7 +15,7 @@
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 .reduced :deep(*) { transition:none!important; animation:none!important }
 .reduced :deep(.stage .advance) { transform:none }
-.reduced :deep(:is(.arc,.spark,.bloom,.stage i)), .reduced :deep(.pose::after) { display:none }
+.reduced :deep(:is(.arc,.spark,.bloom,.projectile,.stage i)), .reduced :deep(.pose::after) { display:none }
 @media(max-width:540px) {
   header strong { display:none }
   header a { font-size:14px }

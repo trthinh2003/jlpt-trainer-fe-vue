@@ -8,13 +8,16 @@ import { createMotion, type Strike } from '../logic/motion'
 import BattleQuestion from '../components/BattleQuestion.vue'
 import BattleStage from '../components/BattleStage.vue'
 
-const hero = ref('Hina')
+import HeroPicker from '../components/characters/HeroPicker.vue'
+import { useAvatar } from '../logic/avatars'
+
+const { avatar, hero, look } = useAvatar()
 const sound = useBattleSound()
 const reduced = ref(false)
 const session = useBattleSession()
 const { state, level, dueOnly, battleId, busy, error } = session
 const titles = computed(() => ({
-  ready: 'Đấu từ vựng', playing: 'Chọn nghĩa đúng', won: hero.value + ' thắng!',
+  ready: 'Đấu từ vựng', playing: 'Chọn nghĩa đúng', won: 'Bạn thắng!',
   lost: 'Yuki thắng!', timeout: 'Hết giờ!',
   completed: 'Đã hết thẻ trong lượt này!',
 }))
@@ -116,7 +119,7 @@ async function answer(id: number | string, choice: string) {
         </div>
         <b>{{ state.seconds }}s</b>
       </div>
-      <BattleStage :hero="hero" :phase="state.phase" :strike="strike" :forward="forward" :bloom="bloom" />
+      <BattleStage :hero="hero" :look="look" :phase="state.phase" :strike="strike" :forward="forward" :bloom="bloom" />
       <div class="quiz">
         <div class="caption" role="status">{{ titles[state.phase] }} <b v-if="state.combo">🔥 Combo ×{{ state.combo }}</b></div>
         <p aria-live="polite" aria-atomic="true" v-if="state.question || state.phase==='ready'">
@@ -129,12 +132,9 @@ async function answer(id: number | string, choice: string) {
         <BattleQuestion v-if="state.question" :disabled="busy || !!error"
           :question="state.question" @answer="answer" />
         <template v-else>
-          <div v-if="state.phase==='ready'" class="heroes" role="group" aria-label="Chọn nhân vật">
-            <button v-for="name in ['Hina','Mikan']" :key="name" :aria-pressed="hero===name"
-              @click="hero=name">{{ name }}</button>
-          </div>
           <p v-if="state.phase==='ready'">Mỗi trận tối đa 60 giây. Mỗi lần sai, Yuki sẽ phản công.</p>
           <BattleSummary v-else :key="battleId" :answers="state.answers" :seconds="60-state.seconds" />
+          <HeroPicker v-model="avatar" />
           <div class="levels" role="group" aria-label="Chọn cấp từ vựng">
             <button v-for="n in [5,4,3,0]" :key="n" :disabled="busy" :aria-pressed="level===n"
               @click="level=n; error=''; if (!n) dueOnly=false">{{ n ? 'N'+n : 'Mẫu' }}</button>

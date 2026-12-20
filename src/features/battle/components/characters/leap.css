@@ -1,0 +1,7 @@
+.custom-strike { transform-origin:50% 95%; animation:custom-leap .46s ease-in-out }
+@keyframes custom-leap {
+  16% { transform:rotate(-4deg) scale(1.04,.95) }
+  45% { transform:translateY(var(--lift)) rotate(var(--tilt)); filter:drop-shadow(0 0 6px var(--aura)) }
+  82% { transform:scale(1.04,.96) }
+}
+@media (prefers-reduced-motion:reduce) { .custom-strike { animation:none } }

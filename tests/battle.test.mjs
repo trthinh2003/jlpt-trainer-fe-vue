@@ -18,6 +18,45 @@ before(async () => {
 })
 after(() => vite.close())
 
+test('attack choices survive reload, preserve outfits and upgrade legacy settings', async () => {
+  const { readAvatar } = await vite.ssrLoadModule('/src/features/battle/logic/avatars.ts')
+  const avatar = readAvatar(JSON.stringify({styles:{ Noa:{cut:'cape'}, Hina:{attack:'constructor'} }}))
+  assert.equal(avatar.styles.Noa.attack, 'staff')
+  assert.equal(avatar.styles.Lyra.attack, 'sound')
+  assert.equal(avatar.styles.Hina.attack, 'classic')
+  avatar.styles.Noa.attack = 'bubble'
+  avatar.styles.Mikan.attack = 'palm'
+  assert.deepEqual(readAvatar(JSON.stringify(avatar)), avatar)
+  assert.equal(avatar.styles.Noa.cut, 'cape')
+})
+
+test('wardrobe preserves existing motion settings and isolates outfits for each hero', async () => {
+  const { readAvatar } = await vite.ssrLoadModule('/src/features/battle/logic/avatars.ts')
+  const avatar = readAvatar(JSON.stringify({hero:'Hina', styles:{ Hina:{ jump:17 }, Lyra:{ pin:'__proto__', cut:42 } }}))
+  assert.equal(avatar.styles.Hina.jump, 17)
+  assert.equal(avatar.styles.Hina.cut, 'original')
+  assert.equal(avatar.styles.Lyra.pin, 'none')
+  assert.equal(avatar.styles.Lyra.cut, 'original')
+  Object.assign(avatar.styles.Noa, { cut:'cape', fabric:'rose', pin:'flower', print:'stars' })
+  assert.deepEqual(readAvatar(JSON.stringify(avatar)), avatar)
+  assert.equal(avatar.styles.Lyra.print, 'plain')
+})
+
+test('avatar settings round-trip per hero and reject invalid browser data', async () => {
+  const { readAvatar, presets, colors } = await vite.ssrLoadModule('/src/features/battle/logic/avatars.ts')
+  const edited = readAvatar(null)
+  edited.hero = 'Momo'
+  edited.styles.Momo.jump = 0
+  edited.styles.Momo.color = colors[4]
+  edited.styles.Sora.tilt = -20
+  assert.deepEqual(readAvatar(JSON.stringify(edited)), edited)
+  assert.equal(readAvatar('{').hero, 'Hina')
+  const broken = readAvatar(JSON.stringify({ hero:'unknown', styles:{ Sora:{ jump:99, tilt:-21, color:'url(x)' } } }))
+  assert.equal(broken.hero, 'Hina')
+  assert.deepEqual(broken.styles.Sora, presets.Sora)
+  assert.equal(presets.Momo.jump, 24)
+})
+
 test('duel snapshots reject stale or foreign updates and only reset time on phase changes', async () => {
   const { duelDeadline } = await vite.ssrLoadModule('/src/features/battle/logic/duelClock.ts')
   const state = { code: 'ABC234', sequence: 3, phase: 'playing', remainingMs: 58000 }

@@ -6,6 +6,10 @@ import { useDuel } from '../logic/useDuel'
 import { createMotion, type Strike } from '../logic/motion'
 
 const { room, busy, done, seconds, delayed, problem, act, reset } = useDuel()
+import HeroPicker from '../components/characters/HeroPicker.vue'
+import { useAvatar } from '../logic/avatars'
+
+const { avatar, hero, look } = useAvatar()
 const level = ref(5)
 const code = ref('')
 const reduced = ref(false)
@@ -62,12 +66,13 @@ onUnmounted(() => {
         </div>
         <b>{{ room ? seconds+'s' : 'VS' }}</b>
       </div>
-      <BattleStage hero="Hina" :phase="phase" :strike="strike" :forward="forward"
+      <BattleStage :hero="hero" :look="look" :phase="phase" :strike="strike" :forward="forward"
         :bloom="strike?.special ? strike.serial : 0" />
       <div class="quiz">
         <div v-if="problem" role="alert">{{ problem }}</div>
         <template v-if="!room">
           <div class="caption">Thách đấu 1 đối 1</div>
+          <HeroPicker v-model="avatar" />
           <p>Cùng bộ từ, mỗi người một nhịp. Trong 60 giây, ai còn nhiều HP hơn sẽ thắng.</p>
           <div class="heroes">
             <button v-for="n in [5,4,3]" :key="n" :aria-pressed="level===n" @click="level=n">N{{ n }}</button>

@@ -1,5 +1,9 @@
 <script setup lang="ts">
-defineProps<{ rabbit: boolean }>()
+import CastHands from './characters/CastHands.vue'
+import Dress from './characters/Dress.vue'
+import HairPin from './characters/HairPin.vue'
+import type { Look } from '../logic/avatars'
+defineProps<{ look?:Look; rabbit: boolean; attacking?:boolean; hurt?: boolean }>()
 </script>
 
 <template>
@@ -26,11 +30,15 @@ defineProps<{ rabbit: boolean }>()
         <path :fill="rabbit ? '#fff9f3' : '#ffbd68'" d="M30 81C38 31 133 30 142 79Q163 128 87 125Q12 128 30 81Z"/>
         <path v-if="!rabbit" fill="#fff6db" stroke="none" d="M31 87Q64 114 86 78Q106 112 141 87Q154 123 87 123Q22 124 31 87"/>
         <path v-if="!rabbit" stroke="#db753b" stroke-width="6" d="M73 52L76 59M86 50V60M99 52L96 59"/>
-        <g class="eyes" fill="#38223b" stroke="none">
+        <path v-if="hurt" fill="none" stroke-width="5" d="M55 78L72 86L55 93M124 78L107 86L124 93"/>
+        <g v-else class="eyes" fill="#38223b" stroke="none">
           <g v-for="x in [64,115]" :key="x">
-            <ellipse :cx="x" cy="85" rx="8" ry="12"/>
-            <circle :cx="x-2" cy="80" r="3.6" fill="white"/>
-            <circle :cx="x+2" cy="91" r="2" fill="#efb26c"/>
+            <ellipse :cx="x" cy="85" rx="10" ry="13"/>
+            <path :transform="'translate('+x+' 85)'" :fill="rabbit?'#bc8dff':'#ffa14a'"
+              d="M-8 1Q0 10 8 1Q7 12 0 11Q-7 11 -8 1"/>
+            <circle :cx="x-3" cy="80" r="4.4" fill="white"/>
+            <circle :cx="x+5" cy="83" r="1.6" fill="white"/>
+            <path :transform="'translate('+x+' 85)'" fill="#fff8cc" d="M2 1L3 5L7 6L3 7L2 11L1 7L-3 6L1 5Z"/>
           </g>
         </g>
         <path stroke="#ff9494" stroke-width="7" d="M43 99H54M124 99H135"/>
@@ -39,8 +47,11 @@ defineProps<{ rabbit: boolean }>()
           <circle v-for="i in 5" :key="i" cx="48" cy="47" r="8" fill="#ff8ba1" :transform="'rotate('+i*72+' 48 57)'"/>
           <circle cx="48" cy="57" r="6" fill="#ffdc77"/>
         </g>
+        <HairPin v-if="look" :look="look"/>
       </g>
-      <g class="weapon">
+      <Dress v-if="look" :look="look"/>
+      <CastHands v-if="look && look.attack!=='classic'" :attack="look.attack" :active="!!attacking"/>
+      <g v-else class="weapon">
         <path stroke-width="10" d="M117 153L156 87"/>
         <path stroke="#faba50" stroke-width="5" d="M117 153L156 87"/>
         <path v-if="rabbit" fill="#ffde76" d="M149 69L160 80L176 76L170 91L178 104L161 102L150 114L147 98L132 91L147 85Z"/>

@@ -1,0 +1,66 @@
+.levels { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:12px auto 6px; max-width:390px }
+.quiz .levels button { min-height:44px }
+.levels button[aria-pressed=true] { background:#302643; color:white }
+.quiz small { display:block }
+.due { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; cursor:pointer }
+.due input { width:19px; height:19px; accent-color:#126251 }
+.quiz [role=alert] { color:#a22433; padding:8px; overflow-wrap:anywhere }
+.quiz :deep(button:disabled) { opacity:.65; cursor:wait }
+.battle { width:min(820px,96%); margin:auto; padding:8px env(safe-area-inset-right) max(24px,env(safe-area-inset-bottom)) env(safe-area-inset-left) }
+.controls { display:flex; gap:6px }
+.controls button { background:#fffdf7; color:#473148; border:1px solid #cebcb4; border-radius:12px; min-height:44px; padding:0 10px; font-size:14px }
+.controls [aria-pressed=true] { background:#d8f4ea; color:#105f54; border-color:#147269 }
+.battle :deep(:focus-visible) { outline:3px solid #137876; outline-offset:2px }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.reduced :deep(*) { transition:none!important; animation:none!important }
+.reduced :deep(.stage .advance) { transform:none }
+.reduced :deep(:is(.arc,.spark,.bloom,.stage i)), .reduced :deep(.pose::after) { display:none }
+@media(max-width:540px) {
+  header strong { display:none }
+  header a { font-size:14px }
+  .controls button { font-size:13px; padding:0 7px }
+}
+header,.hud { display:flex; align-items:center; justify-content:space-between; padding:12px 4px }
+header a { color:#713844; padding:8px 0 }
+.panel { background:#fffdf7; overflow:hidden; border-radius:22px; box-shadow:0 12px 32px #6546691a }
+.hud { background:#302643; color:white; padding:14px 5%; font-size:clamp(12px,3vw,16px) }
+.hud>div { width:37% }
+.hud>div:nth-child(2) { order:2; text-align:right }
+.track { height:10px; margin-top:6px; background:#ffffff30; border-radius:8px; overflow:hidden }
+.track div { height:100%; background:#69e2ba; transition:width .2s }
+.hud>div:nth-child(2) .track div { background:#ff97b4; margin-left:auto }
+.heroes { display:flex; gap:10px; justify-content:center; margin:14px 0 }
+.heroes button { width:120px; min-height:44px }
+.heroes button[aria-pressed=true] { background:#def6ef; color:#105f54; border:2px solid #147269 }
+.quiz { text-align:center; padding:clamp(14px,3vw,26px) }
+.quiz > p[aria-live] { min-height:42px }
+.caption { font-weight:700; font-size:18px }
+.caption b { color:#ad3434; margin-left:8px; white-space:nowrap }
+p { margin:6px auto 12px; font-size:15px }
+.quiz :deep(button) { border:1px solid #d7cdbd; background:white; color:#302643; border-radius:14px; min-height:54px; font-weight:700; box-shadow:0 3px #e5d9c9; touch-action:manipulation }
+.quiz :deep(button:active) { transform:translateY(2px); background:#ffdeb5 }
+.quiz .start { width:min(260px,100%); color:white; background:#b33345; margin:10px auto }
+@media(max-height:680px) and (orientation:portrait) {
+  .battle { padding-top:0 }
+  .battle header { padding:3px 0 }
+  .battle .hud { padding-block:8px }
+  .quiz { padding:10px }
+  .quiz :deep(button) { min-height:46px }
+  .battle :deep(.stage) { height:clamp(158px,29svh,198px) }
+}
+@media(max-width:500px) {
+  .caption { font-size:16px }
+  .quiz p { min-height:42px; margin-bottom:4px }
+}
+@media(max-height:540px) and (orientation:landscape) {
+  .panel { display:grid; grid-template-columns:1fr 1fr }
+  .battle .hud { padding-block:5px }
+  .quiz p { margin:2px auto; font-size:13px; min-height:36px }
+  .hud { grid-column:1/-1 }
+  .quiz { padding:10px }
+  header,.battle { padding:2px 0 }
+  .quiz :deep(button) { min-height:44px }
+}
+@media (prefers-reduced-motion:reduce) {
+  * { animation:none!important; transition:none!important }
+}

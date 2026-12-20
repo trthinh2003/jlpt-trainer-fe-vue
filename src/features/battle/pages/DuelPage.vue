@@ -1,0 +1,122 @@
+<script setup lang="ts">
+import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
+import BattleStage from '../components/BattleStage.vue'
+import BattleQuestion from '../components/BattleQuestion.vue'
+import { useDuel } from '../logic/useDuel'
+import { createMotion, type Strike } from '../logic/motion'
+
+const { room, busy, done, seconds, delayed, problem, act, reset } = useDuel()
+const level = ref(5)
+const code = ref('')
+const reduced = ref(false)
+const strike = shallowRef<Strike | null>(null)
+const forward = ref(false)
+const motion = createMotion((hit, advance) => {
+  strike.value = hit
+  forward.value = advance
+})
+const phase = computed(() => {
+  const p = room.value?.phase
+  return p === 'won' || p === 'lost' || p === 'playing' ? p : 'ready'
+})
+const titles = {
+  waiting: 'Phòng chờ', countdown: 'Chuẩn bị!', playing: 'Chọn nghĩa đúng',
+  won: 'Bạn thắng!', lost: 'Bạn thua rồi!', draw: 'Hòa!', cancelled: 'Phòng đã đóng',
+}
+watch(room, (next, prev) => {
+  if (!next || !prev) return motion.clear()
+  if (next.health[1] < prev.health[1]) motion.strike(true, next.combo > 0 && next.combo % 3 === 0)
+  else if (next.health[0] < prev.health[0]) motion.strike(false, false)
+})
+
+function answer(id: number | string, choice: string) {
+  const q = room.value?.question
+  if (q && q.id === id && seconds.value && !problem.value)
+    void act('answer', { questionId: id, choiceId: q.choices.indexOf(choice), requestId: crypto.randomUUID() })
+}
+function keydown(e: KeyboardEvent) {
+  const q = room.value?.question
+  if (!q || e.repeat || e.isComposing || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey ||
+    document.hidden || !/^[1-4]$/.test(e.key)) return
+  answer(q.id, q.choices[Number(e.key) - 1])
+}
+window.addEventListener('keydown', keydown)
+onUnmounted(() => {
+  motion.clear()
+  window.removeEventListener('keydown', keydown)
+})
+</script>
+
+<template>
+  <main class="battle" :class="{ reduced }">
+    <header>
+      <RouterLink :to="{ name: 'battle' }">← Đấu đơn</RouterLink>
+      <strong>Đấu bạn bè</strong>
+      <div class="controls"><button :aria-pressed="reduced" @click="reduced=!reduced">Giảm động</button></div>
+    </header>
+    <div class="panel">
+      <div class="hud">
+        <div v-for="(hp,i) in room?.health ?? [100,100]" :key="i">
+          {{ i ? 'Đối thủ' : 'Bạn' }} · {{ hp }} HP
+          <div class="track"><div :style="{width:hp+'%'}"></div></div>
+        </div>
+        <b>{{ room ? seconds+'s' : 'VS' }}</b>
+      </div>
+      <BattleStage hero="Hina" :phase="phase" :strike="strike" :forward="forward"
+        :bloom="strike?.special ? strike.serial : 0" />
+      <div class="quiz">
+        <div v-if="problem" role="alert">{{ problem }}</div>
+        <template v-if="!room">
+          <div class="caption">Thách đấu 1 đối 1</div>
+          <p>Cùng bộ từ, mỗi người một nhịp. Trong 60 giây, ai còn nhiều HP hơn sẽ thắng.</p>
+          <div class="heroes">
+            <button v-for="n in [5,4,3]" :key="n" :aria-pressed="level===n" @click="level=n">N{{ n }}</button>
+          </div>
+          <button class="start" :disabled="busy" @click="act('create',{level})">Tạo phòng N{{ level }}</button>
+          <form @submit.prevent="act('join',{code:code.trim().toUpperCase()})">
+            <label for="invite">Đã có mã mời?</label>
+            <input id="invite" v-model.trim="code" maxlength="6" placeholder="ABC234" autocomplete="off" />
+            <button :disabled="busy || !/^[a-z2-9]{6}$/i.test(code)">Vào phòng</button>
+          </form>
+        </template>
+        <template v-else>
+          <div role="status" class="caption">{{ titles[room.phase] }}
+            <b v-if="room.phase==='countdown'">{{ seconds }}</b>
+            <b v-if="room.combo">🔥 ×{{ room.combo }}</b>
+          </div>
+          <template v-if="room.phase==='waiting'">
+            <p>Gửi mã này cho bạn cùng chơi · N{{ room.level }}</p>
+            <strong class="code">{{ room.code }}</strong>
+            <p>{{ !room.opponentJoined ? 'Đang chờ bạn vào phòng…' : room.opponentReady ? 'Đối thủ đã sẵn sàng!' : 'Đối thủ đã vào phòng.' }}</p>
+            <button class="start" :disabled="busy || room.ready || !room.opponentJoined" @click="act('ready')">
+              {{ room.ready ? 'Đã sẵn sàng' : 'Sẵn sàng' }}
+            </button>
+          </template>
+          <template v-if="room.question">
+            <p role="status">{{ room.lastRight === null ? 'Đúng 3 câu liên tiếp để đánh mạnh!' : room.lastRight ? 'Đúng rồi!' : 'Sai rồi! −20 HP' }}</p>
+            <BattleQuestion :question="room.question" :disabled="busy || !seconds || !!problem" @answer="answer" />
+          </template>
+          <button v-if="done" class="start" :disabled="busy" @click="reset(); code=''">Về sảnh</button>
+          <template v-else>
+            <p v-if="delayed">Đang đồng bộ qua API…</p>
+            <p v-if="room.phase!=='waiting'">N{{ room.level }} · {{ room.code }} · Mất kết nối 10 giây sẽ xử thua.</p>
+            <button class="leave" :disabled="busy" @click="act('leave')">
+              {{ room.phase==='playing' ? 'Nhận thua' : 'Rời phòng' }}
+            </button>
+          </template>
+        </template>
+      </div>
+    </div>
+  </main>
+</template>
+
+<style scoped src="./battle.css"></style>
+<style scoped>
+form { margin:12px auto; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center }
+input,.code { font:700 22px monospace; letter-spacing:3px; text-transform:uppercase; color:#115f58 }
+input { width:132px; border:1px solid #799b96; border-radius:12px; min-height:50px; text-align:center }
+.code { font-size:30px; user-select:all }
+.quiz button { padding-inline:14px }
+.quiz .leave { display:block; margin:10px auto 0; min-height:44px; box-shadow:none }
+[role=alert] { color:#9b2638; padding:10px }
+</style>

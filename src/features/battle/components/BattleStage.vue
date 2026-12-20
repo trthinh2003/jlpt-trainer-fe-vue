@@ -1,0 +1,126 @@
+<script setup lang="ts">
+import type { Phase } from '../logic/battle'
+import type { Strike } from '../logic/motion'
+import Fighter from './Fighter.vue'
+import Hina from './Hina.vue'
+
+defineProps<{
+  hero: string
+  phase: Phase
+  strike: Strike | null
+  forward: boolean
+  bloom: number
+}>()
+</script>
+
+<template>
+  <div class="stage" aria-hidden="true">
+    <svg viewBox="0 0 800 320" preserveAspectRatio="xMidYMax slice" class="landscape">
+      <circle cx="400" cy="130" r="72" fill="#fff4bc"/>
+      <path fill="#b9a1cb" d="M0 184L140 85L248 154L400 65L567 177L700 95L800 177V320H0Z"/>
+      <path fill="#fff4e6" d="M335 103L400 65L457 103L426 95L413 107L387 92L375 101Z"/>
+      <path fill="#817eaf" d="M0 127Q151 99 320 211Q490 228 800 142V320H0"/>
+      <path fill="#54618c" d="M0 140Q248 270 517 207T800 167V320H0"/>
+      <g stroke="#a54352" stroke-width="12">
+        <path d="M349 119L337 272M451 119L463 272M321 151H479M314 122H486"/>
+        <path stroke="#433652" fill="none" d="M302 107Q400 124 498 107"/>
+      </g>
+      <path fill="#f8d7a5" d="M0 258Q400 243 800 258V320H0"/>
+      <path stroke="#dda57e" stroke-width="3" d="M0 280H800M0 308H800M151 253L65 320M649 253L735 320M400 250V320"/>
+      <g v-for="side in [0,1]" :key="side" :transform="side ? 'translate(800) scale(-1 1)' : ''">
+        <path fill="#543959" d="M0 277Q110 180 68 69L105 64L110 130L195 74L213 83L106 153L65 272Z"/>
+        <circle v-for="i in 10" :key="i" :cx="i*27-28" :cy="30+(i*37)%76-i*6" :r="88-i*4" :fill="['#db7295','#ffadc0','#ffced1'][i%3]"/>
+      </g>
+    </svg>
+    <i v-for="i in 12" :key="i" :style="{left:(i*31%96)+'%', animationDelay:-i*.67+'s'}"></i>
+    <div v-for="i in [0,1]" :key="i" class="slot" :class="{
+      enemy: i, active: strike?.actor === i, fast: strike?.fast,
+      victory: !strike && phase === (i ? 'lost' : 'won'),
+      defeat: !strike && phase === (i ? 'won' : 'lost'),
+      draw: phase === 'timeout',
+    }">
+      <div class="travel" :class="{ advance: forward && strike?.actor === i }">
+        <span class="shadow"></span>
+        <div :key="strike?.serial ?? 0" class="pose"
+          :class="{ strike: strike?.actor === i, hurt: strike?.actor === 1-i }">
+          <Hina v-if="!i && hero === 'Hina'" :attacking="strike?.actor===0" :hurt="strike?.actor===1"/>
+          <Fighter v-else :rabbit="!!i"/>
+          <span v-if="strike?.actor===1-i" class="spark">✦</span>
+        </div>
+      </div>
+    </div>
+    <svg v-if="bloom" :key="bloom" class="bloom" viewBox="0 0 180 180">
+      <g v-for="n in 3" :key="n" :style="{ '--delay': (n-1)*105+'ms' }"
+        :transform="'rotate(' + (n*55-110) + ' 90 90)'">
+        <path class="trail" d="M5 145Q43 43 172 27Q63 52 5 145" />
+        <path v-for="k in 4" :key="k" class="petal"
+          :transform="'translate('+(k*32)+' '+(125-k*25)+') rotate('+k*42+')'"
+          d="M0 0Q-14 -6 -7 -18L-2 -14L1 -20Q11 -9 0 0"/>
+      </g>
+    </svg>
+  </div>
+</template>
+
+<style scoped>
+.stage { position:relative; background:linear-gradient(#ffb1b8,#ffeab0); height:clamp(182px,39vw,320px); overflow:hidden }
+.landscape { position:absolute; width:100%; height:100% }
+.slot { position:absolute; left:12%; bottom:8%; width:26%; --reach:133% }
+.enemy { left:62%; transform:scaleX(-1) }
+.shadow { position:absolute; inset:90% 0 0; border-radius:50%; background:#5d31564a }
+
+.slot.active { z-index:1 }
+.travel, .pose { position:relative }
+.travel { transition:transform .23s ease-out }
+.travel.advance { transform:translateX(var(--reach)); transition-duration:.17s }
+.fast .travel { transition-duration:.13s }
+.fast .advance { transition-duration:.09s }
+.pose { transform-origin:50% 95% }
+.strike { animation:leap .46s ease-in-out }
+.hurt { animation:hit .27s .16s }
+.fast .strike { animation-duration:.28s }
+.fast .hurt { animation-delay:.08s; animation-duration:.19s }
+.fast :deep(.arm), .fast :deep(.sword), .fast :deep(.arc), .fast :deep(.weapon) { animation-duration:.24s }
+.fast .spark { animation-delay:.06s; animation-duration:.2s }
+.spark { position:absolute; top:5%; left:55%; color:#fffaab; font-size:clamp(52px,12vw,110px); text-shadow:0 0 8px #ff6825; animation:burst .33s .12s both }
+i { position:absolute; top:-10%; background:#ffeff5; border-radius:85% 0; width:10px; height:7px; animation:fall 6s linear infinite }
+@keyframes fall { to { transform:translate(-65px,390px) rotate(470deg) } }
+
+@keyframes leap { 45% { transform:translateY(-8%) rotate(9deg) } }
+@keyframes hit { 40% {transform:translate(-21%,-10%) rotate(-15deg); filter:brightness(1.8)} }
+@keyframes burst { from {transform:scale(0)} 45% {opacity:1;transform:scale(1.4)} to {opacity:0;transform:scale(.7)} }
+
+.bloom { position:absolute; left:53%; bottom:6%; width:35%; z-index:2; pointer-events:none }
+.trail, .petal { animation:scatter .42s var(--delay) both; transform-box:fill-box; transform-origin:center }
+.trail { fill:#fff9da; stroke:#ff8c9c; stroke-width:2 }
+.petal { fill:#ff758f; stroke:#fff5d5 }
+@keyframes scatter {
+  from { opacity:0; scale:.3 }
+  22% { opacity:1; scale:1 }
+  to { opacity:0; translate:12px -22px; scale:1.14 }
+}
+.victory .pose { animation:cheer 1s both }
+.victory .pose::after { content:'✦  ✧'; position:absolute; top:0; left:0; color:#fff5a9; text-shadow:0 1px 4px #c05612; font-size:clamp(22px,4vw,46px); animation:twinkle 1s both }
+.defeat .pose { animation:sit .85s both }
+.draw .pose { animation:bow .35s ease-in-out }
+@keyframes cheer {
+  15%,55% { transform:scale(1.06,.9) }
+  35% { transform:translateY(-12%) rotate(-9deg) }
+  72% { transform:translateY(-6%) rotate(6deg) }
+}
+@keyframes sit { 35% { transform:rotate(-16deg) } to { transform:rotate(-9deg) scale(.98,.81); filter:saturate(.52) } }
+@keyframes bow { 50% { transform:rotate(8deg) } }
+@keyframes twinkle { from { opacity:0 } 45% { opacity:1 } to { translate:0 -18px; opacity:0 } }
+@media(max-width:500px) {
+  .slot { width:33%; left:6%; --reach:105% }
+  .enemy { left:61% }
+}
+@media(max-height:540px) and (orientation:landscape) {
+  .stage { height:100% }
+}
+@media (prefers-reduced-motion:reduce) {
+  .stage *, .pose::after { animation:none!important; transition:none!important }
+  .advance { transform:none }
+  .bloom, i, .spark { display:none }
+  .hurt { filter:brightness(1.2) }
+}
+</style>

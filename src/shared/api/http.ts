@@ -1,4 +1,5 @@
-const baseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
+export const baseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
+export const getSessionToken = () => session?.getToken() ?? ''
 const defaultTimeoutMs = 15_000
 let session: HttpSession | undefined
 

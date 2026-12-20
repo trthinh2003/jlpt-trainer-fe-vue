@@ -37,6 +37,18 @@ export const router = createRouter({
       meta: { requiresAuth: true },
     },
     {
+      path: '/battle',
+      name: 'battle',
+      component: () => import('@/features/battle/pages/BattlePage.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/battle/friends',
+      name: 'duel',
+      component: () => import('@/features/battle/pages/DuelPage.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/vocabs',
       name: 'vocabs',
       component: () => import('@/features/vocab/pages/VocabPage.vue'),

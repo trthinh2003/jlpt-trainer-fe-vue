@@ -4,6 +4,20 @@
 
 Frontend Vue 3 (Composition API), TypeScript và Vite cho JLPT Trainer. Ứng dụng kết nối với [backend ASP.NET Core](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.vi.md).
 
+| Kho từ vựng | Trận đấu 60 giây | Phòng thay đồ |
+| :---: | :---: | :---: |
+| [![Kho từ vựng](docs/screenshots/vocabulary.png)](docs/screenshots/vocabulary.png) | [![Trận đấu 60 giây](docs/screenshots/battle.png)](docs/screenshots/battle.png) | [![Phòng thay đồ](docs/screenshots/wardrobe.png)](docs/screenshots/wardrobe.png) |
+
+## Kotoba Battle
+
+Đăng nhập rồi chọn **Kotoba Battle** trong kho học liệu. Ảnh trên dùng dữ liệu mẫu. Chọn ảnh để xem kích thước đầy đủ.
+
+- **Đấu đơn** — Vào `/battle`, chọn **Mẫu** để chơi thử hoặc chọn N5, N4, N3 để lấy từ trong kho. Cứ ba câu đúng liên tiếp sẽ có một đòn mạnh. Bạn có thể đấu bằng thẻ đến hạn và thêm từ sai vào bộ ôn sau trận.
+- **Đấu bạn bè** — Hai tài khoản vào `/battle/friends`, chia sẻ mã phòng sáu ký tự rồi cùng bấm **Sẵn sàng**. Mỗi người trả lời theo tốc độ riêng.
+- **Tùy chỉnh** — Chọn một trong bảy nhân vật, phối đồ và thử đòn. Trình duyệt lưu lựa chọn riêng cho từng nhân vật. Các kiểu đòn dùng chung luật tính điểm.
+
+Xem [ghi công KanjiVG, phông chữ và SignalR](public/THIRD-PARTY-NOTICES.md). Khi triển khai, giữ cả `THIRD-PARTY-NOTICES.md` và `dependency-licenses.md` trong `dist/`.
+
 ## Chạy local
 
 Yêu cầu Node.js 20.19+ hoặc 22.12+ và .NET SDK phù hợp với dự án API.

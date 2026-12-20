@@ -4,6 +4,20 @@
 
 Vue 3（Composition API）、TypeScript、Vite で構築した JLPT Trainer の学習画面です。別リポジトリの [ASP.NET Core バックエンド](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.ja.md)に接続します。
 
+| 語彙一覧 | 60秒の対戦 | 着せ替え |
+| :---: | :---: | :---: |
+| [![語彙一覧](docs/screenshots/vocabulary.png)](docs/screenshots/vocabulary.png) | [![60秒の対戦](docs/screenshots/battle.png)](docs/screenshots/battle.png) | [![着せ替え](docs/screenshots/wardrobe.png)](docs/screenshots/wardrobe.png) |
+
+## Kotoba Battle
+
+ログインして教材一覧から **Kotoba Battle** を開きます。上の画像はサンプルデータを使った画面です。クリックすると拡大できます。
+
+- **ひとりで練習** — `/battle` で **Mẫu** を選ぶとサンプルで遊べます。N5・N4・N3 の語彙や復習期限を迎えたカードでも練習できます。3問連続で正解するたびに攻撃が強くなり、終了後に間違えた単語を復習リストに追加できます。
+- **友達と対戦** — それぞれのアカウントで `/battle/friends` を開き、6文字のルームコードを共有します。二人とも **Sẵn sàng** を押すと、自分のペースで回答できます。
+- **着せ替え** — 7人のキャラクターから選び、衣装や攻撃を試せます。設定はブラウザーに保存され、得点ルールは共通です。
+
+[KanjiVG、フォント、SignalR のクレジット](public/THIRD-PARTY-NOTICES.md)を参照してください。公開時には `dist/` の `THIRD-PARTY-NOTICES.md` と `dependency-licenses.md` も配布してください。
+
 ## ローカルでの実行
 
 フロントエンドには Node.js 20.19 以降、または 22.12 以降が必要です。API にはバックエンドの README に記載されている .NET SDK が必要です。

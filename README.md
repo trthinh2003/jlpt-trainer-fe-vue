@@ -4,6 +4,20 @@
 
 The JLPT Trainer learning interface, built with Vue 3, the Composition API, TypeScript, and Vite. The app uses the companion [ASP.NET Core backend](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.md).
 
+| Vocabulary catalog | A 60-second battle | Character wardrobe |
+| :---: | :---: | :---: |
+| [![Vocabulary catalog](docs/screenshots/vocabulary.png)](docs/screenshots/vocabulary.png) | [![A 60-second battle](docs/screenshots/battle.png)](docs/screenshots/battle.png) | [![Character wardrobe](docs/screenshots/wardrobe.png)](docs/screenshots/wardrobe.png) |
+
+## Kotoba Battle
+
+Sign in and open **Kotoba Battle** from the catalog. The screenshots above use sample data. Select an image to enlarge it.
+
+- **Solo** — Open `/battle` and choose **Mẫu** for a local practice round, or pick N5, N4 or N3 to play from the catalog. Three correct answers in a row trigger a stronger hit. You can practice due cards and add missed words to review after the round.
+- **Friends** — Open `/battle/friends` with two accounts. Share the six-character room code and both press **Sẵn sàng**. Each player answers at their own pace.
+- **Customization** — Choose from seven characters, try an outfit and preview an attack. Settings stay in this browser. Both players use the same scoring rules.
+
+[Third-party notices](public/THIRD-PARTY-NOTICES.md) cover KanjiVG, fonts and SignalR. Deploy both `THIRD-PARTY-NOTICES.md` and `dependency-licenses.md` from `dist/`.
+
 ## Run locally
 
 The frontend requires Node.js 20.19+ or 22.12+. The API requires the .NET SDK specified in its README.

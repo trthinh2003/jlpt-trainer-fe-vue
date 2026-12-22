@@ -26,7 +26,8 @@ const paint = (part:string) => 'url(#' + id + part + ')'
       <linearGradient :id="id+'iris'" x2="0" y2="1">
         <stop stop-color="#5b2a63"/><stop offset=".55" stop-color="#b9549c"/><stop offset="1" stop-color="#ffb7d5"/>
       </linearGradient>
-      <clipPath :id="id+'lid'"><path d="M-20 -6H20V20H-20Z"/></clipPath>
+      <clipPath :id="id+'lazy'"><path d="M-20 1L20 -1V20H-20Z"/></clipPath>
+      <clipPath :id="id+'wide'"><path d="M-20 -9L20 -11V20H-20Z"/></clipPath>
     </defs>
     <g class="tail">
       <path :fill="paint('hair')" d="M46 62C10 74 6 120 14 158Q18 170 28 162Q30 174 42 166L58 120M128 62C158 74 164 116 158 152Q155 166 145 159Q142 168 133 162L118 120"/>
@@ -51,35 +52,44 @@ const paint = (part:string) => 'url(#' + id + part + ')'
         <g v-for="x in [52,130]" :key="x" stroke="none" fill="#ff9db4" opacity=".62">
           <ellipse :cx="x" cy="106" rx="9" ry="5"/>
         </g>
-        <!-- Idle is a blank stare with a smug mouth. Attacking bulges the eyes and opens a huge grin. -->
-        <g v-for="(x,i) in [61,121]" :key="x" :transform="'translate('+x+' 84)'">
-          <path v-if="hurt" :transform="i?'scale(-1 1)':undefined" fill="none" stroke-width="5" d="M-11 -9L9 0L-11 9"/>
-          <g v-else-if="attacking">
-            <circle r="16" fill="#fff"/>
-            <circle :cx="i?-3:4" :cy="i?3:-3" r="5" fill="#4d2050" stroke="none"/>
-          </g>
-          <g v-else class="blink">
-            <g :clip-path="paint('lid')">
-              <ellipse rx="15" ry="17" fill="#fff" stroke-width="2.4"/>
-              <ellipse :cx="i?-2:2" cy="1" rx="11.5" ry="14" :fill="paint('iris')" stroke="none"/>
-              <ellipse :cx="i?-2:2" cy="1" rx="6" ry="8" fill="#38163f" stroke="none"/>
-              <circle :cx="i?-6:-2" cy="-1" r="3.4" fill="#fff" stroke="none"/>
-            </g>
-            <path fill="none" stroke-width="4.4" d="M-17 -6H17"/>
-          </g>
-        </g>
+        <!-- Idle judges you with one lazy eye. Attacking goes feral. Hurt is an ugly cry. -->
         <g v-if="hurt">
-          <path fill="#ff8ba3" d="M76 112Q82 100 91 105Q100 100 106 112Q98 108 91 111Q84 108 76 112Z"/>
-          <path fill="#a8e6ff" stroke-width="1.8" d="M52 95Q42 110 51 114Q60 112 52 95ZM129 95Q120 112 129 114Q138 110 129 95Z"/>
+          <path fill="none" stroke-width="5" d="M49 74L70 83L49 93M133 74L112 83L133 93"/>
+          <g class="tears" fill="#a8e6ff" stroke-width="1.8">
+            <path d="M53 95Q45 110 49 118Q55 125 60 117Q62 108 53 95ZM129 95Q137 110 133 118Q127 125 122 117Q120 108 129 95Z"/>
+          </g>
+          <path fill="#c93d66" d="M70 108Q73 97 80 101Q86 95 91 100Q96 95 102 101Q109 97 112 108Q113 120 102 117Q96 121 91 117Q86 121 80 117Q69 120 70 108Z"/>
+          <circle class="snot" cx="98" cy="96" r="7" fill="#c9f2ff" fill-opacity=".85" stroke-width="1.8"/>
         </g>
         <g v-else-if="attacking">
-          <path fill="#c93d66" d="M70 98Q91 92 112 98Q113 121 91 121Q69 121 70 98Z"/>
-          <path fill="#ff9db4" stroke="none" d="M78 113Q91 104 104 113Q99 119.5 91 119.5Q83 119.5 78 113Z"/>
-          <path fill="#fff" stroke-width="1.6" d="M74 98L78 104L83 97M99 97L104 104L108 98"/>
+          <g transform="translate(57 80)"><circle r="20" fill="#fff"/><circle cx="7" cy="-8" r="4.4" fill="#4d2050" stroke="none"/></g>
+          <g transform="translate(122 84)"><circle r="15.5" fill="#fff"/><circle cx="-6" cy="6" r="3.4" fill="#4d2050" stroke="none"/></g>
+          <path fill="none" stroke-width="4.4" d="M108 63L134 56"/>
+          <path fill="#a92852" d="M62 100Q90 94 119 97Q121 125 92 125Q62 125 62 100Z"/>
+          <path fill="#fff" stroke-width="1.6" d="M66 100L71 108L77 98.5M106 97L111 105L116 97"/>
+          <g class="tongue">
+            <path fill="#ff8ba3" d="M82 113Q92 107 103 112L108 132Q106 143 97 141Q88 139 87 128Z"/>
+            <path fill="none" stroke="#d9567b" stroke-width="1.8" d="M94 116L98 132"/>
+          </g>
         </g>
         <g v-else>
-          <path fill="none" stroke-width="3.2" d="M73 101Q76 112 84 110Q91 108 91 101Q91 108 98 110Q106 112 109 101"/>
-          <path fill="#ff8ba3" stroke-width="2" d="M86 109.5Q91 105.5 96 109.5L95 116Q91 120 87 116Z"/>
+          <g v-for="(x,i) in [60,122]" :key="x" :transform="'translate('+x+' 84)'">
+            <g :clip-path="paint(i?'wide':'lazy')">
+              <ellipse rx="16" ry="17" fill="#fff" stroke-width="2.4"/>
+              <g class="glance">
+                <ellipse cx="4" cy="2" rx="9.5" ry="11.5" :fill="paint('iris')" stroke="none"/>
+                <ellipse cx="4" cy="2" rx="4.6" ry="6" fill="#38163f" stroke="none"/>
+                <circle cx="1" cy="0" r="2.8" fill="#fff" stroke="none"/>
+              </g>
+            </g>
+            <path v-if="i" fill="none" stroke-width="4.4" d="M-17 -9L17 -11"/>
+            <path v-else fill="none" stroke-width="4.8" d="M-18 1L17 -1"/>
+          </g>
+          <path fill="none" stroke-width="4" d="M108 59Q122 49 137 58"/>
+          <path fill="none" stroke="#cf7f9c" stroke-width="1.8" d="M50 104Q58 108 67 104"/>
+          <path fill="none" stroke-width="3.4" d="M72 104Q77 113 85 110Q91 107 91 101Q93 110 100 109Q108 108 111 101M107 100Q111 97 115 101"/>
+          <path fill="#ff8ba3" stroke-width="2.2" d="M92 108Q98 105 104 106.5L106 119Q102 126 96 121Z"/>
+          <path fill="none" stroke="#d9567b" stroke-width="1.5" d="M98.5 109L101 117"/>
         </g>
         <path :fill="paint('hair')" d="M26 82C18 16 60 6 91 6C122 6 162 18 153 82Q150 62 137 50L134 58Q118 54 107 38L103 51Q92 48 86 32Q80 48 66 53L68 42Q50 50 43 66L39 58Q29 68 26 82Z"/>
         <path fill="none" stroke="#fff" stroke-width="3.4" opacity=".8" d="M47 35Q62 19 82 16M95 15Q104 15 111 18"/>
@@ -117,7 +127,9 @@ svg { width:100%; display:block; overflow:visible }
 .tail { transform-origin:90px 70px; animation:wave 1.8s ease-in-out infinite alternate }
 .locks { transform-origin:90px 60px; animation:wave 2.1s ease-in-out infinite alternate-reverse }
 .fruit { transform-origin:92px 16px; animation:wobble 1.05s ease-in-out infinite alternate }
-.blink { animation:blink 5.2s infinite }
+.glance { animation:glance 4.4s infinite }
+.tongue { transform-origin:93px 112px; animation:flap .15s ease-in-out infinite alternate }
+.snot { transform-origin:92px 100px; animation:puff .27s ease-out both }
 .attacking .feet { animation:scurry .14s linear 3 alternate }
 .attacking .fruit { animation:hop .43s ease-out }
 .attacking .arm { transform-origin:114px 138px; animation:slap .43s ease-out }
@@ -126,7 +138,9 @@ svg { width:100%; display:block; overflow:visible }
 @keyframes nod { to { transform:rotate(2.5deg) } }
 @keyframes wave { to { transform:rotate(-2.5deg) } }
 @keyframes wobble { from { transform:rotate(-4deg) } to { transform:rotate(5deg) } }
-@keyframes blink { 46%,52% { transform:scaleY(1) } 49% { transform:scaleY(.06) } }
+@keyframes glance { 0%,52%,100% { transform:none } 58%,84% { transform:translateX(-10px) } }
+@keyframes flap { from { transform:rotate(-10deg) } to { transform:rotate(12deg) scaleY(1.12) } }
+@keyframes puff { from { transform:scale(.2) } to { transform:scale(1.15) } }
 @keyframes scurry { from { transform:translateX(-4px) } to { transform:translateX(4px) } }
 @keyframes hop { 40% { transform:translateY(-20px) rotate(24deg) } }
 @keyframes slap { 22% { transform:rotate(-34deg) } 52% { transform:rotate(24deg) } }

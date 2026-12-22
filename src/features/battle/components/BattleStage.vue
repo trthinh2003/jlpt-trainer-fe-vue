@@ -45,7 +45,7 @@ defineProps<{
       <div class="travel" :class="{ advance: forward && strike?.actor === i && (i || look.attack==='classic') }">
         <span class="shadow"></span>
         <div :key="strike?.serial ?? 0" class="pose"
-          :class="{ strike: strike?.actor === i, 'custom-strike': !i && strike?.actor===0, hurt: strike?.actor === 1-i }">
+          :class="[{ strike: strike?.actor === i, 'custom-strike': !i && strike?.actor===0, hurt: strike?.actor === 1-i }, i ? 'by-'+look.attack : '']">
           <HeroSprite v-if="!i" :hero="hero" :look="look" :attacking="strike?.actor===0" :hurt="strike?.actor===1"/>
           <Fighter v-else rabbit :hurt="strike?.actor===0"/>
           <span v-if="strike?.actor===1-i" class="spark">✦</span>
@@ -54,7 +54,7 @@ defineProps<{
       </div>
     </div>
     <Projectile v-if="strike?.actor===0 && look.attack!=='classic'" :key="'cast'+strike.serial"
-      :attack="look.attack" :special="strike.special" :fast="strike.fast"/>
+      :attack="look.attack" :special="strike.special" :fast="strike.fast" :serial="strike.serial"/>
     <svg v-if="bloom && look.attack==='classic'" :key="bloom" class="bloom" viewBox="0 0 180 180">
       <g v-for="n in 3" :key="n" :style="{ '--delay': (n-1)*105+'ms' }"
         :transform="'rotate(' + (n*55-110) + ' 90 90)'">
@@ -86,6 +86,10 @@ defineProps<{
 .enemy .strike { animation:leap .46s ease-in-out }
 .hurt { animation:hit .27s .16s }
 .fast .strike { animation-duration:.28s }
+.hurt.by-staff { animation-name:struck }
+.hurt.by-palm { animation-name:pushed }
+.hurt.by-bubble { animation-name:floated }
+.hurt.by-sound { animation-name:shaken }
 .fast .hurt { animation-delay:.08s; animation-duration:.19s }
 .fast :deep(.arm), .fast :deep(.sword), .fast :deep(.arc), .fast :deep(.weapon) { animation-duration:.24s }
 .fast .spark { animation-delay:.06s; animation-duration:.2s }
@@ -103,12 +107,19 @@ i { position:absolute; top:-10%; background:#ffeff5; border-radius:85% 0; width:
   40% { transform:translate(-9%,-6%) rotate(-7deg); filter:drop-shadow(0 0 4px #ff846a) }
   72% { transform:translateX(2%) rotate(3deg) }
 }
+/* The opponent is mirrored, so negative X moves away from the hero. */
+@keyframes struck { 25% { transform:scale(1.1,.84) } 55% { transform:translate(-7%,-3%) rotate(-10deg) } 80% { transform:rotate(4deg) } }
+@keyframes pushed { 35% { transform:translateX(-19%) rotate(-12deg) } 70% { transform:translateX(-12%) rotate(-3deg) } }
+@keyframes floated { 40% { transform:translate(-4%,-15%) rotate(9deg) } 72% { transform:translateY(-4%) rotate(-7deg) } 88% { transform:scale(1.07,.91) } }
+@keyframes shaken { 15%,55% { transform:translateX(-7%) skewX(5deg) } 35%,75% { transform:translateX(4%) skewX(-5deg) } }
 @keyframes burst { from {transform:scale(0)} 45% {opacity:1;transform:scale(1.4)} to {opacity:0;transform:scale(.7)} }
 
 .bloom { position:absolute; left:53%; bottom:6%; width:35%; z-index:2; pointer-events:none }
 .trail, .petal { animation:scatter .42s var(--delay) both; transform-box:fill-box; transform-origin:center }
 .trail { fill:#fff9da; stroke:var(--aura); stroke-width:2 }
 .petal { fill:var(--aura); stroke:#fff5d5 }
+.petal:nth-of-type(3n) { fill:#ffd95e }
+.petal:nth-of-type(3n+1) { fill:#ff9ccb }
 @keyframes scatter {
   from { opacity:0; scale:.3 }
   22% { opacity:1; scale:1 }

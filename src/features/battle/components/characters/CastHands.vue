@@ -48,9 +48,9 @@ defineProps<{ attack:Attack; active:boolean }>()
 .cast.sound { animation-name:sing }
 .support { opacity:0 }
 .cast .support { opacity:1 }
-@keyframes raise { 15% { transform:rotate(-21deg) } 44% { transform:rotate(34deg) } }
-@keyframes recoil { 18% { transform:translateX(5px) } 34% { transform:translateX(-9px) rotate(-13deg) } }
-@keyframes push { 16% { transform:translate(-12px,4px) } 42% { transform:translate(14px,-6px) } }
-@keyframes sing { 32%,58% { transform:translate(-13px,-5px) rotate(-24deg) } }
+@keyframes raise { 14% { transform:rotate(-32deg) } 36% { transform:rotate(38deg) } 58% { transform:rotate(26deg) } 80% { transform:rotate(-5deg) } }
+@keyframes recoil { 10% { transform:translateX(5px) } 20% { transform:translateX(-10px) rotate(-15deg) } 32% { transform:translateX(-2px) rotate(-4deg) } 42% { transform:translateX(-8px) rotate(-11deg) } 70% { transform:rotate(3deg) } }
+@keyframes push { 18% { transform:translate(-15px,5px) rotate(-8deg) } 32%,56% { transform:translate(17px,-6px) rotate(4deg) } }
+@keyframes sing { 22% { transform:translate(-14px,-5px) rotate(-28deg) } 40% { transform:translate(-12px,-8px) rotate(-17deg) } 60% { transform:translate(-14px,-4px) rotate(-27deg) } }
 @media(prefers-reduced-motion:reduce) { * { animation:none!important } }
 </style>

@@ -178,6 +178,9 @@ svg { width:100%; display:block; overflow:visible }
 .attacking.Momo .ears { animation:flop .36s }
 .attacking.Kohaku .tails { animation:flop .39s reverse }
 .arc { transform-origin:95px 90px; animation:glitter .43s both; filter:drop-shadow(0 0 5px var(--aura)) }
+.arc path:nth-child(2) { fill:#ffe37a }
+.arc path:nth-child(3) { fill:#ff9ccb }
+.arc path:nth-child(4) { fill:#8fe9ff }
 @keyframes glitter { 0%,23% { opacity:0; transform:rotate(-45deg) scale(.6) } 46% { opacity:1 } 100% { opacity:0; transform:rotate(36deg) scale(1.28) } }
 @keyframes breath { to { transform:scale(1.01,.98) } }
 @keyframes nod { to { transform:rotate(3deg) } }

@@ -1,3 +1,4 @@
+import { HubConnectionState } from '@microsoft/signalr'
 import { computed, onUnmounted, ref, shallowRef } from 'vue'
 import { ApiError, getErrorMessage } from '@/shared/api/http'
 import { command, connectDuel, type Duel } from '../api/duel.api'
@@ -14,6 +15,7 @@ export function useDuel() {
   const key = 'kotoba.activeRoom'
   let deadline = 0
   let nextPoll = 0
+  let nextListen = 0
   let polling = false
   let hub: ReturnType<typeof connectDuel> | undefined
 
@@ -42,6 +44,7 @@ export function useDuel() {
   function listen() {
     const live = connectDuel(receive)
     hub = live
+    nextListen = performance.now() + 3000
     live.onreconnecting(() => { delayed.value = true })
     live.onreconnected(() => { delayed.value = false; void sync() })
     live.onclose(() => { if (hub === live) delayed.value = true })
@@ -61,6 +64,8 @@ export function useDuel() {
       receive(await command('sync', { code }, signal.signal))
       if (room.value?.code !== code) return
       if (problem.value && !busy.value) problem.value = ''
+      // SignalR stops retrying after a long drop. The API answers again, so reopen the live connection.
+      if (hub?.state === HubConnectionState.Disconnected && performance.now() >= nextListen) listen()
     } catch (e) {
       if (room.value?.code !== code || done.value) return
       if (e instanceof ApiError && e.status === 404) reset()

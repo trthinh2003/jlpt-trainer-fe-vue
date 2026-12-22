@@ -53,7 +53,7 @@ const isKanji = computed(() => currentCard.value?.cardType === CardType.Kanji)
 const practiceMode = computed<KanjiPracticeMode | undefined>(() => {
   if (!isKanji.value) return
   if (isRevealed.value) return showGuidedPractice.value ? 'guided' : undefined
-  if (writeFromMeaning.value) return 'memory'
+  return writeFromMeaning.value ? 'memory' : undefined
 })
 const pendingGrade = ref<{ grade: ReviewGrade; requestId: string } | null>(null)
 const revealButton = ref<HTMLButtonElement | null>(null)

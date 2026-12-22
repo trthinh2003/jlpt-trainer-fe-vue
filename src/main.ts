@@ -22,7 +22,6 @@ configureHttpSession({
 window.addEventListener('storage', (event) => {
   const change = applyStoredSession(event)
   if (change === 'signed-out') returnToLogin()
-  // Reload so data from the previous account does not stay on screen.
   else if (change === 'switched') window.location.assign('/')
 })
 

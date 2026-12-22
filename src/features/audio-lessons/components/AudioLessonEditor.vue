@@ -86,7 +86,7 @@ function cancelLyricsRead(): void {
   markError.value = ''
 }
 
-const wordMarker = /\[\[([^\[\]|\r\n]+)\|([0-9a-f]{32})\]\]/giu
+const wordMarker = /\[\[([^[\]|\r\n]+)\|([0-9a-f]{32})\]\]/giu
 
 async function markLyricWord(): Promise<void> {
   const field = lyricsField.value
@@ -99,7 +99,7 @@ async function markLyricWord(): Promise<void> {
   const timestamps = source.slice(lineStart).match(/^\s*(?:\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\])+/u)?.[0]
   const overlaps = [...source.matchAll(wordMarker)].some(match =>
     start < match.index + match[0].length && end > match.index)
-  if (!surface.trim() || /[\[\]|\r\n]/u.test(surface) || !timestamps ||
+  if (!surface.trim() || /[[\]|\r\n]/u.test(surface) || !timestamps ||
       start < lineStart + timestamps.length || overlaps) {
     markError.value = 'Bôi đen phần lời Nhật cần gắn từ. Chọn trong một dòng và bỏ qua mốc thời gian.'
     field.focus()

@@ -3,13 +3,12 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import KanjiPracticePanel from '@/features/kanji-drawing/components/KanjiPracticePanel.vue'
 import type { KanjiPracticeMode } from '@/features/kanji-drawing/types'
 import VocabImagePreview from '@/features/vocab/components/VocabImagePreview.vue'
-import { ApiError, getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import JapaneseExample from '@/shared/components/JapaneseExample.vue'
 import KanjiReadings from '@/shared/components/KanjiReadings.vue'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
-import { CardType, type JlptLevel, ReviewGrade, type DueCard } from '@/shared/types/api'
-import { reviewApi, type DueCardFilters, type ReviewContent } from '../api/review.api'
+import { CardType, type JlptLevel, ReviewGrade } from '@/shared/types/api'
+import { useReviewSession } from '../composables/useReviewSession'
 import { cardTypeLabels, reviewCardTypes, reviewLevels } from '../types'
 
 const grades = [
@@ -20,33 +19,22 @@ const grades = [
 ]
 const selectedType = ref<CardType | ''>('')
 const selectedLevel = ref<JlptLevel | ''>('')
-const appliedFilters = ref<DueCardFilters>({})
+const {
+  appliedFilters, currentCard, totalCards, skippedCards, savedGrades, processedCards, content, contentAttempt,
+  queueLoading, queueError, contentError, submitError, submitFeedback, isSubmitting, pendingGrade,
+  loadDueCards, retryContent, skipCard, submitGrade,
+} = useReviewSession()
 const reviewScope = computed(() => {
   const { cardType, level } = appliedFilters.value
   const typeLabel = cardType === undefined ? '' : cardTypeLabels[cardType]
   const levelLabel = level === undefined ? '' : `N${level}`
   return [typeLabel, levelLabel].filter(Boolean).join(' · ')
 })
-const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
-const cards = ref<DueCard[]>([])
-const currentCard = computed(() => cards.value[0])
-const totalCards = ref(0)
-const skippedCards = ref(0)
-const savedGrades = ref<ReviewGrade[]>([])
-const processedCards = computed(() => totalCards.value - cards.value.length)
 const summary = computed(() => grades.map(grade => ({
   ...grade,
   count: savedGrades.value.filter(value => value === grade.value).length,
 })))
-const content = ref<ReviewContent | null>(null)
-const contentAttempt = ref(0)
-const queueLoading = ref(false)
-const queueError = ref('')
-const contentError = ref('')
-const submitError = ref('')
-const submitFeedback = ref('')
 const isRevealed = ref(false)
-const isSubmitting = ref(false)
 const writeFromMeaning = ref(false)
 const showGuidedPractice = ref(false)
 const isKanji = computed(() => currentCard.value?.cardType === CardType.Kanji)
@@ -55,59 +43,22 @@ const practiceMode = computed<KanjiPracticeMode | undefined>(() => {
   if (isRevealed.value) return showGuidedPractice.value ? 'guided' : undefined
   return writeFromMeaning.value ? 'memory' : undefined
 })
-const pendingGrade = ref<{ grade: ReviewGrade; requestId: string } | null>(null)
 const revealButton = ref<HTMLButtonElement | null>(null)
 const practiceButton = ref<HTMLButtonElement | null>(null)
 const answerHeading = ref<HTMLHeadingElement | null>(null)
 const summaryHeading = ref<HTMLHeadingElement | null>(null)
 const retryContentButton = ref<HTMLButtonElement | null>(null)
-const queueRequest = new AbortController()
-let requestedFilters: DueCardFilters = {}
 
-async function loadDueCards(filters: DueCardFilters = {
-  cardType: selectedType.value === '' ? undefined : selectedType.value,
-  level: selectedLevel.value === '' ? undefined : selectedLevel.value,
-}): Promise<void> {
-  if (queueLoading.value || isSubmitting.value) return
-  requestedFilters = filters
-  queueLoading.value = true
-  queueError.value = ''
-  try {
-    const dueCards = await reviewApi.getDue(filters, queueRequest.signal)
-    if (queueRequest.signal.aborted) return
-    cards.value = dueCards
-    appliedFilters.value = filters
-    totalCards.value = cards.value.length
-    skippedCards.value = 0
-    savedGrades.value = []
-    submitFeedback.value = ''
-  } catch (error) {
-    if (!queueRequest.signal.aborted) queueError.value = getErrorMessage(error)
-  } finally {
-    queueLoading.value = false
-  }
+function applyFilters(): void {
+  void loadDueCards({
+    cardType: selectedType.value === '' ? undefined : selectedType.value,
+    level: selectedLevel.value === '' ? undefined : selectedLevel.value,
+  })
 }
 
-watch([currentCard, contentAttempt], async ([card], _, onCleanup) => {
-  content.value = null
-  contentError.value = ''
-  submitError.value = ''
-  pendingGrade.value = null
+watch([currentCard, contentAttempt], () => {
   isRevealed.value = false
   showGuidedPractice.value = false
-  if (!card) return
-
-  const controller = new AbortController()
-  onCleanup(() => controller.abort())
-  try {
-    const loaded = await reviewApi.getContent(card, controller.signal)
-    if (!controller.signal.aborted) content.value = loaded
-  } catch (error) {
-    if (controller.signal.aborted) return
-    contentError.value = error instanceof ApiError && error.status === 404
-      ? 'Học liệu của thẻ này không còn trong kho.'
-      : getErrorMessage(error)
-  }
 })
 
 watch([revealButton, retryContentButton, summaryHeading], ([reveal, retry, finished]) => {
@@ -129,42 +80,6 @@ function togglePractice(): void {
 function closePractice(): void {
   togglePractice()
   practiceButton.value?.focus({ preventScroll: true })
-}
-
-function skipCard(): void {
-  skippedCards.value += 1
-  cards.value.shift()
-}
-
-async function submitGrade(grade: ReviewGrade): Promise<void> {
-  const card = currentCard.value
-  if (!card || !isRevealed.value || isSubmitting.value) return
-  if (pendingGrade.value && pendingGrade.value.grade !== grade) return
-  isSubmitting.value = true
-  submitError.value = ''
-  submitFeedback.value = ''
-  try {
-    pendingGrade.value ??= { grade, requestId: crypto.randomUUID() }
-    const result = await reviewApi.submit(card.reviewCardId, grade, pendingGrade.value.requestId)
-    submitFeedback.value = `Đã lưu lượt ôn. Ôn lại lúc ${dateFormat.format(new Date(result.nextReviewDate))}.`
-    savedGrades.value.push(grade)
-    cards.value.shift()
-  } catch (error) {
-    if (error instanceof ApiError && error.status >= 400 && error.status < 500) {
-      pendingGrade.value = null
-    }
-    if (error instanceof ApiError && error.status === 404) {
-      submitFeedback.value = 'Thẻ này không còn trong bộ ôn.'
-      skipCard()
-    } else {
-      const message = getErrorMessage(error)
-      submitError.value = pendingGrade.value
-        ? `${message} Bấm lại cùng mức chấm để gửi lại lượt ôn.`
-        : message
-    }
-  } finally {
-    isSubmitting.value = false
-  }
 }
 
 function handleKeydown(event: KeyboardEvent): void {
@@ -191,10 +106,9 @@ function handleKeydown(event: KeyboardEvent): void {
 
 onMounted(() => {
   window.addEventListener('keydown', handleKeydown)
-  void loadDueCards()
+  applyFilters()
 })
 onUnmounted(() => {
-  queueRequest.abort()
   window.removeEventListener('keydown', handleKeydown)
 })
 </script>
@@ -204,14 +118,10 @@ onUnmounted(() => {
     <div class="content review-content">
       <div class="page-heading">
         <h1>Ôn tập</h1>
-        <nav class="review-actions" aria-label="Điều hướng học tập">
-          <RouterLink class="text-button" :to="{ name: 'study-cards' }">Bộ ôn cá nhân</RouterLink>
-          <RouterLink class="text-button" :to="{ name: 'vocabs' }">Kho từ vựng</RouterLink>
-          <RouterLink class="text-button" :to="{ name: 'dashboard' }">Tiến độ</RouterLink>
-        </nav>
+        <RouterLink class="text-button" :to="{ name: 'study-cards' }">Bộ ôn cá nhân</RouterLink>
       </div>
 
-      <form class="review-filters" aria-label="Lọc thẻ đến hạn" @submit.prevent="loadDueCards()">
+      <form class="review-filters" aria-label="Lọc thẻ đến hạn" @submit.prevent="applyFilters">
         <div class="field">
           <label for="review-card-type">Loại thẻ</label>
           <select id="review-card-type" v-model="selectedType" :disabled="queueLoading">
@@ -232,7 +142,7 @@ onUnmounted(() => {
       <AppLoading v-if="queueLoading" label="Đang tải thẻ đến hạn…" />
       <section v-else-if="queueError" class="vocab-card">
         <p class="error" role="alert">{{ queueError }}</p>
-        <button class="text-button" type="button" @click="loadDueCards(requestedFilters)">Tải lại danh sách</button>
+        <button class="text-button" type="button" @click="loadDueCards()">Tải lại danh sách</button>
       </section>
       <section v-else-if="totalCards === 0" class="vocab-card">
         <h2>Chưa có thẻ đến hạn</h2>
@@ -265,7 +175,7 @@ onUnmounted(() => {
         <section v-else-if="contentError" class="vocab-card review-placeholder">
           <p class="error" role="alert">{{ contentError }}</p>
           <div class="review-actions">
-            <button ref="retryContentButton" class="text-button" type="button" @click="contentAttempt += 1">
+            <button ref="retryContentButton" class="text-button" type="button" @click="retryContent">
               Thử tải lại thẻ
             </button>
             <button class="text-button" type="button" @click="skipCard">Bỏ qua trong lượt này</button>

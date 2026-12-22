@@ -1,0 +1,118 @@
+import { expect, test } from '@playwright/test'
+import { account, mockApi, signIn } from './api'
+
+const dueCard = {
+  reviewCardId: 'card-1', cardType: 0, referenceId: 'vocab-1', repetitions: 0, nextReviewDate: '2026-12-01T00:00:00Z',
+}
+const vocab = {
+  id: 'vocab-1', word: '犬', reading: 'いぬ', meaning: 'con chó', exampleSentence: null, exampleSentenceMeaning: null,
+  level: 5, hasImage: false, createdAt: '2026-12-01T00:00:00Z',
+}
+const question = { word: '猫', reading: 'ねこ', choices: ['con mèo', 'con chó', 'con cá', 'con chim'] }
+
+function attempt(seconds: number) {
+  const now = Date.now()
+  return {
+    id: 'attempt-1', level: 5, resultId: null, questions: [question],
+    serverTime: new Date(now).toISOString(), expiresAt: new Date(now + seconds * 1000).toISOString(),
+  }
+}
+
+const result = {
+  id: 'result-1', level: 5, totalQuestions: 1, correctAnswers: 1, scorePercentage: 100, takenAt: '2026-12-22T00:00:00Z',
+  questions: [{ ...question, selectedChoiceIndex: 0, correctChoiceIndex: 0, reviewVocabId: null }],
+}
+
+test('signs in and returns to the requested page', async ({ page }) => {
+  let attempts = 0
+  const unexpected = await mockApi(page, {
+    'POST /auth/login': () => ++attempts === 1
+      ? { status: 401, body: { error: 'Email hoặc mật khẩu không đúng.' } }
+      : { body: account },
+    'GET /reviewcards/due': () => ({ body: [] }),
+  })
+  await page.goto('/review')
+  await expect(page).toHaveURL(/\/login\?redirect=\/review$/)
+  await page.getByLabel('Email').fill(account.email)
+  await page.getByLabel('Mật khẩu').fill('Password1')
+  await page.getByRole('button', { name: 'Đăng nhập' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Email hoặc mật khẩu không đúng.')
+  await page.getByRole('button', { name: 'Đăng nhập' }).click()
+  await expect(page).toHaveURL(/\/review$/)
+  await expect(page.getByRole('heading', { name: 'Chưa có thẻ đến hạn' })).toBeVisible()
+  expect(unexpected).toEqual([])
+})
+
+test('keeps the current page when the session expires', async ({ page }) => {
+  let expired = false
+  await signIn(page)
+  await mockApi(page, { 'GET /reviewcards/due': () => expired ? { status: 401 } : { body: [] } })
+  await page.goto('/review')
+  await expect(page.getByRole('heading', { name: 'Chưa có thẻ đến hạn' })).toBeVisible()
+  expired = true
+  await page.getByRole('button', { name: 'Tải thẻ đến hạn' }).click()
+  await expect(page).toHaveURL(/\/login\?redirect=\/review$/)
+})
+
+test('retries a review with the same request id', async ({ page }) => {
+  const sent: { grade: number; requestId: string }[] = []
+  await signIn(page)
+  const unexpected = await mockApi(page, {
+    'GET /reviewcards/due': () => ({ body: [dueCard] }),
+    'GET /vocabs/vocab-1': () => ({ body: vocab }),
+    'POST /reviewcards/card-1/review': (request) => {
+      sent.push(request.postDataJSON())
+      return sent.length === 1
+        ? { status: 503 }
+        : { body: { reviewCardId: 'card-1', intervalDays: 1, nextReviewDate: '2026-12-23T00:00:00Z' } }
+    },
+  })
+  await page.goto('/review')
+  await expect(page.getByRole('heading', { name: '犬' })).toBeVisible()
+  await page.getByRole('button', { name: 'Hiện đáp án' }).click()
+  await expect(page.getByRole('heading', { name: 'con chó' })).toBeVisible()
+  await page.keyboard.press('3')
+  await expect(page.getByRole('alert')).toContainText('Bấm lại cùng mức chấm')
+  await page.keyboard.press('3')
+  await expect(page.getByRole('heading', { name: 'Hoàn thành lượt ôn' })).toBeVisible()
+  expect(sent).toHaveLength(2)
+  expect(sent[1]).toEqual(sent[0])
+  expect(sent[0]?.grade).toBe(2)
+  expect(unexpected).toEqual([])
+})
+
+test('completes a quiz', async ({ page }) => {
+  await signIn(page)
+  const unexpected = await mockApi(page, {
+    'GET /mocktests/history': () => ({ body: { items: [], totalCount: 0, pageNumber: 1, pageSize: 10, totalPages: 0 } }),
+    'POST /mocktests/attempts': () => ({ body: attempt(900) }),
+    'GET /mocktests/attempts/attempt-1': () => ({ body: attempt(900) }),
+    'POST /mocktests/attempts/attempt-1/submit': (request) => {
+      expect(request.postDataJSON()).toEqual({ selectedChoices: [0] })
+      return { body: 'result-1' }
+    },
+    'GET /mocktests/result-1': () => ({ body: result }),
+  })
+  await page.goto('/mock-tests')
+  await page.getByRole('button', { name: 'Bắt đầu' }).click()
+  await page.getByLabel('con mèo').check()
+  await page.getByRole('button', { name: 'Nộp bài' }).click()
+  await page.getByRole('button', { name: 'Xác nhận nộp' }).click()
+  await expect(page.getByRole('heading', { name: 'N5 · 1 / 1 câu đúng' })).toBeVisible()
+  expect(unexpected).toEqual([])
+})
+
+test('submits an answered quiz before time runs out', async ({ page }) => {
+  let submissions = 0
+  await signIn(page)
+  const short = attempt(30)
+  await mockApi(page, {
+    'GET /mocktests/attempts/attempt-1': () => ({ body: { ...short, serverTime: new Date(Date.parse(short.expiresAt) - 8000).toISOString() } }),
+    'POST /mocktests/attempts/attempt-1/submit': () => { submissions += 1; return { body: 'result-1' } },
+    'GET /mocktests/result-1': () => ({ body: result }),
+  })
+  await page.goto('/mock-tests/attempts/attempt-1')
+  await page.getByLabel('con mèo').check()
+  await expect(page).toHaveURL(/\/mock-tests\/results\/result-1$/, { timeout: 12_000 })
+  expect(submissions).toBe(1)
+})

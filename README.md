@@ -43,6 +43,8 @@ Open `http://localhost:5173`. Vite proxies `/api` to `https://localhost:7017`, s
 - `npm run dev` starts the development server.
 - `npm run typecheck` checks TypeScript and Vue single-file components.
 - `npm test` runs the logic and HTTP client regression tests.
+- `npm run lint` runs ESLint.
+- `npm run test:e2e` runs the main flows in Microsoft Edge with a mocked API.
 - `npm run build` checks types and writes the production build to `dist/`.
 - `npm run preview` serves the production build locally.
 

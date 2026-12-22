@@ -43,6 +43,8 @@ Vue 3（Composition API）、TypeScript、Vite で構築した JLPT Trainer の�
 - `npm run dev` は開発サーバーを起動します。
 - `npm run typecheck` は TypeScript と Vue の単一ファイルコンポーネントを型チェックします。
 - `npm test` はロジックと HTTP クライアントの回帰テストを実行します。
+- `npm run lint` は ESLint を実行します。
+- `npm run test:e2e` は Microsoft Edge とモック API で主要な操作を確認します。
 - `npm run build` は型チェックを実行し、本番用の成果物を `dist/` に出力します。
 - `npm run preview` はビルド結果をローカルでプレビューします。
 

@@ -42,7 +42,7 @@ Mở `http://localhost:5173`. Vite proxy các request `/api` tới `https://loca
 
 - `npm run dev`: chạy development server.
 - `npm run typecheck`: kiểm tra TypeScript và Vue SFC.
-- `npm test` chạy test hồi quy cho HTTP client.
+- `npm test` chạy test hồi quy cho logic và HTTP client.
 - `npm run build`: kiểm tra kiểu và tạo `dist/`.
 - `npm run preview`: xem bản build local.
 

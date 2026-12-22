@@ -6,6 +6,7 @@ import AppLoading from '@/shared/components/AppLoading.vue'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
 import { JlptLevel } from '@/shared/types/api'
 import { mockTestApi } from '../api/mock-test.api'
+import { autoSubmitSeconds, shouldAutoSubmit } from '../autoSubmit'
 import type { MockTestAttempt } from '../types'
 
 const props = defineProps<{ id: string }>()
@@ -20,16 +21,25 @@ const loadError = ref('')
 const submitError = ref('')
 const remaining = ref(0)
 let deadline = 0
+let autoSubmitted = false
 let loadRequest: AbortController | undefined
 let submitRequest: AbortController | undefined
 
 const answered = computed(() => choices.value.filter((choice) => choice !== null).length)
 const clock = computed(() => `${Math.floor(remaining.value / 60)}:${String(remaining.value % 60).padStart(2, '0')}`)
 const questionControlsDisabled = computed(() => submitting.value || confirming.value || uncertain.value || remaining.value === 0)
-const timer = window.setInterval(updateTime, 250)
+const timer = window.setInterval(tick, 250)
 
 function updateTime(): void {
   remaining.value = Math.max(0, Math.ceil((deadline - performance.now()) / 1000))
+}
+
+function tick(): void {
+  updateTime()
+  if (!attempt.value || autoSubmitted || submitting.value || uncertain.value ||
+      !shouldAutoSubmit(remaining.value, answered.value)) return
+  autoSubmitted = true
+  void submit()
 }
 
 function draftKey(id: string): string {
@@ -82,6 +92,7 @@ async function load(id: string): Promise<void> {
   loadError.value = ''
   submitError.value = ''
   attempt.value = null
+  autoSubmitted = false
   try {
     const data = await mockTestApi.getAttempt(id, request.signal)
     if (request.signal.aborted) return
@@ -153,7 +164,8 @@ onUnmounted(() => {
         <span>Đã chọn {{ answered }} / {{ attempt.questions.length }} câu</span>
         <strong role="timer">Còn {{ clock }}</strong>
       </div>
-      <p v-if="remaining === 0 && !uncertain" class="error" role="status">Phiên làm bài đã hết thời gian.</p>
+      <p v-if="remaining > 0">Bài tự nộp khi còn {{ autoSubmitSeconds }} giây nếu bạn đã chọn ít nhất một câu.</p>
+      <p v-if="remaining === 0 && !uncertain && !submitting" class="error" role="status">Phiên làm bài đã hết thời gian.</p>
       <fieldset v-for="(question, index) in attempt.questions" :key="index" class="vocab-card question"
         :disabled="questionControlsDisabled">
         <legend>{{ index + 1 }}. <strong lang="ja">{{ question.word }}</strong></legend>

@@ -42,7 +42,7 @@ Open `http://localhost:5173`. Vite proxies `/api` to `https://localhost:7017`, s
 
 - `npm run dev` starts the development server.
 - `npm run typecheck` checks TypeScript and Vue single-file components.
-- `npm test` runs the HTTP client regression tests.
+- `npm test` runs the logic and HTTP client regression tests.
 - `npm run build` checks types and writes the production build to `dist/`.
 - `npm run preview` serves the production build locally.
 

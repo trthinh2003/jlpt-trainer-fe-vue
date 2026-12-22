@@ -74,7 +74,7 @@ onUnmounted(() => {
 
 <style scoped>
 section { max-width:610px; margin:14px auto 0 }
-.portraits { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px; padding:4px }
+.portraits { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:7px; padding:4px }
 @media(max-width:540px) {
   .portraits { grid-template-columns:repeat(4,minmax(0,1fr)); max-width:340px; margin:auto }
 }

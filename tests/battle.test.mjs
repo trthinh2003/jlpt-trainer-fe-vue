@@ -19,11 +19,13 @@ before(async () => {
 after(() => vite.close())
 
 test('attack choices survive reload, preserve outfits and upgrade legacy settings', async () => {
-  const { readAvatar } = await vite.ssrLoadModule('/src/features/battle/logic/avatars.ts')
+  const { presets, readAvatar } = await vite.ssrLoadModule('/src/features/battle/logic/avatars.ts')
   const avatar = readAvatar(JSON.stringify({styles:{ Noa:{cut:'cape'}, Hina:{attack:'constructor'} }}))
   assert.equal(avatar.styles.Noa.attack, 'staff')
   assert.equal(avatar.styles.Lyra.attack, 'sound')
   assert.equal(avatar.styles.Hina.attack, 'classic')
+  // Settings saved before Mochi was added.
+  assert.deepEqual(avatar.styles.Mochi, presets.Mochi)
   avatar.styles.Noa.attack = 'bubble'
   avatar.styles.Mikan.attack = 'palm'
   assert.deepEqual(readAvatar(JSON.stringify(avatar)), avatar)

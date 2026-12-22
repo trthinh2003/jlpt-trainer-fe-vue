@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 
-export const heroes = ['Noa','Lyra','Sora','Momo','Kohaku','Hina','Mikan'] as const
+export const heroes = ['Noa','Lyra','Sora','Momo','Kohaku','Hina','Mikan','Mochi'] as const
 export type Hero = typeof heroes[number]
 export const colors = ['#7aedff','#ff85ba','#ffbd49','#ab99ff','#6be5b1']
 export const fabrics = {
@@ -34,6 +34,7 @@ export const presets: Record<Hero, Look & { title:string; jump:number; tilt:numb
   Kohaku: { ...original, fabric:'honey', title: 'Hồ hỏa', jump: 6, tilt: 18, color: colors[2] },
   Hina: { ...original, fabric:'lagoon', title: 'Kiếm hoa đào', jump: 8, tilt: 9, color: colors[1] },
   Mikan: { ...original, fabric:'honey', title: 'Vuốt nắng', jump: 12, tilt: 6, color: colors[4] },
+  Mochi: { ...original, fabric:'pearl', title: 'Bánh nếp đội cam', jump: 22, tilt: 16, color: colors[2] },
 }
 
 export function readAvatar(raw: string | null) {

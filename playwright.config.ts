@@ -13,5 +13,8 @@ export default defineConfig({
     locale: 'vi-VN',
     trace: 'retain-on-failure',
   },
-  webServer: { command: 'npm run dev -- --port 5175 --strictPort', url: baseURL },
+  webServer: {
+    command: 'npx vite build --outDir node_modules/.e2e --emptyOutDir && npx vite preview --outDir node_modules/.e2e --port 5175 --strictPort',
+    url: baseURL,
+  },
 })

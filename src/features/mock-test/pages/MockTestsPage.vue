@@ -54,10 +54,6 @@ void loadHistory()
   <main class="content">
     <header class="page-heading">
       <h1>Bài luyện từ vựng</h1>
-      <nav class="study-links" aria-label="Điều hướng học tập">
-        <RouterLink class="text-button" :to="{ name: 'vocabs' }">Kho từ vựng</RouterLink>
-        <RouterLink class="text-button" :to="{ name: 'dashboard' }">Tiến độ</RouterLink>
-      </nav>
     </header>
 
     <section class="vocab-card">
@@ -114,7 +110,7 @@ void loadHistory()
 </template>
 
 <style scoped>
-.study-links, .history li { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.history li { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .history { margin-top: 16px; }
 .history ul { list-style: none; padding: 0; margin: 0; }
 .history li { justify-content: space-between; padding: 10px 0; border-top: 1px solid #ded8ca; }

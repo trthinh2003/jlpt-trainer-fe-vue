@@ -81,6 +81,25 @@ test('retries a review with the same request id', async ({ page }) => {
   expect(unexpected).toEqual([])
 })
 
+test('loads the next card before the current one is graded', async ({ page }) => {
+  await signIn(page)
+  let nextRequests = 0
+  await mockApi(page, {
+    'GET /reviewcards/due': () => ({ body: [dueCard, { ...dueCard, reviewCardId: 'card-2', referenceId: 'vocab-2' }] }),
+    'GET /vocabs/vocab-1': () => ({ body: vocab }),
+    'GET /vocabs/vocab-2': () => { nextRequests += 1; return { body: { ...vocab, id: 'vocab-2', word: '鳥', meaning: 'con chim' } } },
+    'POST /reviewcards/card-1/review': () => ({ body: { reviewCardId: 'card-1', intervalDays: 1, nextReviewDate: '2026-12-23T00:00:00Z' } }),
+  })
+  await page.goto('/review')
+  await expect(page.getByRole('heading', { name: '犬' })).toBeVisible()
+  await expect.poll(() => nextRequests).toBe(1)
+  await page.getByRole('button', { name: 'Hiện đáp án' }).click()
+  await page.keyboard.press('3')
+  await expect(page.getByRole('heading', { name: '鳥' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hiện đáp án' })).toBeFocused()
+  expect(nextRequests).toBe(1)
+})
+
 test('completes a quiz', async ({ page }) => {
   await signIn(page)
   const unexpected = await mockApi(page, {

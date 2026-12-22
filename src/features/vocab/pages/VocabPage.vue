@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { clearSession, useSession } from '@/features/auth/store/session'
 import CatalogImportPanel from '@/features/catalog/components/CatalogImportPanel.vue'
 import CatalogNavigation from '@/features/catalog/components/CatalogNavigation.vue'
 import CatalogReviewAction from '@/features/catalog/components/CatalogReviewAction.vue'
@@ -20,8 +18,6 @@ import { vocabApi } from '../api/vocab.api'
 import VocabImageEditor from '../components/VocabImageEditor.vue'
 import type { Vocab } from '../types'
 
-const router = useRouter()
-const { currentUser } = useSession()
 const { levels, level } = useCatalogLevel()
 const { searchInput, search, page, result, loading: isLoading, listError, canSelectPage, clearSearch, load: loadVocabs } =
   useCatalogList(level, (filters, signal) => vocabApi.getList({
@@ -142,7 +138,7 @@ async function saveVocab(): Promise<void> {
 async function deleteVocab(vocab: Vocab): Promise<void> {
   if (!canManageCatalog.value || deletingId.value || isSaving.value || adding.value.has(vocab.id) ||
       (addingBatch.value && selected.value.has(vocab.id))) return
-  if (!window.confirm(`Xóa từ "${vocab.word}" khỏi kho chung và bộ ôn liên quan?`)) return
+  if (!window.confirm(`Xóa từ "${vocab.word}" khỏi kho chung? Người đang ôn từ này vẫn giữ thẻ của họ.`)) return
   deletingId.value = vocab.id
   actionError.value = ''
   try {
@@ -157,29 +153,10 @@ async function deleteVocab(vocab: Vocab): Promise<void> {
   }
 }
 
-async function logout(): Promise<void> {
-  clearSession()
-  await router.replace({ name: 'login' })
-}
 </script>
 
 <template>
   <main class="app-page">
-    <header class="app-header">
-      <div class="brand">
-        <img src="/jlpt-mark.svg" width="32" height="32" alt="" />
-        <span>JLPT Trainer</span>
-      </div>
-      <div class="account">
-        <RouterLink class="text-button" :to="{ name: 'review' }">Ôn tập</RouterLink>
-        <RouterLink class="text-button" :to="{ name: 'dashboard' }">Tiến độ</RouterLink>
-        <RouterLink class="text-button" :to="{ name: 'onboarding' }">Quiz đầu vào</RouterLink>
-        <RouterLink class="text-button" :to="{ name: 'change-password' }">Đổi mật khẩu</RouterLink>
-        <span>{{ currentUser?.displayName }}</span>
-        <button class="text-button" type="button" @click="logout">Đăng xuất</button>
-      </div>
-    </header>
-
     <div class="content">
       <div class="page-heading">
         <div>
@@ -198,7 +175,6 @@ async function logout(): Promise<void> {
         </div>
       </div>
       <CatalogNavigation />
-      <p><RouterLink class="text-button" :to="{ name: 'mock-tests' }">Bài luyện từ vựng</RouterLink></p>
       <CatalogImportPanel v-if="canManageCatalog" v-show="showImport" kind="vocab"
         @imported="refreshAfterImport" @forbidden="handleForbidden" />
 
@@ -297,7 +273,6 @@ async function logout(): Promise<void> {
 </template>
 
 <style scoped>
-.account { flex-wrap: wrap; }
 .vocab-actions { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: flex-end; }
 .catalog-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .editor-actions, .search-controls { display: flex; align-items: center; gap: 12px; }
@@ -315,7 +290,6 @@ async function logout(): Promise<void> {
 @media (max-width: 620px) {
   .content { padding: 20px 14px 48px; }
   .vocab-card { padding: 16px; }
-  .account { gap: 4px 14px; }
   .search-controls, .pagination { flex-wrap: wrap; gap: 8px; }
   .search-controls input { flex-basis: 170px; }
   .pagination { justify-content: center; }

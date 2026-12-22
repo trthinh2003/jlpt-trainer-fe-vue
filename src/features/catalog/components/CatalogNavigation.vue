@@ -7,7 +7,6 @@ import { catalog } from '../types'
     <RouterLink v-for="item in catalog" :key="item.route" :to="{ name: item.route }">{{ item.label }}</RouterLink>
     <RouterLink :to="{ name: 'video-lessons' }">Bài học video</RouterLink>
     <RouterLink :to="{ name: 'audio-lessons' }">Học qua audio</RouterLink>
-    <RouterLink :to="{ name: 'battle' }">Kotoba Battle</RouterLink>
   </nav>
 </template>
 

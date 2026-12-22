@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test'
+import { mockApi, signIn } from './api'
+
+test('shows a page for unknown addresses', async ({ page }) => {
+  await page.goto('/missing/page')
+  await expect(page.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeVisible()
+  await expect(page).toHaveTitle('Không tìm thấy trang · JLPT Trainer')
+})
+
+test('moves between sections and signs out from the shared header', async ({ page }) => {
+  await signIn(page)
+  await mockApi(page, { 'GET /reviewcards/due': () => ({ body: [] }) })
+  await page.goto('/dashboard')
+  await expect(page).toHaveTitle('Tiến độ học · JLPT Trainer')
+  const navigation = page.getByRole('navigation', { name: 'Điều hướng chính' })
+  await navigation.getByRole('link', { name: 'Ôn tập' }).click()
+  await expect(page).toHaveTitle('Ôn tập · JLPT Trainer')
+  await expect(navigation.locator('.active')).toHaveText('Ôn tập')
+  await page.getByRole('button', { name: 'Đăng xuất' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(navigation).toHaveCount(0)
+})
+
+test('runs every page within the content security policy', async ({ page }) => {
+  const violations: string[] = []
+  page.on('console', (message) => {
+    if (message.text().includes('Content Security Policy')) violations.push(`${page.url()} ${message.text()}`)
+  })
+  await signIn(page)
+  await mockApi(page, {})
+  for (const path of ['/vocabs?level=5', '/kanjis', '/grammar', '/audio-lessons', '/video-lessons', '/review', '/review/cards',
+    '/dashboard', '/mock-tests', '/onboarding', '/account/password', '/battle/friends', '/battle']) {
+    await page.goto(path)
+    await expect(page.getByRole('main')).toBeVisible()
+  }
+  await page.getByRole('button', { name: 'Mẫu' }).click()
+  await page.getByRole('button', { name: 'Bắt đầu' }).click()
+  await expect(page.getByText('60s').or(page.getByText('59s'))).toBeVisible()
+  expect(violations).toEqual([])
+
+  const blocked = await page.evaluate(() => {
+    const script = document.createElement('script')
+    script.textContent = 'window.injected = true'
+    document.head.append(script)
+    return !('injected' in window)
+  })
+  expect(blocked).toBe(true)
+})

@@ -2,6 +2,16 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useSession } from '@/features/auth/store/session'
 import { hasSeenPlacement } from '@/features/onboarding/visit'
 
+declare module 'vue-router' {
+  interface RouteMeta {
+    title?: string
+    /** Marks the page in the main navigation. Pages without a section hide the shared header. */
+    section?: 'catalog' | 'review' | 'quiz' | 'dashboard' | 'battle'
+    requiresAuth?: boolean
+    guestOnly?: boolean
+  }
+}
+
 const { currentUser, isAuthenticated } = useSession()
 
 export const router = createRouter({
@@ -12,119 +22,126 @@ export const router = createRouter({
       path: '/login',
       name: 'login',
       component: () => import('@/features/auth/pages/LoginPage.vue'),
-      meta: { guestOnly: true },
+      meta: { guestOnly: true, title: 'Đăng nhập' },
     },
     {
       path: '/register',
       name: 'register',
       component: () => import('@/features/auth/pages/RegisterPage.vue'),
-      meta: { guestOnly: true },
+      meta: { guestOnly: true, title: 'Đăng ký' },
     },
     {
       path: '/forgot-password',
       name: 'forgot-password',
       component: () => import('@/features/auth/pages/ForgotPasswordPage.vue'),
+      meta: { title: 'Quên mật khẩu' },
     },
     {
       path: '/reset-password',
       name: 'reset-password',
       component: () => import('@/features/auth/pages/ResetPasswordPage.vue'),
+      meta: { title: 'Đặt lại mật khẩu' },
     },
     {
       path: '/onboarding',
       name: 'onboarding',
       component: () => import('@/features/onboarding/pages/PlacementPage.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Quiz đầu vào' },
     },
     {
       path: '/battle',
       name: 'battle',
       component: () => import('@/features/battle/pages/BattlePage.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Kotoba Battle' },
     },
     {
       path: '/battle/friends',
       name: 'duel',
       component: () => import('@/features/battle/pages/DuelPage.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Đấu bạn bè' },
     },
     {
       path: '/vocabs',
       name: 'vocabs',
       component: () => import('@/features/vocab/pages/VocabPage.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Kho từ vựng', section: 'catalog' },
     },
     {
       path: '/kanjis',
       name: 'kanjis',
       component: () => import('@/features/catalog/pages/CatalogBrowsePage.vue'),
       props: { kind: 'kanji' },
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Kho kanji', section: 'catalog' },
     },
     {
       path: '/grammar',
       name: 'grammar',
       component: () => import('@/features/catalog/pages/CatalogBrowsePage.vue'),
       props: { kind: 'grammar' },
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Kho ngữ pháp', section: 'catalog' },
     },
     {
       path: '/audio-lessons',
       name: 'audio-lessons',
       component: () => import('@/features/audio-lessons/pages/AudioLessonsPage.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Học qua audio', section: 'catalog' },
     },
     {
       path: '/video-lessons',
       name: 'video-lessons',
       component: () => import('@/features/video-lessons/pages/VideoLessonsPage.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Bài học video', section: 'catalog' },
     },
     {
       path: '/review',
       name: 'review',
       component: () => import('@/features/review/pages/ReviewPage.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Ôn tập', section: 'review' },
     },
     {
       path: '/review/cards',
       name: 'study-cards',
       component: () => import('@/features/review/pages/StudyCardsPage.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Bộ ôn cá nhân', section: 'review' },
     },
     {
       path: '/account/password',
       name: 'change-password',
       component: () => import('@/features/auth/pages/ChangePasswordPage.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Đổi mật khẩu' },
     },
     {
       path: '/dashboard',
       name: 'dashboard',
       component: () => import('@/features/dashboard/pages/DashboardPage.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Tiến độ học', section: 'dashboard' },
     },
     {
       path: '/mock-tests',
       name: 'mock-tests',
       component: () => import('@/features/mock-test/pages/MockTestsPage.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Bài luyện từ vựng', section: 'quiz' },
     },
     {
       path: '/mock-tests/attempts/:id',
       name: 'mock-test-attempt',
       component: () => import('@/features/mock-test/pages/MockTestAttemptPage.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Làm bài luyện' },
       props: true,
     },
     {
       path: '/mock-tests/results/:id',
       name: 'mock-test-result',
       component: () => import('@/features/mock-test/pages/MockTestResultPage.vue'),
-      meta: { requiresAuth: true },
+      meta: { requiresAuth: true, title: 'Kết quả bài luyện', section: 'quiz' },
       props: true,
     },
-    { path: '/:pathMatch(.*)*', redirect: '/' },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('./NotFoundPage.vue'),
+      meta: { title: 'Không tìm thấy trang' },
+    },
   ],
 })
 
@@ -141,4 +158,8 @@ router.beforeEach((to) => {
     !hasSeenPlacement(currentUser.value.userId)) {
     return { name: 'onboarding' }
   }
+})
+
+router.afterEach((to, _, failure) => {
+  if (!failure) document.title = to.meta.title ? `${to.meta.title} · JLPT Trainer` : 'JLPT Trainer'
 })

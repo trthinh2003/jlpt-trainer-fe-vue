@@ -1,5 +1,6 @@
 import { onScopeDispose, ref, shallowRef } from 'vue'
 import { getErrorMessage } from '@/shared/api/http'
+import { newId } from '@/shared/uuid'
 import { battleApi, type ServerBattle } from '../api/battle.api'
 import { createBattle } from './battle'
 
@@ -77,7 +78,7 @@ export function useBattleSession() {
       state.value = next
       return true
     }
-    return sync(() => api.answer(battleId.value, questionId, q.choices.indexOf(choice), crypto.randomUUID()))
+    return sync(() => api.answer(battleId.value, questionId, q.choices.indexOf(choice), newId()))
   }
 
   return { state, level, dueOnly, battleId, busy, error, start, tick, reload, submit }

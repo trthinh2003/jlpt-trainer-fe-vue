@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { newId } from '@/shared/uuid'
 import BattleArena from '../components/BattleArena.vue'
 import BattleModes from '../components/BattleModes.vue'
 import BattleQuestion from '../components/BattleQuestion.vue'
@@ -39,7 +40,7 @@ watch(room, (next, prev) => {
 function answer(id: number | string, choice: string) {
   const q = room.value?.question
   if (q && q.id === id && seconds.value && !problem.value)
-    void act('answer', { questionId: id, choiceId: q.choices.indexOf(choice), requestId: crypto.randomUUID() })
+    void act('answer', { questionId: id, choiceId: q.choices.indexOf(choice), requestId: newId() })
 }
 function keydown(e: KeyboardEvent) {
   const q = room.value?.question

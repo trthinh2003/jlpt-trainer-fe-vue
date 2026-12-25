@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
-import BattleStage from '../components/BattleStage.vue'
+import BattleArena from '../components/BattleArena.vue'
+import BattleModes from '../components/BattleModes.vue'
 import BattleQuestion from '../components/BattleQuestion.vue'
 import { useDuel } from '../logic/useDuel'
 import { createMotion, type Strike } from '../logic/motion'
+import { useStage } from '../logic/stage'
 
 const { room, busy, done, seconds, delayed, problem, act, reset } = useDuel()
 import HeroPicker from '../components/characters/HeroPicker.vue'
 import { useAvatar } from '../logic/avatars'
 
 const { avatar, hero, look } = useAvatar()
+const { flat, broken } = useStage()
 const level = ref(5)
 const code = ref('')
 const reduced = ref(false)
@@ -56,7 +59,10 @@ onUnmounted(() => {
     <header>
       <RouterLink :to="{ name: 'battle' }">← Đấu đơn</RouterLink>
       <strong>Đấu bạn bè</strong>
-      <div class="controls"><button :aria-pressed="reduced" @click="reduced=!reduced">Giảm động</button></div>
+      <div class="controls">
+        <button :aria-pressed="reduced" @click="reduced=!reduced">Giảm động</button>
+        <button v-if="!broken" aria-label="Sân đấu 3D" :aria-pressed="!flat" @click="flat=!flat">3D</button>
+      </div>
     </header>
     <div class="panel">
       <div class="hud">
@@ -66,8 +72,8 @@ onUnmounted(() => {
         </div>
         <b>{{ room ? seconds+'s' : 'VS' }}</b>
       </div>
-      <BattleStage :hero="hero" :look="look" :phase="phase" :strike="strike" :forward="forward"
-        :bloom="strike?.special ? strike.serial : 0" />
+      <BattleArena :hero="hero" :look="look" :phase="phase" :strike="strike" :forward="forward"
+        :bloom="strike?.special ? strike.serial : 0" :reduced="reduced" />
       <div class="quiz">
         <div v-if="problem" role="alert">{{ problem }}</div>
         <template v-if="!room">
@@ -83,6 +89,7 @@ onUnmounted(() => {
             <input id="invite" v-model.trim="code" maxlength="6" placeholder="ABC234" autocomplete="off" />
             <button :disabled="busy || !/^[a-z2-9]{6}$/i.test(code)">Vào phòng</button>
           </form>
+          <BattleModes />
         </template>
         <template v-else>
           <div role="status" class="caption">{{ titles[room.phase] }}

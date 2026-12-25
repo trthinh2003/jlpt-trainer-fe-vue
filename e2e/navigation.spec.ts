@@ -29,7 +29,7 @@ test('runs every page within the content security policy', async ({ page }) => {
   await signIn(page)
   await mockApi(page, {})
   for (const path of ['/vocabs?level=5', '/kanjis', '/grammar', '/audio-lessons', '/video-lessons', '/review', '/review/cards',
-    '/dashboard', '/mock-tests', '/onboarding', '/account/password', '/battle/friends', '/battle']) {
+    '/dashboard', '/mock-tests', '/onboarding', '/account/password', '/battle/friends', '/battle/climb', '/battle']) {
     await page.goto(path)
     await expect(page.getByRole('main')).toBeVisible()
   }

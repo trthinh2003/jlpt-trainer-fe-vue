@@ -1,10 +1,4 @@
 :global(body:has(main.battle)) { min-width:0 }
-.levels { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:12px auto 6px; max-width:390px }
-.quiz .levels button { min-height:44px }
-.levels button[aria-pressed=true] { background:#302643; color:white }
-.quiz small { display:block }
-.due { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; cursor:pointer }
-.due input { width:19px; height:19px; accent-color:#126251 }
 .quiz [role=alert] { color:#a22433; padding:8px; overflow-wrap:anywhere }
 .quiz :deep(button:disabled) { opacity:.65; cursor:wait }
 .battle { width:min(820px,96%); margin:auto; padding:8px env(safe-area-inset-right) max(24px,env(safe-area-inset-bottom)) env(safe-area-inset-left) }

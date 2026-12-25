@@ -5,6 +5,7 @@ import AppLoading from '@/shared/components/AppLoading.vue'
 import { CardType, JlptLevel } from '@/shared/types/api'
 import { dashboardApi } from '../api/dashboard.api'
 import StudyRecommendationCard from '../components/StudyRecommendationCard.vue'
+import { lastStudyDays } from '../studyDays'
 import type { HeatmapEntry, ProgressStats } from '../types'
 
 const heatmapDays = 84
@@ -32,10 +33,8 @@ const mastery = computed(() => cardTypes.map(({ value, label }) => {
 const recentResults = computed(() => progress.value?.mockTestTrend.slice(-12).reverse() ?? [])
 const days = computed(() => {
   const counts = new Map(heatmap.value.map(({ studyDate, reviewCount }) => [studyDate, reviewCount]))
-  const end = today.value
-  return Array.from({ length: heatmapDays }, (_, index) => {
-    const date = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate() + index - heatmapDays + 1))
-    const key = date.toISOString().slice(0, 10)
+  return lastStudyDays(today.value, heatmapDays).map((key) => {
+    const date = new Date(key)
     const count = counts.get(key) ?? 0
     return {
       key,
@@ -108,7 +107,7 @@ void loadDashboard()
       <div v-else class="dashboard-grid">
         <section class="vocab-card activity" aria-labelledby="activity-title">
           <h2 id="activity-title">Lịch ôn tập</h2>
-          <p class="muted">{{ numbers.format(reviewTotal) }} lượt trong {{ heatmapDays }} ngày gần nhất (UTC)</p>
+          <p class="muted">{{ numbers.format(reviewTotal) }} lượt trong {{ heatmapDays }} ngày gần nhất, theo giờ Việt Nam</p>
           <div class="heatmap" role="group" aria-label="Lượt ôn theo ngày. Dùng phím mũi tên để chuyển ngày.">
             <button
               v-for="(day, index) in days"

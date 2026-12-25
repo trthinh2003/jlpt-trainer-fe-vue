@@ -13,7 +13,7 @@ const rig: Record<Joint, [Joint | null, P3]> = {
   skirt: ['hips', [0, 0, 0]], cape: ['torso', [0, .32, -.08]], tail: ['hips', [0, .02, -.15]], mane: ['head', [0, .43, 0]],
   earL: ['head', [.48, .5, -.04]], earR: ['head', [-.48, .5, -.04]], tailL: ['head', [0, 0, 0]], tailR: ['head', [0, 0, 0]],
   armL: ['torso', [.17, .28, 0]], armR: ['torso', [-.17, .28, 0]], foreL: ['armL', [0, -.2, 0]], foreR: ['armR', [0, -.2, 0]],
-  legL: ['hips', [.1, -.02, .02]], legR: ['hips', [-.1, -.02, .02]], weapon: ['foreR', [0, -.23, .02]],
+  legL: ['hips', [.1, -.02, .02]], legR: ['hips', [-.1, -.02, .02]], shinL: ['legL', [0, -.2, 0]], shinR: ['legR', [0, -.2, 0]], weapon: ['foreR', [0, -.23, .02]],
 }
 const fur = '#a9683f'
 const dark = '#7f4a2f'

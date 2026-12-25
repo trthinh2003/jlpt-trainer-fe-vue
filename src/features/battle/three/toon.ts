@@ -1,6 +1,21 @@
 import { BackSide, Color, Group, Mesh, ShaderMaterial, Vector3, type BufferGeometry } from 'three'
 
+/** Hair and loose cloth bend more the further they hang below their joint. */
+const swaying = /* glsl */`
+  uniform vec3 bend;
+  uniform float breeze;
+  vec3 sway(vec3 p, float kind) {
+    if (kind < .75 && abs(kind - .25) > .06) return p;
+    float hang = max(0., -p.y - .1);
+    float k = hang * hang;
+    p.x += k * (bend.x + .075 * sin(breeze * 1.9 - hang * 3.4 + p.z * 2.5));
+    p.z += k * (bend.z + .055 * sin(breeze * 1.5 - hang * 2.8 + p.x * 2.5));
+    p.y += k * bend.y;
+    return p;
+  }`
+
 const vertexShader = /* glsl */`
+  ${swaying}
   attribute vec4 color;
   varying vec4 vPaint;
   varying vec3 vNormal;
@@ -9,7 +24,7 @@ const vertexShader = /* glsl */`
   void main() {
     vPaint = color;
     vLocal = position;
-    vec4 world = modelMatrix * vec4(position, 1.);
+    vec4 world = modelMatrix * vec4(sway(position, color.a), 1.);
     vNormal = normalize(mat3(modelMatrix) * normal);
     vEye = cameraPosition - world.xyz;
     gl_Position = projectionMatrix * viewMatrix * world;
@@ -18,6 +33,7 @@ const vertexShader = /* glsl */`
 const fragmentShader = /* glsl */`
   uniform vec3 light;
   uniform vec3 shade;
+  const vec3 hairShade = vec3(.79, .62, .72);
   uniform vec3 rim;
   uniform vec3 flash;
   uniform float flashAmount;
@@ -30,14 +46,19 @@ const fragmentShader = /* glsl */`
     vec3 n = normalize(vNormal);
     vec3 eye = normalize(vEye);
     float facing = max(0., dot(n, eye));
-    float lit = smoothstep(-.03, .05, dot(n, light) + .08);
-    vec3 tone = mix(vPaint.rgb * shade, vPaint.rgb, lit);
+    float raw = dot(n, light) + .08;
+    // A crisp anime edge blended with a wide falloff, like painted vinyl.
+    float lit = smoothstep(-.06, .08, raw) * .55 + smoothstep(-.45, .5, raw) * .45;
+    bool skin = abs(vPaint.a - .125) < .06;
+    vec3 tone = mix(vPaint.rgb * (skin ? vec3(.93, .66, .68) : vPaint.a > .75 ? hairShade : shade), vPaint.rgb, lit);
+    if (skin) tone += vec3(.05, .006, .0) * (1. - abs(lit * 2. - 1.));
     if (vPaint.a > .75) {
       // Angel ring: a wavy band at a fixed height on the head, only where hair faces the viewer.
       float angle = atan(vLocal.x, vLocal.z);
-      float height = halo + .022 * sin(angle * 13.) + .014 * sin(angle * 29.);
-      float band = 1. - smoothstep(.022, .034, abs(vLocal.y - height));
-      tone = mix(tone, vPaint.rgb * 1.35 + vec3(.17), band * smoothstep(.45, .62, facing) * (.35 + .65 * lit));
+      float strand = abs(sin(angle * 8.5 + .6)) * .6 + abs(sin(angle * 19.)) * .4;
+      float off = vLocal.y - halo - .02 * cos(angle * 3.);
+      float band = smoothstep(-.03 - .07 * strand, .0, off) * (1. - smoothstep(.012, .04, off));
+      tone = mix(tone, vPaint.rgb * 1.3 + vec3(.2), band * smoothstep(.4, .8, facing) * (.25 + .5 * lit));
     } else if (vPaint.a > .25) {
       tone = mix(tone, vec3(1.), smoothstep(.93, .96, dot(reflect(-light, n), eye)) * .85);
     }
@@ -48,14 +69,17 @@ const fragmentShader = /* glsl */`
   }`
 
 const outlineVertex = /* glsl */`
+  ${swaying}
   attribute vec4 color;
   attribute vec3 hull;
   uniform float thickness;
   varying vec3 vInk;
   void main() {
     vInk = color.rgb * vec3(.2, .09, .2) + vec3(.012, .004, .018);
-    vec4 view = modelViewMatrix * vec4(position, 1.);
+    vec4 view = modelViewMatrix * vec4(sway(position, color.a), 1.);
     view.xyz += normalize(normalMatrix * hull) * thickness * clamp(-view.z * .16, .55, 1.6);
+    // Sit slightly behind the surface, so strands that almost touch do not show dotted lines.
+    view.z -= .014;
     gl_Position = projectionMatrix * view;
   }`
 
@@ -68,21 +92,30 @@ const outlineFragment = /* glsl */`
 
 export const sun = new Vector3(.35, .75, .8).normalize()
 
-export interface Ink { body: ShaderMaterial; outline: ShaderMaterial | null }
+export interface Ink {
+  body: ShaderMaterial
+  outline: ShaderMaterial | null
+  /** Shared by both materials. `bend` follows motion, `breeze` is a clock. */
+  bend: { value: Vector3 }
+  breeze: { value: number }
+}
 
 /** One ink per character, so a hit can flash only that character. */
 export function createInk(outline = .012, tint = '#b48fc4'): Ink {
+  const bend = { value: new Vector3() }
+  const breeze = { value: 0 }
   return {
+    bend, breeze,
     body: new ShaderMaterial({
       vertexShader, fragmentShader,
       uniforms: {
-        light: { value: sun }, shade: { value: new Color(tint) }, rim: { value: new Color('#5a3c46') },
+        bend, breeze, light: { value: sun }, shade: { value: new Color(tint) }, rim: { value: new Color('#5a3c46') },
         flash: { value: new Color('#ffffff') }, flashAmount: { value: 0 }, halo: { value: .8 },
       },
     }),
     outline: outline ? new ShaderMaterial({
       vertexShader: outlineVertex, fragmentShader: outlineFragment, side: BackSide,
-      uniforms: { thickness: { value: outline } },
+      uniforms: { bend, breeze, thickness: { value: outline } },
     }) : null,
   }
 }

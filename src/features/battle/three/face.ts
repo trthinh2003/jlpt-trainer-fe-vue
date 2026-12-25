@@ -6,8 +6,10 @@ export interface FaceStyle {
   iris: [string, string, string]
   lash: string
   brow: string
-  mouth?: 'cat' | 'smile' | 'fang'
-  pupil?: 'round' | 'star' | 'heart' | 'flower' | 'slit'
+  /** Outer corners: level, raised like a cat, or lowered and sweet. */
+  shape?: 'round' | 'sharp' | 'gentle'
+  mouth?: 'cat' | 'smile' | 'fang' | 'soft'
+  pupil?: 'round' | 'star' | 'heart' | 'moon' | 'slit'
   blush?: string
   /** Mochi judges with half-closed eyes and goes feral when attacking. */
   silly?: boolean
@@ -17,7 +19,7 @@ export interface FaceStyle {
 
 /** Part of the head covered by the texture, in head units. */
 export const faceArea = { left: -.5, right: .5, bottom: -.46, top: .3 }
-const scale = 620
+const scale = 880
 const tau = Math.PI * 2
 
 type Pen = CanvasRenderingContext2D
@@ -103,96 +105,176 @@ function eye(pen: Pen, style: FaceStyle, mood: Mood, side: number) {
     return
   }
 
-  const outline = () => {
-    pen.beginPath()
-    pen.moveTo(-.104, .02)
-    pen.bezierCurveTo(-.085, .125, .03, .165, .098, .075)
-    pen.bezierCurveTo(.13, .02, .105, -.075, .062, -.125)
-    pen.bezierCurveTo(.02, -.155, -.045, -.15, -.075, -.115)
-    pen.bezierCurveTo(-.1, -.08, -.112, -.03, -.104, .02)
-    pen.closePath()
-  }
+  const { inner, outer, top, wing } = eyeShapes[style.shape ?? 'round']
+  const [dark, mid, glow] = style.iris
   pen.save()
-  outline()
+  pen.beginPath()
+  pen.moveTo(-.1, inner)
+  pen.bezierCurveTo(-.09, inner + .085, -.045, top, .012, top)
+  pen.bezierCurveTo(.066, top, .106, outer + .07, .111, outer)
+  pen.bezierCurveTo(.108, outer - .07, .066, -.119, .012, -.121)
+  pen.bezierCurveTo(-.045, -.122, -.094, -.08, -.1, inner)
+  pen.closePath()
   pen.clip()
-  const white = pen.createLinearGradient(0, .13, 0, -.1)
-  white.addColorStop(0, '#cdbfe0')
-  white.addColorStop(.42, '#fffaff')
-  white.addColorStop(1, '#fff')
+  if (lazy) {
+    pen.beginPath()
+    pen.moveTo(-.2, -.2)
+    pen.lineTo(-.2, .03)
+    pen.quadraticCurveTo(.02, .058, .2, .012)
+    pen.lineTo(.2, -.2)
+    pen.clip()
+  }
+  const white = pen.createLinearGradient(0, top, 0, -.12)
+  white.addColorStop(0, '#b9a9d2')
+  white.addColorStop(.3, '#eee6f7')
+  white.addColorStop(.55, '#ffffff')
   pen.fillStyle = white
   pen.fillRect(-.2, -.2, .4, .4)
-  if (lazy) pen.translate(side * -.02, -.02)
-  const [dark, mid, glow] = style.iris
-  const paint = pen.createLinearGradient(0, .12, 0, -.14)
-  paint.addColorStop(0, dark)
-  paint.addColorStop(.42, dark)
-  paint.addColorStop(.68, mid)
-  paint.addColorStop(1, glow)
-  pen.fillStyle = paint
-  oval(pen, 0, -.006, .087, .132)
-  pen.fill()
-  pen.save()
-  pen.clip()
-  pen.globalAlpha = .55
-  const light = pen.createRadialGradient(0, -.115, 0, 0, -.115, .1)
-  light.addColorStop(0, '#fff')
-  light.addColorStop(.35, glow)
-  light.addColorStop(1, 'transparent')
-  pen.fillStyle = light
-  pen.fillRect(-.1, -.2, .2, .2)
-  pen.globalAlpha = 1
-  pen.restore()
-  pen.lineWidth = .009
-  pen.strokeStyle = dark
-  oval(pen, 0, -.006, .083, .128)
-  pen.stroke()
-  pen.fillStyle = 'rgb(28 10 36 / .82)'
-  if (style.pupil === 'heart') heart(pen, 0, -.005, .036)
-  else if (style.pupil === 'slit') { oval(pen, 0, -.002, .017, .07); pen.fill() }
-  else { oval(pen, 0, .002, .037, .056); pen.fill() }
-  pen.fillStyle = glow
-  if (style.pupil === 'star') star(pen, 0, -.002, .042)
-  if (style.pupil === 'flower') for (let i = 0; i < 5; i++) {
-    const a = tau * i / 5
-    oval(pen, Math.sin(a) * .021, Math.cos(a) * .021, .0145, .0145)
-    pen.fill()
-  }
-  pen.fillStyle = '#fff'
-  pen.save()
-  pen.translate(-side * .032, .058)
-  pen.rotate(side * -.35)
-  oval(pen, 0, 0, .031, .04)
-  pen.fill()
-  pen.restore()
-  oval(pen, side * .04, -.062, .0155, .019)
-  pen.fill()
-  pen.globalAlpha = .85
-  star(pen, side * .033, .012, .017)
-  pen.globalAlpha = 1
+  // Mochi looks off to one side.
+  pen.translate(lazy ? side * -.018 : .004, lazy ? -.02 : .002)
+  iris(pen, style, side, dark, mid, glow)
   pen.restore()
 
-  // Upper lash: thick at the outer corner with two flicks.
-  pen.fillStyle = style.lash
-  pen.beginPath()
   if (lazy) {
-    pen.rect(-.115, .02, .245, .024)
-    pen.fill()
-    pen.clearRect(-.13, .044, .3, .13)
+    pen.strokeStyle = style.lash
+    line(pen, .024, -.112, .03, .02, .064, .124, .02)
+    line(pen, .014, .118, .018, .138, .02, .155, .032)
+    pen.globalAlpha = .55
+    line(pen, .008, -.085, .078, .015, .108, .1, .072)
+    line(pen, .008, -.06, -.142, .015, -.16, .08, -.135)
+    pen.globalAlpha = 1
     return
   }
-  pen.moveTo(-.12, .004)
-  pen.bezierCurveTo(-.1, .14, .025, .19, .105, .1)
-  pen.quadraticCurveTo(.13, .09, .165, .098)
-  pen.quadraticCurveTo(.14, .068, .128, .052)
-  pen.quadraticCurveTo(.15, .05, .167, .034)
-  pen.quadraticCurveTo(.13, .032, .116, .002)
-  pen.bezierCurveTo(.1, .1, -.04, .15, -.096, .022)
-  pen.closePath()
+  // Upper lash: one tapered stroke that ends in a wing, warmer toward the nose.
+  const ink = pen.createLinearGradient(-.11, 0, .06, 0)
+  ink.addColorStop(0, mix(style.lash, '#c2566a', .45))
+  ink.addColorStop(1, style.lash)
+  pen.fillStyle = ink
+  pen.beginPath()
+  pen.moveTo(-.113, inner - .008)
+  pen.bezierCurveTo(-.106, inner + .1, -.054, top + .032, .012, top + .035)
+  pen.bezierCurveTo(.074, top + .036, .12, outer + .1, .134, outer + .036)
+  pen.quadraticCurveTo(.146, outer + .022, .174, outer + .03 + wing)
+  pen.quadraticCurveTo(.158, outer - .004, .12, outer - .024)
+  pen.bezierCurveTo(.108, outer + .054, .064, top - .012, .012, top - .01)
+  pen.bezierCurveTo(-.046, top - .011, -.09, inner + .076, -.113, inner - .008)
   pen.fill()
+  pen.beginPath()
+  pen.moveTo(.112, outer + .078)
+  pen.quadraticCurveTo(.138, outer + .078, .162, outer + .1 + wing)
+  pen.quadraticCurveTo(.15, outer + .062, .124, outer + .044)
+  pen.fill()
+  // Lower lash and eyelid crease stay thin so the iris leads.
   pen.strokeStyle = style.lash
-  line(pen, .0085, .074, -.115, .03, -.147, -.03, -.146)
-  pen.globalAlpha = .6
-  line(pen, .0065, -.07, .152, .02, .205, .098, .146)
+  line(pen, .0095, .109, outer - .026, .1, -.1, .03, -.121)
+  pen.globalAlpha = .45
+  line(pen, .0055, -.062, top + .046, .02, top + .086, .104, top + .02)
+  pen.globalAlpha = 1
+}
+
+const eyeShapes = {
+  round: { inner: .002, outer: .004, top: .114, wing: .012 },
+  sharp: { inner: -.024, outer: .034, top: .104, wing: .026 },
+  gentle: { inner: .014, outer: -.016, top: .112, wing: -.006 },
+}
+
+function mix(a: string, b: string, amount: number) {
+  const at = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16)
+  return '#' + [1, 3, 5].map(i => Math.round(at(a, i) + (at(b, i) - at(a, i)) * amount).toString(16).padStart(2, '0')).join('')
+}
+
+/** A glassy iris: dark on top, lit from below, with a bright crescent and layered reflections. */
+function iris(pen: Pen, style: FaceStyle, side: number, dark: string, mid: string, glow: string) {
+  const rx = .089
+  const ry = .126
+  pen.save()
+  oval(pen, 0, 0, rx, ry)
+  pen.clip()
+  const base = pen.createLinearGradient(0, ry, 0, -ry)
+  base.addColorStop(0, mix(dark, '#120418', .35))
+  base.addColorStop(.3, dark)
+  base.addColorStop(.62, mid)
+  base.addColorStop(1, mix(mid, glow, .55))
+  pen.fillStyle = base
+  pen.fillRect(-.1, -.13, .2, .26)
+  // Fine rays around the pupil.
+  pen.lineCap = 'butt'
+  for (let i = 0; i < 26; i++) {
+    const a = Math.PI + (i + .5) / 26 * Math.PI * 1.1 - .16
+    pen.strokeStyle = i % 2 ? glow : mix(mid, '#ffffff', .25)
+    pen.globalAlpha = i % 2 ? .34 : .2
+    line(pen, .0042, Math.cos(a) * .034, Math.sin(a) * .046 - .004, Math.cos(a) * .05, Math.sin(a) * .07, Math.cos(a) * .076, Math.sin(a) * .106)
+  }
+  pen.lineCap = 'round'
+  pen.globalAlpha = 1
+  const light = pen.createRadialGradient(0, -.09, .004, 0, -.075, .085)
+  light.addColorStop(0, mix(glow, '#ffffff', .45))
+  light.addColorStop(.4, glow + 'c0')
+  light.addColorStop(1, glow + '00')
+  pen.fillStyle = light
+  pen.fillRect(-.1, -.13, .2, .2)
+  // Crescent along the lower edge.
+  pen.beginPath()
+  pen.ellipse(0, -.004, rx * .84, ry * .87, 0, 0, tau)
+  pen.ellipse(0, .012, rx * .8, ry * .83, 0, 0, tau, true)
+  pen.fillStyle = mix(glow, '#ffffff', .55) + 'b8'
+  pen.fill()
+  pen.lineWidth = .02
+  pen.strokeStyle = mix(dark, '#120418', .2) + 'd0'
+  oval(pen, 0, 0, rx, ry)
+  pen.stroke()
+
+  const well = pen.createLinearGradient(0, .055, 0, -.05)
+  well.addColorStop(0, '#150719')
+  well.addColorStop(1, mix(dark, '#150719', .45))
+  pen.fillStyle = well
+  if (style.pupil === 'heart') heart(pen, 0, -.006, .034)
+  else if (style.pupil === 'slit') {
+    pen.beginPath()
+    pen.moveTo(0, .07)
+    pen.quadraticCurveTo(.034, 0, 0, -.068)
+    pen.quadraticCurveTo(-.034, 0, 0, .07)
+    pen.fill()
+  } else {
+    oval(pen, 0, .003, .036, .05)
+    pen.fill()
+  }
+  pen.fillStyle = mix(glow, '#ffffff', .35)
+  if (style.pupil === 'star') star(pen, 0, -.004, .031, 4, .36)
+  if (style.pupil === 'moon') {
+    // Undo the mirroring so both moons open the same way.
+    pen.save()
+    pen.scale(side, 1)
+    pen.beginPath()
+    pen.arc(-.002, -.004, .03, .85, tau - .85)
+    pen.quadraticCurveTo(-.012, -.004, Math.cos(.85) * .03, Math.sin(.85) * .03 - .004)
+    pen.fill()
+    pen.restore()
+  }
+  // Shadow of the lash.
+  const shade = pen.createLinearGradient(0, ry, 0, .03)
+  shade.addColorStop(0, 'rgb(20 6 30 / .62)')
+  shade.addColorStop(1, 'rgb(20 6 30 / 0)')
+  pen.fillStyle = shade
+  pen.fillRect(-.1, .02, .2, .12)
+  pen.restore()
+
+  pen.fillStyle = '#fff'
+  pen.save()
+  pen.translate(-side * .033, .05)
+  pen.rotate(side * -.32)
+  oval(pen, 0, 0, .0265, .034)
+  pen.fill()
+  pen.restore()
+  oval(pen, side * .036, -.058, .0125, .0155)
+  pen.fill()
+  pen.globalAlpha = .8
+  oval(pen, -side * .044, -.002, .0065, .008)
+  pen.fill()
+  pen.globalAlpha = .42
+  pen.fillStyle = mix(glow, '#ffffff', .6)
+  oval(pen, side * .036, .046, .015, .021)
+  pen.fill()
   pen.globalAlpha = 1
 }
 
@@ -217,8 +299,12 @@ function mouth(pen: Pen, style: FaceStyle, mood: Mood) {
     pen.clip(lips)
     pen.fillRect(-.2, -.3, .4, .4)
     pen.fillStyle = '#ff8d9c'
-    oval(pen, 0, -height * 1.05, width * .7, height * .5)
+    oval(pen, 0, -height * 1.02, width * .72, height * .46)
     pen.fill()
+    if (width > .055) {
+      pen.fillStyle = '#fff'
+      pen.fillRect(-width * .62, -.02, width * 1.24, .02)
+    }
     pen.restore()
     pen.stroke(lips)
   }
@@ -264,7 +350,8 @@ function mouth(pen: Pen, style: FaceStyle, mood: Mood) {
     pen.stroke()
     return
   }
-  if (style.mouth === 'smile') open(.042, .05)
+  if (style.mouth === 'smile') open(.05, .062)
+  else if (style.mouth === 'soft') line(pen, .0115, -.04, 0, 0, -.034, .04, 0)
   else {
     line(pen, .0115, -.044, .003, -.032, -.026, 0, -.004, .032, -.026, .044, .003)
     if (style.mouth === 'fang') {
@@ -313,7 +400,7 @@ export function paintFace(style: FaceStyle, mood: Mood) {
     glow.addColorStop(1, blush + '00')
     pen.save()
     pen.scale(1, .62)
-    pen.globalAlpha = mood === 'joy' || mood === 'ouch' ? .85 : .6
+    pen.globalAlpha = mood === 'joy' || mood === 'ouch' ? .9 : .62
     pen.fillStyle = glow
     pen.fillRect(-.1, -.1, .2, .2)
     pen.restore()
@@ -321,8 +408,8 @@ export function paintFace(style: FaceStyle, mood: Mood) {
     for (const x of [-.03, 0, .03]) line(pen, .0065, x - .008, -.018, x, 0, x + .008, .018)
     pen.restore()
     pen.save()
-    pen.translate(side * .235, -.07)
-    pen.scale(side * 1.2, 1.2)
+    pen.translate(side * .232, -.09)
+    pen.scale(side * 1.16, 1.16)
     eye(pen, style, mood, side)
     pen.restore()
     pen.save()

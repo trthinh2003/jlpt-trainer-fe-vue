@@ -1,6 +1,6 @@
 import { PerspectiveCamera, Scene, WebGLRenderer } from 'three'
 import type { Look } from '../logic/avatars'
-import type { DollName } from './designs'
+import { designs, type DollName } from './designs'
 import { createDoll } from './doll'
 import { idle, settle } from './motion'
 
@@ -15,7 +15,7 @@ export function createPortraits(width = 200, height = 180) {
   return {
     draw(name: DollName, look: Look) {
       const doll = createDoll(name, look)
-      settle(doll, { ...idle(0), weapon: [2.6, 0, 0] }, -1, 1)
+      settle(doll, { ...idle(0, designs[name].stance), weapon: [2.6, 0, 0] }, -1, 1)
       doll.root.rotation.y = .32
       doll.root.position.y = -.02
       scene.add(doll.root)

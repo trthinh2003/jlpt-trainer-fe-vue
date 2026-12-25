@@ -8,7 +8,7 @@ export type Paint = string | ((point: Vector3, color: Color) => void)
 export interface Place { at?: P3; turn?: P3; scale?: number | P3 }
 
 /** The shader draws an anime highlight ring on hair and a sharp glint on gems. */
-export const surface = { matte: 0, hair: 1, gem: .5 } as const
+export const surface = { matte: 0, skin: .125, cloth: .25, gem: .5, hair: 1 } as const
 
 function assemble(points: number[], faces: number[]) {
   const geometry = new BufferGeometry()
@@ -60,12 +60,14 @@ export class Sculpt {
       new Vector3(...at), new Quaternion().setFromEuler(new Euler(...turn)), new Vector3(...size as P3)))
     part.setAttribute('hull', hullNormals(part))
     const colors = new Float32Array(count * 4)
+    const shade = shape.attributes.shade
     const point = new Vector3()
     const color = new Color()
     if (typeof paint === 'string') color.set(paint)
     for (let i = 0; i < count; i++) {
       if (typeof paint !== 'string') paint(point.fromBufferAttribute(part.attributes.position, i), color)
       color.toArray(colors, i * 4)
+      if (shade) for (let c = 0; c < 3; c++) colors[i * 4 + c] *= shade.getX(i)
       colors[i * 4 + 3] = finish
     }
     part.setAttribute('color', new BufferAttribute(colors, 4))
@@ -138,13 +140,22 @@ export function turned(profile: [number, number][], options: Turned = {}) {
   return assemble(points, faces)
 }
 
-interface Lock { flat?: number; around?: P3; steps?: number; sides?: number }
+interface Lock {
+  flat?: number
+  /** Point the flat side faces, or 'axis' for hair that hangs around the body. */
+  around?: P3 | 'axis'
+  steps?: number
+  sides?: number
+  /** Combs grooves into the strand and darkens its edges, so neighboring locks read apart. */
+  combed?: boolean
+}
 
-/** A tapered strand. `around` is the point the flat side faces, usually the head center. */
-export function lock(path: P3[], widths: number[], { flat = .42, around = [0, 0, 0], steps = 14, sides = 10 }: Lock = {}) {
+/** A tapered strand. */
+export function lock(path: P3[], widths: number[], { flat = .42, around = [0, 0, 0], steps = 14, combed = false, sides = combed ? 18 : 10 }: Lock = {}) {
   const curve = new CatmullRomCurve3(path.map(p => new Vector3(...p)))
-  const center = new Vector3(...around)
+  const center = around === 'axis' ? null : new Vector3(...around)
   const points: number[] = []
+  const shades: number[] = []
   const faces: number[] = []
   const out = new Vector3()
   const side = new Vector3()
@@ -152,7 +163,8 @@ export function lock(path: P3[], widths: number[], { flat = .42, around = [0, 0,
     const t = j / steps
     const p = curve.getPoint(t)
     const tangent = curve.getTangent(t)
-    out.copy(p).sub(center)
+    if (center) out.copy(p).sub(center)
+    else out.set(p.x, 0, p.z)
     out.addScaledVector(tangent, -out.dot(tangent)).normalize()
     side.crossVectors(tangent, out)
     const slot = t * (widths.length - 1)
@@ -161,8 +173,11 @@ export function lock(path: P3[], widths: number[], { flat = .42, around = [0, 0,
     const width = Math.max(.0015, widths[k] + (widths[k + 1] - widths[k]) * eased)
     for (let i = 0; i < sides; i++) {
       const u = 2 * Math.PI * i / sides
-      const a = Math.cos(u) * width
-      const b = Math.sin(u) * width * flat
+      const across = Math.cos(u)
+      const groove = combed ? Math.max(0, Math.cos(across * 7.6)) * (1 - across * across) : 0
+      const a = across * width
+      const b = Math.sin(u) * width * flat * (1 - .16 * groove)
+      if (combed) shades.push(1 - .1 * groove - .26 * across ** 6 - (Math.sin(u) < -.2 ? .12 : 0))
       points.push(p.x + side.x * a + out.x * b, p.y + side.y * a + out.y * b, p.z + side.z * a + out.z * b)
     }
   }
@@ -175,7 +190,9 @@ export function lock(path: P3[], widths: number[], { flat = .42, around = [0, 0,
     const end = steps * sides
     faces.push(0, i, i + 1, end, end + i + 1, end + i)
   }
-  return assemble(points, faces)
+  const strand = assemble(points, faces)
+  if (combed) strand.setAttribute('shade', new BufferAttribute(new Float32Array(shades), 1))
+  return strand
 }
 
 export const mirror = (path: P3[], side: number): P3[] => path.map(([x, y, z]) => [x * side, y, z])

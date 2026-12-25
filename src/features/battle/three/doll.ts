@@ -12,7 +12,7 @@ import { createInk, inked, type Ink } from './toon'
 
 export const jointNames = [
   'hips', 'torso', 'head', 'skirt', 'mane', 'cape', 'tail', 'earL', 'earR', 'tailL', 'tailR',
-  'armL', 'armR', 'foreL', 'foreR', 'legL', 'legR', 'weapon',
+  'armL', 'armR', 'foreL', 'foreR', 'legL', 'legR', 'shinL', 'shinR', 'weapon',
 ] as const
 export type Joint = typeof jointNames[number]
 
@@ -67,16 +67,19 @@ export function createPuppet(face: FaceStyle, parents: Record<Joint, [Joint | nu
 }
 
 const rig: Record<Joint, [Joint | null, P3]> = {
-  hips: [null, [0, .6, 0]], torso: ['hips', [0, .02, 0]], head: ['torso', [0, .39, .01]],
+  hips: [null, [0, .74, 0]], torso: ['hips', [0, .02, 0]], head: ['torso', [0, .4, .01]],
   skirt: ['hips', [0, .06, 0]], cape: ['torso', [0, .35, -.1]], tail: ['hips', [0, .02, -.16]],
   mane: ['head', [0, .5, 0]], earL: ['head', [.33, .92, -.02]], earR: ['head', [-.33, .92, -.02]],
   tailL: ['head', [.6, .72, -.12]], tailR: ['head', [-.6, .72, -.12]],
-  armL: ['torso', [.185, .315, 0]], armR: ['torso', [-.185, .315, 0]],
+  armL: ['torso', [.158, .312, 0]], armR: ['torso', [-.158, .312, 0]],
   foreL: ['armL', [0, -.19, 0]], foreR: ['armR', [0, -.19, 0]],
-  legL: ['hips', [.105, -.02, 0]], legR: ['hips', [-.105, -.02, 0]],
+  legL: ['hips', [.088, -.02, 0]], legR: ['hips', [-.088, -.02, 0]],
+  shinL: ['legL', [0, -.33, 0]], shinR: ['legR', [0, -.33, 0]],
   weapon: ['foreR', [0, -.23, .02]],
 }
 const headAt: P3 = [0, .5, 0]
+/** The head takes about 45% of the height, close to a chibi figure. */
+const headScale = .87
 const gold = '#ffcf55'
 
 function hairPaint([root, middle, tip]: Design['hair'], from: number, to: number): Paint {
@@ -90,52 +93,61 @@ function hairPaint([root, middle, tip]: Design['hair'], from: number, to: number
   }
 }
 
-/** Fringe strands: azimuth at the crown, middle and tip, tip height, width. */
-const fringes: Record<Design['fringe'], [number, number, number, number, number][]> = {
+/** Fringe strands: azimuth at the crown, middle and tip, tip height, width, and how far the strand floats. */
+const fringes: Record<Design['fringe'], [number, number, number, number, number, number][]> = {
   swept: [
-    [-.3, -.8, -1.08, -.1, .115], [-.28, -.56, -.8, .02, .115], [-.25, -.3, -.5, .06, .115], [-.2, -.04, -.14, .03, .11],
-    [-.12, .2, .2, .1, .105], [-.05, .42, .52, .07, .11], [.05, .66, .86, .02, .11], [.15, .88, 1.12, -.1, .105],
+    [.02, -.86, -1.2, -.3, .13, 0], [.12, -.6, -.9, -.03, .15, .028], [.2, -.3, -.52, .05, .15, 0], [.28, -.04, -.17, -.03, .14, .034],
+    [.36, .22, .14, .09, .11, 0], [.42, .56, .62, .04, .14, .03], [.46, .86, 1.0, -.06, .13, 0], [.5, 1.04, 1.26, -.32, .11, .02],
   ],
   split: [
-    [-.25, -.88, -1.12, -.14, .11], [-.2, -.64, -.9, -.02, .115], [-.12, -.38, -.64, .07, .115], [-.04, -.14, -.34, .13, .1],
-    [0, .02, -.06, .02, .075], [.04, .16, .34, .13, .1], [.12, .38, .64, .07, .115], [.2, .64, .9, -.02, .115], [.25, .88, 1.12, -.14, .11],
+    [-.1, -.98, -1.24, -.34, .12, .02], [-.06, -.72, -1.0, -.06, .14, 0], [-.02, -.42, -.66, .03, .15, .03], [.02, -.16, -.32, .08, .11, 0],
+    [.0, .0, .05, -.03, .115, .036], [.02, .22, .4, .09, .11, 0], [.04, .46, .7, .02, .15, .03], [.08, .74, 1.02, -.08, .14, 0], [.12, 1.0, 1.26, -.34, .12, .02],
   ],
   blunt: [
-    [-.7, -.88, -.98, -.04, .11], [-.5, -.62, -.66, .05, .11], [-.3, -.38, -.4, .075, .105], [-.1, -.13, -.13, .09, .1],
-    [.1, .12, .1, .06, .1], [.3, .37, .4, .085, .105], [.5, .62, .66, .05, .11], [.7, .88, .98, -.04, .11],
+    [-.7, -.96, -1.04, -.06, .12, .02], [-.5, -.66, -.7, .05, .13, 0], [-.3, -.38, -.4, .035, .13, .026], [-.1, -.12, -.12, .055, .12, 0],
+    [.12, .14, .14, .03, .12, .028], [.32, .4, .42, .055, .13, 0], [.52, .68, .72, .035, .13, .026], [.72, .96, 1.04, -.06, .12, 0],
   ],
   wild: [
-    [-.4, -.86, -1.16, -.12, .11], [-.3, -.6, -.88, .02, .115], [-.18, -.34, -.56, .09, .115], [-.08, -.1, .06, .01, .11],
-    [.04, .16, .34, .08, .1], [.15, .36, .3, .12, .1], [.25, .62, .84, .03, .115], [.4, .88, 1.16, -.1, .11],
+    [-.3, -.92, -1.26, -.26, .13, .02], [-.22, -.66, -1.0, -.02, .13, 0], [-.14, -.4, -.68, .05, .14, .034], [-.06, -.14, -.3, .08, .12, 0],
+    [.02, .04, .1, -.05, .12, .04], [.1, .28, .46, .08, .12, 0], [.16, .5, .8, .03, .14, .034], [.24, .76, 1.06, -.06, .13, 0], [.32, 1.0, 1.28, -.28, .12, .02],
   ],
 }
 
 function buildHair(design: Design, head: Sculpt, pieces: Record<'mane' | 'tailL' | 'tailR', Sculpt>) {
   const { hair, style } = design
-  const top = hairPaint(hair, .55, -.75)
+  const top = hairPaint(hair, .5, -.8)
   const glossy = surface.hair
   head.add(scalp(style === 'fluffy' ? .085 : .07, style === 'bun' ? -.3 : -.42), top, {}, glossy)
-  for (const [a, b, c, tip, width] of fringes[design.fringe]) {
-    const path = [onHead(a, .49, .1), onHead(a * .4 + b * .6, .38, .125), onHead(b, .22, .115), onHead((b + c) / 2, tip * .5 + .09, .085), onHead(c, tip, .04)]
-    head.add(lock(path, [.05, width, width, width * .52, .003], { flat: .5 }), top, {}, glossy)
+  for (const [a, b, c, tip, width, float] of fringes[design.fringe]) {
+    const path = [onHead(a, .5, .085), onHead(a * .4 + b * .6, .4, .115 + float * .6), onHead(b, .24, .105 + float), onHead((b + c) / 2, tip * .55 + .09, .08 + float), onHead(c, tip, .045 + float * .4)]
+    head.add(lock(path, [.045, width * .92, width, width * (design.fringe === 'blunt' ? .78 : .56), design.fringe === 'blunt' ? .03 : .003], { flat: .5, combed: true, steps: 16 }), top, {}, glossy)
   }
   const reach = { long: -.72, wavy: -.6, twin: -.42, bun: -.5, fluffy: -.42, bob: -.5, loops: -.32 }[style]
   for (const side of [-1, 1]) {
-    head.add(lock(mirror([
-      onHead(1.02, .36, .09), onHead(1.2, .06, .1), [.6, -.24, .2], [.56, (reach - .24) / 2 - .06, .2], [.51, reach, .24],
-    ], side), [.05, .1, .1, .075, .004], { flat: .4 }), top, {}, glossy)
+    const lockAt = (inset: number, end: number, curl: number, width: number) => head.add(lock(mirror([
+      onHead(1.04, .38, .08), onHead(1.24, .08, .1), [.61 - inset, -.22, .2 - inset], [.6 - inset, (end - .22) / 2, .17 - inset], [.53 - inset + curl, end, .22 - inset],
+    ], side), [.05, width, width, width * .72, .004], { flat: .46, combed: true, steps: 18, around: 'axis' }), top, {}, glossy)
+    lockAt(0, reach, .03, .105)
+    lockAt(.05, reach * .74, -.07, .085)
   }
-  // A single springy strand on the crown.
-  head.add(lock([[.03, .56, .04], [.06, .74, .06], [-.06, .82, .1], [-.19, .77, .14], [-.22, .68, .16]], [.03, .045, .04, .026, .003], { flat: .5 }), top, {}, glossy)
+  // A springy strand on the crown and a small one beside it.
+  head.add(lock([[.04, .55, .02], [.08, .7, .04], [-.02, .8, .1], [-.16, .77, .16], [-.23, .66, .2]], [.035, .042, .038, .024, .003], { flat: .5, sides: 12 }), top, {}, glossy)
+  head.add(lock([[.06, .55, .0], [.13, .66, .02], [.22, .7, .06], [.29, .66, .1]], [.03, .032, .022, .003], { flat: .5, sides: 12 }), top, {}, glossy)
 
   const mane = pieces.mane
   const back = (azimuth: number, length: number, spread: number, width: number, curl = 0, wave = 0) => {
     const [x, , z] = onHead(azimuth, 0, .06)
     const out = 1 + spread
+    // Hair behind the head sits in shadow, which lifts the face forward.
+    const paint = hairPaint(hair, .3, -length)
+    const shadowed: Paint = (point, color) => {
+      if (typeof paint !== 'string') paint(point, color)
+      color.multiplyScalar(point.z > -.1 ? .9 : .97)
+    }
     mane.add(lock([
       onHead(azimuth, .32, .05), onHead(azimuth, -.02, .09), [x * 1.02 + wave, -.4, z * 1.04],
       [x * out - wave, -.4 - (length - .4) * .55, z * out], [x * (out + curl), -length, z * (out + curl)],
-    ], [.09, width, width, width * .82, .005], { flat: .42 }), hairPaint(hair, .3, -length), {}, glossy)
+    ], [.09, width, width, width * .78, .005], { flat: .42, combed: true, steps: 18, around: 'axis' }), shadowed, {}, glossy)
   }
   if (style === 'long') for (let i = 0; i < 9; i++) back(1.62 + i * .407, 1.12 - Math.abs(i - 4) * .05, .06, .16, .16)
   if (style === 'wavy') for (let i = 0; i < 9; i++) back(1.55 + i * .425, 1.02 - Math.abs(i - 4) * .05, .2, .165, -.12, .06 * (i % 2 ? 1 : -1))
@@ -151,16 +163,16 @@ function buildHair(design: Design, head: Sculpt, pieces: Record<'mane' | 'tailL'
     const tail = pieces[name]
     if (style === 'twin') {
       const strand = (path: P3[], widths: number[]) =>
-        tail.add(lock(mirror(path, side), widths, { flat: .62, around: [side * .1, -.5, 0], steps: 16 }), hairPaint(hair, .1, -1.05), {}, glossy)
-      strand([[-.06, .02, 0], [.16, .06, -.02], [.3, -.32, 0], [.24, -.78, .04], [.42, -1.12, .06]], [.07, .15, .175, .14, .004])
-      strand([[-.04, -.02, .05], [.12, -.1, .12], [.2, -.5, .14], [.1, -.86, .14], [.02, -1.06, .2]], [.06, .11, .13, .09, .004])
-      strand([[-.04, .02, -.06], [.2, .0, -.14], [.4, -.42, -.12], [.42, -.74, -.1], [.62, -.9, -.06]], [.06, .1, .12, .09, .004])
+        tail.add(lock(mirror(path, side), widths, { flat: .62, around: [side * .1, -.5, -3], steps: 24, combed: true }), hairPaint(hair, .1, -1.25), {}, glossy)
+      strand([[-.06, .02, 0], [.17, .08, -.02], [.36, -.26, 0], [.34, -.72, .02], [.24, -1.08, .06], [.36, -1.36, .1]], [.07, .14, .175, .165, .11, .004])
+      strand([[-.04, -.02, .05], [.13, -.06, .12], [.25, -.44, .14], [.2, -.84, .14], [.06, -1.08, .16], [.08, -1.26, .22]], [.06, .11, .135, .12, .07, .004])
+      strand([[-.04, .03, -.06], [.22, .04, -.12], [.45, -.34, -.12], [.47, -.7, -.1], [.42, -.98, -.08], [.6, -1.14, -.04]], [.06, .1, .13, .115, .07, .004])
       tail.add(ball(.075, .1, .1, 2.6), design.accent, { at: [side * .02, .02, 0] })
       for (const turn of [.9, -.9]) tail.add(plate(heart(.065), .05), design.accent, { at: [side * .07, .02 + turn * .07, .1], turn: [0, side * .5, turn * 1.7] })
     }
     if (style === 'loops') {
       tail.add(lock(mirror([[-.08, .06, .04], [.1, -.02, .06], [.16, -.36, .08], [.06, -.68, .1]], side), [.1, .165, .16, .03],
-        { flat: .68, around: [0, -.3, -.4] }), hairPaint(hair, .1, -.7), {}, glossy)
+        { flat: .68, around: [0, -.3, -.4], combed: true }), hairPaint(hair, .1, -.7), {}, glossy)
     }
   }
 }
@@ -282,8 +294,8 @@ function buildBody(design: Design, look: Look, parts: Record<Joint, Sculpt>) {
   const cream = '#fffaf2'
   const { torso, skirt, cape } = parts
 
-  torso.add(turned([[.045, .46], [.055, .4]], { segments: 12 }), skin)
-  torso.add(turned([[.05, .385], [.14, .36], [.19, .31], [.19, .22], [.165, .1], [.185, .0], [.16, -.06], [0, -.08]], { smooth: 22, square: 2.7, depth: .74 }), fade(bright, dark, .3, .06))
+  torso.add(turned([[.05, .47], [.056, .38]], { segments: 14 }), skin, {}, surface.skin)
+  torso.add(turned([[.05, .385], [.14, .36], [.187, .31], [.186, .23], [.156, .1], [.176, .0], [.16, -.06], [0, -.08]], { smooth: 22, square: 2.5, depth: .76 }), fade(bright, dark, .3, .06))
   torso.add(turned([[.176, .075], [.186, .055], [.186, .02], [.17, 0]], { square: 2.7, depth: .78 }), design.accent)
   torso.add(ball(.034, .034, .02, 2.4, 12), gold, { at: [0, .04, .148] }, surface.gem)
 
@@ -298,27 +310,28 @@ function buildBody(design: Design, look: Look, parts: Record<Joint, Sculpt>) {
   }
   if (design.scarf && look.cut !== 'sailor') {
     torso.add(turned([[.1, .43], [.19, .42], [.23, .37], [.2, .32], [.1, .31]], { smooth: 14, segments: 20, depth: .86 }), design.scarf, { at: [0, .0, .01] })
-    parts.cape.add(lock([[.06, .02, -.06], [.16, -.06, -.2], [.12, -.3, -.3], [.24, -.52, -.36]], [.05, .075, .085, .1], { flat: .22, around: [0, 0, 0] }), design.scarf)
-      .add(lock([[.02, .02, -.06], [-.02, -.08, -.22], [-.1, -.28, -.28], [-.08, -.42, -.38]], [.05, .07, .08, .09], { flat: .22, around: [0, 0, 0] }), design.scarf)
+    parts.cape.add(lock([[.06, .02, -.06], [.16, -.06, -.2], [.12, -.3, -.3], [.24, -.52, -.36]], [.05, .075, .085, .1], { flat: .22, around: [0, 0, 0] }), design.scarf, {}, surface.cloth)
+      .add(lock([[.02, .02, -.06], [-.02, -.08, -.22], [-.1, -.28, -.28], [-.08, -.42, -.38]], [.05, .07, .08, .09], { flat: .22, around: [0, 0, 0] }), design.scarf, {}, surface.cloth)
   }
   if (look.cut === 'cape') {
-    cape.add(drape([[.14, .05], [.27, -.02], [.33, -.3], [.43, -.66]], .56, .022), fade(dark, bright, -.1, -.7))
-    cape.add(drape([[.426, -.61], [.442, -.67]], .565, .006), design.accent, { scale: [1.012, 1, 1.012] })
+    cape.add(drape([[.14, .05], [.27, -.02], [.33, -.3], [.43, -.66]], .56, .022), fade(dark, bright, -.1, -.7), {}, surface.cloth)
+    cape.add(drape([[.426, -.61], [.442, -.67]], .565, .006), design.accent, { scale: [1.012, 1, 1.012] }, surface.cloth)
     torso.add(turned([[.12, .42], [.2, .38], [.17, .33]], { segments: 22, depth: .86 }), design.accent)
   }
 
   // Skirt with folded hem over a lighter frill.
-  const layer = (radius: number, length: number, paint: Paint, pleats: number, pleat: number) => skirt.add(turned([
-    [.165, .02], [.19, -.02], [radius * .8, -length * .55], [radius, -length], [radius * .975, -length - .012], [radius * .75, -length * .6], [.1, 0],
+  const layer = (radius: number, length: number, paint: Paint, pleats: number, pleat: number, waist = 0) => skirt.add(turned([
+    [.165 - waist, .02 - waist], [.19 - waist, -.02 - waist], [radius * .8, -length * .55], [radius, -length], [radius * .975, -length - .012], [radius * .75, -length * .6], [.1, 0],
   ], { segments: pleats * 6, pleats, pleat, square: 2.15, depth: .88 }), paint)
   if (look.cut === 'lace') {
-    layer(.41, .29, cream, 13, .05)
+    layer(.41, .29, cream, 13, .05, .03)
     layer(.375, .22, fade(dark, bright, 0, -.24), 13, .045)
     layer(.3, .12, cream, 12, .05)
     layer(.275, .09, bright, 12, .04)
   } else {
-    layer(.375, .27, look.cut === 'sailor' ? cream : '#fff3ee', 13, .05)
-    layer(.36, .225, fade(dark, bright, -.03, -.26), 12, look.cut === 'sailor' ? .07 : .05)
+    const pleat = look.cut === 'sailor' ? .07 : .05
+    layer(.368, .268, look.cut === 'sailor' ? cream : '#fff3ee', 12, pleat, .03)
+    layer(.364, .225, fade(dark, bright, -.03, -.26), 12, pleat)
   }
   if (look.print !== 'plain') for (let i = 0; i < 9; i++) {
     const a = Math.PI * 2 * (i + .5) / 9
@@ -327,33 +340,53 @@ function buildBody(design: Design, look: Look, parts: Record<Joint, Sculpt>) {
     skirt.add(shape.rotateX(-.62), '#fffbe8', { at: [Math.sin(a) * r, -.145, Math.cos(a) * r * .88], turn: [0, a, 0] })
   }
 
+  parts.hips.add(ball(.158, .1, .124, 2.4), dark, { at: [0, -.045, 0] })
   for (const side of ['L', 'R'] as const) {
     const s = side === 'L' ? 1 : -1
     const arm = parts[`arm${side}`]
     const fore = parts[`fore${side}`]
-    const leg = parts[`leg${side}`]
-    arm.add(turned([[0, .03], [.055, .015], [.06, -.08], [.05, -.2], [0, -.225]], { smooth: 12, segments: 14, square: 2.7 }), skin)
+    arm.add(turned([[0, .03], [.046, .015], [.05, -.08], [.043, -.19], [0, -.22]], { smooth: 12, segments: 14, square: 2.4 }), skin, {}, surface.skin)
     if (design.sleeve === 'puff') {
-      arm.add(ball(.108, .092, .104, 2.3, 18), fade(bright, dark, .06, -.1), { at: [s * .012, -.03, 0] })
-      arm.add(turned([[.085, .02], [.095, 0], [.085, -.02]], { segments: 18, pleats: 9, pleat: .06 }), cream, { at: [s * .006, -.115, 0] })
-      fore.add(turned([[.062, .02], [.07, 0], [.07, -.03], [.058, -.045]], { segments: 14, square: 2.6 }), cream, { at: [0, -.12, 0] })
+      arm.add(ball(.094, .086, .092, 2.3, 18), fade(bright, dark, .06, -.1), { at: [s * .01, -.025, 0] })
+      arm.add(turned([[.07, .02], [.08, 0], [.07, -.02]], { segments: 18, pleats: 9, pleat: .06 }), cream, { at: [s * .005, -.105, 0] })
+      fore.add(turned([[.05, .02], [.058, 0], [.057, -.028], [.046, -.04]], { segments: 14, square: 2.4 }), cream, { at: [0, -.125, 0] })
     } else {
-      arm.add(turned([[0, .06], [.07, .045], [.095, -.02], [.095, -.2], [.05, -.22]], { smooth: 12, segments: 16, square: 2.6 }), fade(bright, dark, .05, -.18))
-      fore.add(turned([[.075, .05], [.1, .0], [.155, -.15], [.15, -.165], [.08, -.06]], { segments: 18, square: 2.8, depth: .7 }), fade(dark, bright, .02, -.16))
-      fore.add(turned([[.15, -.135], [.162, -.158], [.158, -.172], [.14, -.165]], { segments: 18, square: 2.8, depth: .7 }), design.accent)
+      arm.add(turned([[0, .055], [.06, .042], [.08, -.02], [.08, -.19], [.045, -.21]], { smooth: 12, segments: 16, square: 2.4 }), fade(bright, dark, .05, -.18))
+      fore.add(turned([[.062, .05], [.084, .0], [.14, -.15], [.135, -.165], [.07, -.06]], { segments: 20, square: 2.5, depth: .72 }), fade(dark, bright, .02, -.16))
+      fore.add(turned([[.136, -.135], [.147, -.158], [.143, -.172], [.127, -.165]], { segments: 20, square: 2.5, depth: .72 }), design.accent)
     }
-    fore.add(turned([[0, .03], [.05, .015], [.05, -.1], [.043, -.18], [0, -.2]], { smooth: 12, segments: 14, square: 2.7 }), skin)
-    fore.add(ball(.062, .068, .056, 2.8, 16), skin, { at: [0, -.215, .004] })
-    fore.add(ball(.022, .038, .022, 2.4, 10), skin, { at: [s * -.05, -.195, .03], turn: [0, 0, s * -.5] })
+    fore.add(turned([[0, .03], [.043, .015], [.043, -.08], [.034, -.18], [0, -.2]], { smooth: 12, segments: 14, square: 2.4 }), skin, {}, surface.skin)
+    buildHand(fore, s, side === 'R' && look.attack !== 'palm', skin)
 
-    leg.add(turned([[0, .04], [.09, .02], [.09, -.12], [.075, -.24]], { smooth: 10, segments: 16, square: 2.7 }), skin)
-    leg.add(turned([[.08, -.19], [.087, -.21], [.074, -.36], [.066, -.48], [0, -.5]], { segments: 16, square: 2.7 }), design.socks)
-    leg.add(turned([[.086, -.185], [.096, -.2], [.094, -.225], [.08, -.235]], { segments: 16, square: 2.7 }), design.accent)
-    leg.add(turned([[.074, -.38], [.092, -.4], [.09, -.46], [.095, -.56], [0, -.58]], { segments: 16, square: 2.8 }), dark)
-    leg.add(ball(.098, .068, .15, 2.7, 20), dark, { at: [0, -.515, .045] })
-    leg.add(ball(.104, .024, .158, 3, 20), cream, { at: [0, -.565, .045] })
-    leg.add(turned([[.084, .02], [.104, .01], [.104, -.02], [.09, -.035]], { segments: 16, square: 2.7 }), cream, { at: [0, -.395, 0] })
+    const leg = parts[`leg${side}`]
+    const shin = parts[`shin${side}`]
+    leg.add(turned([[0, .05], [.084, .02], [.086, -.07], [.074, -.2], [.064, -.33], [0, -.375]], { smooth: 14, segments: 18, square: 2.3 }), skin, {}, surface.skin)
+    leg.add(turned([[.081, -.15], [.0865, -.168], [.077, -.25], [.069, -.33], [0, -.38]], { segments: 18, square: 2.3 }), design.socks)
+    leg.add(turned([[.082, -.145], [.092, -.158], [.09, -.18], [.08, -.19]], { segments: 18, square: 2.3 }), design.accent)
+    shin.add(turned([[0, .05], [.066, .012], [.07, -.08], [.058, -.19], [.05, -.29], [0, -.31]], { smooth: 14, segments: 18, square: 2.3 }), design.socks)
+    shin.add(turned([[.066, -.165], [.08, -.18], [.07, -.25], [.066, -.3], [.078, -.355], [0, -.375]], { segments: 18, square: 2.5 }), dark)
+    shin.add(turned([[.068, -.15], [.088, -.162], [.088, -.19], [.074, -.202]], { segments: 18, square: 2.4 }), cream)
+    shin.add(ball(.08, .056, .124, 2.5, 20), dark, { at: [0, -.328, .042] })
+    shin.add(ball(.086, .02, .132, 2.8, 20), cream, { at: [0, -.368, .042] })
   }
+}
+
+/** The right hand wraps around the weapon grip. An open hand is a small tapered mitten with a thumb. */
+function buildHand(fore: Sculpt, s: number, grips: boolean, skin: string) {
+  if (!grips) {
+    fore.add(lock([[0, -.165, 0], [0, -.205, .002], [s * -.004, -.25, .006], [s * -.016, -.292, .01], [s * -.026, -.318, .01]],
+      [.032, .044, .043, .034, .012], { flat: .56, sides: 14, steps: 12, around: [s * -9, -.25, 0] }), skin, {}, surface.skin)
+    fore.add(lock([[0, -.185, .026], [s * -.008, -.215, .056], [s * -.016, -.248, .062]], [.018, .019, .009], { flat: .9, sides: 10, steps: 8 }), skin, {}, surface.skin)
+    return
+  }
+  const finger = (path: P3[], width = .0165) =>
+    fore.add(lock(path, [width, width * 1.05, width, width * .45], { flat: 1, sides: 8, steps: 6 }), skin, {}, surface.skin)
+  fore.add(ball(.034, .046, .046, 2.4, 14), skin, { at: [0, -.205, 0] }, surface.skin)
+  for (let i = 0; i < 4; i++) {
+    const z = (i - 1.5) * .025
+    finger([[s * .024, -.225, z], [s * .02, -.258, z], [s * -.014, -.264, z], [s * -.034, -.236, z]])
+  }
+  finger([[s * -.01, -.19, .036], [s * -.034, -.214, .046], [s * -.036, -.24, .034]], .018)
 }
 
 export function buildWeapon(kind: Design['weapon'] | Attack, sculpt: Sculpt, accent: string, bright: string) {
@@ -411,8 +444,8 @@ export function createDoll(name: DollName, look: Look): Puppet {
   const { puppet, head } = createPuppet(design.face, rig, headAt)
   const parts = Object.fromEntries(jointNames.map(joint => [joint, new Sculpt()])) as Record<Joint, Sculpt>
   const skin = design.skin ?? '#ffe4d3'
-  const face = new Sculpt().add(headShape(), skinPaint(skin, '#f5bfb6'))
-  for (const side of [-1, 1]) if (!design.ears) face.add(ball(.07, .09, .05, 2.2, 14), skin, { at: [side * .585, -.09, -.02] })
+  const face = new Sculpt().add(headShape(), skinPaint(skin, '#f3b3ac'), {}, surface.skin)
+  for (const side of [-1, 1]) if (!design.ears) face.add(ball(.07, .09, .05, 2.2, 14), skin, { at: [side * .585, -.09, -.02] }, surface.skin)
   const strands = { mane: new Sculpt(), tailL: parts.tailL, tailR: parts.tailR }
   buildHair(design, face, strands)
   buildHeadwear(design, look, face)
@@ -422,11 +455,15 @@ export function createDoll(name: DollName, look: Look): Puppet {
   if (look.attack !== 'palm') {
     buildWeapon(look.attack === 'classic' ? design.weapon : look.attack, parts.weapon, design.accent, fabrics[look.fabric][2])
   }
-  puppet.ink.body.uniforms.halo.value = .3
+  puppet.ink.body.uniforms.halo.value = .33
+  puppet.joints.head.scale.setScalar(headScale)
   head.add(inked(face.build()!, puppet.ink))
   puppet.joints.mane.add(inked(strands.mane.build()!, puppet.ink))
   for (const joint of jointNames) {
     const geometry = joint === 'mane' ? null : parts[joint].build()
+    // The outfit pieces share one pattern, taken in here to fit the slim body.
+    if (joint === 'torso') geometry?.scale(.86, 1, .86)
+    if (joint === 'skirt' || joint === 'cape') geometry?.scale(.93, 1.08, .93)
     if (geometry) puppet.joints[joint].add(inked(geometry, puppet.ink))
   }
   return puppet

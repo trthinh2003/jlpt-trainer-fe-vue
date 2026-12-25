@@ -7,6 +7,7 @@ import { createDoll, type Puppet } from './doll'
 import { createEffects, createShadow, type Motif } from './effects'
 import type { Mood } from './face'
 import { attack, bow, cheer, clamp, hurt, idle, settle, sit, smooth, type Pose } from './motion'
+import type { P3 } from './sculpt'
 import { createShrine } from './shrine'
 import { createView } from './view'
 
@@ -27,6 +28,8 @@ const enemyLook: Style = { ...presets.Sora, fabric: 'plum', attack: 'classic', j
 const home = 1.36
 const contact = .36
 const zero = new Vector3()
+/** The left fighter's weapon is on the camera side, so its face has to roll outward. */
+const nearGrip: P3 = [.35, .55, 2.14]
 
 /** 3D version of the stage. It shows results that the rules have already decided. */
 export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: Style, lost: () => void) {
@@ -126,7 +129,9 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
       if (ending === 'draw') return { pose: bow(endingAge), mood: 'joy', travel: 0, speed: 8 }
       return wins ? { pose: cheer(endingAge), mood: 'joy', travel: 0, speed: 16 } : { pose: sit(endingAge), mood: 'dizzy', travel: 0, speed: 9 }
     }
-    return { pose: idle(clock + index * 1.7), mood: fighter.blink < 0 ? 'blink' : 'calm', travel: 0, speed: 11 }
+    const pose = idle(clock + index * 1.7, designs[fighter.name].stance)
+    if (!index) pose.weapon = nearGrip
+    return { pose, mood: fighter.blink < 0 ? 'blink' : 'calm', travel: 0, speed: 11 }
   }
 
   function update(step: number) {

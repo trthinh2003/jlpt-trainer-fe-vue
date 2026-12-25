@@ -1,13 +1,14 @@
 import type { Look } from '../logic/avatars'
-import type { DollName } from './designs'
+import { designs, type DollName } from './designs'
 import { createDoll, type Puppet } from './doll'
 import { createShadow } from './effects'
-import { cheer, idle, settle } from './motion'
+import { cheer, idle, settle, type Stance } from './motion'
 import { createView } from './view'
 
 /** The fitting room: one doll that turns slowly and hops when it changes clothes. */
 export function createMirrorScene(canvas: HTMLCanvasElement, lost: () => void) {
   let doll: Puppet | undefined
+  let stance: Stance = 'calm'
   let time = 0
   let changed = -10
   const { scene, camera, draw, setStill, dispose } = createView(canvas, {
@@ -20,7 +21,7 @@ export function createMirrorScene(canvas: HTMLCanvasElement, lost: () => void) {
       const since = time - changed
       const happy = dt >= 0 && since < .75
       doll.express(happy ? 'joy' : time % 4.2 > 4.05 ? 'blink' : 'calm')
-      settle(doll, happy ? { ...cheer(since), spin: 0 } : idle(time), dt, 12)
+      settle(doll, happy ? { ...cheer(since), spin: 0 } : idle(time, stance), dt, 12)
       doll.root.rotation.y = .12 + .62 * Math.sin(time * .7)
     },
   })
@@ -39,6 +40,7 @@ export function createMirrorScene(canvas: HTMLCanvasElement, lost: () => void) {
       }
       // Empty hands, so nothing covers the outfit.
       doll = createDoll(name, { ...look, attack: 'palm' })
+      stance = designs[name].stance
       scene.add(doll.root)
       draw()
     },

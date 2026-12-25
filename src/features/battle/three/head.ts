@@ -3,10 +3,10 @@ import { faceArea } from './face'
 import { ball, type P3, type Paint } from './sculpt'
 
 /** Half sizes of the toy-like rounded head. Everything on the head is placed with `onHead`. */
-export const skull = { x: .565, y: .525, z: .54, square: 2.4 }
+export const skull = { x: .565, y: .525, z: .54, square: 2.3 }
 
 const chin = (y: number) => y < 0 ? (y / skull.y) ** 2 : 0
-const widthAt = (y: number) => (1 - .25 * chin(y)) * (1 + .035 * Math.exp(-(((y + .16) / .13) ** 2)))
+const widthAt = (y: number) => (1 - .31 * chin(y)) * (1 + .045 * Math.exp(-(((y + .2) / .13) ** 2)))
 const depthAt = (y: number) => 1 - .14 * chin(y)
 
 /** Point on the head at an azimuth (0 faces forward, positive is the character's left) and height. */

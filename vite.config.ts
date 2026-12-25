@@ -30,6 +30,8 @@ export default defineConfig(({ mode }) => ({
   plugins: [vue(), contentSecurityPolicy(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_BASE_URL)],
   build: {
     license: { fileName: 'dependency-licenses.md' },
+    // Three.js is one chunk that only the battle pages load.
+    chunkSizeWarningLimit: 700,
   },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

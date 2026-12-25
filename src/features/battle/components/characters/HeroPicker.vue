@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
 import { attacks, colors, heroes, presets, type Avatar } from '../../logic/avatars'
-import BattleStage from '../BattleStage.vue'
+import { usePortraits } from '../../logic/usePortraits'
+import BattleArena from '../BattleArena.vue'
 import Wardrobe from './Wardrobe.vue'
 import HeroSprite from './HeroSprite.vue'
 
 const avatar = defineModel<Avatar>({ required:true })
+const { images, flat, broken } = usePortraits(() => avatar.value)
 const style = computed(() => avatar.value.styles[avatar.value.hero])
 const preview = ref(0)
 const expanded = ref(false)
@@ -36,14 +38,17 @@ onUnmounted(() => {
     <div class="portraits" role="group" aria-label="Chọn nhân vật">
       <button v-for="name in heroes" :key="name" type="button" :aria-pressed="avatar.hero===name"
         :style="{'--tint':presets[name].color}" @click="avatar.hero=name">
-        <span><HeroSprite :hero="name" :look="avatar.styles[name]" /></span>{{ name }}
+        <span>
+          <img v-if="!flat && !broken && images[name]" :src="images[name]" width="200" height="180" alt="">
+          <HeroSprite v-else :hero="name" :look="avatar.styles[name]" />
+        </span>{{ name }}
       </button>
     </div>
     <Wardrobe v-model="avatar"/>
     <details @toggle="expanded=($event.target as HTMLDetailsElement).open">
       <summary>Chọn đòn · {{ attacks[style.attack] }}</summary>
       <div class="demo">
-        <BattleStage v-if="expanded" :hero="avatar.hero" :look="style" phase="playing" :forward="advancing" :bloom="0"
+        <BattleArena v-if="expanded" :hero="avatar.hero" :look="style" phase="playing" :forward="advancing" :bloom="0"
           :strike="preview ? { actor:0, serial:preview, fast:false, special:false } : null" />
       </div>
       <div class="moves" role="group" aria-label="Kiểu tấn công">
@@ -83,6 +88,7 @@ section { max-width:610px; margin:14px auto 0 }
 .portraits button[aria-pressed=true] { outline:2px solid #176b64; background:color-mix(in srgb,var(--tint) 52%,white); color:#342337 }
 .portraits span { display:block; overflow:hidden; aspect-ratio:1.12 }
 .portraits :deep(svg) { transform:scale(1.26); transform-origin:50% 12% }
+.portraits img { display:block; width:100%; height:100%; object-fit:cover }
 .portraits :deep(*) { animation:none!important }
 details { margin-top:8px; border-radius:16px; color:#403556 }
 details[open] { background:#f5eef9; padding:0 10px 14px }

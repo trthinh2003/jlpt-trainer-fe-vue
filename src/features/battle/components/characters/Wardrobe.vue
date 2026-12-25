@@ -1,14 +1,23 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { defineAsyncComponent, ref } from 'vue'
 import { cuts, fabrics, pins, prints, type Avatar, type Fashion } from '../../logic/avatars'
+import { useStage } from '../../logic/stage'
 import HeroSprite from './HeroSprite.vue'
+
+const DollMirror = defineAsyncComponent({
+  loader: () => import('./DollMirror.vue'),
+  onError: (_error, _retry, fail) => { broken.value = true; fail() },
+})
+const { flat, broken } = useStage()
 
 const avatar = defineModel<Avatar>({required:true})
 const dialog = ref<HTMLDialogElement>()
+const opened = ref(false)
 const draft = ref<Fashion>({ cut:'original', pin:'none', fabric:'plum', print:'plain' })
 function open() {
   const { cut, fabric, pin, print } = avatar.value.styles[avatar.value.hero]
   draft.value = { cut, fabric, pin, print }
+  opened.value = true
   dialog.value?.showModal()
 }
 function save() {
@@ -23,11 +32,13 @@ function dye(color: Fashion['fabric']) {
 
 <template>
   <button type="button" class="wardrobe" @click="open">✧ Phòng thay đồ · {{ avatar.hero }}</button>
-  <dialog ref="dialog" aria-label="Phòng thay đồ">
+  <dialog ref="dialog" aria-label="Phòng thay đồ" @close="opened=false">
     <div class="fitting">
       <div class="mirror">
-        <div class="doll"><HeroSprite :hero="avatar.hero" :look="{...draft, attack:avatar.styles[avatar.hero].attack}"/></div>
-        <strong>{{ avatar.hero }}</strong>
+        <DollMirror v-if="opened && !flat && !broken" :hero="avatar.hero"
+          :look="{...avatar.styles[avatar.hero], ...draft}" @lost="broken=true" />
+        <div v-else class="doll"><HeroSprite :hero="avatar.hero" :look="{...draft, attack:avatar.styles[avatar.hero].attack}"/></div>
+        <strong :class="{ below: !flat && !broken }">{{ avatar.hero }}</strong>
       </div>
       <div class="choices">
         <h2>Phòng thay đồ</h2>
@@ -68,9 +79,10 @@ button.wardrobe { margin-top:12px; background:#f7ecff; border-color:#cbb0e1; pad
 dialog { width:min(92vw,670px); max-width:96vw; max-height:92dvh; padding:0; border:none; border-radius:24px; color:#412947; background:#fffbf6; overscroll-behavior:contain }
 dialog::backdrop { background:#24102ebd }
 .fitting { display:grid; grid-template-columns:42% 58% }
-.mirror { display:grid; align-content:center; justify-items:center; background:radial-gradient(ellipse,#fffeec 16%,#fbe4ec 51%,#cfbdfc); gap:12px; overflow:hidden }
+.mirror { position:relative; display:grid; align-content:center; justify-items:center; background:radial-gradient(ellipse,#fffeec 16%,#fbe4ec 51%,#cfbdfc); gap:12px; overflow:hidden }
 .doll { width:86%; margin-top:15%; filter:drop-shadow(0 6px 0 #9962a429) }
 .mirror strong { background:#ffffffba; padding:4px 24px; border-radius:22px; color:#65418a }
+.mirror strong.below { position:absolute; bottom:14px }
 .choices { padding:18px 18px 0; text-align:left }
 h2 { margin:0 0 14px; font-size:22px }
 fieldset,.actions { display:grid; grid-template-columns:1fr 1fr; gap:7px; border:none; padding:0; margin:0 0 14px; min-width:0 }
@@ -97,4 +109,5 @@ dialog .fitting button.save { color:white; background:#70418f; border-color:#704
   .actions { grid-column:1; padding:10px }
 }
 @media(max-height:490px) { .mirror { position:relative } }
+
 </style>

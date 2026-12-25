@@ -1,0 +1,433 @@
+import {
+  Color, Group, Mesh, MeshBasicMaterial, type BufferGeometry, type Object3D, type Texture,
+} from 'three'
+import { fabrics, type Attack, type Look } from '../logic/avatars'
+import { designs, type Design, type DollName } from './designs'
+import { paintFace, type FaceStyle, type Mood } from './face'
+import { facePatch, headShape, onHead, scalp, skinPaint } from './head'
+import {
+  ball, fade, heart, leaf, lock, mirror, moon, petal, plate, Sculpt, star, surface, turned, type P3, type Paint,
+} from './sculpt'
+import { createInk, inked, type Ink } from './toon'
+
+export const jointNames = [
+  'hips', 'torso', 'head', 'skirt', 'mane', 'cape', 'tail', 'earL', 'earR', 'tailL', 'tailR',
+  'armL', 'armR', 'foreL', 'foreR', 'legL', 'legR', 'weapon',
+] as const
+export type Joint = typeof jointNames[number]
+
+export interface Puppet {
+  root: Group
+  joints: Record<Joint, Group>
+  ink: Ink
+  express: (mood: Mood) => void
+  dispose: () => void
+}
+
+export function releaseTree(root: Object3D) {
+  root.traverse(node => { if (node instanceof Mesh) (node.geometry as BufferGeometry).dispose() })
+}
+
+/** Wires joints, face textures and cleanup. Shared by the dolls and the monkey. */
+export function createPuppet(face: FaceStyle, parents: Record<Joint, [Joint | null, P3]>, headAt: P3) {
+  const root = new Group()
+  const joints = {} as Record<Joint, Group>
+  const ink = createInk()
+  for (const name of jointNames) {
+    const [parent, at] = parents[name]
+    joints[name] = new Group()
+    joints[name].position.set(...at)
+    ;(parent ? joints[parent] : root).add(joints[name])
+  }
+  const head = new Group()
+  head.position.set(...headAt)
+  joints.head.add(head)
+  const moods = new Map<Mood, Texture>()
+  const skin = new MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })
+  const patch = new Mesh(facePatch(), skin)
+  patch.renderOrder = 1
+  head.add(patch)
+  const puppet: Puppet = {
+    root, joints, ink,
+    express(mood) {
+      let texture = moods.get(mood)
+      if (!texture) moods.set(mood, texture = paintFace(face, mood))
+      if (skin.map === texture) return
+      skin.map = texture
+      skin.needsUpdate = true
+    },
+    dispose() {
+      releaseTree(root)
+      for (const texture of moods.values()) texture.dispose()
+      for (const material of [ink.body, ink.outline, skin]) material?.dispose()
+    },
+  }
+  puppet.express('calm')
+  return { puppet, head }
+}
+
+const rig: Record<Joint, [Joint | null, P3]> = {
+  hips: [null, [0, .6, 0]], torso: ['hips', [0, .02, 0]], head: ['torso', [0, .39, .01]],
+  skirt: ['hips', [0, .06, 0]], cape: ['torso', [0, .35, -.1]], tail: ['hips', [0, .02, -.16]],
+  mane: ['head', [0, .5, 0]], earL: ['head', [.33, .92, -.02]], earR: ['head', [-.33, .92, -.02]],
+  tailL: ['head', [.6, .72, -.12]], tailR: ['head', [-.6, .72, -.12]],
+  armL: ['torso', [.185, .315, 0]], armR: ['torso', [-.185, .315, 0]],
+  foreL: ['armL', [0, -.19, 0]], foreR: ['armR', [0, -.19, 0]],
+  legL: ['hips', [.105, -.02, 0]], legR: ['hips', [-.105, -.02, 0]],
+  weapon: ['foreR', [0, -.23, .02]],
+}
+const headAt: P3 = [0, .5, 0]
+const gold = '#ffcf55'
+
+function hairPaint([root, middle, tip]: Design['hair'], from: number, to: number): Paint {
+  const a = new Color(root)
+  const b = new Color(middle)
+  const c = new Color(tip)
+  return (point, color) => {
+    const t = Math.min(1, Math.max(0, (from - point.y) / (from - to)))
+    if (t < .5) color.lerpColors(a, b, t * 2)
+    else color.lerpColors(b, c, (t - .5) * 2)
+  }
+}
+
+/** Fringe strands: azimuth at the crown, middle and tip, tip height, width. */
+const fringes: Record<Design['fringe'], [number, number, number, number, number][]> = {
+  swept: [
+    [-.3, -.8, -1.08, -.1, .115], [-.28, -.56, -.8, .02, .115], [-.25, -.3, -.5, .06, .115], [-.2, -.04, -.14, .03, .11],
+    [-.12, .2, .2, .1, .105], [-.05, .42, .52, .07, .11], [.05, .66, .86, .02, .11], [.15, .88, 1.12, -.1, .105],
+  ],
+  split: [
+    [-.25, -.88, -1.12, -.14, .11], [-.2, -.64, -.9, -.02, .115], [-.12, -.38, -.64, .07, .115], [-.04, -.14, -.34, .13, .1],
+    [0, .02, -.06, .02, .075], [.04, .16, .34, .13, .1], [.12, .38, .64, .07, .115], [.2, .64, .9, -.02, .115], [.25, .88, 1.12, -.14, .11],
+  ],
+  blunt: [
+    [-.7, -.88, -.98, -.04, .11], [-.5, -.62, -.66, .05, .11], [-.3, -.38, -.4, .075, .105], [-.1, -.13, -.13, .09, .1],
+    [.1, .12, .1, .06, .1], [.3, .37, .4, .085, .105], [.5, .62, .66, .05, .11], [.7, .88, .98, -.04, .11],
+  ],
+  wild: [
+    [-.4, -.86, -1.16, -.12, .11], [-.3, -.6, -.88, .02, .115], [-.18, -.34, -.56, .09, .115], [-.08, -.1, .06, .01, .11],
+    [.04, .16, .34, .08, .1], [.15, .36, .3, .12, .1], [.25, .62, .84, .03, .115], [.4, .88, 1.16, -.1, .11],
+  ],
+}
+
+function buildHair(design: Design, head: Sculpt, pieces: Record<'mane' | 'tailL' | 'tailR', Sculpt>) {
+  const { hair, style } = design
+  const top = hairPaint(hair, .55, -.75)
+  const glossy = surface.hair
+  head.add(scalp(style === 'fluffy' ? .085 : .07, style === 'bun' ? -.3 : -.42), top, {}, glossy)
+  for (const [a, b, c, tip, width] of fringes[design.fringe]) {
+    const path = [onHead(a, .49, .1), onHead(a * .4 + b * .6, .38, .125), onHead(b, .22, .115), onHead((b + c) / 2, tip * .5 + .09, .085), onHead(c, tip, .04)]
+    head.add(lock(path, [.05, width, width, width * .52, .003], { flat: .5 }), top, {}, glossy)
+  }
+  const reach = { long: -.72, wavy: -.6, twin: -.42, bun: -.5, fluffy: -.42, bob: -.5, loops: -.32 }[style]
+  for (const side of [-1, 1]) {
+    head.add(lock(mirror([
+      onHead(1.02, .36, .09), onHead(1.2, .06, .1), [.6, -.24, .2], [.56, (reach - .24) / 2 - .06, .2], [.51, reach, .24],
+    ], side), [.05, .1, .1, .075, .004], { flat: .4 }), top, {}, glossy)
+  }
+  // A single springy strand on the crown.
+  head.add(lock([[.03, .56, .04], [.06, .74, .06], [-.06, .82, .1], [-.19, .77, .14], [-.22, .68, .16]], [.03, .045, .04, .026, .003], { flat: .5 }), top, {}, glossy)
+
+  const mane = pieces.mane
+  const back = (azimuth: number, length: number, spread: number, width: number, curl = 0, wave = 0) => {
+    const [x, , z] = onHead(azimuth, 0, .06)
+    const out = 1 + spread
+    mane.add(lock([
+      onHead(azimuth, .32, .05), onHead(azimuth, -.02, .09), [x * 1.02 + wave, -.4, z * 1.04],
+      [x * out - wave, -.4 - (length - .4) * .55, z * out], [x * (out + curl), -length, z * (out + curl)],
+    ], [.09, width, width, width * .82, .005], { flat: .42 }), hairPaint(hair, .3, -length), {}, glossy)
+  }
+  if (style === 'long') for (let i = 0; i < 9; i++) back(1.62 + i * .407, 1.12 - Math.abs(i - 4) * .05, .06, .16, .16)
+  if (style === 'wavy') for (let i = 0; i < 9; i++) back(1.55 + i * .425, 1.02 - Math.abs(i - 4) * .05, .2, .165, -.12, .06 * (i % 2 ? 1 : -1))
+  if (style === 'bob') for (let i = 0; i < 9; i++) back(1.5 + i * .438, .62, .08, .16, -.34)
+  if (style === 'fluffy') for (let i = 0; i < 9; i++) back(1.5 + i * .438, .5 + (i % 2) * .1, .16, .16, .3)
+  if (style === 'twin' || style === 'bun' || style === 'loops') for (let i = 0; i < 7; i++) back(1.75 + i * .464, .44, .0, .15, -.16)
+  if (style === 'bun') {
+    mane.add(ball(.24, .215, .24, 2.2), hairPaint(hair, .8, .15), { at: [.24, .56, -.3] }, glossy)
+    mane.add(lock([[.02, .56, -.3], [.24, .44, -.06], [.47, .56, -.3], [.24, .68, -.54], [.02, .56, -.3]], [.05, .06, .06, .06, .05], { around: [.24, .56, -.3] }), hair[2], {}, glossy)
+    for (const [x, y] of [[.5, .74], [.02, .82]]) mane.add(lock([[.24, .62, -.34], [x * .9, y, -.42], [x * 1.1, y - .1, -.52]], [.05, .05, .003]), hair[1], {}, glossy)
+  }
+  for (const [name, side] of [['tailL', 1], ['tailR', -1]] as const) {
+    const tail = pieces[name]
+    if (style === 'twin') {
+      const strand = (path: P3[], widths: number[]) =>
+        tail.add(lock(mirror(path, side), widths, { flat: .62, around: [side * .1, -.5, 0], steps: 16 }), hairPaint(hair, .1, -1.05), {}, glossy)
+      strand([[-.06, .02, 0], [.16, .06, -.02], [.3, -.32, 0], [.24, -.78, .04], [.42, -1.12, .06]], [.07, .15, .175, .14, .004])
+      strand([[-.04, -.02, .05], [.12, -.1, .12], [.2, -.5, .14], [.1, -.86, .14], [.02, -1.06, .2]], [.06, .11, .13, .09, .004])
+      strand([[-.04, .02, -.06], [.2, .0, -.14], [.4, -.42, -.12], [.42, -.74, -.1], [.62, -.9, -.06]], [.06, .1, .12, .09, .004])
+      tail.add(ball(.075, .1, .1, 2.6), design.accent, { at: [side * .02, .02, 0] })
+      for (const turn of [.9, -.9]) tail.add(plate(heart(.065), .05), design.accent, { at: [side * .07, .02 + turn * .07, .1], turn: [0, side * .5, turn * 1.7] })
+    }
+    if (style === 'loops') {
+      tail.add(lock(mirror([[-.08, .06, .04], [.1, -.02, .06], [.16, -.36, .08], [.06, -.68, .1]], side), [.1, .165, .16, .03],
+        { flat: .68, around: [0, -.3, -.4] }), hairPaint(hair, .1, -.7), {}, glossy)
+    }
+  }
+}
+
+function buildEars(design: Design, left: Sculpt, right: Sculpt) {
+  for (const [ear, side] of [[left, 1], [right, -1]] as const) {
+    if (design.ears === 'bunny') {
+      const white = design.hair[0] === '#ffffff' ? '#ffffff' : '#fff4f0'
+      const path: P3[] = side > 0 ? [[-.08, -.08, 0], [.0, .3, -.02], [.14, .6, 0], [.3, .74, .06]] : [[-.08, -.08, 0], [.02, .3, -.02], [.1, .62, -.02], [.13, .92, 0]]
+      ear.add(lock(mirror(path, side), [.09, .135, .14, .03], { flat: .5, around: [0, .2, -2] }), white)
+      ear.add(lock(mirror(path.map(([x, y, z]): P3 => [x, y * .92 + .03, z + .062]), side), [.03, .072, .075, .008], { flat: .22, around: [0, .2, -2] }), '#ffb0c4')
+    } else if (design.ears) {
+      const tall = design.ears === 'fox' ? .42 : .33
+      const cone = (width: number, height: number, depth: number) =>
+        turned([[0, height], [width * .16, height * .93], [width * .62, height * .45], [width, 0], [width * .9, -.08], [0, -.1]], { depth, square: 2.3, segments: 18 })
+      const lean: P3 = [-.12, side * .22, side * -.22]
+      ear.add(cone(.19, tall, .5), hairPaint(design.hair, -.4, tall * 1.6), { turn: lean })
+      ear.add(cone(.115, tall * .7, .35), design.ears === 'fox' ? '#fff3da' : '#ffb3b0', { turn: lean, at: [0, .01, .062] })
+      if (design.ears === 'fox') ear.add(cone(.085, tall * .36, .56), '#5a2a2c', { turn: lean, at: [side * tall * .15, tall * .665, -tall * .078] })
+    }
+  }
+}
+
+function buildTail(design: Design, tail: Sculpt) {
+  if (design.tail === 'puff') tail.add(ball(.1, .1, .1), '#ffffff', { at: [0, 0, -.06] })
+  if (design.tail === 'cat') tail.add(lock([[0, 0, 0], [.1, -.02, -.24], [.3, .2, -.34], [.28, .5, -.3], [.44, .64, -.24]], [.05, .06, .065, .07, .03],
+    { flat: 1, steps: 18 }), fade(design.hair[2], design.hair[0], .62, .45))
+  if (design.tail === 'fox') for (const side of [-1, 0, 1]) {
+    tail.add(lock([[0, 0, 0], [side * .24, -.06, -.3], [side * .5, .28, -.46], [side * .62, .66 + (side ? 0 : .12), -.4]], [.05, .16, .2, .01],
+      { flat: .85, steps: 16, around: [0, .3, 0] }), fade('#fff6df', design.hair[1], .56, .36))
+  }
+}
+
+function flower(sculpt: Sculpt, at: P3, turn: P3, size: number, color: string) {
+  for (let i = 0; i < 5; i++) {
+    sculpt.add(plate(petal(size), .025, .01).rotateZ(Math.PI * 2 * i / 5), color, { at, turn })
+  }
+  sculpt.add(ball(size * .28, size * .28, size * .2), '#ffe08a', { at: [at[0], at[1], at[2] + size * .16], turn })
+}
+
+function bow(sculpt: Sculpt, at: P3, turn: P3, size: number, color: string, center = gold) {
+  const loop = () => ball(size * .62, size * .42, size * .24, 2.6, 16)
+  for (const side of [-1, 1]) {
+    sculpt.add(loop().rotateZ(side * .32).translate(side * size * .6, size * .06, 0), color, { at, turn })
+    sculpt.add(lock([[0, 0, 0], [side * size * .3, -size * .5, 0], [side * size * .5, -size * 1.1, size * .1]], [size * .12, size * .2, size * .22], { flat: .3, around: [0, 0, -5] }), color, { at, turn })
+  }
+  sculpt.add(ball(size * .24, size * .28, size * .3, 2.6, 14), center, { at, turn }, surface.gem)
+}
+
+function buildHeadwear(design: Design, look: Look, head: Sculpt) {
+  const [dark, bright] = fabrics[look.fabric].slice(1)
+  if (design.headwear === 'witch') {
+    const tilt: P3 = [-.16, 0, .13]
+    head.add(turned([[.33, .1], [.62, .03], [.8, -.05], [.83, -.075], [.78, -.1], [.3, .0]], { smooth: 24, segments: 36, pleats: 5, pleat: .04 }), dark, { at: [0, .43, -.05], turn: tilt })
+    head.add(lock([[0, .02, 0], [-.01, .3, 0], [.05, .56, -.05], [.26, .72, -.09], [.44, .62, -.06]], [.45, .33, .19, .1, .012], { flat: 1, sides: 20, steps: 20, around: [0, 0, 9] }), fade(bright, dark, 1.3, .8), { at: [0, .45, -.05], turn: tilt })
+    head.add(turned([[.46, .13], [.475, .1], [.48, .02], [.46, 0]], { segments: 30 }), design.accent, { at: [0, .46, -.05], turn: tilt })
+    head.add(plate(star(.15), .05), gold, { at: [-.2, .56, .42], turn: [-.2, -.42, .15] }, surface.gem)
+    head.add(plate(star(.07), .04), '#fff6d0', { at: [.46, .92, .0], turn: [0, 0, .3] }, surface.gem)
+  }
+  if (design.headwear === 'headset') {
+    head.add(lock([onHead(1.57, .05, .13), onHead(1.57, .4, .13), [0, .66, 0], onHead(-1.57, .4, .13), onHead(-1.57, .05, .13)], [.05, .05, .05, .05, .05], { flat: .55, steps: 24 }), '#ffffff')
+    for (const side of [-1, 1]) {
+      head.add(turned([[0, .09], [.15, .085], [.19, .04], [.19, -.04], [.15, -.07], [0, -.07]], { segments: 24 }).rotateZ(-side * Math.PI / 2), dark, { at: [side * .7, .0, .02] })
+      head.add(turned([[0, .02], [.115, .015], [.12, -.02]], { segments: 24 }).rotateZ(-side * Math.PI / 2), design.accent, { at: [side * .795, 0, .02] }, surface.gem)
+    }
+    head.add(lock([[.68, -.1, .1], [.62, -.3, .34], [.42, -.36, .53]], [.022, .02, .018], { flat: 1 }), '#ffffff')
+    head.add(ball(.05, .04, .04), dark, { at: [.4, -.36, .55] })
+  }
+  if (design.headwear === 'moon') {
+    head.add(plate(moon(.17), .05, .016), gold, { at: onHead(-.72, .3, .2), turn: [-.1, -.7, -.5] }, surface.gem)
+    head.add(plate(star(.075), .05), '#fff3b5', { at: onHead(-.5, .4, .22), turn: [-.2, -.5, .3] }, surface.gem)
+    for (const y of [.12, .03]) head.add(ball(.022, .032, .022), '#9ff2ff', { at: onHead(-.98, y, .2) }, surface.gem)
+  }
+  if (design.headwear === 'ribbon') bow(head, onHead(.62, .43, .16), [-.35, .6, -.3], .17, design.accent)
+  if (design.headwear === 'plum') {
+    flower(head, onHead(.86, .3, .17), [-.1, .86, 0], .14, '#ff7f9e')
+    flower(head, onHead(1.12, .17, .17), [0, 1.12, .5], .095, '#fff0f3')
+    for (const x of [1.0, 1.14]) head.add(lock([onHead(x, .16, .2), onHead(x, .0, .2), onHead(x, -.12, .2)], [.012, .012, .012], { flat: 1 }), design.accent)
+      .add(ball(.032), gold, { at: onHead(x, -.15, .2) }, surface.gem)
+  }
+  if (design.headwear === 'orange') {
+    head.add(ball(.25, .205, .25, 2.2), fade('#ffc24a', '#ff8f1f', .78, .5), { at: [.02, .67, 0] }, surface.gem)
+    head.add(turned([[0, .06], [.025, .05], [.03, 0]], { segments: 8 }), '#7a9b45', { at: [.02, .86, 0] })
+    head.add(plate(leaf(.17), .02).rotateX(-.9), '#6cc95a', { at: [.03, .88, 0], turn: [0, 1, -.7] })
+  }
+  if (design.headwear === 'bell') {
+    flower(head, onHead(-.8, .3, .16), [-.1, -.8, 0], .1, '#fff3d6')
+  }
+  const crown: P3 = design.headwear === 'witch' || design.headwear === 'orange' ? onHead(-.95, .16, .17) : [-.3, .56, .22]
+  const facing: P3 = design.headwear === 'witch' || design.headwear === 'orange' ? [0, -.95, 0] : [-.5, -.35, .25]
+  if (look.pin === 'crown') {
+    head.add(turned([[.14, .05], [.15, .03], [.15, -.05], [.12, -.06]], { segments: 20 }), gold, { at: crown, turn: facing }, surface.gem)
+    for (let i = 0; i < 5; i++) {
+      const a = Math.PI * 2 * i / 5
+      head.add(turned([[0, .13], [.05, .02], [.05, 0]], { segments: 6 }).translate(Math.sin(a) * .135, .03, Math.cos(a) * .135), i % 2 ? gold : '#ff7a9a', { at: crown, turn: facing }, surface.gem)
+    }
+  }
+  if (look.pin === 'flower') flower(head, crown, facing, .15, '#ffb5cf')
+  if (look.pin === 'bow') bow(head, crown, facing, .16, bright)
+}
+
+/** Thin sheet hanging around the back, from angle `spread` on each side. */
+function drape(profile: [number, number][], spread: number, thickness = .02) {
+  const outer = turned([...profile, ...[...profile].reverse().map(([r, y]): [number, number] => [r - thickness, y])], { segments: 36, square: 2.3 })
+  const p = outer.attributes.position
+  // Squeeze the open front together by remapping the angle toward the back.
+  for (let i = 0; i < p.count; i++) {
+    const a = Math.atan2(p.getX(i), -p.getZ(i))
+    const r = Math.hypot(p.getX(i), p.getZ(i))
+    p.setXYZ(i, Math.sin(a * spread) * r, p.getY(i), -Math.cos(a * spread) * r)
+  }
+  outer.computeVertexNormals()
+  return outer
+}
+
+function buildBody(design: Design, look: Look, parts: Record<Joint, Sculpt>) {
+  const [dark, bright] = fabrics[look.fabric].slice(1)
+  const skin = design.skin ?? '#ffe4d3'
+  const cream = '#fffaf2'
+  const { torso, skirt, cape } = parts
+
+  torso.add(turned([[.045, .46], [.055, .4]], { segments: 12 }), skin)
+  torso.add(turned([[.05, .385], [.14, .36], [.19, .31], [.19, .22], [.165, .1], [.185, .0], [.16, -.06], [0, -.08]], { smooth: 22, square: 2.7, depth: .74 }), fade(bright, dark, .3, .06))
+  torso.add(turned([[.176, .075], [.186, .055], [.186, .02], [.17, 0]], { square: 2.7, depth: .78 }), design.accent)
+  torso.add(ball(.034, .034, .02, 2.4, 12), gold, { at: [0, .04, .148] }, surface.gem)
+
+  if (look.cut === 'sailor') {
+    torso.add(drape([[.1, .4], [.2, .36], [.25, .25], [.26, .17]], .62, .024), cream)
+    torso.add(drape([[.232, .29], [.262, .2]], .62, .004), dark, { scale: [1.02, 1, 1.02] })
+    for (const side of [-1, 1]) torso.add(lock(mirror([[.12, .39, .06], [.11, .3, .15], [.03, .2, .165]], side), [.055, .06, .02], { flat: .3 }), cream)
+    bow(torso, [0, .2, .17], [0, 0, 0], .085, design.accent, design.accent)
+  } else {
+    for (const side of [-1, 1]) torso.add(lock(mirror([[.02, .39, .1], [.09, .37, .12], [.16, .32, .08]], side), [.03, .06, .02], { flat: .35, around: [0, .3, 0] }), cream)
+    bow(torso, [0, .3, .16], [-.12, 0, 0], .1, look.cut === 'original' ? design.accent : bright)
+  }
+  if (design.scarf && look.cut !== 'sailor') {
+    torso.add(turned([[.1, .43], [.19, .42], [.23, .37], [.2, .32], [.1, .31]], { smooth: 14, segments: 20, depth: .86 }), design.scarf, { at: [0, .0, .01] })
+    parts.cape.add(lock([[.06, .02, -.06], [.16, -.06, -.2], [.12, -.3, -.3], [.24, -.52, -.36]], [.05, .075, .085, .1], { flat: .22, around: [0, 0, 0] }), design.scarf)
+      .add(lock([[.02, .02, -.06], [-.02, -.08, -.22], [-.1, -.28, -.28], [-.08, -.42, -.38]], [.05, .07, .08, .09], { flat: .22, around: [0, 0, 0] }), design.scarf)
+  }
+  if (look.cut === 'cape') {
+    cape.add(drape([[.14, .05], [.27, -.02], [.33, -.3], [.43, -.66]], .56, .022), fade(dark, bright, -.1, -.7))
+    cape.add(drape([[.426, -.61], [.442, -.67]], .565, .006), design.accent, { scale: [1.012, 1, 1.012] })
+    torso.add(turned([[.12, .42], [.2, .38], [.17, .33]], { segments: 22, depth: .86 }), design.accent)
+  }
+
+  // Skirt with folded hem over a lighter frill.
+  const layer = (radius: number, length: number, paint: Paint, pleats: number, pleat: number) => skirt.add(turned([
+    [.165, .02], [.19, -.02], [radius * .8, -length * .55], [radius, -length], [radius * .975, -length - .012], [radius * .75, -length * .6], [.1, 0],
+  ], { segments: pleats * 6, pleats, pleat, square: 2.15, depth: .88 }), paint)
+  if (look.cut === 'lace') {
+    layer(.41, .29, cream, 13, .05)
+    layer(.375, .22, fade(dark, bright, 0, -.24), 13, .045)
+    layer(.3, .12, cream, 12, .05)
+    layer(.275, .09, bright, 12, .04)
+  } else {
+    layer(.375, .27, look.cut === 'sailor' ? cream : '#fff3ee', 13, .05)
+    layer(.36, .225, fade(dark, bright, -.03, -.26), 12, look.cut === 'sailor' ? .07 : .05)
+  }
+  if (look.print !== 'plain') for (let i = 0; i < 9; i++) {
+    const a = Math.PI * 2 * (i + .5) / 9
+    const shape = look.print === 'stars' ? plate(star(.042), .012, .004) : look.print === 'hearts' ? plate(heart(.028), .012, .004) : turned([[0, .01], [.026, .008], [.028, 0]], { segments: 12 }).rotateX(Math.PI / 2)
+    const r = look.cut === 'lace' ? .355 : .32
+    skirt.add(shape.rotateX(-.62), '#fffbe8', { at: [Math.sin(a) * r, -.145, Math.cos(a) * r * .88], turn: [0, a, 0] })
+  }
+
+  for (const side of ['L', 'R'] as const) {
+    const s = side === 'L' ? 1 : -1
+    const arm = parts[`arm${side}`]
+    const fore = parts[`fore${side}`]
+    const leg = parts[`leg${side}`]
+    arm.add(turned([[0, .03], [.055, .015], [.06, -.08], [.05, -.2], [0, -.225]], { smooth: 12, segments: 14, square: 2.7 }), skin)
+    if (design.sleeve === 'puff') {
+      arm.add(ball(.108, .092, .104, 2.3, 18), fade(bright, dark, .06, -.1), { at: [s * .012, -.03, 0] })
+      arm.add(turned([[.085, .02], [.095, 0], [.085, -.02]], { segments: 18, pleats: 9, pleat: .06 }), cream, { at: [s * .006, -.115, 0] })
+      fore.add(turned([[.062, .02], [.07, 0], [.07, -.03], [.058, -.045]], { segments: 14, square: 2.6 }), cream, { at: [0, -.12, 0] })
+    } else {
+      arm.add(turned([[0, .06], [.07, .045], [.095, -.02], [.095, -.2], [.05, -.22]], { smooth: 12, segments: 16, square: 2.6 }), fade(bright, dark, .05, -.18))
+      fore.add(turned([[.075, .05], [.1, .0], [.155, -.15], [.15, -.165], [.08, -.06]], { segments: 18, square: 2.8, depth: .7 }), fade(dark, bright, .02, -.16))
+      fore.add(turned([[.15, -.135], [.162, -.158], [.158, -.172], [.14, -.165]], { segments: 18, square: 2.8, depth: .7 }), design.accent)
+    }
+    fore.add(turned([[0, .03], [.05, .015], [.05, -.1], [.043, -.18], [0, -.2]], { smooth: 12, segments: 14, square: 2.7 }), skin)
+    fore.add(ball(.062, .068, .056, 2.8, 16), skin, { at: [0, -.215, .004] })
+    fore.add(ball(.022, .038, .022, 2.4, 10), skin, { at: [s * -.05, -.195, .03], turn: [0, 0, s * -.5] })
+
+    leg.add(turned([[0, .04], [.09, .02], [.09, -.12], [.075, -.24]], { smooth: 10, segments: 16, square: 2.7 }), skin)
+    leg.add(turned([[.08, -.19], [.087, -.21], [.074, -.36], [.066, -.48], [0, -.5]], { segments: 16, square: 2.7 }), design.socks)
+    leg.add(turned([[.086, -.185], [.096, -.2], [.094, -.225], [.08, -.235]], { segments: 16, square: 2.7 }), design.accent)
+    leg.add(turned([[.074, -.38], [.092, -.4], [.09, -.46], [.095, -.56], [0, -.58]], { segments: 16, square: 2.8 }), dark)
+    leg.add(ball(.098, .068, .15, 2.7, 20), dark, { at: [0, -.515, .045] })
+    leg.add(ball(.104, .024, .158, 3, 20), cream, { at: [0, -.565, .045] })
+    leg.add(turned([[.084, .02], [.104, .01], [.104, -.02], [.09, -.035]], { segments: 16, square: 2.7 }), cream, { at: [0, -.395, 0] })
+  }
+}
+
+export function buildWeapon(kind: Design['weapon'] | Attack, sculpt: Sculpt, accent: string, bright: string) {
+  // The grip crosses the palm. +z points away from the body when the arm hangs down.
+  const lay = (shape: BufferGeometry) => shape.rotateX(Math.PI / 2)
+  const rod = (length: number, back: number, color: string, r = .02) =>
+    sculpt.add(lay(turned([[0, length], [r, length - .01], [r, -back], [0, -back - .01]], { segments: 10 })), color)
+  if (kind === 'staff') {
+    rod(.62, .34, '#8a5a3c', .022)
+    sculpt.add(lay(plate(star(.2), .06, .02)), gold, { at: [0, 0, .74] }, surface.gem)
+    sculpt.add(ball(.075, .06, .075), accent === gold ? '#ff7fa8' : accent, { at: [0, .02, .74] }, surface.gem)
+    for (const side of [-1, 1]) sculpt.add(lay(plate(leaf(.17), .03).rotateZ(side * -1.1)), '#ffffff', { at: [side * .05, 0, .55] })
+    sculpt.add(ball(.035), gold, { at: [0, 0, -.35] }, surface.gem)
+  } else if (kind === 'mic' || kind === 'sound') {
+    rod(.16, .12, '#4a3a78', .035)
+    sculpt.add(lay(turned([[.045, .03], [.05, 0], [.04, -.02]], { segments: 14 })), gold, { at: [0, 0, .16] }, surface.gem)
+    sculpt.add(ball(.09, .09, .1), '#f3f6ff', { at: [0, 0, .25] }, surface.gem)
+    sculpt.add(lay(plate(star(.05), .03)), accent, { at: [0, .06, .05] }, surface.gem)
+  } else if (kind === 'moon') {
+    rod(.55, .28, '#6a62c8')
+    sculpt.add(lay(plate(moon(.2), .06, .02).rotateZ(1.2)), gold, { at: [0, 0, .72] }, surface.gem)
+    sculpt.add(lay(plate(star(.08), .05)), '#aef4ff', { at: [.02, 0, .74] }, surface.gem)
+  } else if (kind === 'heart') {
+    rod(.5, .26, '#fff1f4')
+    sculpt.add(lay(plate(heart(.12), .08, .03).rotateZ(Math.PI)).rotateY(Math.PI), accent, { at: [0, 0, .62] }, surface.gem)
+    for (const side of [-1, 1]) sculpt.add(lay(plate(leaf(.15), .03).rotateZ(side * -1)), '#ffffff', { at: [side * .08, 0, .54] })
+  } else if (kind === 'fan') {
+    for (let i = 0; i < 7; i++) {
+      const a = (i - 3) * .27
+      sculpt.add(lay(plate(leaf(.3), .012, .004).rotateZ(-a)), i % 2 ? '#fff3dc' : '#e8413c', { at: [Math.sin(a) * .1, i * .004, Math.cos(a) * .1] })
+    }
+    rod(.16, .08, gold, .018)
+  } else if (kind === 'sword') {
+    sculpt.add(lay(turned([[0, .78], [.02, .7], [.034, .4], [.036, .06], [0, .05]], { segments: 10, depth: .5 })), fade('#fff0c2', '#f0c27a', .1, -.1), {}, surface.gem)
+    sculpt.add(lay(turned([[0, .07], [.09, .06], [.09, .035], [0, .03]], { segments: 18 })), gold, {}, surface.gem)
+    rod(.03, .2, accent, .026)
+    sculpt.add(ball(.04), gold, { at: [0, -.05, -.22] }, surface.gem)
+  } else if (kind === 'paw') {
+    rod(.34, .16, '#c9803f', .024)
+    sculpt.add(ball(.13, .075, .12, 2.4), '#fff3dc', { at: [0, 0, .45] })
+    sculpt.add(ball(.055, .03, .045), '#ff9aa6', { at: [0, .06, .43] })
+    for (let i = 0; i < 4; i++) sculpt.add(ball(.024, .02, .026), '#ff9aa6', { at: [(i - 1.5) * .056, .055, .51 - Math.abs(i - 1.5) * .012] })
+  } else if (kind === 'orange') {
+    sculpt.add(ball(.13, .115, .13, 2.2), '#ff9f2e', { at: [0, -.04, .1] }, surface.gem)
+    sculpt.add(plate(leaf(.1), .015).rotateX(-1), '#6cc95a', { at: [0, .06, .1] })
+  } else if (kind === 'bubble') {
+    sculpt.add(ball(.06, .075, .17, 3), bright, { at: [0, .05, .14] })
+    sculpt.add(ball(.07, .07, .07), '#9ff2ff', { at: [0, .16, .1] }, surface.gem)
+    sculpt.add(lay(turned([[.075, .05], [.085, .03], [.05, -.03], [.03, -.05]], { segments: 16 })), gold, { at: [0, .05, .33] }, surface.gem)
+  }
+}
+
+export function createDoll(name: DollName, look: Look): Puppet {
+  const design = designs[name]
+  const { puppet, head } = createPuppet(design.face, rig, headAt)
+  const parts = Object.fromEntries(jointNames.map(joint => [joint, new Sculpt()])) as Record<Joint, Sculpt>
+  const skin = design.skin ?? '#ffe4d3'
+  const face = new Sculpt().add(headShape(), skinPaint(skin, '#f5bfb6'))
+  for (const side of [-1, 1]) if (!design.ears) face.add(ball(.07, .09, .05, 2.2, 14), skin, { at: [side * .585, -.09, -.02] })
+  const strands = { mane: new Sculpt(), tailL: parts.tailL, tailR: parts.tailR }
+  buildHair(design, face, strands)
+  buildHeadwear(design, look, face)
+  buildEars(design, parts.earL, parts.earR)
+  buildTail(design, parts.tail)
+  buildBody(design, look, parts)
+  if (look.attack !== 'palm') {
+    buildWeapon(look.attack === 'classic' ? design.weapon : look.attack, parts.weapon, design.accent, fabrics[look.fabric][2])
+  }
+  puppet.ink.body.uniforms.halo.value = .3
+  head.add(inked(face.build()!, puppet.ink))
+  puppet.joints.mane.add(inked(strands.mane.build()!, puppet.ink))
+  for (const joint of jointNames) {
+    const geometry = joint === 'mane' ? null : parts[joint].build()
+    if (geometry) puppet.joints[joint].add(inked(geometry, puppet.ink))
+  }
+  return puppet
+}

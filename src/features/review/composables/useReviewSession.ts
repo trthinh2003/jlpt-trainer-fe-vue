@@ -1,6 +1,7 @@
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { ApiError, getErrorMessage } from '@/shared/api/http'
 import type { DueCard, ReviewGrade } from '@/shared/types/api'
+import { newId } from '@/shared/uuid'
 import { reviewApi, type DueCardFilters, type ReviewContent } from '../api/review.api'
 
 interface ContentLoad {
@@ -11,7 +12,7 @@ interface ContentLoad {
 
 const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
 
-export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getContent' | 'submit'> = reviewApi) {
+export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getContent' | 'submit' | 'undo'> = reviewApi) {
   const appliedFilters = ref<DueCardFilters>({})
   const cards = ref<DueCard[]>([])
   const currentCard = computed(() => cards.value[0])
@@ -28,12 +29,15 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
   const submitFeedback = ref('')
   const isSubmitting = ref(false)
   const pendingGrade = ref<{ grade: ReviewGrade; requestId: string } | null>(null)
+  /** The last saved grade, kept so a slip can be taken back. */
+  const lastReview = ref<{ card: DueCard; requestId: string } | null>(null)
+  const isUndoing = ref(false)
   const queueRequest = new AbortController()
   let requestedFilters: DueCardFilters = {}
   let upcoming: ContentLoad | undefined
 
   async function loadDueCards(filters: DueCardFilters = requestedFilters): Promise<void> {
-    if (queueLoading.value || isSubmitting.value) return
+    if (queueLoading.value || isSubmitting.value || isUndoing.value) return
     requestedFilters = filters
     queueLoading.value = true
     queueError.value = ''
@@ -46,6 +50,7 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
       skippedCards.value = 0
       savedGrades.value = []
       submitFeedback.value = ''
+      lastReview.value = null
     } catch (error) {
       if (!queueRequest.signal.aborted) queueError.value = getErrorMessage(error)
     } finally {
@@ -107,16 +112,17 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
 
   async function submitGrade(grade: ReviewGrade): Promise<void> {
     const card = currentCard.value
-    if (!card || isSubmitting.value) return
+    if (!card || isSubmitting.value || isUndoing.value) return
     if (pendingGrade.value && pendingGrade.value.grade !== grade) return
     isSubmitting.value = true
     submitError.value = ''
     submitFeedback.value = ''
     try {
-      pendingGrade.value ??= { grade, requestId: crypto.randomUUID() }
+      pendingGrade.value ??= { grade, requestId: newId() }
       const result = await api.submit(card.reviewCardId, grade, pendingGrade.value.requestId)
       submitFeedback.value = `Đã lưu lượt ôn. Ôn lại lúc ${dateFormat.format(new Date(result.nextReviewDate))}.`
       savedGrades.value.push(grade)
+      lastReview.value = { card, requestId: pendingGrade.value.requestId }
       cards.value.shift()
     } catch (error) {
       if (error instanceof ApiError && error.status >= 400 && error.status < 500) {
@@ -136,6 +142,24 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
     }
   }
 
+  async function undoLastReview(): Promise<void> {
+    const last = lastReview.value
+    if (!last || isSubmitting.value || isUndoing.value || queueLoading.value) return
+    isUndoing.value = true
+    try {
+      await api.undo(last.card.reviewCardId, last.requestId)
+      lastReview.value = null
+      savedGrades.value.pop()
+      cards.value.unshift(last.card)
+      submitFeedback.value = 'Đã hoàn tác. Bạn chấm lại thẻ này nhé.'
+    } catch (error) {
+      if (error instanceof ApiError && error.status >= 400 && error.status < 500) lastReview.value = null
+      submitFeedback.value = `Chưa hoàn tác được. ${getErrorMessage(error)}`
+    } finally {
+      isUndoing.value = false
+    }
+  }
+
   onScopeDispose(() => {
     queueRequest.abort()
     upcoming?.controller.abort()
@@ -144,6 +168,6 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
   return {
     appliedFilters, currentCard, totalCards, skippedCards, savedGrades, processedCards, content, contentAttempt,
     queueLoading, queueError, contentError, submitError, submitFeedback, isSubmitting, pendingGrade,
-    loadDueCards, retryContent, skipCard, submitGrade,
+    lastReview, isUndoing, loadDueCards, retryContent, skipCard, submitGrade, undoLastReview,
   }
 }

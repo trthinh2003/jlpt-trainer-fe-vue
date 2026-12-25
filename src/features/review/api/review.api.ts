@@ -60,6 +60,9 @@ export const reviewApi = {
       body: JSON.stringify({ grade, requestId }),
     })
   },
+  undo(reviewCardId: string, requestId: string): Promise<void> {
+    return request(`${path}/${encodeURIComponent(reviewCardId)}/review/${encodeURIComponent(requestId)}`, { method: 'DELETE' })
+  },
   async getContent(card: DueCard, signal: AbortSignal): Promise<ReviewContent> {
     const id = encodeURIComponent(card.referenceId)
     switch (card.cardType) {

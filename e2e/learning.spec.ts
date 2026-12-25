@@ -81,6 +81,41 @@ test('retries a review with the same request id', async ({ page }) => {
   expect(unexpected).toEqual([])
 })
 
+test('takes back a wrong grade', async ({ page }) => {
+  const sent: { grade: number; requestId: string }[] = []
+  const undone: string[] = []
+  await signIn(page)
+  await mockApi(page, {
+    'GET /reviewcards/due': () => ({ body: [dueCard] }),
+    'GET /vocabs/vocab-1': () => ({ body: vocab }),
+    'POST /reviewcards/card-1/review': (request) => {
+      sent.push(request.postDataJSON())
+      return { body: { reviewCardId: 'card-1', intervalDays: 1, nextReviewDate: '2026-12-23T00:00:00Z' } }
+    },
+  })
+  await page.route((url) => url.pathname.startsWith('/api/reviewcards/card-1/review/'), async (route) => {
+    undone.push(route.request().method() + ' ' + route.request().url().split('/').pop())
+    await route.fulfill(undone.length === 1 ? { status: 503, json: {} } : { status: 204 })
+  })
+  await page.goto('/review')
+  await page.getByRole('button', { name: 'Hiện đáp án' }).click()
+  await page.keyboard.press('4')
+  await expect(page.getByRole('heading', { name: 'Hoàn thành lượt ôn' })).toBeVisible()
+  await page.getByRole('button', { name: 'Hoàn tác lượt chấm' }).click()
+  await expect(page.getByText('Chưa hoàn tác được.')).toBeVisible()
+  await page.keyboard.press('z')
+  await expect(page.getByRole('button', { name: 'Hiện đáp án' })).toBeFocused()
+  await expect(page.getByText('0 / 1 thẻ')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hoàn tác lượt chấm' })).toHaveCount(0)
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('heading', { name: 'con chó' })).toBeVisible()
+  await page.keyboard.press('3')
+  await expect(page.getByText('Đã lưu 1 thẻ')).toBeVisible()
+  expect(undone).toEqual([`DELETE ${sent[0]?.requestId}`, `DELETE ${sent[0]?.requestId}`])
+  expect(sent.map(({ grade }) => grade)).toEqual([3, 2])
+  expect(sent[1]?.requestId).not.toBe(sent[0]?.requestId)
+})
+
 test('loads the next card before the current one is graded', async ({ page }) => {
   await signIn(page)
   let nextRequests = 0

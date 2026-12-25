@@ -22,7 +22,7 @@ const selectedLevel = ref<JlptLevel | ''>('')
 const {
   appliedFilters, currentCard, totalCards, skippedCards, savedGrades, processedCards, content, contentAttempt,
   queueLoading, queueError, contentError, submitError, submitFeedback, isSubmitting, pendingGrade,
-  loadDueCards, retryContent, skipCard, submitGrade,
+  lastReview, isUndoing, loadDueCards, retryContent, skipCard, submitGrade, undoLastReview,
 } = useReviewSession()
 const reviewScope = computed(() => {
   const { cardType, level } = appliedFilters.value
@@ -34,6 +34,7 @@ const summary = computed(() => grades.map(grade => ({
   ...grade,
   count: savedGrades.value.filter(value => value === grade.value).length,
 })))
+let cardReturned = false
 const isRevealed = ref(false)
 const writeFromMeaning = ref(false)
 const showGuidedPractice = ref(false)
@@ -62,7 +63,7 @@ watch([currentCard, contentAttempt], () => {
 })
 
 watch([revealButton, retryContentButton, summaryHeading], ([reveal, retry, finished]) => {
-  if (processedCards.value > 0) (reveal ?? retry ?? finished)?.focus({ preventScroll: true })
+  if (processedCards.value > 0 || cardReturned) (reveal ?? retry ?? finished)?.focus({ preventScroll: true })
 }, { flush: 'post' })
 
 async function revealAnswer(): Promise<void> {
@@ -70,6 +71,11 @@ async function revealAnswer(): Promise<void> {
   isRevealed.value = true
   await nextTick()
   answerHeading.value?.focus({ preventScroll: true })
+}
+
+async function undo(): Promise<void> {
+  cardReturned = true
+  await undoLastReview()
 }
 
 function togglePractice(): void {
@@ -85,10 +91,17 @@ function closePractice(): void {
 function handleKeydown(event: KeyboardEvent): void {
   if (event.defaultPrevented || event.repeat || event.isComposing ||
       event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
-      queueLoading.value || queueError.value || !content.value) return
+      queueLoading.value || queueError.value) return
   const target = event.target
   if (target instanceof HTMLElement &&
       (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))) return
+
+  if (event.code === 'KeyZ' && lastReview.value) {
+    event.preventDefault()
+    void undo()
+    return
+  }
+  if (!content.value) return
 
   if (event.code === 'Space' && !isRevealed.value) {
     if (target instanceof HTMLElement && target.closest('button, a, [role="button"]')) return
@@ -228,7 +241,7 @@ onUnmounted(() => {
               <div class="grade-actions" role="group" aria-label="Mức độ ghi nhớ">
                 <button
                   v-for="(grade, index) in grades" :key="grade.value" class="grade-button" type="button"
-                  :disabled="isSubmitting || (pendingGrade !== null && pendingGrade.grade !== grade.value)"
+                  :disabled="isSubmitting || isUndoing || (pendingGrade !== null && pendingGrade.grade !== grade.value)"
                   :aria-keyshortcuts="String(index + 1)" @click="submitGrade(grade.value)"
                 >
                   <kbd aria-hidden="true">{{ index + 1 }}</kbd>
@@ -239,7 +252,13 @@ onUnmounted(() => {
             </template>
           </footer>
         </article>
-        <p class="review-feedback muted" role="status">{{ submitFeedback }}</p>
+        <div class="review-feedback">
+          <p class="muted" role="status">{{ submitFeedback }}</p>
+          <button v-if="lastReview" class="text-button" type="button" aria-keyshortcuts="Z"
+            :disabled="isUndoing || isSubmitting" @click="undo">
+            {{ isUndoing ? 'Đang hoàn tác…' : 'Hoàn tác lượt chấm' }} <kbd aria-hidden="true">Z</kbd>
+          </button>
+        </div>
       </template>
     </div>
   </main>
@@ -348,8 +367,10 @@ kbd {
 .grade-button:hover:enabled { background: #e8dccf; }
 .grade-button:disabled { opacity: .55; cursor: not-allowed; }
 .grade-button kbd { margin-right: 4px; }
-.save-status,
-.review-feedback { margin: 10px 0 0; font-size: .875rem; }
+.save-status { margin: 10px 0 0; font-size: .875rem; }
+.review-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; min-height: 40px; margin-top: 10px; font-size: .875rem; }
+.review-feedback p { margin: 0; }
+.review-feedback button { min-height: 40px; }
 .grade-summary { margin: 20px 0; text-align: center; }
 .grade-summary div { padding: 8px 4px; border-radius: 8px; background: #f3eee4; }
 .grade-summary dt { color: #6b6558; font-size: .875rem; }
@@ -365,6 +386,7 @@ kbd {
 }
 @media (pointer: coarse) {
   .shortcut-hint,
+  .review-feedback kbd,
   .grade-button kbd { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

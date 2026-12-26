@@ -4,18 +4,29 @@ import type { FaceStyle } from './face'
 import type { Stance } from './poses'
 
 export type DollName = Hero | 'Yuki'
+type Tint = [number, number, number]
+export interface Hair {
+  /** Where the light falls, the main color, and two steps toward the tips. */
+  light: string; base: string; blend: string; tip: string
+  /** Multiplies the color in the shadow, and tints the shine. */
+  shade: Tint; glow: Tint
+}
+export interface Outfit {
+  top: 'idol' | 'witch' | 'gown' | 'sweet' | 'kimono' | 'hoodie' | 'coat'
+  sleeve: 'detached' | 'puff' | 'bell' | 'kimono' | 'knit' | 'fur'
+  skirt: 'pleat' | 'points' | 'bubble' | 'hakama' | 'tier'
+  legs: 'stockings' | 'striped' | 'tights' | 'knee'
+  shoes: 'strap' | 'witch' | 'mary' | 'geta' | 'sneaker' | 'fur'
+}
 export interface Design {
   skin?: string
-  /** Hair at the roots, in the middle and at the tips. */
-  hair: [string, string, string]
+  hair: Hair
   face: FaceStyle
-  fringe: 'swept' | 'split' | 'blunt' | 'wild' | 'jagged' | 'messy' | 'banded' | 'parted'
-  style: 'long' | 'wavy' | 'twin' | 'bun' | 'fluffy' | 'bob' | 'loops' | 'blaze' | 'tousled' | 'gale' | 'slick'
   ears?: 'cat' | 'fox' | 'bunny'
   tail?: 'cat' | 'fox' | 'puff' | 'dragon'
   headwear?: 'witch' | 'headset' | 'moon' | 'ribbon' | 'plum' | 'orange' | 'bell' | 'horns' | 'headband' | 'fedora'
   weapon: 'staff' | 'mic' | 'moon' | 'heart' | 'fan' | 'sword' | 'paw' | 'orange' | 'flame' | 'blade' | 'shuriken' | 'cane'
-  sleeve?: 'puff' | 'wide'
+  outfit?: Outfit
   /** Trousers and a jacket on a taller, broader body. */
   boy?: { outfit: 'vest' | 'coat' | 'ninja' | 'suit'; trousers: string; boots: string }
   /** The own attack is thrown from a distance instead of a dash. */
@@ -29,74 +40,95 @@ export interface Design {
   accent: string
 }
 
+const violet: Tint = [.5, .44, .74]
+const blue: Tint = [.38, .4, .72]
+const pink: Tint = [.55, .31, .52]
+const amber: Tint = [.66, .33, .34]
+const brown: Tint = [.5, .33, .42]
+
 export const designs: Record<DollName, Design> = {
   Noa: {
-    hair: ['#d9d2f0', '#b9b2e6', '#a5e3ee'], style: 'wavy', fringe: 'swept',
-    face: { iris: ['#53288a', '#bb58d8', '#ffd596'], lash: '#3a2038', brow: '#776aa8', shape: 'gentle', lid: .2, pupil: 'star', mouth: 'soft' },
-    headwear: 'witch', weapon: 'staff', motif: 'star', stance: 'calm', sleeve: 'puff', socks: '#3b2a5e', accent: '#ffcf5e',
+    hair: { light: '#ece4ff', base: '#b7a4ee', blend: '#a9b3f2', tip: '#a8eef6', shade: violet, glow: [.86, .84, 1] },
+    face: { iris: ['#43206f', '#9a4fd0', '#ffc9a0'], lash: '#33203f', brow: '#8672c0', shape: 'gentle', lid: .12, pupil: 'star', mouth: 'soft' },
+    headwear: 'witch', weapon: 'staff', motif: 'star', stance: 'calm', socks: '#3b2a5e', accent: '#ffcf5e',
+    outfit: { top: 'witch', sleeve: 'puff', skirt: 'points', legs: 'striped', shoes: 'witch' },
   },
   Lyra: {
-    hair: ['#ffb5d9', '#f779bd', '#69e6ef'], style: 'twin', fringe: 'split',
-    face: { iris: ['#20255e', '#107cad', '#6affeb'], lash: '#4a2050', brow: '#c4508f', mouth: 'beam' },
-    headwear: 'headset', weapon: 'mic', motif: 'note', stance: 'wave', sleeve: 'puff', socks: '#ffffff', accent: '#6de6f2',
+    hair: { light: '#ffbfce', base: '#fa79ab', blend: '#df8de5', tip: '#8eeafa', shade: pink, glow: [1, .79, .74] },
+    face: { iris: ['#27234c', '#1377a0', '#6cffee'], lash: '#391c39', brow: '#b85074', lid: .06, mouth: 'beam' },
+    headwear: 'headset', weapon: 'mic', motif: 'note', stance: 'wave', socks: '#30274e', accent: '#6de6f2',
+    outfit: { top: 'idol', sleeve: 'detached', skirt: 'pleat', legs: 'stockings', shoes: 'strap' },
   },
   Sora: {
-    hair: ['#5a58c4', '#4a49b4', '#8fd8ff'], style: 'long', fringe: 'blunt',
-    face: { iris: ['#1d2a88', '#4b7ef2', '#b9f6ff'], lash: '#26204f', brow: '#34308a', shape: 'gentle', lid: .19, pupil: 'moon', mouth: 'soft' },
-    headwear: 'moon', weapon: 'moon', motif: 'moon', stance: 'dream', sleeve: 'wide', socks: '#e9ecff', accent: '#ffe07a',
+    hair: { light: '#8b93f0', base: '#4b51c6', blend: '#5b86e6', tip: '#9beaff', shade: blue, glow: [.7, .82, 1] },
+    face: { iris: ['#1c2470', '#3f6fe0', '#a6f2ff'], lash: '#211b46', brow: '#3b3a98', shape: 'gentle', lid: .14, pupil: 'moon', mouth: 'soft' },
+    headwear: 'moon', weapon: 'moon', motif: 'moon', stance: 'dream', socks: '#eef0ff', accent: '#ffe07a',
+    outfit: { top: 'gown', sleeve: 'bell', skirt: 'tier', legs: 'tights', shoes: 'strap' },
   },
   Momo: {
-    hair: ['#ff8fae', '#ff7ea3', '#ffd9c2'], style: 'twin', fringe: 'swept', ears: 'bunny', tail: 'puff',
-    face: { iris: ['#8a154c', '#f4568f', '#ffdcb8'], lash: '#5c1f3c', brow: '#c43f6d', shape: 'gentle', lid: 0, brows: 'worry', pupil: 'heart', mouth: 'smile' },
-    headwear: 'ribbon', weapon: 'heart', motif: 'heart', stance: 'shy', sleeve: 'puff', socks: '#ffffff', accent: '#ff5c8d',
+    hair: { light: '#ffc0cb', base: '#f76a90', blend: '#ff9ba6', tip: '#ffe0c0', shade: [.6, .3, .46], glow: [1, .82, .78] },
+    face: { iris: ['#7a1244', '#ee4f8a', '#ffc6b4'], lash: '#4f1a35', brow: '#c43f6d', shape: 'gentle', lid: 0, brows: 'worry', pupil: 'heart', mouth: 'smile' },
+    ears: 'bunny', tail: 'puff', headwear: 'ribbon', weapon: 'heart', motif: 'heart', stance: 'shy', socks: '#ffffff', accent: '#ff5c8d',
+    outfit: { top: 'sweet', sleeve: 'puff', skirt: 'bubble', legs: 'knee', shoes: 'mary' },
   },
   Kohaku: {
-    hair: ['#ff9a45', '#f77f32', '#ffe3a0'], style: 'long', fringe: 'wild', ears: 'fox', tail: 'fox',
-    face: { iris: ['#0a5461', '#1fbcaa', '#e4ffb0'], lash: '#4f1f22', brow: '#a8450f', shape: 'sharp', lid: .3, brows: 'smug', pupil: 'slit', mouth: 'smirk' },
-    weapon: 'fan', motif: 'leaf', stance: 'proud', sleeve: 'wide', socks: '#ffffff', accent: '#e8413c',
+    hair: { light: '#ffc27a', base: '#f27f31', blend: '#ffab55', tip: '#fff2cc', shade: amber, glow: [1, .82, .56] },
+    face: { iris: ['#0b4450', '#17a496', '#c9ff9e'], lash: '#46201f', brow: '#a8450f', shape: 'sharp', lid: .22, brows: 'smug', pupil: 'slit', mouth: 'smirk' },
+    ears: 'fox', tail: 'fox', weapon: 'fan', motif: 'leaf', stance: 'proud', socks: '#fffaf2', accent: '#e8413c',
+    outfit: { top: 'kimono', sleeve: 'kimono', skirt: 'hakama', legs: 'knee', shoes: 'geta' },
   },
   Hina: {
-    hair: ['#b0653f', '#99502f', '#e59a63'], style: 'bun', fringe: 'swept',
-    face: { iris: ['#7b2f10', '#e38a30', '#ffee9c'], lash: '#43201c', brow: '#6b3320', lid: .05, brows: 'brave', mouth: 'beam' },
-    headwear: 'plum', weapon: 'sword', motif: 'petal', stance: 'ready', sleeve: 'wide', scarf: '#ff6b5e', socks: '#4a4468', accent: '#ff6680',
+    hair: { light: '#cb8d66', base: '#8b4b31', blend: '#ab6540', tip: '#dc9a66', shade: brown, glow: [1, .76, .56] },
+    face: { iris: ['#6a2a12', '#d9802a', '#ffe488'], lash: '#3b1c1a', brow: '#6b3320', lid: .05, brows: 'brave', mouth: 'beam' },
+    headwear: 'plum', weapon: 'sword', motif: 'petal', stance: 'ready', scarf: '#ff6b5e', socks: '#3b3152', accent: '#ff6680',
+    outfit: { top: 'kimono', sleeve: 'kimono', skirt: 'hakama', legs: 'stockings', shoes: 'strap' },
   },
   Mikan: {
-    hair: ['#ffb95c', '#ffa53d', '#fff0c9'], style: 'fluffy', fringe: 'wild', ears: 'cat', tail: 'cat',
-    face: { iris: ['#1c6a35', '#5fce55', '#f8ffa4'], lash: '#4a2a1e', brow: '#b0641a', shape: 'sharp', lid: .04, pupil: 'slit', mouth: 'fang' },
-    headwear: 'bell', weapon: 'paw', motif: 'star', stance: 'paw', sleeve: 'puff', scarf: '#ef4a45', socks: '#fff3dc', accent: '#ffcf4a',
+    hair: { light: '#ffdf9a', base: '#fca63f', blend: '#ffc872', tip: '#fff6de', shade: amber, glow: [1, .88, .6] },
+    face: { iris: ['#1b5a30', '#4fbe4c', '#eaff8e'], lash: '#43261c', brow: '#b0641a', shape: 'sharp', lid: .02, pupil: 'slit', mouth: 'fang' },
+    ears: 'cat', tail: 'cat', headwear: 'bell', weapon: 'paw', motif: 'star', stance: 'paw', scarf: '#ef4a45', socks: '#fff3dc', accent: '#ffcf4a',
+    outfit: { top: 'hoodie', sleeve: 'knit', skirt: 'bubble', legs: 'knee', shoes: 'sneaker' },
   },
   Mochi: {
-    skin: '#fff4ef', hair: ['#ffb9d2', '#ffa3c4', '#ffd8e6'], style: 'loops', fringe: 'split',
+    skin: '#fff5ee',
+    hair: { light: '#ffd9e6', base: '#ff9fc3', blend: '#ffb9d4', tip: '#ffe0ec', shade: [.68, .42, .58], glow: [1, .86, .88] },
     face: { iris: ['#5b2968', '#c865ae', '#ffcbe2'], lash: '#6b3a55', brow: '#6b3a55', silly: true, blush: '#ff8fae' },
-    headwear: 'orange', weapon: 'orange', motif: 'orange', stance: 'lazy', sleeve: 'puff', socks: '#ffffff', accent: '#ffa033',
+    headwear: 'orange', weapon: 'orange', motif: 'orange', stance: 'lazy', socks: '#ffffff', accent: '#ffa033',
+    outfit: { top: 'sweet', sleeve: 'puff', skirt: 'bubble', legs: 'knee', shoes: 'mary' },
   },
   Ryu: {
-    skin: '#ffdcc2', hair: ['#d8313c', '#ff5a3a', '#ffcf52'], style: 'blaze', fringe: 'jagged', tail: 'dragon',
-    face: { iris: ['#8a2a08', '#f59a1c', '#fff08a'], lash: '#3d1518', brow: '#8f1f26', shape: 'cool', lid: .1, brows: 'fierce', pupil: 'slit', mouth: 'grin', mark: 'scar' },
-    headwear: 'horns', weapon: 'flame', motif: 'flame', stance: 'blaze', socks: '#3a2a34', accent: '#ffb52e', scarf: '#ffb23c',
+    skin: '#ffe3cb',
+    hair: { light: '#ff7f52', base: '#d62d38', blend: '#ff6a32', tip: '#ffd65e', shade: [.55, .25, .36], glow: [1, .7, .45] },
+    face: { iris: ['#7a2408', '#ee8f1a', '#ffee84'], lash: '#3d1518', brow: '#8f1f26', shape: 'cool', lid: .08, brows: 'fierce', pupil: 'slit', mouth: 'grin', mark: 'scar' },
+    tail: 'dragon', headwear: 'horns', weapon: 'flame', motif: 'flame', stance: 'blaze', socks: '#3a2a34', accent: '#ffb52e', scarf: '#ffb23c',
     boy: { outfit: 'vest', trousers: '#fff1de', boots: '#3b2830' },
   },
   Kuro: {
-    skin: '#ffe8dc', hair: ['#34364f', '#24253a', '#5f86d6'], style: 'tousled', fringe: 'messy',
-    face: { iris: ['#20264e', '#5a6fc4', '#bfe9ff'], lash: '#191a2b', brow: '#23243a', shape: 'cool', lid: .42, brows: 'level', mouth: 'line' },
+    skin: '#ffeadd',
+    hair: { light: '#5a628f', base: '#272942', blend: '#314373', tip: '#6a9be8', shade: [.5, .48, .72], glow: [.42, .52, .86] },
+    face: { iris: ['#1d2348', '#4d68c4', '#aee6ff'], lash: '#191a2b', brow: '#23243a', shape: 'cool', lid: .3, brows: 'level', mouth: 'line' },
     weapon: 'blade', motif: 'shard', stance: 'aloof', socks: '#23243a', accent: '#6fe6ff',
     boy: { outfit: 'coat', trousers: '#2c2e46', boots: '#1d1e30' },
   },
   Hayate: {
-    skin: '#ffe0c8', hair: ['#ffe37a', '#ffc62e', '#fff6c8'], style: 'gale', fringe: 'banded',
-    face: { iris: ['#0f4a9a', '#2f9df0', '#b8f7ff'], lash: '#3c2a20', brow: '#b07a18', shape: 'cool', lid: .02, brows: 'brave', mouth: 'beam', mark: 'plaster' },
+    skin: '#ffe5cf',
+    hair: { light: '#fff2a8', base: '#ffc532', blend: '#ffdc68', tip: '#fff9da', shade: [.74, .42, .3], glow: [1, .92, .6] },
+    face: { iris: ['#0f4288', '#2b90e6', '#a6f2ff'], lash: '#3c2a20', brow: '#b07a18', shape: 'cool', lid: .02, brows: 'brave', mouth: 'beam', mark: 'plaster' },
     headwear: 'headband', weapon: 'shuriken', motif: 'shuriken', ranged: true, stance: 'seal', socks: '#fff3e2', accent: '#ff8a2b', scarf: '#ff7a2a',
     boy: { outfit: 'ninja', trousers: '#34365f', boots: '#2a2b4d' },
   },
   Shion: {
-    skin: '#fff0ea', hair: ['#3a2740', '#271a2e', '#b3203f'], style: 'slick', fringe: 'parted',
-    face: { iris: ['#6a0d22', '#e2314f', '#ffc2a8'], lash: '#241420', brow: '#2d1b30', shape: 'cool', lid: .5, brows: 'smug', pupil: 'slit', mouth: 'smirk', mark: 'mole', blush: '#ff9aa6' },
+    skin: '#fff1e9',
+    hair: { light: '#65486f', base: '#2c1c34', blend: '#651d3d', tip: '#cf2c4e', shade: [.55, .42, .62], glow: [.72, .46, .66] },
+    face: { iris: ['#5a0c1f', '#d62c4a', '#ffb49a'], lash: '#241420', brow: '#2d1b30', shape: 'cool', lid: .36, brows: 'smug', pupil: 'slit', mouth: 'smirk', mark: 'mole', blush: '#ff9aa6' },
     headwear: 'fedora', weapon: 'cane', motif: 'petal', ranged: true, stance: 'gent', socks: '#2a2130', accent: '#c4213f',
-    boy: { outfit: 'suit', trousers: '#fbf3ee', boots: '#2a2130' },
+    boy: { outfit: 'suit', trousers: '#3a2f45', boots: '#2a2130' },
   },
   Yuki: {
-    skin: '#fff0ea', hair: ['#ffffff', '#f0eaff', '#c3b2fb'], style: 'bob', fringe: 'blunt', ears: 'bunny', tail: 'puff',
-    face: { iris: ['#43208e', '#9b69f6', '#ffcaf4'], lash: '#43305c', brow: '#8573b8', lid: .21, brows: 'smug', pupil: 'star', mouth: 'smirk' },
-    weapon: 'staff', motif: 'star', stance: 'tease', sleeve: 'wide', scarf: '#8f6df0', socks: '#4b3a86', accent: '#ffd257',
+    skin: '#fff3ec',
+    hair: { light: '#ffffff', base: '#ddd5f8', blend: '#cfc0f8', tip: '#b59ef4', shade: [.66, .6, .88], glow: [.9, .88, 1] },
+    face: { iris: ['#3a1c78', '#8355e2', '#ffbcf0'], lash: '#392a52', brow: '#9384c6', lid: .16, brows: 'smug', pupil: 'star', mouth: 'smirk' },
+    ears: 'bunny', tail: 'puff', weapon: 'staff', motif: 'star', stance: 'tease', scarf: '#8f6df0', socks: '#4b3a86', accent: '#ffd257',
+    outfit: { top: 'coat', sleeve: 'fur', skirt: 'tier', legs: 'tights', shoes: 'fur' },
   },
 }

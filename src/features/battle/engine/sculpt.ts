@@ -1,7 +1,6 @@
 import {
   BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Euler, ExtrudeGeometry, Matrix4, Mesh, Quaternion, Shape, Vector3, type Object3D,
 } from 'three'
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 export type P3 = [number, number, number]
 export type Paint = string | ((point: Vector3, color: Color) => void)
@@ -10,77 +9,126 @@ export interface Place { at?: P3; turn?: P3; scale?: number | P3 }
 /** The shader draws an anime highlight ring on hair and a sharp glint on gems. */
 export const surface = { matte: 0, skin: .125, cloth: .25, gem: .5, hair: 1 } as const
 
+/** Same result as three's computeVertexNormals. A doll is built from hundreds of shapes, so this one works on plain arrays. */
+export function smoothNormals(geometry: BufferGeometry) {
+  const p = geometry.attributes.position.array
+  const faces = geometry.index!.array
+  const n = new Float32Array(p.length)
+  for (let i = 0; i < faces.length; i += 3) {
+    const a = faces[i] * 3, b = faces[i + 1] * 3, c = faces[i + 2] * 3
+    const x1 = p[c] - p[b], y1 = p[c + 1] - p[b + 1], z1 = p[c + 2] - p[b + 2]
+    const x2 = p[a] - p[b], y2 = p[a + 1] - p[b + 1], z2 = p[a + 2] - p[b + 2]
+    const x = y1 * z2 - z1 * y2, y = z1 * x2 - x1 * z2, z = x1 * y2 - y1 * x2
+    n[a] += x; n[a + 1] += y; n[a + 2] += z
+    n[b] += x; n[b + 1] += y; n[b + 2] += z
+    n[c] += x; n[c + 1] += y; n[c + 2] += z
+  }
+  for (let i = 0; i < n.length; i += 3) {
+    const length = Math.sqrt(n[i] * n[i] + n[i + 1] * n[i + 1] + n[i + 2] * n[i + 2]) || 1
+    n[i] /= length; n[i + 1] /= length; n[i + 2] /= length
+  }
+  geometry.setAttribute('normal', new BufferAttribute(n, 3))
+  return geometry
+}
+
 function assemble(points: number[], faces: number[]) {
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(points), 3))
   geometry.setIndex(faces)
-  geometry.computeVertexNormals()
-  return geometry
+  return smoothNormals(geometry)
 }
 
 /** Averages normals per position so outlines stay closed around hard edges. */
-function hullNormals(geometry: BufferGeometry) {
-  const { position, normal } = geometry.attributes
-  const points = position.array
-  const normals = normal.array
+function hullNormals(points: ArrayLike<number>, normals: ArrayLike<number>) {
   const hull = new Float32Array(points.length)
-  // Offset of the first vertex at each position, where the sum is kept. Runs for every vertex
-  // of a scene, so the key is one exact number (unique within 50 units of the origin).
-  const seen = new Map<number, number>()
-  const owner = new Uint32Array(position.count)
-  for (let i = 0, at = 0; i < owner.length; i++, at += 3) {
-    const key = Math.round(points[at] * 2000) +
-      200003 * (Math.round(points[at + 1] * 2000) + 200003 * Math.round(points[at + 2] * 2000))
-    const first = seen.get(key) ?? at
-    if (first === at) seen.set(key, at)
+  const count = points.length / 3
+  // An open hash table from a position to the first vertex there, which keeps the sum.
+  const size = 2 ** Math.ceil(Math.log2(count * 2 + 2))
+  const table = new Int32Array(size).fill(-1)
+  const grid = new Int32Array(points.length)
+  for (let i = 0; i < grid.length; i++) grid[i] = Math.round(points[i] * 2000)
+  const owner = new Uint32Array(count)
+  for (let i = 0, at = 0; i < count; i++, at += 3) {
+    let slot = (Math.imul(grid[at], 73856093) ^ Math.imul(grid[at + 1], 19349663) ^ Math.imul(grid[at + 2], 83492791)) & (size - 1)
+    let first = table[slot]
+    while (first >= 0 && (grid[first] !== grid[at] || grid[first + 1] !== grid[at + 1] || grid[first + 2] !== grid[at + 2]))
+      first = table[slot = (slot + 1) & (size - 1)]
+    if (first < 0) first = table[slot] = at
     owner[i] = first
-    for (let axis = 0; axis < 3; axis++) hull[first + axis] += normals[at + axis]
+    hull[first] += normals[at]; hull[first + 1] += normals[at + 1]; hull[first + 2] += normals[at + 2]
   }
-  for (const at of seen.values()) {
-    const length = Math.hypot(hull[at], hull[at + 1], hull[at + 2]) || 1
-    for (let axis = 0; axis < 3; axis++) hull[at + axis] /= length
+  for (let i = 0, at = 0; i < count; i++, at += 3) {
+    const first = owner[i]
+    if (first === at) {
+      const length = Math.sqrt(hull[at] ** 2 + hull[at + 1] ** 2 + hull[at + 2] ** 2) || 1
+      hull[at] /= length; hull[at + 1] /= length; hull[at + 2] /= length
+    } else { hull[at] = hull[first]; hull[at + 1] = hull[first + 1]; hull[at + 2] = hull[first + 2] }
   }
-  owner.forEach((first, i) => { if (first !== i * 3) hull.copyWithin(i * 3, first, first + 3) })
-  return new BufferAttribute(hull, 3)
+  return hull
 }
+
+interface Part { position: ArrayLike<number>; normal: ArrayLike<number>; hull: Float32Array; color: Float32Array; index: ArrayLike<number> }
+const origin: Place = {}
 
 /** Collects painted shapes and merges them into one draw call. */
 export class Sculpt {
-  private readonly parts: BufferGeometry[] = []
+  private readonly parts: Part[] = []
 
-  add(shape: BufferGeometry, paint: Paint, place: Place = {}, finish: number = surface.matte) {
+  add(shape: BufferGeometry, paint: Paint, place: Place = origin, finish: number = surface.matte) {
     const { at = [0, 0, 0], turn = [0, 0, 0], scale = 1 } = place
-    const size = typeof scale === 'number' ? [scale, scale, scale] : scale
-    const part = new BufferGeometry()
-    part.setAttribute('position', shape.attributes.position.clone())
-    part.setAttribute('normal', shape.attributes.normal.clone())
-    const count = part.attributes.position.count
-    part.setIndex(shape.index ? shape.index.clone() : [...Array(count).keys()])
-    part.applyMatrix4(new Matrix4().compose(
-      new Vector3(...at), new Quaternion().setFromEuler(new Euler(...turn)), new Vector3(...size as P3)))
-    part.setAttribute('hull', hullNormals(part))
+    if (place.at || place.turn || place.scale) {
+      const size = typeof scale === 'number' ? [scale, scale, scale] : scale
+      shape.applyMatrix4(new Matrix4().compose(
+        new Vector3(...at), new Quaternion().setFromEuler(new Euler(...turn)), new Vector3(...size as P3)))
+    }
+    const position = shape.attributes.position.array
+    const normal = shape.attributes.normal.array
+    const count = position.length / 3
     const colors = new Float32Array(count * 4)
-    const shade = shape.attributes.shade
+    const shade = shape.attributes.shade?.array
     const point = new Vector3()
     const color = new Color()
     if (typeof paint === 'string') color.set(paint)
     for (let i = 0; i < count; i++) {
-      if (typeof paint !== 'string') paint(point.fromBufferAttribute(part.attributes.position, i), color)
-      color.toArray(colors, i * 4)
-      if (shade) for (let c = 0; c < 3; c++) colors[i * 4 + c] *= shade.getX(i)
+      if (typeof paint !== 'string') paint(point.set(position[i * 3], position[i * 3 + 1], position[i * 3 + 2]), color)
+      const dark = shade ? shade[i * 2] : 1
+      colors[i * 4] = color.r * dark
+      colors[i * 4 + 1] = color.g * dark
+      colors[i * 4 + 2] = color.b * dark
       // Hair carries the profile of its strand above 1, which shapes the highlight.
-      colors[i * 4 + 3] = finish + (shade && finish === surface.hair ? shade.getY(i) : 0)
+      colors[i * 4 + 3] = finish + (shade && finish === surface.hair ? shade[i * 2 + 1] : 0)
     }
-    part.setAttribute('color', new BufferAttribute(colors, 4))
-    this.parts.push(part)
+    const index = shape.index?.array ?? Uint32Array.from({ length: count }, (_, i) => i)
+    this.parts.push({ position, normal, hull: hullNormals(position, normal), color: colors, index })
     shape.dispose()
     return this
   }
 
   build() {
     if (!this.parts.length) return null
-    const merged = mergeGeometries(this.parts)
-    for (const part of this.parts) part.dispose()
+    const count = this.parts.reduce((sum, part) => sum + part.position.length / 3, 0)
+    const join = (key: 'position' | 'normal' | 'hull' | 'color', size: number) => {
+      const all = new Float32Array(count * size)
+      let at = 0
+      for (const part of this.parts) {
+        all.set(part[key], at)
+        at += part[key].length
+      }
+      return new BufferAttribute(all, size)
+    }
+    const index = new Uint32Array(this.parts.reduce((sum, part) => sum + part.index.length, 0))
+    let at = 0
+    let first = 0
+    for (const part of this.parts) {
+      for (let i = 0; i < part.index.length; i++) index[at++] = part.index[i] + first
+      first += part.position.length / 3
+    }
+    const merged = new BufferGeometry()
+    merged.setAttribute('position', join('position', 3))
+    merged.setAttribute('normal', join('normal', 3))
+    merged.setAttribute('hull', join('hull', 3))
+    merged.setAttribute('color', join('color', 4))
+    merged.setIndex(new BufferAttribute(index, 1))
     return merged
   }
 }
@@ -143,20 +191,17 @@ export function turned(profile: [number, number][], options: Turned = {}) {
 
 interface Lock {
   flat?: number
-  /** Point the flat side faces, or 'axis' for hair that hangs around the body. */
-  around?: P3 | 'axis'
+  /** Point the flat side faces. */
+  around?: P3
   steps?: number
   sides?: number
-  /** Combs grooves into the strand and darkens its edges, so neighboring locks read apart. */
-  combed?: boolean
 }
 
 /** A tapered strand. */
-export function lock(path: P3[], widths: number[], { flat = .42, around = [0, 0, 0], steps = 14, combed = false, sides = combed ? 18 : 10 }: Lock = {}) {
+export function lock(path: P3[], widths: number[], { flat = .42, around = [0, 0, 0], steps = 14, sides = 10 }: Lock = {}) {
   const curve = new CatmullRomCurve3(path.map(p => new Vector3(...p)))
-  const center = around === 'axis' ? null : new Vector3(...around)
+  const center = new Vector3(...around)
   const points: number[] = []
-  const shades: number[] = []
   const faces: number[] = []
   const out = new Vector3()
   const side = new Vector3()
@@ -164,8 +209,7 @@ export function lock(path: P3[], widths: number[], { flat = .42, around = [0, 0,
     const t = j / steps
     const p = curve.getPoint(t)
     const tangent = curve.getTangent(t)
-    if (center) out.copy(p).sub(center)
-    else out.set(p.x, 0, p.z)
+    out.copy(p).sub(center)
     out.addScaledVector(tangent, -out.dot(tangent)).normalize()
     side.crossVectors(tangent, out)
     const slot = t * (widths.length - 1)
@@ -174,11 +218,8 @@ export function lock(path: P3[], widths: number[], { flat = .42, around = [0, 0,
     const width = Math.max(.0015, widths[k] + (widths[k + 1] - widths[k]) * eased)
     for (let i = 0; i < sides; i++) {
       const u = 2 * Math.PI * i / sides
-      const across = Math.cos(u)
-      const groove = combed ? Math.max(0, Math.cos(across * 7.6)) * (1 - across * across) : 0
-      const a = across * width
-      const b = Math.sin(u) * width * flat * (1 - .16 * groove)
-      if (combed) shades.push(1 - .1 * groove - .3 * across ** 6 - (Math.sin(u) < -.2 ? .12 : 0), Math.sin(u) > 0 ? Math.sqrt(1 - across * across) : 0)
+      const a = Math.cos(u) * width
+      const b = Math.sin(u) * width * flat
       points.push(p.x + side.x * a + out.x * b, p.y + side.y * a + out.y * b, p.z + side.z * a + out.z * b)
     }
   }
@@ -191,9 +232,7 @@ export function lock(path: P3[], widths: number[], { flat = .42, around = [0, 0,
     const end = steps * sides
     faces.push(0, i, i + 1, end, end + i + 1, end + i)
   }
-  const strand = assemble(points, faces)
-  if (combed) strand.setAttribute('shade', new BufferAttribute(new Float32Array(shades), 2))
-  return strand
+  return assemble(points, faces)
 }
 
 export const mirror = (path: P3[], side: number): P3[] => path.map(([x, y, z]) => [x * side, y, z])

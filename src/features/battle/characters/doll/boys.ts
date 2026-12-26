@@ -1,167 +1,10 @@
-import { Color, Vector3 } from 'three'
 import { fabrics, type Look } from '../avatars'
 import type { Design } from './designs'
 import type { Joint } from './doll'
-import { onHead } from './head'
-import { buildHand, drape, flower, gold, hairPaint } from './parts'
+import { buildHand, drape, fingers, flower, gold } from './parts'
 import {
   ball, fade, heart, leaf, lock, mirror, plate, Sculpt, star, surface, turned, type P3, type Paint,
 } from '../../engine/sculpt'
-
-type Fringe = [number, number, number, number, number, number][]
-/** Same columns as the other fringes: azimuth at the crown, middle and tip, tip height, width, float. */
-export const boyFringes: Record<'jagged' | 'messy' | 'banded' | 'parted', Fringe> = {
-  jagged: [
-    [-.34, -1.0, -1.26, -.16, .12, .03], [-.24, -.7, -.92, .05, .13, .06], [-.13, -.4, -.56, -.03, .125, .03], [-.02, -.12, -.24, .09, .11, .07],
-    [.08, .14, .1, -.07, .115, .03], [.16, .4, .46, .07, .12, .065], [.26, .7, .84, -.01, .13, .03], [.36, 1.0, 1.26, -.16, .12, .05],
-  ],
-  messy: [
-    [-.3, -1.02, -1.28, -.32, .11, .02], [-.24, -.8, -1.06, -.12, .115, .03], [-.17, -.55, -.78, .03, .12, 0], [-.1, -.32, -.52, -.04, .11, .036],
-    [-.03, -.1, -.24, -.12, .1, .012], [.04, .1, .02, -.02, .09, .04], [.1, .3, .3, -.08, .105, .008], [.17, .52, .62, .05, .115, .036],
-    [.24, .78, .98, -.1, .118, .01], [.31, 1.02, 1.28, -.32, .11, .03],
-  ],
-  banded: [
-    [-.86, -1.06, -1.16, -.04, .07, .05], [-1.0, -1.2, -1.4, -.2, .085, .03], [.86, 1.06, 1.16, -.04, .07, .05], [1.0, 1.2, 1.4, -.2, .085, .03],
-  ],
-  parted: [
-    [.34, -.16, -.62, .06, .115, .03], [.33, -.44, -.96, -.06, .125, .012], [.32, -.76, -1.26, -.26, .115, .03],
-    [.4, .62, .92, .04, .11, .03], [.42, .9, 1.26, -.24, .115, .01], [.36, .2, .02, -.1, .05, .06],
-  ],
-}
-
-/** Layered locks that fall over the back of the head: azimuth, height, length, upward lean, width. */
-const layers: [number, number, number, number, number][] = [
-  [3.14, .06, .3, -.75, .17], [2.4, .06, .3, -.7, .17], [-2.4, .06, .3, -.7, .17], [1.75, .06, .26, -.7, .14], [-1.75, .06, .26, -.7, .14],
-  [2.8, .26, .3, -.1, .18], [-2.7, .26, .3, -.1, .18], [2.0, .28, .26, .0, .16], [-2.0, .28, .28, .0, .16], [1.35, .3, .2, .1, .13], [-1.4, .3, .22, .1, .13],
-  [2.4, .45, .24, .6, .16], [-1.8, .45, .26, .7, .15], [.7, .48, .18, .9, .11], [-.3, .49, .2, 1.1, .1],
-]
-/** Spikes fanned out like a paper crown, one row per depth: angle from straight up, length, width. */
-type Fan = { depth: number; back: number; spikes: [number, number, number][] }
-const fans: Record<'blaze' | 'gale', Fan[]> = {
-  blaze: [
-    { depth: .1, back: -.1, spikes: [[-1.2, .3, .13], [-.8, .36, .15], [-.4, .4, .15], [.02, .42, .15], [.42, .36, .15], [.82, .32, .14], [1.2, .26, .13]] },
-    { depth: -.14, back: -.35, spikes: [[-1.85, .34, .15], [-1.42, .42, .17], [-1.0, .5, .18], [-.6, .52, .18], [-.2, .54, .18], [.22, .52, .18], [.62, .48, .18], [1.02, .44, .17], [1.42, .38, .16], [1.85, .3, .15]] },
-    { depth: -.36, back: -.75, spikes: [[-2.0, .36, .17], [-1.5, .42, .18], [-1.0, .46, .19], [-.5, .48, .19], [0, .5, .19], [.5, .48, .19], [1.0, .44, .19], [1.5, .4, .18], [2.0, .34, .17]] },
-  ],
-  gale: [
-    { depth: .06, back: -.1, spikes: [[-1.3, .28, .12], [-.98, .32, .125], [-.66, .36, .13], [-.34, .38, .13], [-.02, .4, .13], [.3, .38, .13], [.62, .35, .13], [.95, .32, .125], [1.28, .27, .12]] },
-    { depth: -.16, back: -.35, spikes: [[-1.95, .3, .14], [-1.55, .36, .15], [-1.16, .42, .155], [-.8, .44, .155], [-.44, .46, .155], [-.1, .47, .155], [.24, .46, .155], [.6, .44, .155], [.96, .42, .155], [1.34, .38, .15], [1.7, .34, .14], [2.05, .28, .14]] },
-    { depth: -.36, back: -.75, spikes: [[-2.1, .32, .16], [-1.6, .36, .17], [-1.1, .4, .17], [-.62, .42, .17], [-.15, .43, .17], [.32, .43, .17], [.8, .4, .17], [1.3, .37, .17], [1.8, .34, .16], [2.2, .3, .16]] },
-  ],
-}
-
-function spikePaint(hair: Design['hair'], from: P3, to: P3): Paint {
-  const [root, middle, tip] = hair.map(tone => new Color(tone))
-  const axis = new Vector3(...to).sub(new Vector3(...from))
-  const start = new Vector3(...from)
-  const length = axis.lengthSq()
-  const along = new Vector3()
-  return (point, color) => {
-    const t = Math.min(1, Math.max(0, along.copy(point).sub(start).dot(axis) / length))
-    if (t < .5) color.lerpColors(root, middle, t * 2)
-    else color.lerpColors(middle, tip, (t - .5) * 1.5)
-  }
-}
-
-export function buildBoyHair(design: Design, head: Sculpt, mane: Sculpt) {
-  const { hair } = design
-  const style = design.style as 'blaze' | 'tousled' | 'gale' | 'slick'
-  const glossy = surface.hair
-  if (style !== 'slick') for (const [azimuth, y, length, rise, width] of layers) {
-    if (style !== 'tousled' && y > .4) continue
-    const root = onHead(azimuth, y, .07)
-    const out = onHead(azimuth, y, 1.07).map((value, i) => value - root[i])
-    out[1] += rise
-    const size = Math.hypot(...out)
-    const at = (t: number, lift: number): P3 => [root[0] + out[0] / size * t, root[1] + out[1] / size * t + lift, root[2] + out[2] / size * t]
-    const path = [onHead(azimuth * .9, Math.min(.515, y + .26), .05), onHead(azimuth, y + .08, .085), at(length * .45, 0), at(length, -.04)]
-    head.add(lock(path, [width * .6, width, width * .74, .004], { flat: .5, combed: true, steps: 16, around: [0, y - .5, 0] }),
-      hairPaint(hair, y + .24, Math.min(y - .3, path[3][1]) - .1), {}, glossy)
-  }
-  if (style === 'blaze' || style === 'gale') for (const { depth, back, spikes } of fans[style]) {
-    const radius = .53 * Math.sqrt(1 - (depth / .56) ** 2)
-    for (const [angle, length, width] of spikes) {
-      // Flames lean upward, a storm of spikes points straight out.
-      const lean = angle * (style === 'blaze' ? .72 : .92)
-      const at = (r: number, t: number, bend = 0): P3 => [
-        Math.sin(angle) * r + Math.sin(lean + bend) * t, Math.cos(angle) * r + Math.cos(lean + bend) * t, depth + back * t]
-      const curl = Math.sign(angle || 1) * (style === 'blaze' ? -.12 : .05)
-      const path = [at(radius * .62, 0), at(radius * .98, 0), at(radius, length * .5), at(radius, length, curl)]
-      head.add(lock(path, [width * .8, width, width * .62, .003], { flat: .55, combed: true, steps: 14, around: [0, 0, -6] }),
-        // The gradient runs along each spike, so every tip glows.
-        spikePaint(hair, path[1], path[3]), {}, glossy)
-    }
-  }
-  // Hair pushed up by the headband, in uneven tufts: azimuth, height, sideways sweep, width.
-  if (style === 'gale') for (const [a, rise, sweep, width] of [
-    [-1.12, .1, -.2, .1], [-.8, .22, -.17, .11], [-.5, .12, -.06, .1], [-.24, .3, -.1, .115], [.06, .17, .05, .1], [.34, .3, .1, .115], [.62, .13, .1, .1], [.9, .22, .18, .11], [1.16, .1, .2, .1],
-  ]) {
-    const [x, y, z] = onHead(a * .9, .44, .14)
-    const tip: P3 = [x + sweep, y + rise, z - .02]
-    head.add(lock([onHead(a, .24, .05), onHead(a, .35, .11), [x, y, z], tip], [width * .8, width, width * .74, .003], { flat: .5, combed: true, steps: 14 }),
-      spikePaint(hair, onHead(a, .3, .1), tip), {}, glossy)
-  }
-  for (const side of [-1, 1]) {
-    // Sideburns in front of the ears.
-    const end = style === 'slick' ? -.36 : style === 'gale' ? -.12 : -.22
-    head.add(lock(mirror([onHead(1.06, .36, .08), onHead(1.26, .1, .09), [.585, end * .45, .16], [.565, end, .2]], side), [.06, .1, .075, .004],
-      { flat: .46, combed: true, steps: 14, around: 'axis' }), hairPaint(hair, .4, -.6), {}, glossy)
-  }
-  const nape = style === 'slick' ? -.46 : -.36
-  for (let i = 0; i < 7; i++) {
-    const azimuth = 1.78 + i * .454
-    const [x, , z] = onHead(azimuth, 0, .06)
-    const flick = style === 'slick' ? .88 : 1.12 + .1 * (i % 2)
-    mane.add(lock([onHead(azimuth, .32, .05), onHead(azimuth, -.02, .08), [x * .96, -.28, z * .98], [x * flick, nape - .08 * (i % 2), z * flick]],
-      [.09, .15, .12, .005], { flat: .42, combed: true, steps: 14, around: 'axis' }), hairPaint(hair, .3, style === 'slick' ? -1.1 : -.6), {}, glossy)
-  }
-  if (style === 'slick') {
-    // Low ponytail that falls over one shoulder.
-    mane.add(lock([[.02, -.34, -.5], [.12, -.5, -.6], [.34, -.72, -.46], [.46, -.98, -.2], [.42, -1.2, .02]], [.07, .1, .12, .085, .004],
-      { flat: .6, combed: true, steps: 20, around: 'axis' }), hairPaint(hair, -.3, -1.2), {}, glossy)
-    mane.add(ball(.085, .05, .085, 2.4, 14), design.accent, { at: [.07, -.41, -.56], turn: [0, 0, .5] })
-  }
-}
-
-export function buildBoyHeadwear(design: Design, head: Sculpt, mane: Sculpt) {
-  if (design.headwear === 'horns') for (const side of [-1, 1]) {
-    const root = onHead(side * .72, .4, .06)
-    head.add(lock([root, [root[0] + side * .13, root[1] + .13, root[2] + .03], [root[0] + side * .2, root[1] + .32, root[2] - .03], [root[0] + side * .12, root[1] + .5, root[2] - .06]],
-      [.1, .085, .052, .004], { flat: 1, steps: 16, sides: 14, around: [0, 0, 6] }), fade('#fff0c9', '#8a3a34', root[1] + .32, root[1] + .1), {}, surface.gem)
-  }
-  if (design.headwear === 'headband') {
-    const ring = (y: number, lift: number): P3[] => Array.from({ length: 25 }, (_, i) => {
-      const a = Math.PI * 2 * i / 24
-      return onHead(a, y + .035 * Math.cos(a), lift)
-    })
-    head.add(lock(ring(.2, .105), [.07, .07], { flat: .22, steps: 48, sides: 8, around: [0, .2, 0] }), '#2f3566')
-    const at = onHead(0, .235, .135)
-    head.add(ball(.17, .07, .026, 5, 24), '#dfe7f5', { at, turn: [-.22, 0, 0] }, surface.gem)
-    head.add(plate(star(.05, 4, .36), .016, .004), '#5a6690', { at: [at[0], at[1], at[2] + .026], turn: [-.22, 0, .4] })
-    for (const x of [-.13, .13]) head.add(ball(.012, .012, .01, 2, 8), '#8d99bd', { at: [x, at[1], at[2] + .016] })
-    for (const side of [-1, 1]) mane.add(lock([[side * .03, .16, -.64], [side * .1, .02, -.74], [side * .08, -.2, -.72], [side * .2, -.42, -.8]], [.04, .055, .06, .05], { flat: .2, around: [0, 0, 0] }), '#2f3566', {}, surface.cloth)
-    mane.add(ball(.05, .05, .04, 2.4, 12), '#2f3566', { at: [0, .16, -.65] })
-  }
-  if (design.headwear === 'fedora') {
-    const turn: P3 = [-.13, 0, .17]
-    const at: P3 = [.03, .4, -.04]
-    const felt = '#2c2333'
-    head.add(turned([[.36, .07], [.56, .045], [.7, .02], [.78, .045], [.79, .02], [.7, -.012], [.52, .0], [.34, .0]], { smooth: 26, segments: 40, depth: 1.02 }), felt, { at, turn })
-    head.add(turned([[0, .34], [.12, .345], [.27, .4], [.37, .37], [.44, .2], [.475, .0], [.4, -.02]], { smooth: 26, segments: 32, depth: 1.08 }), fade('#4a3b57', felt, .82, .6), { at, turn })
-    head.add(turned([[.462, .13], [.478, .12], [.492, .03], [.484, .015]], { segments: 36, depth: 1.08 }), design.accent, { at, turn })
-    flower(head, [-.37, .56, .33], [-.1, -.75, .2], .1, '#ff5673')
-    head.add(plate(leaf(.13), .02), '#4f8f5a', { at: [-.45, .55, .25], turn: [0, -.8, 1.3] })
-  }
-}
-
-export function buildDragonTail(design: Design, tail: Sculpt) {
-  const path: P3[] = [[0, 0, 0], [.06, -.2, -.24], [.26, -.34, -.42], [.52, -.2, -.5], [.66, .06, -.46]]
-  tail.add(lock(path, [.1, .1, .085, .06, .03], { flat: 1, steps: 22, sides: 14, around: [0, 1, 0] }), fade(design.hair[1], design.hair[0], 0, -.34))
-  for (const [x, y, z, size] of [[.07, -.1, -.24, .075], [.24, -.23, -.44, .07], [.45, -.15, -.55, .06]])
-    tail.add(turned([[0, size * 1.5], [size * .5, 0], [0, -.01]], { segments: 8, depth: .5 }), design.accent, { at: [x, y, z], turn: [-.5, .4, -.3] }, surface.gem)
-  for (const [turn, size, paint] of [[0, .17, '#ff6a2c'], [.5, .13, '#ffb52e'], [-.5, .12, '#ffd95e']] as const)
-    tail.add(plate(leaf(size), .05, .02), paint, { at: [.65, .04, -.46 + turn * .06], turn: [0, .4, turn - .15] })
-}
 
 /** Trim along both front edges of an open sheet. */
 function edges(sculpt: Sculpt, profile: [number, number][], spread: number, width: number, paint: Paint, finish: number = surface.matte) {
@@ -215,7 +58,8 @@ function buildArms(look: Look, parts: Record<Joint, Sculpt>, sleeve: Paint | nul
       // Bare arms with wrapped wrists.
       for (let i = 0; i < 4; i++) fore.add(turned([[.044, .02], [.056, .012], [.055, -.016], [.042, -.022]], { segments: 14, square: 2.4 }), cuff, { at: [0, -.05 - i * .031, 0], turn: [0, 0, i % 2 ? .14 : -.14] })
     }
-    buildHand(fore, s, side === 'R' && look.attack !== 'palm', skin)
+    if (side === 'R' && look.attack !== 'palm') buildHand(fore, s, true, skin)
+    else fingers(fore, s, skin)
   }
 }
 

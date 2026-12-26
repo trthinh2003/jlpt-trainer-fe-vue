@@ -1,19 +1,6 @@
-import { Color } from 'three'
-import type { Design } from './designs'
-import { ball, lock, petal, plate, surface, turned, type P3, type Paint, type Sculpt } from '../../engine/sculpt'
+import { ball, lock, petal, plate, smoothNormals, surface, turned, type P3, type Sculpt } from '../../engine/sculpt'
 
 export const gold = '#ffcf55'
-
-export function hairPaint([root, middle, tip]: Design['hair'], from: number, to: number): Paint {
-  const a = new Color(root)
-  const b = new Color(middle)
-  const c = new Color(tip)
-  return (point, color) => {
-    const t = Math.min(1, Math.max(0, (from - point.y) / (from - to)))
-    if (t < .5) color.lerpColors(a, b, t * 2)
-    else color.lerpColors(b, c, (t - .5) * 2)
-  }
-}
 
 export function flower(sculpt: Sculpt, at: P3, turn: P3, size: number, color: string) {
   for (let i = 0; i < 5; i++) {
@@ -51,7 +38,7 @@ export function drape(profile: [number, number][], spread: number, thickness = .
     const r = Math.hypot(p.getX(i), p.getZ(i))
     p.setXYZ(i, Math.sin(a * spread) * r, p.getY(i), -Math.cos(a * spread) * r)
   }
-  outer.computeVertexNormals()
+  smoothNormals(outer)
   return outer
 }
 
@@ -71,4 +58,15 @@ export function buildHand(fore: Sculpt, s: number, grips: boolean, skin: string)
     finger([[s * .024, -.225, z], [s * .02, -.258, z], [s * -.014, -.264, z], [s * -.034, -.236, z]])
   }
   finger([[s * -.01, -.19, .036], [s * -.034, -.214, .046], [s * -.036, -.24, .034]], .018)
+}
+
+/** An open hand with four soft fingers and a thumb. */
+export function fingers(hand: Sculpt, side: number, skin: string) {
+  hand.add(ball(.046, .059, .026, 2.3, 14), skin, { at: [0, -.202, .002] }, surface.skin)
+  for (const [i, length] of [.06, .071, .064, .048].entries()) {
+    const x = (i - 1.5) * .021
+    hand.add(ball(.0115, length * .62, .012, 2.2, 10), skin,
+      { at: [x * 1.21, -.235 - length * .35, .006], turn: [-.14, 0, x * 7] }, surface.skin)
+  }
+  hand.add(ball(.017, .037, .016, 2, 12), skin, { at: [-side * .048, -.212, .018], turn: [-.32, 0, -side * .77] }, surface.skin)
 }

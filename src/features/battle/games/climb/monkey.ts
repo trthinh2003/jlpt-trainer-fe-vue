@@ -1,10 +1,11 @@
 import { createPuppet, jointNames, type Joint, type Puppet } from '../../characters/doll/doll'
 import type { FaceStyle } from '../../characters/doll/face'
-import { headShape, onHead } from '../../characters/doll/head'
+import { polish } from '../../characters/doll/finish'
 import type { Pose } from '../../characters/doll/poses'
 import { ball, fade, leaf, lock, petal, plate, Sculpt, surface, turned, type P3 } from '../../engine/sculpt'
 import { inked } from '../../engine/toon'
 import { clamp, pulse, smooth } from '../../engine/math'
+import { facePatch, headShape, onHead } from './monkeyHead'
 
 const face: FaceStyle = {
   iris: ['#4a1f14', '#b5602c', '#ffd27a'], lash: '#4b2620', brow: '#7a4028', mouth: 'smile', mask: '#ffe3c4', blush: '#ff7d7d',
@@ -22,7 +23,7 @@ const cream = '#ffe3c4'
 
 /** Saru, the climber. Uses the same joints as the dolls so poses can be shared. */
 export function createMonkey(): Puppet {
-  const { puppet, head } = createPuppet(face, rig, [0, .43, 0])
+  const { puppet, head } = createPuppet(face, rig, [0, .43, 0], facePatch())
   head.scale.setScalar(.88)
   const parts = Object.fromEntries(jointNames.map(joint => [joint, new Sculpt()])) as Record<Joint, Sculpt>
   const skull = new Sculpt().add(headShape(), fade('#bd7848', fur, .5, -.3), {}, surface.hair)
@@ -35,7 +36,7 @@ export function createMonkey(): Puppet {
   }
   for (let i = 0; i < 5; i++) skull.add(plate(petal(.13), .025, .01).rotateZ(Math.PI * 2 * i / 5), '#ff6f91', { at: onHead(.72, .34, .09), turn: [-.35, .72, 0] })
   skull.add(ball(.038), '#ffe27a', { at: onHead(.72, .345, .14) })
-  puppet.ink.body.uniforms.halo.value = .22
+  polish(puppet.ink, { shade: [.6, .4, .46], glow: [1, .82, .62] })
   head.add(inked(skull.build()!, puppet.ink))
 
   for (const [name, side] of [['earL', 1], ['earR', -1]] as const) {

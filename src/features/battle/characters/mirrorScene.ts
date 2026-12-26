@@ -13,7 +13,7 @@ export function createMirrorScene(canvas: HTMLCanvasElement, lost: () => void) {
   let time = 0
   let changed = -10
   const { scene, camera, draw, setStill, dispose } = createView(canvas, {
-    frame: { width: 1.9, height: 3.05, distance: 6 },
+    frame: { width: 2.2, height: 3.05, distance: 6 },
     transparent: true,
     lost,
     update(dt) {

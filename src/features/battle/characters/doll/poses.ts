@@ -21,8 +21,9 @@ export type Stance = 'calm' | 'wave' | 'dream' | 'shy' | 'proud' | 'ready' | 'pa
 const stances: Record<Stance, (t: number) => Pose> = {
   calm: () => ({ armL: [-.42, 0, .16], foreL: [-1.5, 0, -.62], torso: [-.02, -.06, -.05], head: [.06, .04, .13] }),
   wave: t => ({
-    armL: [-.3, 0, 2.02], foreL: [-.3, 0, .62 + .34 * Math.sin(t * 5.4) * smooth(-.3, .3, Math.sin(t * .9))],
-    torso: [-.04, -.04, -.12], head: [-.03, -.05, -.17], hips: [0, .05, .1], legR: [-.12, -.16, -.2], shinR: [.4, 0, 0],
+    armL: [-.24, -.56, 1.15], foreL: [-.43, 0, .82 + .24 * Math.sin(t * 5.4) * smooth(-.3, .3, Math.sin(t * .9))],
+    armR: [-.19, -.28, -.55], foreR: [-.6, 0, .32], weapon: [-.14, -.61, 0],
+    torso: [-.03, -.06, -.08], head: [.025, .04, -.105], hips: [0, .05, .07], legL: [0, .12, .06], legR: [-.19, -.22, -.3], shinR: [.5, 0, 0],
   }),
   dream: t => ({ armL: [.18, 0, .3], foreL: [-.25, 0, -.35], torso: [-.03, .05, .05], head: [-.09 + .02 * Math.sin(t * .8), .05, -.13], legL: [.05, .1, -.03], legR: [-.2, -.05, .06], shinR: [.34, 0, 0] }),
   shy: () => ({
@@ -135,7 +136,7 @@ export function blinking(t: number): Mood | null {
 }
 
 /** `p` runs from 0 to 1. Contact happens at 0.36 for every attack. */
-export function attack(kind: Attack, p: number, tilt: number): Pose {
+export function attack(kind: Attack, p: number, tilt: number, stance?: Stance): Pose {
   const wind = smooth(0, .16, p) * (1 - smooth(.2, .34, p))
   const hit = smooth(.2, .36, p) * (1 - smooth(.6, 1, p))
   const lean = tilt * Math.PI / 180 * hit
@@ -158,9 +159,14 @@ export function attack(kind: Attack, p: number, tilt: number): Pose {
     ...flow, torso: [.06 * hit, -.25, 0], head: [0, .2, .12], squash: .03 * Math.sin(p * tau * 4) * hit,
     armR: [-1.5 - .12 * Math.sin(p * tau * 5) * hit, 0, .1], foreR: [-.1, 0, 0], weapon: [1.5, 0, 0], armL: [-1.25, 0, -.45], foreL: [-.5, 0, 0], legL: [-.25 * hit, 0, .05], shinL: [.2 * hit, 0, 0], legR: [.2 * hit, 0, 0], shinR: [.3 * hit, 0, 0],
   }
-  if (kind === 'sound') return {
-    ...flow, lift: .05 * Math.abs(Math.sin(p * tau * 1.5)), torso: [.12 * hit - .08 * wind, .2 * Math.sin(p * tau), 0], head: [-.18 * hit, 0, .16 * Math.sin(p * tau * 1.5)],
-    armR: [-1.0, 0, .35], foreR: [-1.7, 0, 0], armL: [-1.4 * hit, 0, .9 * hit + .3], foreL: [-.2, 0, 0], legL: [-.4 * hit, 0, 0], shinL: [.45 * hit, 0, 0], legR: [.1, 0, -.05],
+  if (kind === 'sound') {
+    const grip: Pose = stance === 'wave'
+      ? { armR: [-1.08, 0, -.22], foreR: [-1.07, 0, .04], weapon: [1.42, .33, 0] }
+      : { armR: [-1, 0, .35], foreR: [-1.7, 0, 0] }
+    return {
+      ...flow, ...grip, lift: .05 * Math.abs(Math.sin(p * tau * 1.5)), torso: [.12 * hit - .08 * wind, .2 * Math.sin(p * tau), 0], head: [-.18 * hit, 0, .16 * Math.sin(p * tau * 1.5)],
+      armL: [-1.4 * hit, 0, .9 * hit + .3], foreL: [-.2, 0, 0], legL: [-.4 * hit, 0, 0], shinL: [.45 * hit, 0, 0], legR: [.1, 0, -.05],
+    }
   }
   return {
     ...flow, lift: .1 * hit, torso: [-.16 * wind + .12 * hit, .35 * wind - .2 * hit, 0], head: [-.12 * hit, .1, 0],

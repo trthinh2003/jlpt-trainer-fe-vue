@@ -1,12 +1,11 @@
-import { Group, Mesh, ShaderMaterial, Vector2, Vector4, type Texture } from 'three'
+import { Group, Mesh, ShaderMaterial, Vector2, Vector4, type BufferGeometry, type Texture } from 'three'
 import { irisSlots, moodSlots, paintEyes, paintMood, type FaceStyle, type Mood } from './face'
-import { facePatch } from './head'
 
 const vertexShader = /* glsl */`
   uniform float pull;
   varying vec2 vAt;
   void main() {
-    vAt = position.xy;
+    vAt = uv;
     vec4 view = modelViewMatrix * vec4(position, 1.);
     gl_Position = projectionMatrix * view;
     // Only the depth moves toward the viewer, so the paint stays in place on screen.
@@ -48,8 +47,8 @@ const browFragment = /* glsl */`
     if (gl_FragColor.a < .004) discard;
   }`
 
-/** The painted face. Brows are drawn over the fringe, the way anime does it, so a fringe never hides the mood. */
-export function createFace(style: FaceStyle) {
+/** `form` is the front of the head. Its uv holds the position on the painted face, in head units. */
+export function createFace(style: FaceStyle, form: BufferGeometry) {
   const moods = new Map<Mood, Texture>()
   const eyes = paintEyes(style)
   const mood = { value: null as Texture | null }
@@ -59,18 +58,17 @@ export function createFace(style: FaceStyle) {
   const face = new ShaderMaterial({
     ...shared, fragmentShader: faceFragment,
     uniforms: {
-      mood, gaze, eyes: { value: eyes }, pull: { value: .012 },
+      mood, gaze, eyes: { value: eyes }, pull: { value: .003 },
       areas: { value: slots.map(({ area }) => new Vector4(...area)) }, places: { value: slots.map(({ place }) => new Vector2(...place)) },
     },
   })
   const brows = new ShaderMaterial({
     ...shared, fragmentShader: browFragment,
-    uniforms: { mood, pull: { value: .26 }, area: { value: new Vector4(...moodSlots[2].area) }, place: { value: new Vector2(...moodSlots[2].place) } },
+    uniforms: { mood, pull: { value: .016 }, area: { value: new Vector4(...moodSlots[2].area) }, place: { value: new Vector2(...moodSlots[2].place) } },
   })
   const group = new Group()
-  const patch = facePatch()
   ;[face, brows].forEach((material, i) => {
-    const mesh = new Mesh(patch, material)
+    const mesh = new Mesh(form, material)
     mesh.renderOrder = i + 1
     group.add(mesh)
   })

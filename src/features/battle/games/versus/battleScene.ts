@@ -113,7 +113,7 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
       const p = action.age / action.length
       if (action.hit.actor === index) {
         const kind = action.kind === 'magic' ? 'staff' : action.kind
-        const pose = attack(kind, p, index ? enemyLook.tilt : style.tilt)
+        const pose = attack(kind, p, index ? enemyLook.tilt : style.tilt, designs[fighter.name].stance)
         pose.lift = (pose.lift ?? 0) * (1 + (index ? 0 : style.jump / 12))
         const dash = action.kind === 'classic' ? 1.55 * smooth(.1, .33, p) * (1 - smooth(.55, .96, p)) : 0
         const mood = p < contact ? 'bold' : action.hit.special ? 'wink' : 'smile'

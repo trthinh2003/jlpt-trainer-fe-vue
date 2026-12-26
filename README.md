@@ -20,7 +20,7 @@ Sign in and open **Kotoba Battle** from the catalog. The screenshots above use s
 - **Word garden** — Open `/battle/garden` to grow six flowers at your own pace. Due cards come first, a missed word returns after two others, and touching a flower shows its reading, meaning and example. The review schedule stays unchanged.
 - **Result picture** — After a round, **Tạo ảnh kết quả** draws a picture with your character, score and remembered words. It is made in the browser and is ready to download or share.
 - **Full screen** — The button in the top right corner enlarges the stage and hides the browser bars. It stays on while you move between games. iPhones keep the browser bars.
-- **Customization** — Choose from twelve characters, try an outfit and preview an attack. Settings stay in this browser. Both players use the same scoring rules.
+- **Customization** — Choose from twelve characters, try an outfit and preview an attack. Saru has four outfits of its own. Settings stay in this browser. Both players use the same scoring rules.
 
 [Third-party notices](public/THIRD-PARTY-NOTICES.md) cover KanjiVG, fonts and SignalR. Deploy both `THIRD-PARTY-NOTICES.md` and `dependency-licenses.md` from `dist/`.
 

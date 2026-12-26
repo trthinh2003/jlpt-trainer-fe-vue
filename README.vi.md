@@ -20,7 +20,7 @@ Frontend Vue 3 (Composition API), TypeScript và Vite cho JLPT Trainer. Ứng d�
 - **Vườn từ vựng** — Vào `/battle/garden` để trồng sáu bông hoa, không tính giờ. Thẻ đến hạn ra trước, từ sai quay lại sau hai từ khác, chạm vào hoa để xem cách đọc, nghĩa và câu ví dụ. Lịch ôn giữ nguyên.
 - **Ảnh kết quả** — Sau mỗi lượt, **Tạo ảnh kết quả** vẽ một ảnh có nhân vật, điểm và các từ vừa nhớ. Ảnh được tạo ngay trong trình duyệt, tải về hoặc chia sẻ được.
 - **Toàn màn hình** — Nút ở góc trên bên phải phóng to sân đấu và ẩn thanh trình duyệt. Chế độ này được giữ khi bạn chuyển giữa các trò chơi. Trên iPhone, thanh trình duyệt vẫn hiện.
-- **Tùy chỉnh** — Chọn một trong mười hai nhân vật, phối đồ và thử đòn. Trình duyệt lưu lựa chọn riêng cho từng nhân vật. Các kiểu đòn dùng chung luật tính điểm.
+- **Tùy chỉnh** — Chọn một trong mười hai nhân vật, phối đồ và thử đòn. Saru có bốn bộ trang phục riêng. Trình duyệt lưu lựa chọn riêng cho từng nhân vật. Các kiểu đòn dùng chung luật tính điểm.
 
 Xem [ghi công KanjiVG, phông chữ và SignalR](public/THIRD-PARTY-NOTICES.md). Khi triển khai, giữ cả `THIRD-PARTY-NOTICES.md` và `dependency-licenses.md` trong `dist/`.
 

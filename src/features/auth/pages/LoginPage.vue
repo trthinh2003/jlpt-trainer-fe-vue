@@ -3,6 +3,8 @@ import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { authApi } from '../api/auth.api'
 import AuthLayout from '../components/AuthLayout.vue'
+import ExternalSignIn from '../components/ExternalSignIn.vue'
+import { returnPath } from '../external'
 import { setSession } from '../store/session'
 import { isValidEmail } from '../validation'
 import { getErrorMessage } from '@/shared/api/http'
@@ -24,10 +26,7 @@ async function onSubmit(): Promise<void> {
   try {
     const result = await authApi.login({ email: form.email.trim(), password: form.password })
     setSession(result)
-    const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') && !route.query.redirect.startsWith('//')
-      ? route.query.redirect
-      : '/vocabs'
-    await router.replace(redirect)
+    await router.replace(returnPath(route.query.redirect))
   } catch (error) {
     errorMessage.value = getErrorMessage(error)
   } finally {
@@ -58,6 +57,7 @@ async function onSubmit(): Promise<void> {
         {{ isSubmitting ? 'Đang đăng nhập...' : 'Đăng nhập' }}
       </button>
     </form>
+    <ExternalSignIn />
     <p class="switch-link">Chưa có tài khoản? <RouterLink to="/register">Đăng ký ngay</RouterLink></p>
   </AuthLayout>
 </template>

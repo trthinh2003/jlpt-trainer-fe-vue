@@ -26,6 +26,7 @@ const result = {
 test('signs in and returns to the requested page', async ({ page }) => {
   let attempts = 0
   const unexpected = await mockApi(page, {
+    'GET /auth/external': () => ({ body: [] }),
     'POST /auth/login': () => ++attempts === 1
       ? { status: 401, body: { error: 'Email hoặc mật khẩu không đúng.' } }
       : { body: account },

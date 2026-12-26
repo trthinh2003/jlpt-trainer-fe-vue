@@ -1,10 +1,13 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { getErrorMessage } from '@/shared/api/http'
+import AppLoading from '@/shared/components/AppLoading.vue'
 import { authApi } from '../api/auth.api'
 import AuthLayout from '../components/AuthLayout.vue'
+import LinkedProviders from '../components/LinkedProviders.vue'
 import { clearSession } from '../store/session'
+import type { SignInMethods } from '../types'
 import { isValidNewPassword, newPasswordHelp } from '../validation'
 
 const router = useRouter()
@@ -12,6 +15,8 @@ const form = reactive({ currentPassword: '', newPassword: '', confirmation: '' }
 const submitted = ref(false)
 const isSubmitting = ref(false)
 const errorMessage = ref('')
+const methods = shallowRef<SignInMethods>()
+const request = new AbortController()
 
 const currentPasswordMissing = computed(() => !form.currentPassword.trim())
 const newPasswordError = computed(() => {
@@ -38,11 +43,25 @@ async function onSubmit(): Promise<void> {
     isSubmitting.value = false
   }
 }
+
+onMounted(async () => {
+  try {
+    methods.value = await authApi.signInMethods(request.signal)
+  } catch {
+    methods.value = { hasPassword: true, providers: [] }
+  }
+})
+onUnmounted(() => request.abort())
 </script>
 
 <template>
   <AuthLayout title="Đổi mật khẩu">
-    <form novalidate @submit.prevent="onSubmit">
+    <AppLoading v-if="!methods" label="Đang tải…" />
+    <p v-else-if="!methods.hasPassword">
+      Tài khoản này chưa có mật khẩu. Muốn đặt thêm, dùng
+      <RouterLink :to="{ name: 'forgot-password' }">Quên mật khẩu</RouterLink> để nhận liên kết qua email.
+    </p>
+    <form v-else novalidate @submit.prevent="onSubmit">
       <div class="field">
         <label for="current-password">Mật khẩu hiện tại</label>
         <input
@@ -80,6 +99,7 @@ async function onSubmit(): Promise<void> {
         {{ isSubmitting ? 'Đang lưu...' : 'Lưu mật khẩu mới' }}
       </button>
     </form>
+    <LinkedProviders v-if="methods?.providers.length" :methods="methods" @changed="methods = $event" />
     <p class="switch-link"><RouterLink :to="{ name: 'vocabs' }">Về kho từ vựng</RouterLink></p>
   </AuthLayout>
 </template>

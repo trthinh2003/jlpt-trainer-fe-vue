@@ -3,6 +3,7 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { authApi } from '../api/auth.api'
 import AuthLayout from '../components/AuthLayout.vue'
+import ExternalSignIn from '../components/ExternalSignIn.vue'
 import { setSession } from '../store/session'
 import { isValidDisplayName, isValidEmail, isValidNewPassword, newPasswordHelp } from '../validation'
 import { getErrorMessage } from '@/shared/api/http'
@@ -71,6 +72,7 @@ async function onSubmit(): Promise<void> {
         {{ isSubmitting ? 'Đang đăng ký...' : 'Đăng ký' }}
       </button>
     </form>
+    <ExternalSignIn />
     <p class="switch-link">Đã có tài khoản? <RouterLink to="/login">Đăng nhập</RouterLink></p>
   </AuthLayout>
 </template>

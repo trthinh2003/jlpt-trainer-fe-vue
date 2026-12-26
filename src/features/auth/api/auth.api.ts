@@ -1,5 +1,8 @@
 import { request } from '@/shared/api/http'
-import type { AccountCapabilities, AuthResult, ChangePasswordRequest, LoginRequest, RegisterRequest } from '../types'
+import type { ExternalOption, ProviderSlug } from '../external'
+import type {
+  AccountCapabilities, AuthResult, ChangePasswordRequest, ExternalSignInResult, LoginRequest, RegisterRequest, SignInMethods,
+} from '../types'
 
 export const authApi = {
   login(payload: LoginRequest): Promise<AuthResult> {
@@ -7,6 +10,25 @@ export const authApi = {
   },
   register(payload: RegisterRequest): Promise<AuthResult> {
     return request('/auth/register', { method: 'POST', body: JSON.stringify(payload), handleUnauthorized: false })
+  },
+  externalOptions(signal?: AbortSignal): Promise<ExternalOption[]> {
+    return request('/auth/external', { signal })
+  },
+  signInExternally(provider: ProviderSlug, code: string, codeVerifier: string): Promise<ExternalSignInResult> {
+    return request(`/auth/external/${provider}`, {
+      method: 'POST', body: JSON.stringify({ code, codeVerifier }), handleUnauthorized: false, timeoutMs: 30_000,
+    })
+  },
+  linkExternal(ticket: string, password: string): Promise<AuthResult> {
+    return request('/auth/external/link', {
+      method: 'POST', body: JSON.stringify({ ticket, password }), handleUnauthorized: false,
+    })
+  },
+  unlinkExternal(provider: string): Promise<void> {
+    return request(`/auth/external/${provider.toLowerCase()}`, { method: 'DELETE' })
+  },
+  signInMethods(signal?: AbortSignal): Promise<SignInMethods> {
+    return request('/auth/sign-in-methods', { signal })
   },
   getCurrentAccount(signal?: AbortSignal): Promise<AccountCapabilities> {
     return request('/auth/me', { signal })

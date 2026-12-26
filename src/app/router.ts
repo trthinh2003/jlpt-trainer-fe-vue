@@ -25,6 +25,13 @@ export const router = createRouter({
       meta: { guestOnly: true, title: 'Đăng nhập' },
     },
     {
+      path: '/login/:provider(google|github)',
+      name: 'external-callback',
+      component: () => import('@/features/auth/pages/ExternalCallbackPage.vue'),
+      props: true,
+      meta: { guestOnly: true, title: 'Đăng nhập' },
+    },
+    {
       path: '/register',
       name: 'register',
       component: () => import('@/features/auth/pages/RegisterPage.vue'),

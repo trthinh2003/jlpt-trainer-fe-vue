@@ -19,6 +19,21 @@ export interface AuthResult {
   token: string
 }
 
+export interface ExternalLinkOffer {
+  ticket: string
+  email: string
+}
+
+export interface ExternalSignInResult {
+  session: AuthResult | null
+  link: ExternalLinkOffer | null
+}
+
+export interface SignInMethods {
+  hasPassword: boolean
+  providers: ('Google' | 'GitHub')[]
+}
+
 export interface AccountCapabilities {
   canManageCatalog: boolean
 }

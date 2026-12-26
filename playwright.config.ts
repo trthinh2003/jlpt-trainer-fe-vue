@@ -7,6 +7,8 @@ export default defineConfig({
   fullyParallel: true,
   // More 3D pages than this at once starve each other.
   workers: process.env.CI ? undefined : 4,
+  // CI draws the 3D pages without a GPU, which takes a test close to the default 30 seconds.
+  timeout: 60_000,
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {

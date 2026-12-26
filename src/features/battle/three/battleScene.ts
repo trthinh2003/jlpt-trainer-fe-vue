@@ -40,7 +40,7 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
   let zoom = 0
   let shake = 0
 
-  const view = createView(canvas, { frame: { width: 4.5, height: 3.02, distance: 7.4 }, update, lost })
+  const view = createView(canvas, { frame: { width: 5.28, height: 3.18, distance: 7.4 }, update, lost })
   const shrine = createShrine(view.scene)
   const effects = createEffects(view.scene)
   const fighters = [makeFighter(hero, look, -1), makeFighter('Yuki', enemyLook, 1)] as const
@@ -115,11 +115,12 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
         const pose = attack(kind, p, index ? enemyLook.tilt : style.tilt)
         pose.lift = (pose.lift ?? 0) * (1 + (index ? 0 : style.jump / 12))
         const dash = action.kind === 'classic' ? 1.55 * smooth(.1, .33, p) * (1 - smooth(.55, .96, p)) : 0
-        return { pose, mood: 'bold', travel: dash, speed: 26 }
+        const mood = p < contact ? 'bold' : action.hit.special ? 'wink' : 'smile'
+        return { pose, mood, travel: dash, speed: 26 }
       }
       if (action.landed) {
         const q = clamp((p - contact) / (1 - contact))
-        return { pose: hurt(action.kind, q), mood: q < .92 ? 'ouch' : 'calm', travel: 0, speed: 22 }
+        return { pose: hurt(action.kind, q), mood: q < .55 ? 'ouch' : 'sad', travel: 0, speed: 22 }
       }
     } else if (ending) {
       const wins = ending === (index ? 'lost' : 'won')
@@ -129,6 +130,8 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
     const time = clock + index * 3.1
     const pose = idle(time, designs[fighter.name].stance)
     if (!index) pose.weapon = nearGrip
+    // Look toward the opponent between glances at the player.
+    pose.eyes ??= [-fighter.side * .013, .002 * Math.sin(time * 2)]
     return { pose, mood: pose.mood ?? blinking(time) ?? 'calm', travel: 0, speed: 11 }
   }
 

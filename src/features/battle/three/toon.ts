@@ -56,11 +56,15 @@ const fragmentShader = /* glsl */`
       // Angel ring: each strand gets its own leaf-shaped glint at the same height.
       float strand = clamp(vPaint.a - 1., 0., 1.);
       float off = vLocal.y - halo - .018 * cos(atan(vLocal.x, vLocal.z) * 3.);
-      float reach = .062 * strand * strand;
+      float reach = .043 * strand * strand;
       float band = smoothstep(-reach - .006, -reach + .006, off) * (1. - smoothstep(reach * .42 - .006, reach * .42 + .006, off));
       // Dark hair keeps a cool, dim glint instead of turning gray.
       float bright = smoothstep(.02, .14, dot(vPaint.rgb, vec3(.3333)));
-      tone = mix(tone, vPaint.rgb * 1.25 + mix(vec3(.05, .065, .13), vec3(.24), bright), band * smoothstep(.35, .75, facing) * (.3 + .55 * lit));
+      tone = mix(tone, vPaint.rgb * 1.25 + mix(vec3(.05, .065, .13), vec3(.24), bright), band * smoothstep(.35, .75, facing) * (.19 + .42 * lit));
+      // Broad satin sheen underneath the broken highlight.
+      float silk = exp(-off * off * 34.) * (.25 + .75 * strand) * lit;
+      tone += silk * vec3(.095, .069, .098) * (.4 + .6 * bright);
+      tone += vec3(.03, .065, .1) * (1. - facing) * strand;
     } else if (vPaint.a > .25) {
       tone = mix(tone, vec3(1.), smoothstep(.93, .96, dot(reflect(-light, n), eye)) * .85);
     }

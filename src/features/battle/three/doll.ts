@@ -106,7 +106,9 @@ function buildHair(design: Design, head: Sculpt, pieces: Record<'mane' | 'tailL'
   const fringe = hairPaint([hair[0], hair[1], new Color(hair[1]).lerp(new Color(hair[2]), .55).getStyle()], .46, -.22)
   const glossy = surface.hair
   head.add(scalp(style === 'fluffy' ? .085 : .07, style === 'bun' ? -.3 : design.boy ? -.34 : -.42), top, {}, glossy)
-  for (const [a, b, c, tip, width, float] of fringes[design.fringe]) {
+  for (const [a, b, c, end, width, float] of fringes[design.fringe]) {
+    // Lift only the locks over the eyes. Keep the long central and side strands.
+    const tip = !design.boy && Math.abs(c) > .23 && Math.abs(c) < .91 ? end + .044 : end
     const path = [onHead(a, .5, .12), onHead(a * .4 + b * .6, .41, .125 + float * .6), onHead(b, .24, .1 + float), onHead((b + c) / 2, tip * .55 + .09, .072 + float), onHead(c, tip, .04 + float * .5)]
     const taper = design.fringe === 'blunt' && Math.abs(b) > .1 ? [.95, 1, 1, .8, .012] : [.95, 1, .8, .42, .003]
     head.add(lock(path, [.045, ...taper.map(k => k * width)], { flat: .5, combed: true, steps: 18 }), fringe, {}, glossy)
@@ -153,7 +155,15 @@ function buildHair(design: Design, head: Sculpt, pieces: Record<'mane' | 'tailL'
     const tail = pieces[name]
     if (style === 'twin') {
       const strand = (path: P3[], widths: number[]) =>
-        tail.add(lock(mirror(path, side), widths, { flat: .62, around: [side * .1, -.5, -3], steps: 24, combed: true }), hairPaint(hair, .1, -1.25), {}, glossy)
+        tail.add(lock(mirror(path, side), widths, { flat: .62, around: [side * .1, -.5, -3], steps: 24, combed: true }), hairPaint(hair, .1, design.headwear === 'headset' ? -1.67 : -1.25), {}, glossy)
+      if (design.headwear === 'headset') {
+        // Lyra's ribbons of hair separate into a long S and two lighter curls.
+        strand([[-.08, .04, 0], [.15, .13, -.02], [.32, -.21, -.06], [.41, -.82, -.04], [.6, -1.34, .1], [.53, -1.65, .23], [.38, -1.74, .22]], [.085, .153, .185, .174, .125, .058, .002])
+        strand([[-.05, .02, .05], [.12, .02, .13], [.21, -.5, .11], [.29, -1, .1], [.22, -1.26, .19], [.09, -1.34, .25]], [.06, .11, .14, .105, .064, .002])
+        strand([[-.04, .04, -.08], [.21, .04, -.14], [.45, -.5, -.18], [.68, -1, -.12], [.85, -1.14, .02]], [.08, .115, .126, .076, .002])
+        bow(tail, [side * .065, .105, .125], [-.24, side * .54, side * -.52], .136, design.accent, gold)
+        continue
+      }
       strand([[-.06, .02, 0], [.17, .08, -.02], [.36, -.26, 0], [.34, -.72, .02], [.24, -1.08, .06], [.36, -1.36, .1]], [.07, .14, .175, .165, .11, .004])
       strand([[-.04, -.02, .05], [.13, -.06, .12], [.25, -.44, .14], [.2, -.84, .14], [.06, -1.08, .16], [.08, -1.26, .22]], [.06, .11, .135, .12, .07, .004])
       strand([[-.04, .03, -.06], [.22, .04, -.12], [.45, -.34, -.12], [.47, -.7, -.1], [.42, -.98, -.08], [.6, -1.14, -.04]], [.06, .1, .13, .115, .07, .004])
@@ -161,6 +171,7 @@ function buildHair(design: Design, head: Sculpt, pieces: Record<'mane' | 'tailL'
       for (const turn of [.9, -.9]) tail.add(plate(heart(.065), .05), design.accent, { at: [side * .07, .02 + turn * .07, .1], turn: [0, side * .5, turn * 1.7] })
     }
     if (style === 'loops') {
+      flower(tail, [side * .103, -.12, .235], [0, side * .42, 0], .095, '#fff9e8')
       tail.add(lock(mirror([[-.08, .06, .04], [.1, -.02, .06], [.16, -.36, .08], [.06, -.68, .1]], side), [.1, .165, .16, .03],
         { flat: .68, around: [0, -.3, -.4], combed: true }), hairPaint(hair, .1, -.7), {}, glossy)
     }
@@ -294,6 +305,13 @@ function buildBody(design: Design, look: Look, parts: Record<Joint, Sculpt>) {
     const pleat = look.cut === 'sailor' ? .07 : .05
     layer(.368, .268, look.cut === 'sailor' ? cream : '#fff3ee', 12, pleat, .03)
     layer(.364, .225, fade(dark, bright, -.03, -.26), 12, pleat)
+  }
+  if (look.cut === 'original') {
+    // Contrast ribbon above the petticoat and a charm on each character's sash.
+    skirt.add(turned([[.322, -.172], [.349, -.2]], { segments: 72, pleats: 12, pleat: .05, depth: .88, square: 2.15 }), design.accent)
+    skirt.add(turned([[.175, .023], [.202, -.022]], { segments: 32, depth: .9 }), dark)
+    const charm = design.motif === 'heart' ? heart(.033) : star(.048)
+    skirt.add(plate(charm, .025, .006), gold, { at: [0, .002, .18] }, surface.gem)
   }
   if (look.print !== 'plain') for (let i = 0; i < 9; i++) {
     const a = Math.PI * 2 * (i + .5) / 9
@@ -435,6 +453,11 @@ export function createDoll(name: DollName, look: Look): Puppet {
   }
   puppet.ink.body.uniforms.halo.value = .33
   puppet.joints.head.scale.setScalar(headScale)
+  if (design.face.silly) {
+    puppet.joints.head.scale.set(.99, .9, .93)
+    puppet.joints.hips.scale.set(.99, .94, .99)
+    puppet.joints.hips.position.y *= .94
+  }
   if (design.boy) {
     // Smaller, slimmer head on broader shoulders.
     puppet.joints.head.scale.set(.785, .825, .81)

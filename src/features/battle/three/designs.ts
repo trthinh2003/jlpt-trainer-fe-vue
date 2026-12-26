@@ -32,17 +32,17 @@ export interface Design {
 export const designs: Record<DollName, Design> = {
   Noa: {
     hair: ['#d9d2f0', '#b9b2e6', '#a5e3ee'], style: 'wavy', fringe: 'swept',
-    face: { iris: ['#53288a', '#bb58d8', '#ffd596'], lash: '#3a2038', brow: '#776aa8', shape: 'gentle', lid: .34, pupil: 'star', mouth: 'soft' },
+    face: { iris: ['#53288a', '#bb58d8', '#ffd596'], lash: '#3a2038', brow: '#776aa8', shape: 'gentle', lid: .2, pupil: 'star', mouth: 'soft' },
     headwear: 'witch', weapon: 'staff', motif: 'star', stance: 'calm', sleeve: 'puff', socks: '#3b2a5e', accent: '#ffcf5e',
   },
   Lyra: {
-    hair: ['#ff9fd0', '#ff8fc6', '#79e2f5'], style: 'twin', fringe: 'split',
-    face: { iris: ['#1f3590', '#3f9ff2', '#a6fff2'], lash: '#4a2050', brow: '#c4508f', mouth: 'beam' },
+    hair: ['#ffb5d9', '#f779bd', '#69e6ef'], style: 'twin', fringe: 'split',
+    face: { iris: ['#20255e', '#107cad', '#6affeb'], lash: '#4a2050', brow: '#c4508f', mouth: 'beam' },
     headwear: 'headset', weapon: 'mic', motif: 'note', stance: 'wave', sleeve: 'puff', socks: '#ffffff', accent: '#6de6f2',
   },
   Sora: {
     hair: ['#5a58c4', '#4a49b4', '#8fd8ff'], style: 'long', fringe: 'blunt',
-    face: { iris: ['#1d2a88', '#4b7ef2', '#b9f6ff'], lash: '#26204f', brow: '#34308a', shape: 'gentle', lid: .28, pupil: 'moon', mouth: 'soft' },
+    face: { iris: ['#1d2a88', '#4b7ef2', '#b9f6ff'], lash: '#26204f', brow: '#34308a', shape: 'gentle', lid: .19, pupil: 'moon', mouth: 'soft' },
     headwear: 'moon', weapon: 'moon', motif: 'moon', stance: 'dream', sleeve: 'wide', socks: '#e9ecff', accent: '#ffe07a',
   },
   Momo: {
@@ -96,7 +96,7 @@ export const designs: Record<DollName, Design> = {
   },
   Yuki: {
     skin: '#fff0ea', hair: ['#ffffff', '#f0eaff', '#c3b2fb'], style: 'bob', fringe: 'blunt', ears: 'bunny', tail: 'puff',
-    face: { iris: ['#43208e', '#9b69f6', '#ffcaf4'], lash: '#43305c', brow: '#8573b8', lid: .3, brows: 'smug', pupil: 'star', mouth: 'smirk' },
+    face: { iris: ['#43208e', '#9b69f6', '#ffcaf4'], lash: '#43305c', brow: '#8573b8', lid: .21, brows: 'smug', pupil: 'star', mouth: 'smirk' },
     weapon: 'staff', motif: 'star', stance: 'tease', sleeve: 'wide', scarf: '#8f6df0', socks: '#4b3a86', accent: '#ffd257',
   },
 }

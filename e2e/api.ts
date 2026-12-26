@@ -11,7 +11,7 @@ export async function mockApi(page: Page, handlers: Record<string, Handler>): Pr
   await page.route((url) => url.pathname.startsWith('/api/'), async (route) => {
     const request = route.request()
     const name = `${request.method()} ${new URL(request.url()).pathname.slice(4)}`
-    const handler = handlers[name]
+    const handler = handlers[name] ?? handlers[name.replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/, ':id')]
     if (!handler) unexpected.push(name)
     const { status = 200, body = {} } = handler?.(request) ?? { status: 404 }
     await route.fulfill({ status, json: body })

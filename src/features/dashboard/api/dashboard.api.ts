@@ -9,6 +9,10 @@ export const dashboardApi = {
   getProgress(signal: AbortSignal): Promise<ProgressStats> {
     return request('/dashboard/progress', { signal })
   },
+  /** Counts today as a study day. Sending the same bed again changes nothing. */
+  recordGarden(id: string): Promise<void> {
+    return request(`/dashboard/garden-plays/${id}`, { method: 'PUT' })
+  },
   offerRecommendations(cardType: CardType, level: JlptLevel, signal: AbortSignal): Promise<StudyRecommendation[]> {
     return request('/dashboard/study-recommendations', {
       method: 'POST', body: JSON.stringify({ cardType, level }), signal,

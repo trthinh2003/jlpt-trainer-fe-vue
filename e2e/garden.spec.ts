@@ -27,10 +27,15 @@ async function answer(page: Page, right: boolean) {
 test('grows due words first, brings a missed word back and never touches the review schedule', async ({ page }) => {
   await signIn(page)
   const added: unknown[] = []
+  const counted: string[] = []
   const unexpected = await mockApi(page, {
     'GET /reviewcards/due': () => ({ body: [{ reviewCardId: 'c0', cardType: 0, referenceId: 'v0', repetitions: 1, nextReviewDate: '2026-01-01T00:00:00Z' }] }),
     'GET /vocabs': () => ({ body: { items: vocabs, totalCount: vocabs.length, pageNumber: 1, pageSize: 20 } }),
     'GET /vocabs/v0': () => ({ body: vocabs[0] }),
+    'PUT /dashboard/garden-plays/:id': (request) => {
+      counted.push(request.url().split('/').at(-1)!)
+      return { status: counted.length === 1 ? 503 : 200 }
+    },
     'POST /reviewcards/batch': (request) => {
       added.push(request.postDataJSON())
       return { body: { addedIds: request.postDataJSON().referenceIds, alreadyAddedIds: [], missingIds: [] } }
@@ -65,6 +70,8 @@ test('grows due words first, brings a missed word back and never touches the rev
   await page.getByRole('button', { name: 'Thêm vào bộ ôn (1)' }).click()
   await expect(page.getByText('Đã thêm')).toBeVisible()
   expect(added).toHaveLength(1)
+  expect(counted).toHaveLength(2)
+  expect(new Set(counted).size).toBe(1)
   expect(unexpected).toEqual([])
 })
 

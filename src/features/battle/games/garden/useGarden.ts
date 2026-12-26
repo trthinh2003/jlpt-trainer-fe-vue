@@ -1,5 +1,7 @@
 import { onScopeDispose, ref, shallowRef } from 'vue'
+import { dashboardApi } from '@/features/dashboard/api/dashboard.api'
 import { getErrorMessage } from '@/shared/api/http'
+import { newId } from '@/shared/uuid'
 import { sampleWords } from '../../shared/battle'
 import { createGarden, type GardenState } from './garden'
 import { gather } from './gather'
@@ -11,6 +13,7 @@ export function useGarden() {
   const error = ref('')
   const abort = new AbortController()
   let garden: ReturnType<typeof createGarden> = null
+  let uncounted = ''
   onScopeDispose(() => abort.abort())
 
   async function sow() {
@@ -25,6 +28,7 @@ export function useGarden() {
         return false
       }
       garden = next
+      uncounted = level.value ? newId() : ''
       state.value = garden.snapshot()
       return true
     } catch (e) {
@@ -35,6 +39,18 @@ export function useGarden() {
     }
   }
 
+  /** Makes today a study day. A lost request is sent again with the next answer. */
+  async function count() {
+    const id = uncounted
+    if (!id) return
+    try {
+      await dashboardApi.recordGarden(id)
+      if (uncounted === id) uncounted = ''
+    } catch {
+      // The game goes on without it.
+    }
+  }
+
   function move(step: GardenState | null | undefined) {
     if (step) state.value = step
     return !!step
@@ -42,7 +58,11 @@ export function useGarden() {
 
   return {
     level, state, busy, error, sow,
-    answer: (choice: string) => move(garden?.answer(choice)),
+    answer(choice: string) {
+      const accepted = move(garden?.answer(choice))
+      if (accepted) void count()
+      return accepted
+    },
     next: () => move(garden?.next()),
     leave() { state.value = null },
   }

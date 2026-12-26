@@ -61,6 +61,13 @@ export const router = createRouter({
       meta: { requiresAuth: true, title: 'Kotoba Battle' },
     },
     {
+      path: '/battle/lanterns',
+      name: 'lanterns',
+      component: () => import('@/features/battle/pages/BattlePage.vue'),
+      props: { festival: true },
+      meta: { requiresAuth: true, title: 'Lễ hội đèn lồng' },
+    },
+    {
       path: '/battle/climb',
       name: 'climb',
       component: () => import('@/features/battle/pages/ClimbPage.vue'),

@@ -2,6 +2,7 @@
 const modes = [
   { name: 'battle', icon: '⚔️', title: 'Đấu từ vựng', note: 'Một mình đấu Yuki' },
   { name: 'climb', icon: '🐒', title: 'Khỉ leo cây', note: 'Đúng một câu, lên một nấc' },
+  { name: 'lanterns', icon: '🏮', title: 'Lễ hội đèn lồng', note: 'Chạy đến nghĩa đúng' },
   { name: 'duel', icon: '🤝', title: 'Đấu bạn bè', note: 'Tạo hoặc nhập mã phòng' },
 ]
 </script>
@@ -17,7 +18,7 @@ const modes = [
 </template>
 
 <style scoped>
-nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; max-width:610px; margin:0 auto 14px }
+nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(130px,45%),1fr)); gap:8px; max-width:610px; margin:0 auto 14px }
 a { display:grid; justify-items:center; align-content:start; gap:2px; padding:10px 6px; min-height:44px; color:#302643; text-decoration:none; text-align:center; background:#fff; border:1px solid #d7cdbd; border-radius:14px; box-shadow:0 3px #e5d9c9 }
 a:hover { background:#fff1d8 }
 .router-link-exact-active { background:#e4f7f0; border-color:#147269; box-shadow:0 3px #b4dccf }

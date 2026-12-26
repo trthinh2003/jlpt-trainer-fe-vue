@@ -139,6 +139,12 @@ test('stays playable without WebGL', async ({ page }) => {
   await page.getByRole('button', { name: 'Bắt đầu' }).click()
   await answer(page, true)
   await expect(page.locator('.stage li.done')).toHaveCount(1)
+  await page.goto('/battle/lanterns')
+  await page.getByRole('button', { name: 'Mẫu' }).click()
+  await page.getByRole('button', { name: 'Bắt đầu' }).click()
+  await expect(page.getByText(/Chạm vào đáp án để thắp đèn/)).toBeVisible()
+  await answer(page, true)
+  await expect(page.getByText('Đèn 1/10')).toBeVisible()
 })
 
 test('uses the viewport even when the browser denies fullscreen', async ({ page }) => {
@@ -158,6 +164,26 @@ test('uses the viewport even when the browser denies fullscreen', async ({ page 
   await answer(page, true)
 })
 
+test('collects only one lantern per trip and can continue with shortcuts', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 844, height: 390 })
+  await startSample(page, '/battle/lanterns')
+  await expect(page.locator('.stage canvas')).toBeVisible({ timeout: 15_000 })
+  const prompt = (await page.locator('h1').textContent())!
+  const lanterns = page.getByRole('group', { name: 'Đèn lồng' })
+  await lanterns.getByRole('button', { name: words[prompt], exact: true }).click()
+  await expect(page.getByText('Đèn 1/10')).toBeVisible()
+  await answer(page, true)
+  await expect(page.getByText('Đèn 2/10')).toBeVisible()
+  // Holding the same diagonal must not walk straight into the next question.
+  const next = (await page.locator('h1').textContent())!
+  await page.keyboard.down('w')
+  await page.keyboard.down('a')
+  await expect(page.getByText(next + ' · ' + words[next])).toBeVisible()
+  await page.keyboard.up('a')
+  await page.keyboard.up('w')
+})
+
 test.describe('touch devices', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
   test('requests landscape on start and releases it on exit', async ({ page }) => {
@@ -173,5 +199,123 @@ test.describe('touch devices', () => {
     await page.getByRole('button', { name: 'Toàn màn hình' }).click()
     await expect(page.locator('body')).not.toHaveAttribute('data-lock')
     await answer(page, true)
+  })
+})
+
+const longChoices = [
+  'sự chuẩn bị sẵn sàng cho một việc quan trọng',
+  'việc thay đổi kế hoạch vào phút cuối',
+  'sự đồng ý của toàn thể thành viên',
+  'việc kiểm tra thông tin trước khi công bố',
+]
+const festivalRound = {
+  id: 'festival', level: 3, phase: 'playing', health: [100, 10], combo: 0, remainingMs: 45000,
+  question: { id: 'last', prompt: '準備', choices: longChoices }, answers: [],
+}
+
+async function startFestival(page: Page) {
+  await signIn(page)
+  await mockApi(page, { 'POST /battles': () => ({ body: festivalRound }) })
+  await page.goto('/battle/lanterns')
+  await page.getByRole('button', { name: 'N3', exact: true }).click()
+  await page.getByRole('button', { name: 'Bắt đầu' }).click()
+  await expect(page.locator('.stage button')).toHaveCount(4, { timeout: 15_000 })
+}
+
+test('keeps the runner at the chosen lantern until the answer arrives, then celebrates', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.setViewportSize({ width: 1366, height: 700 })
+  await startFestival(page)
+  const choice = longChoices[0]
+  const requests: number[] = []
+  let release!: () => void
+  const checked = new Promise<void>(resolve => { release = resolve })
+  await page.route('**/api/battles/festival/answers', async route => {
+    requests.push(route.request().postDataJSON().choiceId)
+    await Promise.all([checked, new Promise(resolve => setTimeout(resolve, 900))])
+    await route.fulfill({ json: {
+      ...festivalRound, phase: 'won', health: [100, 0], question: null,
+      answers: [{ prompt: '準備', choice, meaning: choice, right: true, special: false, responseMs: 950 }],
+    } })
+  })
+  // The center of the deck is muted wood. The face and hair introduce bright pixels.
+  async function centerHasRunner() {
+    const box = (await page.locator('.stage').boundingBox())!
+    const clip = { x: box.x + box.width / 2 - 20, y: box.y + box.height * .43 - 20, width: 40, height: 40 }
+    const png = await page.screenshot({ clip })
+    return page.evaluate(async bytes => {
+      const bitmap = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: 'image/png' }))
+      const ctx = document.createElement('canvas').getContext('2d')!
+      ctx.drawImage(bitmap, 0, 0)
+      bitmap.close()
+      const pixels = ctx.getImageData(0, 0, 40, 40).data
+      return pixels.filter((value, i) => i % 4 === 0 && value > 220).length > 80
+    }, Array.from(png))
+  }
+  await expect.poll(centerHasRunner).toBe(true)
+  await page.locator('.stage button').first().click()
+  try {
+    await expect(page.locator('.options button').first()).toBeDisabled()
+    await page.keyboard.press('2')
+    await expect.poll(centerHasRunner, { timeout: 2500 }).toBe(false)
+  } finally {
+    release()
+  }
+  await expect(page.getByText('Sáng cả lễ hội!')).toBeVisible()
+  await expect(page.locator('.stage')).toHaveAccessibleName(/Đèn lồng.*chiến thắng/i)
+  expect(requests).toEqual([0])
+})
+
+test('leaves the old lantern after a 503 and a resync of the same question', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await startFestival(page)
+  const requests: number[] = []
+  await page.route('**/api/battles/festival', route => route.fulfill({ json: festivalRound }))
+  await page.route('**/api/battles/festival/answers', route => {
+    requests.push(route.request().postDataJSON().choiceId)
+    if (requests.length === 1) return route.fulfill({ status: 503, json: {} })
+    return route.fulfill({ json: {
+      ...festivalRound, health: [80, 10],
+      question: { ...festivalRound.question, id: 'next', prompt: '確認' },
+      answers: [{ prompt: '準備', choice: longChoices[1], meaning: longChoices[0], right: false, special: false, responseMs: 1500 }],
+    } })
+  })
+  await page.locator('.stage button').first().click()
+  await page.getByRole('button', { name: 'Đồng bộ lại' }).click()
+  await expect(page.locator('.stage button').first()).toBeEnabled()
+  await expect(page.locator('h1')).toHaveText('準備')
+  // Head right and up toward lantern 2. The first step must not collect lantern 1 again.
+  await page.keyboard.down('d')
+  await page.keyboard.down('w')
+  await expect(page.locator('h1')).toHaveText('確認')
+  await page.keyboard.up('w')
+  await page.keyboard.up('d')
+  expect(requests).toEqual([0, 1])
+})
+
+test.describe('festival labels on touch screens', () => {
+  test.use({ hasTouch: true })
+  test('matches lamp numbers to complete answers on small screens', async ({ page }) => {
+    await page.addInitScript(() => { Element.prototype.requestFullscreen = () => Promise.reject() })
+    await startFestival(page)
+    for (const [width, height] of [[1366, 700], [320, 568], [390, 844], [568, 320], [844, 390]]) {
+      await page.setViewportSize({ width, height })
+      await expect(page.getByText(/WASD/)).not.toBeVisible()
+      await expect(page.locator('.options button').last()).toBeInViewport({ ratio: 1 })
+      for (const [index, choice] of longChoices.entries()) {
+        const lamp = page.locator('.stage button').nth(index)
+        await expect(lamp).toHaveAccessibleName(choice)
+        await expect(lamp).toBeInViewport({ ratio: 1 })
+        await expect(lamp.locator('kbd')).toHaveText(String(index + 1))
+        await expect(page.locator('.options kbd').nth(index)).toBeVisible()
+        await expect(page.locator('.options button').nth(index)).toContainText(choice)
+        if (width === 1366) {
+          await expect(lamp.locator('span')).toBeVisible()
+          expect(await lamp.locator('span').evaluate(el => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth)).toBe(true)
+        } else {
+          await expect(lamp.locator('span')).toBeHidden()
+        }
+      }
+    }
   })
 })

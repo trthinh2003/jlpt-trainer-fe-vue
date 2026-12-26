@@ -99,7 +99,7 @@ onUnmounted(() => request.abort())
         {{ isSubmitting ? 'Đang lưu...' : 'Lưu mật khẩu mới' }}
       </button>
     </form>
-    <LinkedProviders v-if="methods?.providers.length" :methods="methods" @changed="methods = $event" />
+    <LinkedProviders v-if="methods" :methods="methods" @changed="methods = $event" />
     <p class="switch-link"><RouterLink :to="{ name: 'vocabs' }">Về kho từ vựng</RouterLink></p>
   </AuthLayout>
 </template>

@@ -4,7 +4,8 @@ export const providerNames: Record<ProviderSlug, 'Google' | 'GitHub'> = { google
 
 export interface ExternalOption { provider: 'Google' | 'GitHub'; signInUrl: string }
 
-interface Attempt { provider: string; state: string; verifier: string; redirect: string }
+/** `connect` adds the provider to the account that is signed in, instead of signing in with it. */
+interface Attempt { provider: string; state: string; verifier: string; redirect: string; connect: boolean }
 
 const ATTEMPT_KEY = 'jlpt_external_sign_in'
 
@@ -18,8 +19,10 @@ const secret = () => base64Url(crypto.getRandomValues(new Uint8Array(32)))
 export const canSignInExternally = () => typeof crypto !== 'undefined' && !!crypto.subtle
 
 /** Remembers this attempt in the tab and returns the provider's address. */
-export async function beginExternalSignIn({ provider, signInUrl }: ExternalOption, redirect: string): Promise<string> {
-  const attempt: Attempt = { provider: provider.toLowerCase(), state: secret(), verifier: secret(), redirect }
+export async function beginExternalSignIn(
+  { provider, signInUrl }: ExternalOption, redirect: string, connect = false,
+): Promise<string> {
+  const attempt: Attempt = { provider: provider.toLowerCase(), state: secret(), verifier: secret(), redirect, connect }
   const challenge = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(attempt.verifier))
   sessionStorage.setItem(ATTEMPT_KEY, JSON.stringify(attempt))
   const url = new URL(signInUrl)

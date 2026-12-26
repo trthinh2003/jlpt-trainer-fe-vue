@@ -19,6 +19,11 @@ export const authApi = {
       method: 'POST', body: JSON.stringify({ code, codeVerifier }), handleUnauthorized: false, timeoutMs: 30_000,
     })
   },
+  connectExternal(provider: ProviderSlug, code: string, codeVerifier: string): Promise<ExternalSignInResult> {
+    return request(`/auth/external/${provider}/connect`, {
+      method: 'POST', body: JSON.stringify({ code, codeVerifier }), timeoutMs: 30_000,
+    })
+  },
   linkExternal(ticket: string, password: string): Promise<AuthResult> {
     return request('/auth/external/link', {
       method: 'POST', body: JSON.stringify({ ticket, password }), handleUnauthorized: false,

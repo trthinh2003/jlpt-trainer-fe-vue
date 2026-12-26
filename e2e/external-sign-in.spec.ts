@@ -78,10 +78,46 @@ test('refuses answers this tab did not ask for', async ({ page }) => {
   expect(unexpected).toEqual([])
 })
 
+test('connects a provider from the account page after asking for the password', async ({ page }) => {
+  await signIn(page)
+  await mockProvider(page)
+  const providers: string[] = []
+  const unexpected = await mockApi(page, {
+    'GET /auth/external': () => ({ body: options }),
+    'GET /auth/sign-in-methods': () => ({ body: { hasPassword: true, providers } }),
+    'POST /auth/external/github/connect': (request) => {
+      expect(request.headers().authorization).toBe(`Bearer ${account.token}`)
+      return { body: { session: null, link: { ticket: 'ticket-2', email: account.email } } }
+    },
+    'POST /auth/external/link': (request) => {
+      expect(request.postDataJSON()).toEqual({ ticket: 'ticket-2', password: 'Initial123' })
+      providers.push('GitHub')
+      return { body: account }
+    },
+  })
+  await page.goto('/account/password')
+  await page.getByRole('button', { name: 'Gắn GitHub' }).click()
+  await expect(page.getByRole('heading', { name: 'Gắn GitHub' })).toBeVisible()
+  await page.getByLabel('Mật khẩu').fill('Initial123')
+  await page.getByRole('button', { name: 'Gắn GitHub' }).click()
+  await expect(page).toHaveURL(/\/account\/password$/)
+  await expect(page.getByRole('button', { name: 'Gỡ GitHub' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Gắn Google' })).toBeVisible()
+
+  await page.unroute(/accounts\.google\.com|github\.com/)
+  await mockProvider(page, (state) => `error=access_denied&state=${state}`)
+  await page.getByRole('button', { name: 'Gắn Google' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Bạn đã hủy gắn Google.')
+  await page.getByRole('link', { name: 'Về trang tài khoản' }).click()
+  await expect(page.getByRole('button', { name: 'Gắn Google' })).toBeVisible()
+  expect(unexpected).toEqual([])
+})
+
 test('manages quick sign-in from the account page', async ({ page }) => {
   await signIn(page)
   let hasPassword = false
   await mockApi(page, {
+    'GET /auth/external': () => ({ body: [] }),
     'GET /auth/sign-in-methods': () => ({ body: { hasPassword, providers: ['Google'] } }),
     'DELETE /auth/external/google': () => ({ status: 200 }),
   })

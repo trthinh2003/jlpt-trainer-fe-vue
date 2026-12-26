@@ -1,14 +1,31 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, onUnmounted, ref, shallowRef } from 'vue'
 import { getErrorMessage } from '@/shared/api/http'
 import { authApi } from '../api/auth.api'
+import { beginExternalSignIn, canSignInExternally, type ExternalOption } from '../external'
 import type { SignInMethods } from '../types'
 import ProviderMark from './ProviderMark.vue'
 
 const props = defineProps<{ methods: SignInMethods }>()
 const emit = defineEmits<{ changed: [methods: SignInMethods] }>()
 const removing = ref('')
+const leaving = ref(false)
+const options = shallowRef<ExternalOption[]>([])
+const request = new AbortController()
+const available = computed(() => options.value.filter(({ provider }) => !props.methods.providers.includes(provider)))
 const errorMessage = ref('')
+
+async function connect(option: ExternalOption): Promise<void> {
+  if (leaving.value) return
+  leaving.value = true
+  errorMessage.value = ''
+  try {
+    window.location.assign(await beginExternalSignIn(option, '/account/password', true))
+  } catch {
+    errorMessage.value = 'Trình duyệt đang chặn bộ nhớ tạm nên chưa gắn được.'
+    leaving.value = false
+  }
+}
 
 async function unlink(provider: SignInMethods['providers'][number]): Promise<void> {
   if (removing.value) return
@@ -23,10 +40,22 @@ async function unlink(provider: SignInMethods['providers'][number]): Promise<voi
     removing.value = ''
   }
 }
+
+// Going back from the provider can restore this page as it was left.
+const restored = (event: PageTransitionEvent) => { if (event.persisted) leaving.value = false }
+window.addEventListener('pageshow', restored)
+onUnmounted(() => {
+  window.removeEventListener('pageshow', restored)
+  request.abort()
+})
+if (canSignInExternally()) {
+  // Without the list, the linked providers can still be removed.
+  authApi.externalOptions(request.signal).then(list => { options.value = list }, () => {})
+}
 </script>
 
 <template>
-  <section class="linked" aria-labelledby="linked-title">
+  <section v-if="methods.providers.length || available.length" class="linked" aria-labelledby="linked-title">
     <h2 id="linked-title">Đăng nhập nhanh</h2>
     <ul>
       <li v-for="provider in methods.providers" :key="provider">
@@ -36,6 +65,11 @@ async function unlink(provider: SignInMethods['providers'][number]): Promise<voi
           v-if="methods.hasPassword || methods.providers.length > 1" class="text-button danger" type="button"
           :disabled="!!removing" :aria-label="`Gỡ ${provider}`" @click="unlink(provider)"
         >{{ removing === provider ? 'Đang gỡ…' : 'Gỡ' }}</button>
+      </li>
+      <li v-for="option in available" :key="option.provider">
+        <ProviderMark :provider="option.provider" />
+        <span>{{ option.provider }}</span>
+        <button class="text-button" type="button" :disabled="leaving" :aria-label="`Gắn ${option.provider}`" @click="connect(option)">Gắn</button>
       </li>
     </ul>
     <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>

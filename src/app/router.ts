@@ -29,7 +29,7 @@ export const router = createRouter({
       name: 'external-callback',
       component: () => import('@/features/auth/pages/ExternalCallbackPage.vue'),
       props: true,
-      meta: { guestOnly: true, title: 'Đăng nhập' },
+      meta: { title: 'Đăng nhập' },
     },
     {
       path: '/register',

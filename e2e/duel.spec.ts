@@ -12,6 +12,7 @@ test('reopens the live duel connection after a long network drop', async ({ page
   let connections = 0
   let attemptsWhileDown = 0
   const handshakes = new Set<string>()
+  await page.addInitScript(() => localStorage.setItem('kotoba.stage.v1', '2d'))
   await signIn(page)
   await mockApi(page, { 'POST /duels': () => down ? { status: 503 } : { body: room } })
   // Minimal SignalR long polling server.

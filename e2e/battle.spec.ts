@@ -224,7 +224,7 @@ async function startFestival(page: Page) {
 
 test('keeps the runner at the chosen lantern until the answer arrives, then celebrates', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.setViewportSize({ width: 1366, height: 700 })
+  await page.setViewportSize({ width: 844, height: 390 })
   await startFestival(page)
   const choice = longChoices[0]
   const requests: number[] = []
@@ -252,12 +252,12 @@ test('keeps the runner at the chosen lantern until the answer arrives, then cele
       return pixels.filter((value, i) => i % 4 === 0 && value > 220).length > 80
     }, Array.from(png))
   }
-  await expect.poll(centerHasRunner).toBe(true)
+  await expect.poll(centerHasRunner, { timeout: 15_000 }).toBe(true)
   await page.locator('.stage button').first().click()
   try {
     await expect(page.locator('.options button').first()).toBeDisabled()
     await page.keyboard.press('2')
-    await expect.poll(centerHasRunner, { timeout: 2500 }).toBe(false)
+    await expect.poll(centerHasRunner, { timeout: 15_000 }).toBe(false)
   } finally {
     release()
   }

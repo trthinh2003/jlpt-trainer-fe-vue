@@ -10,6 +10,7 @@ const reduced = ref(false)
 const round = ref(0)
 const game = useBattleGame({ turn() {}, clear() {} })
 const { state, start } = game
+const poster = { scene: 'jungle' as const, photograph: async (won: boolean) => (await import('./photographMonkey')).photographMonkey(won) }
 const rung = computed(() => stepOf(state.value.health))
 const lives = computed(() => heartsOf(state.value.health))
 const titles = {
@@ -29,7 +30,7 @@ async function play(existing?: string) {
 
 <template>
   <GameLayout v-model:reduced="reduced" name="Khỉ leo cây" :game="game" :titles="titles" :hint="hint"
-    :rules="`Có 60 giây và ${hearts} trái tim. Mỗi lần sai mất một tim.`" @start="play">
+    :rules="`Có 60 giây và ${hearts} trái tim. Mỗi lần sai mất một tim.`" :poster="poster" @start="play">
     <template #hud>
       <div>Nấc {{ rung }}/{{ topStep }}<div class="track"><div :style="{width:rung/topStep*100+'%'}"></div></div></div>
       <div role="img" :aria-label="'Còn ' + lives + ' tim'" class="hearts">

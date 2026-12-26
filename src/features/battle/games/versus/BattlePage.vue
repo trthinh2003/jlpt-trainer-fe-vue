@@ -28,6 +28,7 @@ const game = useBattleGame({
   },
 })
 const { state, start } = game
+const poster = { scene: 'shrine' as const, photograph: async (won: boolean) => (await import('../../poster/photograph')).photographHero(hero.value, look.value, won) }
 const titles = {
   ready: 'Đấu từ vựng', playing: 'Chọn nghĩa đúng', won: 'Bạn thắng!',
   lost: 'Yuki thắng!', timeout: 'Hết giờ!', completed: 'Đã hết thẻ trong lượt này!',
@@ -42,7 +43,7 @@ const hint = computed(() => {
 
 <template>
   <GameLayout v-model:reduced="reduced" name="Kotoba Battle" :game="game" :titles="titles" :hint="hint"
-    rules="Mỗi trận tối đa 60 giây. Mỗi lần sai, Yuki sẽ phản công." @start="start">
+    rules="Mỗi trận tối đa 60 giây. Mỗi lần sai, Yuki sẽ phản công." :poster="poster" @start="start">
     <template #controls>
       <button v-if="!broken" aria-label="Sân đấu 3D" :aria-pressed="!flat" @click="flat=!flat">3D</button>
     </template>

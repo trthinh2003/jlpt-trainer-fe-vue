@@ -5,6 +5,7 @@ import { useAvatar } from '../../characters/avatars'
 import BattleModes from '../../shared/BattleModes.vue'
 import BattleQuestion from '../../shared/BattleQuestion.vue'
 import BattleSetup from '../../shared/BattleSetup.vue'
+import ResultPoster from '../../poster/ResultPoster.vue'
 import FullscreenButton from '../../shared/FullscreenButton.vue'
 import { enterOnTouch, useFullscreen } from '../../shared/fullscreen'
 import { useBattleSound } from '../../shared/sound'
@@ -24,6 +25,8 @@ const playing = computed(() => state.value?.phase === 'asking' || state.value?.p
 const outfit = computed(() => [hero.value, look.value.cut, look.value.fabric, look.value.print, look.value.pin].join())
 const current = computed(() => state.value?.bed[state.value.current])
 const bloomed = computed(() => state.value?.bed.filter(plant => plant.bloomed).length ?? 0)
+const recalled = computed(() => state.value?.bed.filter(plant => !plant.slips).length ?? 0)
+const photograph = async (won: boolean) => (await import('../../poster/photograph')).photographHero(hero.value, look.value, won)
 const question = computed(() => state.value?.phase === 'asking' && current.value
   ? { id: `${state.value.current}-${current.value.slips}`, prompt: current.value.word, choices: state.value.choices } : null)
 const caption = computed(() => {
@@ -87,7 +90,12 @@ onUnmounted(() => {
         </template>
         <template v-else>
           <p v-if="!state">Trả lời đúng để tưới cho hoa nở. Từ sai sẽ quay lại sau, bạn cứ thong thả.</p>
-          <GardenSummary v-else :bed="state.bed" />
+          <template v-else>
+            <GardenSummary :bed="state.bed" />
+            <ResultPoster scene="garden" game="Vườn từ vựng" won victory="Cả vườn đã nở hoa!" :photograph="photograph"
+              :remembered="state.bed.map(plant => plant.word)"
+              :stats="[{ label:'Hoa nở', value:`${bloomed}/${state.bed.length}` }, { label:'Nhớ ngay', value:`${recalled}/${state.bed.length}` }]" />
+          </template>
           <HeroPicker v-model="avatar" />
           <BattleSetup v-model:level="level" :busy="busy" :label="state ? 'Trồng luống mới' : 'Bắt đầu trồng'" @start="start" @change="error=''">
             <p class="note">{{ level ? `Ưu tiên thẻ N${level} đến hạn, còn lại lấy từ kho. Chơi không đổi lịch ôn.` : '16 từ có sẵn · Không lưu kết quả' }}</p>

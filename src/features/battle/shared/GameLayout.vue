@@ -6,9 +6,11 @@ import BattleQuestion from './BattleQuestion.vue'
 import BattleSetup from './BattleSetup.vue'
 import BattleSummary from './BattleSummary.vue'
 import FullscreenButton from './FullscreenButton.vue'
-import type { Phase } from './battle'
+import { summarize, type Phase } from './battle'
 import { useFullscreen } from './fullscreen'
 import type { useBattleGame } from './useBattleGame'
+import type { PosterScene } from '../poster/poster'
+import ResultPoster from '../poster/ResultPoster.vue'
 
 const props = defineProps<{
   name: string
@@ -16,12 +18,22 @@ const props = defineProps<{
   titles: Record<Phase, string>
   hint: string
   rules: string
+  poster: { scene: PosterScene; photograph: (won: boolean) => Promise<CanvasImageSource> }
 }>()
 const reduced = defineModel<boolean>('reduced', { required: true })
 const emit = defineEmits<{ start: [existing?: string] }>()
 const { state, level, dueOnly, battleId, busy, error, sound, answer, resync } = props.game
 const { full } = useFullscreen()
 const playing = computed(() => state.value.phase === 'playing')
+const remembered = computed(() => [...new Set(state.value.answers.filter(answer => answer.right).map(answer => answer.prompt))])
+const stats = computed(() => {
+  const { correct, total, best } = summarize(state.value.answers)
+  return [
+    { label: 'Đúng', value: `${correct}/${total}` },
+    { label: 'Chuỗi tốt nhất', value: String(best) },
+    { label: 'Thời gian', value: `${60 - state.value.seconds}s` },
+  ]
+})
 </script>
 
 <template>
@@ -58,7 +70,11 @@ const playing = computed(() => state.value.phase === 'playing')
         <BattleQuestion v-if="state.question" :disabled="busy || !!error" :question="state.question" @answer="answer" />
         <template v-else>
           <p v-if="state.phase==='ready'">{{ rules }}</p>
-          <BattleSummary v-else :key="battleId" :answers="state.answers" :seconds="60-state.seconds" />
+          <template v-else>
+            <BattleSummary :key="battleId" :answers="state.answers" :seconds="60-state.seconds" />
+            <ResultPoster :key="battleId" v-bind="poster" :game="name" :won="state.phase==='won'" :victory="titles.won"
+              :remembered="remembered" :stats="stats" />
+          </template>
           <slot name="picker" />
           <BattleSetup v-model:level="level" v-model:due-only="dueOnly" :busy="busy"
             :label="state.phase==='ready' ? 'Bắt đầu' : 'Chơi lại'" @start="emit('start')" @change="error=''" />

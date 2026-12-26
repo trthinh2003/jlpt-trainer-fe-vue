@@ -11,6 +11,7 @@ const { avatar, hero, look } = useAvatar()
 const reduced = ref(false)
 const game = useBattleGame({ turn() {}, clear() {} })
 const { state, busy, error, start, answer } = game
+const poster = { scene: 'festival' as const, photograph: async (won: boolean) => (await import('../../poster/photograph')).photographHero(hero.value, look.value, won) }
 const lit = computed(() => stepOf(state.value.health))
 const outfit = computed(() => [hero.value, look.value.cut, look.value.fabric, look.value.print, look.value.pin].join())
 const titles = {
@@ -27,7 +28,7 @@ const hint = computed(() => {
 
 <template>
   <GameLayout v-model:reduced="reduced" class="festival" name="Lễ hội đèn lồng" :game="game" :titles="titles" :hint="hint"
-    rules="Thắp 10 đèn trong 60 giây. Đúng 3 câu liên tiếp được 2 đèn, sai mất 20 HP." @start="start">
+    rules="Thắp 10 đèn trong 60 giây. Đúng 3 câu liên tiếp được 2 đèn, sai mất 20 HP." :poster="poster" @start="start">
     <template #hud>
       <div>{{ hero }} · {{ state.health[0] }} HP<div class="track"><div :style="{width:state.health[0]+'%'}"></div></div></div>
       <div>Đèn {{ lit }}/{{ topStep }}<div class="track"><div :style="{width:lit/topStep*100+'%'}"></div></div></div>

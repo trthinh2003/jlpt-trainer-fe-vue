@@ -13,6 +13,7 @@ defineProps<{
   strike: Strike | null
   forward: boolean
   bloom: number
+  combo?: number
   reduced?: boolean
 }>()
 const { flat, broken } = useStage()
@@ -27,7 +28,7 @@ const BattleStage3D = defineAsyncComponent({
 
 <template>
   <BattleStage v-if="flat || broken" :hero="hero" :look="look" :phase="phase" :strike="strike" :forward="forward" :bloom="bloom" />
-  <BattleStage3D v-else :hero="hero" :look="look" :phase="phase" :strike="strike" :reduced="reduced" @lost="broken=true" />
+  <BattleStage3D v-else :hero="hero" :look="look" :phase="phase" :strike="strike" :combo="combo" :reduced="reduced" @lost="broken=true" />
 </template>
 
 <style scoped>

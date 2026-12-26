@@ -85,7 +85,7 @@ onUnmounted(() => {
         <b>{{ room ? seconds+'s' : 'VS' }}</b>
       </div>
       <BattleArena :hero="hero" :look="look" :phase="phase" :strike="strike" :forward="forward"
-        :bloom="strike?.special ? strike.serial : 0" :reduced="reduced" />
+        :bloom="strike?.special ? strike.serial : 0" :combo="room?.combo" :reduced="reduced" />
       <div class="quiz">
         <div v-if="problem" role="alert">{{ problem }}</div>
         <template v-if="!room">

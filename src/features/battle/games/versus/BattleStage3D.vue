@@ -5,7 +5,7 @@ import type { Phase } from '../../shared/battle'
 import type { Strike } from './strikes'
 import { createBattleScene } from './battleScene'
 
-const props = defineProps<{ hero: Hero; look: Avatar['styles'][Hero]; phase: Phase; strike: Strike | null; reduced?: boolean }>()
+const props = defineProps<{ hero: Hero; look: Avatar['styles'][Hero]; phase: Phase; strike: Strike | null; combo?: number; reduced?: boolean }>()
 const emit = defineEmits<{ lost: [] }>()
 const canvas = useTemplateRef('canvas')
 let scene: ReturnType<typeof createBattleScene> | undefined
@@ -19,6 +19,7 @@ onMounted(() => {
     return emit('lost')
   }
   scene.finish(props.phase)
+  scene.streak(props.combo ?? 0)
   applyMotion()
   calm.addEventListener('change', applyMotion)
 })
@@ -29,6 +30,7 @@ onBeforeUnmount(() => {
 watch(() => props.reduced, applyMotion)
 watch(() => props.strike?.serial, serial => { if (serial && props.strike) scene?.strike(props.strike) })
 watch(() => props.phase, phase => scene?.finish(phase))
+watch(() => props.combo, (combo = 0) => scene?.streak(combo))
 watch(() => [props.hero, props.look.cut, props.look.fabric, props.look.pin, props.look.print, props.look.attack].join(),
   () => scene?.dress(props.hero, { ...props.look }))
 watch(() => [props.look.jump, props.look.tilt, props.look.color].join(), () => scene?.tune({ ...props.look }))

@@ -54,7 +54,7 @@ const hint = computed(() => {
       </div>
     </template>
     <template #stage>
-      <BattleArena :hero="hero" :look="look" :phase="state.phase" :strike="strike" :forward="forward" :bloom="bloom" :reduced="reduced" />
+      <BattleArena :hero="hero" :look="look" :phase="state.phase" :strike="strike" :forward="forward" :bloom="bloom" :combo="state.combo" :reduced="reduced" />
     </template>
     <template #picker><HeroPicker v-model="avatar" /><MoveStudio v-model="avatar" /></template>
   </GameLayout>

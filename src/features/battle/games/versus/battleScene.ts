@@ -40,6 +40,7 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
   let endingAge = 0
   let zoom = 0
   let shake = 0
+  let combo = 0
 
   const view = createView(canvas, { frame: { width: 5.28, height: 3.18, distance: 7.4 }, update, lost })
   const shrine = createShrine(view.scene)
@@ -133,7 +134,9 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
     if (!index) pose.weapon = nearGrip
     // Look toward the opponent between glances at the player.
     pose.eyes ??= [-fighter.side * .013, .002 * Math.sin(time * 2)]
-    return { pose, mood: pose.mood ?? blinking(time) ?? 'calm', travel: 0, speed: 11 }
+    if (combo >= 3 && !index) pose.squash = (pose.squash ?? 0) + .022 * Math.sin(clock * 7)
+    const feeling: Mood | false = index ? combo >= 6 && 'sad' : combo >= 3 && (combo < 6 ? 'smile' : 'bold')
+    return { pose, mood: (!feeling && pose.mood) || (blinking(time) ?? (feeling || 'calm')), travel: 0, speed: 11 }
   }
 
   function update(step: number) {
@@ -165,6 +168,11 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
       if (ending === 'won' && Math.floor(before / .5) !== Math.floor(endingAge / .5) && endingAge < 4)
         effects.burst(designs[fighters[0].name].motif, new Vector3(-home + Math.sin(endingAge * 9) * .7, 2.3, .3), colorsOf(0), 14, 2.2)
     }
+
+    // Little sparkles keep rising while the streak lasts, faster from six on.
+    const beat = combo < 6 ? .8 : .45
+    if (combo >= 3 && !ending && time && Math.floor(clock / beat) !== Math.floor((clock - time) / beat))
+      effects.burst(designs[fighters[0].name].motif, new Vector3(-home + Math.sin(clock * 5) * .85, .65, 1), colorsOf(0), combo < 6 ? 4 : 7, 1.5)
 
     for (const index of [0, 1] as const) {
       const fighter = fighters[index]
@@ -200,6 +208,7 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
   return {
     strike, finish, dress,
     tune(outfit: Style) { style = outfit },
+    streak(count: number) { combo = count },
     setStill: view.setStill,
     dispose() {
       effects.dispose()

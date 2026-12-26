@@ -22,6 +22,7 @@ export function createMirrorScene(canvas: HTMLCanvasElement, lost: () => void) {
       const happy = dt >= 0 && since < .75
       const pose = happy ? { ...cheer(since), spin: 0 } : idle(time, stance)
       doll.express(happy ? 'joy' : pose.mood ?? blinking(time) ?? 'calm')
+      pose.viewer = 0
       settle(doll, pose, dt, 12)
       doll.root.position.y = pose.lift ?? 0
       doll.root.rotation.y = .12 + .62 * Math.sin(time * .7)

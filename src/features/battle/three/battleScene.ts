@@ -166,6 +166,7 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
       const { pose, mood, travel, speed } = poseOf(index)
       const { stand, puppet, side } = fighter
       puppet.express(mood)
+      pose.viewer = Math.atan2(view.camera.position.x - stand.position.x, view.camera.position.z - stand.position.z)
       settle(puppet, pose, step, speed)
       const k = step < 0 ? 1 : 1 - Math.exp(-speed * 1.3 * step)
       const x = side * home - side * travel - side * (pose.forward ?? 0)

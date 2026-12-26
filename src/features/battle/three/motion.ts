@@ -9,6 +9,8 @@ export type Pose = Partial<Record<Joint, P3>> & { lift?: number; forward?: numbe
   mood?: Mood
   /** Where the eyes point, in head units. Without it they stay on the viewer. */
   eyes?: [number, number]
+  /** Direction of the viewer around the vertical axis. The head turns back toward it, so both eyes stay in sight. */
+  viewer?: number
 }
 
 const tau = Math.PI * 2
@@ -201,6 +203,17 @@ const follows = new WeakMap<Puppet, Follow>()
 const here = new Vector3()
 const turned = new Vector3()
 
+const farthest = .4
+const neck = .6
+
+/** How much the head has to turn so the face stays within a three-quarter view. */
+function faceBack(angle: number) {
+  const away = Math.atan2(Math.sin(angle), Math.cos(angle))
+  const size = Math.abs(away)
+  // A body that has turned its back keeps its head where it is.
+  return -Math.sign(away) * Math.min(neck, Math.max(0, size - farthest)) * (1 - smooth(1.5, 2.3, size))
+}
+
 /** Moves joints toward the pose. A high `speed` snaps, a low one blends. Hair, ears and cloth lag and swing past. */
 export function settle(puppet: Puppet, pose: Pose, dt: number, speed: number) {
   const { root, joints, ink } = puppet
@@ -211,8 +224,12 @@ export function settle(puppet: Puppet, pose: Pose, dt: number, speed: number) {
   const lean = (joint: Joint) => joints[joint].rotation
   turned.set(lean('torso').x + lean('head').x, lean('torso').y + lean('head').y, lean('torso').z + lean('head').z)
 
+  const turn = (name: Joint) => pose[name]?.[1] ?? 0
+  const back = pose.viewer === undefined ? 0 : faceBack(root.rotation.y + turn('hips') + turn('torso') + turn('head') - pose.viewer)
+
   for (const name of jointNames) {
-    const target = pose[name] ?? [0, 0, 0]
+    const target = [...pose[name] ?? [0, 0, 0]]
+    if (name === 'head') target[1] += back
     const { rotation } = joints[name]
     let swing = follow.speed.get(name)
     if (!swing) follow.speed.set(name, swing = new Vector3())
@@ -227,7 +244,7 @@ export function settle(puppet: Puppet, pose: Pose, dt: number, speed: number) {
     })
   }
 
-  const [ax, ay] = pose.eyes ?? [-.05 * (root.rotation.y + lean('hips').y + turned.y), .04 * turned.x]
+  const [ax, ay] = pose.eyes ?? [-.05 * (root.rotation.y + lean('hips').y + turned.y - (pose.viewer ?? 0)), .04 * turned.x]
   const jump = still ? 1 : 1 - Math.exp(-28 * dt)
   puppet.gaze.x += (clamp(ax, -eyeReach.x, eyeReach.x) - puppet.gaze.x) * jump
   puppet.gaze.y += (clamp(ay, -eyeReach.y, eyeReach.y) - puppet.gaze.y) * jump

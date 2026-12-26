@@ -48,7 +48,7 @@ p { margin:6px auto 12px; font-size:15px }
   .quiz p { min-height:42px; margin-bottom:4px }
 }
 @media(max-height:540px) and (orientation:landscape) {
-  .panel { display:grid; grid-template-columns:1fr 1fr }
+  .panel { display:grid; grid-template-columns:1fr 1fr; overflow:clip }
   .battle .hud { padding-block:5px }
   .quiz p { margin:2px auto; font-size:13px; min-height:36px }
   .hud { grid-column:1/-1 }

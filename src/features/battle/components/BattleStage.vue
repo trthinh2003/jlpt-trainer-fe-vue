@@ -142,7 +142,7 @@ i { position:absolute; top:-10%; background:#ffeff5; border-radius:85% 0; width:
   .enemy { left:61% }
 }
 @media(max-height:540px) and (orientation:landscape) {
-  .stage { height:100% }
+  .stage { position:sticky; top:0; height:100%; max-height:100dvh }
 }
 @media (prefers-reduced-motion:reduce) {
   .stage *, .pose::after { animation:none!important; transition:none!important }

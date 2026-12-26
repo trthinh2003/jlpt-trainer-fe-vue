@@ -74,6 +74,6 @@ li:nth-child(1) { margin-bottom:0 } li:nth-child(2) { margin-bottom:4% } li:nth-
 li:nth-child(6) { margin-bottom:20% } li:nth-child(7) { margin-bottom:24% } li:nth-child(8) { margin-bottom:28% } li:nth-child(9) { margin-bottom:32% } li:nth-child(10) { margin-bottom:36% }
 .done { border-color:#4f9f52 }
 @media(max-height:540px) and (orientation:landscape) {
-  .stage { height:100%; min-height:200px }
+  .stage { position:sticky; top:0; height:100%; min-height:200px; max-height:100dvh }
 }
 </style>

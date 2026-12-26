@@ -42,6 +42,7 @@ watch(() => [props.look.jump, props.look.tilt, props.look.color].join(), () => s
 .stage { position:relative; overflow:hidden; height:clamp(206px,46vw,390px); background:linear-gradient(#6cc3f7,#ffe1ec) }
 canvas { position:absolute; inset:0; width:100%; height:100%; display:block }
 @media(max-height:540px) and (orientation:landscape) {
-  .stage { height:100%; min-height:200px }
+  /* Keep the fighters in view while long results scroll beside them. */
+  .stage { position:sticky; top:0; height:100%; min-height:200px; max-height:100dvh }
 }
 </style>

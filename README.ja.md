@@ -6,7 +6,9 @@ Vue 3（Composition API）、TypeScript、Vite で構築した JLPT Trainer の�
 
 | 語彙一覧 | 60秒の対戦 | 着せ替え |
 | :---: | :---: | :---: |
-| [![語彙一覧](docs/screenshots/vocabulary.png)](docs/screenshots/vocabulary.png) | [![60秒の対戦](docs/screenshots/battle.png)](docs/screenshots/battle.png) | [![着せ替え](docs/screenshots/wardrobe.png)](docs/screenshots/wardrobe.png) |
+| [![語彙一覧](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![60秒の対戦](docs/screenshots/battle.jpg)](docs/screenshots/battle.jpg) | [![着せ替え](docs/screenshots/wardrobe.jpg)](docs/screenshots/wardrobe.jpg) |
+| **さるの木登り** | **ランタン祭り** | **単語の庭** |
+| [![さるの木登り](docs/screenshots/climb.jpg)](docs/screenshots/climb.jpg) | [![ランタン祭り](docs/screenshots/lanterns.jpg)](docs/screenshots/lanterns.jpg) | [![単語の庭](docs/screenshots/garden.jpg)](docs/screenshots/garden.jpg) |
 
 ## Kotoba Battle
 
@@ -14,6 +16,9 @@ Vue 3（Composition API）、TypeScript、Vite で構築した JLPT Trainer の�
 
 - **ひとりで練習** — `/battle` で **Mẫu** を選ぶとサンプルで遊べます。N5・N4・N3 の語彙や復習期限を迎えたカードでも練習できます。3問連続で正解するたびに攻撃が強くなり、終了後に間違えた単語を復習リストに追加できます。
 - **友達と対戦** — それぞれのアカウントで `/battle/friends` を開き、6文字のルームコードを共有します。二人とも **Sẵn sàng** を押すと、自分のペースで回答できます。
+- **さるの木登りとランタン祭り** — `/battle/climb` では正解するたびに Saru が枝を 1 本登ります。`/battle/lanterns` では正しい意味のランタンまで走ります。
+- **単語の庭** — `/battle/garden` では時間制限なしで 6 本の花を育てます。復習期限のカードが先に出て、間違えた単語は 2 語あとに再登場します。花に触れると読み方・意味・例文を確認できます。復習スケジュールは変わりません。
+- **結果の画像** — 終了後に **Tạo ảnh kết quả** を押すと、キャラクター・得点・覚えた単語の入った画像をブラウザー内で作成し、保存や共有ができます。
 - **全画面** — 右上のボタンでステージを拡大し、ブラウザーのバーを隠します。ゲームを切り替えても全画面のままです。iPhone ではブラウザーのバーが残ります。
 - **着せ替え** — 12人のキャラクターから選び、衣装や攻撃を試せます。設定はブラウザーに保存され、得点ルールは共通です。
 

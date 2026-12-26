@@ -6,7 +6,9 @@ The JLPT Trainer learning interface, built with Vue 3, the Composition API, Type
 
 | Vocabulary catalog | A 60-second battle | Character wardrobe |
 | :---: | :---: | :---: |
-| [![Vocabulary catalog](docs/screenshots/vocabulary.png)](docs/screenshots/vocabulary.png) | [![A 60-second battle](docs/screenshots/battle.png)](docs/screenshots/battle.png) | [![Character wardrobe](docs/screenshots/wardrobe.png)](docs/screenshots/wardrobe.png) |
+| [![Vocabulary catalog](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![A 60-second battle](docs/screenshots/battle.jpg)](docs/screenshots/battle.jpg) | [![Character wardrobe](docs/screenshots/wardrobe.jpg)](docs/screenshots/wardrobe.jpg) |
+| **Monkey climb** | **Lantern festival** | **Word garden** |
+| [![Monkey climb](docs/screenshots/climb.jpg)](docs/screenshots/climb.jpg) | [![Lantern festival](docs/screenshots/lanterns.jpg)](docs/screenshots/lanterns.jpg) | [![Word garden](docs/screenshots/garden.jpg)](docs/screenshots/garden.jpg) |
 
 ## Kotoba Battle
 
@@ -14,7 +16,9 @@ Sign in and open **Kotoba Battle** from the catalog. The screenshots above use s
 
 - **Solo** — Open `/battle` and choose **Mẫu** for a local practice round, or pick N5, N4 or N3 to play from the catalog. Three correct answers in a row trigger a stronger hit. You can practice due cards and add missed words to review after the round.
 - **Friends** — Open `/battle/friends` with two accounts. Share the six-character room code and both press **Sẵn sàng**. Each player answers at their own pace.
+- **Monkey climb and lantern festival** — `/battle/climb` moves Saru up one branch per right answer. In `/battle/lanterns` you run to the lantern with the right meaning.
 - **Word garden** — Open `/battle/garden` to grow six flowers at your own pace. Due cards come first, a missed word returns after two others, and touching a flower shows its reading, meaning and example. The review schedule stays unchanged.
+- **Result picture** — After a round, **Tạo ảnh kết quả** draws a picture with your character, score and remembered words. It is made in the browser and is ready to download or share.
 - **Full screen** — The button in the top right corner enlarges the stage and hides the browser bars. It stays on while you move between games. iPhones keep the browser bars.
 - **Customization** — Choose from twelve characters, try an outfit and preview an attack. Settings stay in this browser. Both players use the same scoring rules.
 

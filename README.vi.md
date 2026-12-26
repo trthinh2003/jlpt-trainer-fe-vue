@@ -6,7 +6,9 @@ Frontend Vue 3 (Composition API), TypeScript và Vite cho JLPT Trainer. Ứng d�
 
 | Kho từ vựng | Trận đấu 60 giây | Phòng thay đồ |
 | :---: | :---: | :---: |
-| [![Kho từ vựng](docs/screenshots/vocabulary.png)](docs/screenshots/vocabulary.png) | [![Trận đấu 60 giây](docs/screenshots/battle.png)](docs/screenshots/battle.png) | [![Phòng thay đồ](docs/screenshots/wardrobe.png)](docs/screenshots/wardrobe.png) |
+| [![Kho từ vựng](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![Trận đấu 60 giây](docs/screenshots/battle.jpg)](docs/screenshots/battle.jpg) | [![Phòng thay đồ](docs/screenshots/wardrobe.jpg)](docs/screenshots/wardrobe.jpg) |
+| **Khỉ leo cây** | **Lễ hội đèn lồng** | **Vườn từ vựng** |
+| [![Khỉ leo cây](docs/screenshots/climb.jpg)](docs/screenshots/climb.jpg) | [![Lễ hội đèn lồng](docs/screenshots/lanterns.jpg)](docs/screenshots/lanterns.jpg) | [![Vườn từ vựng](docs/screenshots/garden.jpg)](docs/screenshots/garden.jpg) |
 
 ## Kotoba Battle
 
@@ -14,6 +16,9 @@ Frontend Vue 3 (Composition API), TypeScript và Vite cho JLPT Trainer. Ứng d�
 
 - **Đấu đơn** — Vào `/battle`, chọn **Mẫu** để chơi thử hoặc chọn N5, N4, N3 để lấy từ trong kho. Cứ ba câu đúng liên tiếp sẽ có một đòn mạnh. Bạn có thể đấu bằng thẻ đến hạn và thêm từ sai vào bộ ôn sau trận.
 - **Đấu bạn bè** — Hai tài khoản vào `/battle/friends`, chia sẻ mã phòng sáu ký tự rồi cùng bấm **Sẵn sàng**. Mỗi người trả lời theo tốc độ riêng.
+- **Khỉ leo cây và Lễ hội đèn lồng** — Ở `/battle/climb`, mỗi câu đúng đưa Saru lên một cành. Ở `/battle/lanterns`, bạn chạy tới chiếc đèn mang nghĩa đúng.
+- **Vườn từ vựng** — Vào `/battle/garden` để trồng sáu bông hoa, không tính giờ. Thẻ đến hạn ra trước, từ sai quay lại sau hai từ khác, chạm vào hoa để xem cách đọc, nghĩa và câu ví dụ. Lịch ôn giữ nguyên.
+- **Ảnh kết quả** — Sau mỗi lượt, **Tạo ảnh kết quả** vẽ một ảnh có nhân vật, điểm và các từ vừa nhớ. Ảnh được tạo ngay trong trình duyệt, tải về hoặc chia sẻ được.
 - **Toàn màn hình** — Nút ở góc trên bên phải phóng to sân đấu và ẩn thanh trình duyệt. Chế độ này được giữ khi bạn chuyển giữa các trò chơi. Trên iPhone, thanh trình duyệt vẫn hiện.
 - **Tùy chỉnh** — Chọn một trong mười hai nhân vật, phối đồ và thử đòn. Trình duyệt lưu lựa chọn riêng cho từng nhân vật. Các kiểu đòn dùng chung luật tính điểm.
 

@@ -6,8 +6,10 @@ The handwriting templates in `src/features/kanji-drawing/data/templates.ts` adap
 
 ## Typography
 
-The browser requests these fonts from Google Fonts. Both use the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/).
+The browser requests these fonts from Google Fonts. All use the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/).
 
+- [Nunito](https://github.com/google/fonts/blob/main/ofl/nunito/OFL.txt) © 2014 The Nunito Project Authors.
+- [Playfair Display](https://github.com/google/fonts/blob/main/ofl/playfairdisplay/OFL.txt) © 2017 The Playfair Display Project Authors, with Reserved Font Name "Playfair Display".
 - [Shippori Mincho](https://github.com/google/fonts/blob/main/ofl/shipporimincho/OFL.txt) © 2021 The Shippori Mincho Project Authors.
 - [Zen Kaku Gothic New](https://github.com/google/fonts/blob/main/ofl/zenkakugothicnew/OFL.txt) © 2022 The Zen Kaku Gothic Project Authors.
 

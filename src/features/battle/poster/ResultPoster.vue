@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onUnmounted, ref, shallowRef } from 'vue'
-import type { Poster, PosterScene } from './poster'
+import type { Stat } from '../shared/battle'
+import type { PosterScene } from './poster'
 
 const props = defineProps<{
   scene: PosterScene
@@ -9,7 +10,7 @@ const props = defineProps<{
   /** Shown when the round was won. */
   victory: string
   remembered: string[]
-  stats: Poster['stats']
+  stats: Stat[]
   photograph: (won: boolean) => Promise<CanvasImageSource>
 }>()
 

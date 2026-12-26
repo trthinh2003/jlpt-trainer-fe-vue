@@ -6,7 +6,7 @@ import BattleQuestion from './BattleQuestion.vue'
 import BattleSetup from './BattleSetup.vue'
 import BattleSummary from './BattleSummary.vue'
 import FullscreenButton from './FullscreenButton.vue'
-import { summarize, type Phase } from './battle'
+import { answerStats, remembered, type Phase } from './battle'
 import { useFullscreen } from './fullscreen'
 import type { useBattleGame } from './useBattleGame'
 import type { PosterScene } from '../poster/poster'
@@ -25,15 +25,7 @@ const emit = defineEmits<{ start: [existing?: string] }>()
 const { state, level, dueOnly, battleId, busy, error, sound, answer, resync } = props.game
 const { full } = useFullscreen()
 const playing = computed(() => state.value.phase === 'playing')
-const remembered = computed(() => [...new Set(state.value.answers.filter(answer => answer.right).map(answer => answer.prompt))])
-const stats = computed(() => {
-  const { correct, total, best } = summarize(state.value.answers)
-  return [
-    { label: 'Đúng', value: `${correct}/${total}` },
-    { label: 'Chuỗi tốt nhất', value: String(best) },
-    { label: 'Thời gian', value: `${60 - state.value.seconds}s` },
-  ]
-})
+const stats = computed(() => [...answerStats(state.value.answers), { label: 'Thời gian', value: `${60 - state.value.seconds}s` }])
 </script>
 
 <template>
@@ -71,9 +63,9 @@ const stats = computed(() => {
         <template v-else>
           <p v-if="state.phase==='ready'">{{ rules }}</p>
           <template v-else>
-            <BattleSummary :key="battleId" :answers="state.answers" :seconds="60-state.seconds" />
+            <BattleSummary :key="battleId" :answers="state.answers" :stats="stats" />
             <ResultPoster :key="battleId" v-bind="poster" :game="name" :won="state.phase==='won'" :victory="titles.won"
-              :remembered="remembered" :stats="stats" />
+              :remembered="remembered(state.answers)" :stats="stats" />
           </template>
           <slot name="picker" />
           <BattleSetup v-model:level="level" v-model:due-only="dueOnly" :busy="busy"

@@ -1,5 +1,6 @@
 import { HubConnectionBuilder, HttpTransportType, LogLevel } from '@microsoft/signalr'
 import { baseUrl, getSessionToken, request } from '@/shared/api/http'
+import type { BattleAnswer } from '../../shared/battle'
 import type { ServerBattle } from '../../shared/battle.api'
 
 export interface Duel {
@@ -16,6 +17,8 @@ export interface Duel {
   turns: number
   lastRight: boolean | null
   question: ServerBattle['question']
+  /** Own answers, sent once the room has ended. */
+  answers: BattleAnswer[] | null
 }
 
 export function connectDuel(receive: (value: Duel) => void) {

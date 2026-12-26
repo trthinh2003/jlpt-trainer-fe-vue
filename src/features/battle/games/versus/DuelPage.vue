@@ -3,18 +3,20 @@ import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { newId } from '@/shared/uuid'
 import BattleArena from './BattleArena.vue'
 import MoveStudio from './MoveStudio.vue'
+import HeroPicker from '../../characters/HeroPicker.vue'
+import { useAvatar } from '../../characters/avatars'
+import ResultPoster from '../../poster/ResultPoster.vue'
 import BattleModes from '../../shared/BattleModes.vue'
 import BattleQuestion from '../../shared/BattleQuestion.vue'
+import BattleSummary from '../../shared/BattleSummary.vue'
 import FullscreenButton from '../../shared/FullscreenButton.vue'
 import { useDuel } from './useDuel'
 import { enterOnTouch, useFullscreen } from '../../shared/fullscreen'
 import { createMotion, type Strike } from './strikes'
+import { answerStats, remembered } from '../../shared/battle'
 import { useStage } from '../../shared/stage'
 
 const { room, busy, done, seconds, delayed, problem, act, reset } = useDuel()
-import HeroPicker from '../../characters/HeroPicker.vue'
-import { useAvatar } from '../../characters/avatars'
-
 const { avatar, hero, look } = useAvatar()
 const { flat, broken } = useStage()
 const level = ref(5)
@@ -32,6 +34,9 @@ const phase = computed(() => {
   return p === 'won' || p === 'lost' || p === 'playing' ? p : 'ready'
 })
 const playing = computed(() => !!room.value?.question)
+const answers = computed(() => room.value?.answers ?? [])
+const stats = computed(() => [...answerStats(answers.value), { label: 'HP còn lại', value: String(room.value?.health[0] ?? 0) }])
+const photograph = async (won: boolean) => (await import('../../poster/photograph')).photographHero(hero.value, look.value, won)
 const titles = {
   waiting: 'Phòng chờ', countdown: 'Chuẩn bị!', playing: 'Chọn nghĩa đúng',
   won: 'Bạn thắng!', lost: 'Bạn thua rồi!', draw: 'Hòa!', cancelled: 'Phòng đã đóng',
@@ -116,6 +121,11 @@ onUnmounted(() => {
           <template v-if="room.question">
             <p role="status">{{ room.lastRight === null ? 'Đúng 3 câu liên tiếp để đánh mạnh!' : room.lastRight ? 'Đúng rồi!' : 'Sai rồi! −20 HP' }}</p>
             <BattleQuestion :question="room.question" :disabled="busy || !seconds || !!problem" @answer="answer" />
+          </template>
+          <template v-if="done && answers.length">
+            <BattleSummary :answers="answers" :stats="stats" />
+            <ResultPoster scene="shrine" game="Đấu bạn bè" :won="room.phase==='won'" :victory="titles.won"
+              :photograph="photograph" :remembered="remembered(answers)" :stats="stats" />
           </template>
           <button v-if="done" class="start" :disabled="busy" @click="reset(); code=''">Về sảnh</button>
           <template v-else>

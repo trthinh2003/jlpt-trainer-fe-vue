@@ -4,7 +4,41 @@ import { mockApi, signIn } from './api'
 const room = {
   code: 'ABC234', level: 5, phase: 'waiting', sequence: 1, remainingMs: 300000, ready: false,
   opponentJoined: false, opponentReady: false, health: [100, 100], combo: 0, turns: 0, lastRight: null, question: null,
+  answers: null as unknown,
 }
+
+test('lists the own answers after a duel and adds missed words to review', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('kotoba.stage.v1', '2d'))
+  await signIn(page)
+  const answer = { meaning: 'Mèo', choice: 'Mèo', right: true, special: false, responseMs: 900, reviewVocabId: null }
+  const added: unknown[] = []
+  await mockApi(page, {
+    'POST /duels': request => request.postDataJSON().action === 'create'
+      ? { body: { ...room, phase: 'playing', remainingMs: 20_000, opponentJoined: true, turns: 1, lastRight: false, health: [80, 100],
+          question: { id: 'q2', prompt: '猫', choices: ['Mèo', 'Chó', 'Hoa', 'Mưa'] } } }
+      : { body: { ...room, phase: 'won', sequence: 2, remainingMs: 0, opponentJoined: true, turns: 2, combo: 1, lastRight: true, health: [80, 0],
+          answers: [{ ...answer, prompt: '犬', meaning: 'Chó', right: false, reviewVocabId: 'dog' }, { ...answer, prompt: '猫' }] } },
+    'POST /reviewcards/batch': (request) => {
+      added.push(request.postDataJSON())
+      return { body: { addedIds: ['dog'], alreadyAddedIds: [], missingIds: [] } }
+    },
+  })
+  await page.goto('/battle/friends')
+  await page.getByRole('button', { name: 'Tạo phòng N5' }).click()
+  await expect(page.getByLabel('Kết quả trận đấu')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Mèo' }).click()
+
+  const summary = page.getByLabel('Kết quả trận đấu')
+  await expect(page.getByText('Bạn thắng!')).toBeVisible()
+  await expect(summary.getByText('1/2')).toBeVisible()
+  await expect(summary.getByRole('listitem')).toHaveText(/犬.*Chó.*Bạn chọn Mèo/)
+  await summary.getByLabel('Chọn ôn 犬').check()
+  await summary.getByRole('button', { name: 'Thêm vào bộ ôn (1)' }).click()
+  await expect(summary.getByText('Đã thêm')).toBeVisible()
+  expect(added).toHaveLength(1)
+  await page.getByRole('button', { name: 'Tạo ảnh kết quả' }).click()
+  await expect(page.getByRole('img', { name: 'Ảnh kết quả vừa tạo' })).toBeVisible({ timeout: 15_000 })
+})
 
 test('reopens the live duel connection after a long network drop', async ({ page }) => {
   test.setTimeout(60_000)

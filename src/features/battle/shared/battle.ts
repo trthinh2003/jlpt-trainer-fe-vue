@@ -46,6 +46,17 @@ export function summarize(answers: readonly BattleAnswer[]) {
   return { total: answers.length, correct: answers.length - mistakes.length, best, mistakes }
 }
 
+/** Words answered right, each once. */
+export const remembered = (answers: readonly BattleAnswer[]) =>
+  [...new Set(answers.filter(answer => answer.right).map(answer => answer.prompt))]
+
+export interface Stat { label: string; value: string }
+
+export function answerStats(answers: readonly BattleAnswer[]): Stat[] {
+  const { correct, total, best } = summarize(answers)
+  return [{ label: 'Đúng', value: `${correct}/${total}` }, { label: 'Chuỗi tốt nhất', value: String(best) }]
+}
+
 export function makeQuestions(random = Math.random) {
   return shuffle(words, random).map(([prompt, meaning]) => {
     const others = words.map(w => w[1]).filter(text => text !== meaning)

@@ -1,4 +1,5 @@
 import { scatter } from '../engine/scenery'
+import type { Stat } from '../shared/battle'
 
 export type PosterScene = 'shrine' | 'jungle' | 'festival' | 'garden'
 
@@ -6,7 +7,7 @@ export interface Poster {
   scene: PosterScene
   game: string
   headline: string
-  stats: { label: string; value: string }[]
+  stats: Stat[]
   words: string[]
   star: CanvasImageSource | null
 }

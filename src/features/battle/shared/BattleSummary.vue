@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { summarize, type BattleAnswer } from './battle'
+import { summarize, type BattleAnswer, type Stat } from './battle'
 import { useAddToReview } from './useAddToReview'
 
-const props = defineProps<{ answers: BattleAnswer[]; seconds: number }>()
+const props = defineProps<{ answers: BattleAnswer[]; stats: Stat[] }>()
 const result = computed(() => summarize(props.answers))
 const { selected, statuses, saving, error, toggle, save } = useAddToReview()
 </script>
@@ -11,9 +11,7 @@ const { selected, statuses, saving, error, toggle, save } = useAddToReview()
 <template>
   <section aria-label="Kết quả trận đấu">
     <dl>
-      <div><dt>Đúng</dt><dd>{{ result.correct }}/{{ result.total }}</dd></div>
-      <div><dt>Chuỗi tốt nhất</dt><dd>{{ result.best }}</dd></div>
-      <div><dt>Thời gian</dt><dd>{{ seconds }}s</dd></div>
+      <div v-for="stat in stats" :key="stat.label"><dt>{{ stat.label }}</dt><dd>{{ stat.value }}</dd></div>
     </dl>
     <p v-if="!result.total">Bạn chưa trả lời câu nào.</p>
     <p v-else-if="!result.mistakes.length">Bạn trả lời đúng tất cả các câu đã chọn!</p>

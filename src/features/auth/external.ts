@@ -1,3 +1,5 @@
+import { useSession } from './store/session'
+
 export type ProviderSlug = 'google' | 'github'
 
 export const providerNames: Record<ProviderSlug, 'Google' | 'GitHub'> = { google: 'Google', github: 'GitHub' }
@@ -5,7 +7,7 @@ export const providerNames: Record<ProviderSlug, 'Google' | 'GitHub'> = { google
 export interface ExternalOption { provider: 'Google' | 'GitHub'; signInUrl: string }
 
 /** `connect` adds the provider to the account that is signed in, instead of signing in with it. */
-interface Attempt { provider: string; state: string; verifier: string; redirect: string; connect: boolean }
+interface Attempt { provider: string; state: string; verifier: string; redirect: string; connect: boolean; userId?: string }
 
 const ATTEMPT_KEY = 'jlpt_external_sign_in'
 
@@ -22,7 +24,8 @@ export const canSignInExternally = () => typeof crypto !== 'undefined' && !!cryp
 export async function beginExternalSignIn(
   { provider, signInUrl }: ExternalOption, redirect: string, connect = false,
 ): Promise<string> {
-  const attempt: Attempt = { provider: provider.toLowerCase(), state: secret(), verifier: secret(), redirect, connect }
+  const userId = connect ? useSession().currentUser.value?.userId : undefined
+  const attempt: Attempt = { provider: provider.toLowerCase(), state: secret(), verifier: secret(), redirect, connect, userId }
   const challenge = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(attempt.verifier))
   sessionStorage.setItem(ATTEMPT_KEY, JSON.stringify(attempt))
   const url = new URL(signInUrl)
@@ -37,7 +40,9 @@ export function takeAttempt(provider: string, state: unknown): Attempt | undefin
   try {
     const attempt = JSON.parse(sessionStorage.getItem(ATTEMPT_KEY) ?? 'null') as Attempt | null
     sessionStorage.removeItem(ATTEMPT_KEY)
-    return attempt?.provider === provider && attempt.state === state ? attempt : undefined
+    if (attempt?.provider !== provider || attempt.state !== state) return
+    if (attempt.connect && (!attempt.userId || attempt.userId !== useSession().currentUser.value?.userId)) return
+    return attempt
   } catch {
     return undefined
   }

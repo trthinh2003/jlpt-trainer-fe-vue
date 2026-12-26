@@ -113,6 +113,26 @@ test('connects a provider from the account page after asking for the password', 
   expect(unexpected).toEqual([])
 })
 
+test('stops connecting when the active account changed during the redirect', async ({ page }) => {
+  await signIn(page)
+  await mockProvider(page)
+  await page.addInitScript(() => {
+    if (location.pathname !== '/login/github') return
+    const other = { userId: 'user-2', email: 'other@example.invalid', displayName: 'Other', token: 'token-2' }
+    localStorage.setItem('jlpt_user', JSON.stringify(other))
+    localStorage.setItem('jlpt_token', other.token)
+  })
+  const unexpected = await mockApi(page, {
+    'GET /auth/external': () => ({ body: options }),
+    'GET /auth/sign-in-methods': () => ({ body: { hasPassword: false, providers: ['Google'] } }),
+  })
+  await page.goto('/account/password')
+  await page.getByRole('button', { name: 'Gắn GitHub' }).click()
+  await expect(page.getByRole('alert')).toBeVisible()
+  expect(unexpected).toEqual([])
+  await expect(page.getByRole('alert')).toContainText('không còn hiệu lực')
+})
+
 test('manages quick sign-in from the account page', async ({ page }) => {
   await signIn(page)
   let hasPassword = false

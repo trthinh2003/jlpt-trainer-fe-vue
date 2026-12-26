@@ -15,8 +15,9 @@ export function createPortraits(width = 200, height = 180) {
   return {
     draw(name: DollName, look: Look) {
       const doll = createDoll(name, look)
-      settle(doll, { ...idle(0, designs[name].stance), weapon: [2.6, 0, 0] }, -1, 1)
+      // Turn first, so the eyes meet whoever is choosing.
       doll.root.rotation.y = .32
+      settle(doll, { ...idle(0, designs[name].stance), weapon: [2.6, 0, 0] }, -1, 1)
       doll.root.position.y = -.02
       scene.add(doll.root)
       renderer.render(scene, camera)

@@ -6,7 +6,7 @@ import { designs, type DollName } from './designs'
 import { createDoll, type Puppet } from './doll'
 import { createEffects, createShadow, type Motif } from './effects'
 import type { Mood } from './face'
-import { attack, bow, cheer, clamp, hurt, idle, settle, sit, smooth, type Pose } from './motion'
+import { attack, blinking, bow, cheer, clamp, hurt, idle, settle, sit, smooth, type Pose } from './motion'
 import type { P3 } from './sculpt'
 import { createShrine } from './shrine'
 import { createView } from './view'
@@ -20,7 +20,6 @@ interface Fighter {
   stand: Group
   puppet: Puppet
   shadow: ReturnType<typeof createShadow>
-  blink: number
 }
 interface Action { hit: Strike; kind: Attack | 'magic'; age: number; length: number; launched: boolean; landed: boolean }
 
@@ -40,7 +39,6 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
   let endingAge = 0
   let zoom = 0
   let shake = 0
-  let dt = 0
 
   const view = createView(canvas, { frame: { width: 4.5, height: 3.02, distance: 7.4 }, update, lost })
   const shrine = createShrine(view.scene)
@@ -54,7 +52,7 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
     stand.add(puppet.root)
     const shadow = createShadow(1.15)
     view.scene.add(stand, shadow.mesh)
-    return { name, side, stand, puppet, shadow, blink: 2 + side * .7 }
+    return { name, side, stand, puppet, shadow }
   }
 
   function dress(name: Hero, outfit: Style) {
@@ -109,8 +107,6 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
 
   function poseOf(index: 0 | 1): { pose: Pose; mood: Mood; travel: number; speed: number } {
     const fighter = fighters[index]
-    fighter.blink -= Math.max(0, dt)
-    if (fighter.blink < -.12) fighter.blink = 1.8 + (clock * 7919 % 1) * 2.6
     if (action) {
       const p = action.age / action.length
       if (action.hit.actor === index) {
@@ -129,13 +125,13 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
       if (ending === 'draw') return { pose: bow(endingAge), mood: 'joy', travel: 0, speed: 8 }
       return wins ? { pose: cheer(endingAge), mood: 'joy', travel: 0, speed: 16 } : { pose: sit(endingAge), mood: 'dizzy', travel: 0, speed: 9 }
     }
-    const pose = idle(clock + index * 1.7, designs[fighter.name].stance)
+    const time = clock + index * 3.1
+    const pose = idle(time, designs[fighter.name].stance)
     if (!index) pose.weapon = nearGrip
-    return { pose, mood: fighter.blink < 0 ? 'blink' : 'calm', travel: 0, speed: 11 }
+    return { pose, mood: pose.mood ?? blinking(time) ?? 'calm', travel: 0, speed: 11 }
   }
 
   function update(step: number) {
-    dt = step
     const time = Math.max(0, step)
     clock += time
     if (action) {

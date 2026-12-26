@@ -68,7 +68,8 @@ export class Sculpt {
       if (typeof paint !== 'string') paint(point.fromBufferAttribute(part.attributes.position, i), color)
       color.toArray(colors, i * 4)
       if (shade) for (let c = 0; c < 3; c++) colors[i * 4 + c] *= shade.getX(i)
-      colors[i * 4 + 3] = finish
+      // Hair carries the profile of its strand above 1, which shapes the highlight.
+      colors[i * 4 + 3] = finish + (shade && finish === surface.hair ? shade.getY(i) : 0)
     }
     part.setAttribute('color', new BufferAttribute(colors, 4))
     this.parts.push(part)
@@ -177,7 +178,7 @@ export function lock(path: P3[], widths: number[], { flat = .42, around = [0, 0,
       const groove = combed ? Math.max(0, Math.cos(across * 7.6)) * (1 - across * across) : 0
       const a = across * width
       const b = Math.sin(u) * width * flat * (1 - .16 * groove)
-      if (combed) shades.push(1 - .1 * groove - .26 * across ** 6 - (Math.sin(u) < -.2 ? .12 : 0))
+      if (combed) shades.push(1 - .1 * groove - .3 * across ** 6 - (Math.sin(u) < -.2 ? .12 : 0), Math.sin(u) > 0 ? Math.sqrt(1 - across * across) : 0)
       points.push(p.x + side.x * a + out.x * b, p.y + side.y * a + out.y * b, p.z + side.z * a + out.z * b)
     }
   }
@@ -191,7 +192,7 @@ export function lock(path: P3[], widths: number[], { flat = .42, around = [0, 0,
     faces.push(0, i, i + 1, end, end + i + 1, end + i)
   }
   const strand = assemble(points, faces)
-  if (combed) strand.setAttribute('shade', new BufferAttribute(new Float32Array(shades), 1))
+  if (combed) strand.setAttribute('shade', new BufferAttribute(new Float32Array(shades), 2))
   return strand
 }
 

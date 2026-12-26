@@ -5,7 +5,7 @@ import { createEffects, createShadow } from './effects'
 import type { Mood } from './face'
 import { createCoconut, createDaze, createJungle, perchAt } from './jungle'
 import { bonked, climb, createMonkey, perch } from './monkey'
-import { bow, cheer, clamp, settle, sit, smooth, type Pose } from './motion'
+import { blinking, bow, cheer, clamp, settle, sit, smooth, type Pose } from './motion'
 import { createView } from './view'
 
 interface Action { kind: 'hop' | 'bonk' | 'fall'; from: Vector3; to: Vector3; age: number; length: number; big: boolean; done: boolean }
@@ -21,7 +21,6 @@ export function createClimbScene(canvas: HTMLCanvasElement, lost: () => void) {
   let phase: Phase = 'ready'
   let endingAge = 0
   let dazed = 0
-  let blink = 2.4
   let shake = 0
   let height = 0
 
@@ -103,15 +102,13 @@ export function createClimbScene(canvas: HTMLCanvasElement, lost: () => void) {
     view.draw()
   }
 
-  function current(dt: number): { pose: Pose; mood: Mood; speed: number } {
+  function current(): { pose: Pose; mood: Mood; speed: number } {
     if (action) {
       const p = action.age / action.length
       if (action.kind === 'hop') return { pose: climb(p, Math.sign(action.to.x - action.from.x)), mood: action.big || p > .8 ? 'joy' : 'bold', speed: 26 }
       if (action.kind === 'bonk') return { pose: action.done ? bonked(clamp((p - .4) / .6)) : perch(clock), mood: action.done ? 'ouch' : 'calm', speed: 26 }
       return { pose: { armL: [-2.6, 0, .5], armR: [-2.6, 0, -.5], legL: [-.7, 0, .3], legR: [-.7, 0, -.3], tail: [1, 0, 0] }, mood: 'ouch', speed: 18 }
     }
-    blink -= Math.max(0, dt)
-    if (blink < -.12) blink = 1.9 + (clock * 7919 % 1) * 2.4
     if (phase === 'won') return { pose: cheer(endingAge), mood: 'joy', speed: 16 }
     if (phase === 'lost') {
       const pose = sit(endingAge)
@@ -120,7 +117,7 @@ export function createClimbScene(canvas: HTMLCanvasElement, lost: () => void) {
     if (phase === 'completed') return { pose: bow(endingAge), mood: 'joy', speed: 8 }
     const pose = perch(clock)
     if (phase === 'timeout') return { pose: { ...pose, torso: [.22, 0, 0], head: [.28, .1 * Math.sin(clock), 0] }, mood: 'sad', speed: 7 }
-    return { pose, mood: dazed > .4 ? 'dizzy' : blink < 0 ? 'blink' : 'calm', speed: 11 }
+    return { pose, mood: dazed > .4 ? 'dizzy' : blinking(clock) ?? 'calm', speed: 11 }
   }
 
   function update(step: number) {
@@ -172,7 +169,7 @@ export function createClimbScene(canvas: HTMLCanvasElement, lost: () => void) {
         effects.burst(endingAge % .8 < .4 ? 'star' : 'heart', at.clone().add(new Vector3(Math.sin(endingAge * 8) * 1.1, 1.9, .2)), confetti, 16, 2.6)
     }
 
-    const { pose, mood, speed } = current(step)
+    const { pose, mood, speed } = current()
     monkey.express(mood)
     settle(monkey, pose, step, speed)
     const k = step < 0 ? 1 : 1 - Math.exp(-24 * step)

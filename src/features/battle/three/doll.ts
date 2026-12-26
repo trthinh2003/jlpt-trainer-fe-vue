@@ -1,10 +1,11 @@
 import {
-  Color, Group, Mesh, MeshBasicMaterial, type BufferGeometry, type Object3D, type Texture,
+  Color, Group, Mesh, type BufferGeometry, type Object3D, type Vector2,
 } from 'three'
 import { fabrics, type Attack, type Look } from '../logic/avatars'
 import { designs, type Design, type DollName } from './designs'
-import { paintFace, type FaceStyle, type Mood } from './face'
-import { facePatch, headShape, onHead, scalp, skinPaint } from './head'
+import type { FaceStyle, Mood } from './face'
+import { createFace } from './faceMesh'
+import { headShape, onHead, scalp, skinPaint } from './head'
 import {
   ball, fade, heart, leaf, lock, mirror, moon, petal, plate, Sculpt, star, surface, turned, type P3, type Paint,
 } from './sculpt'
@@ -20,6 +21,8 @@ export interface Puppet {
   root: Group
   joints: Record<Joint, Group>
   ink: Ink
+  /** Where the eyes point, in head units. Positive x is the character's left. */
+  gaze: Vector2
   express: (mood: Mood) => void
   dispose: () => void
 }
@@ -29,7 +32,7 @@ export function releaseTree(root: Object3D) {
 }
 
 /** Wires joints, face textures and cleanup. Shared by the dolls and the monkey. */
-export function createPuppet(face: FaceStyle, parents: Record<Joint, [Joint | null, P3]>, headAt: P3) {
+export function createPuppet(style: FaceStyle, parents: Record<Joint, [Joint | null, P3]>, headAt: P3) {
   const root = new Group()
   const joints = {} as Record<Joint, Group>
   const ink = createInk()
@@ -42,24 +45,14 @@ export function createPuppet(face: FaceStyle, parents: Record<Joint, [Joint | nu
   const head = new Group()
   head.position.set(...headAt)
   joints.head.add(head)
-  const moods = new Map<Mood, Texture>()
-  const skin = new MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 })
-  const patch = new Mesh(facePatch(), skin)
-  patch.renderOrder = 1
-  head.add(patch)
+  const face = createFace(style)
+  head.add(face.group)
   const puppet: Puppet = {
-    root, joints, ink,
-    express(mood) {
-      let texture = moods.get(mood)
-      if (!texture) moods.set(mood, texture = paintFace(face, mood))
-      if (skin.map === texture) return
-      skin.map = texture
-      skin.needsUpdate = true
-    },
+    root, joints, ink, gaze: face.gaze, express: face.express,
     dispose() {
       releaseTree(root)
-      for (const texture of moods.values()) texture.dispose()
-      for (const material of [ink.body, ink.outline, skin]) material?.dispose()
+      face.dispose()
+      for (const material of [ink.body, ink.outline]) material?.dispose()
     },
   }
   puppet.express('calm')
@@ -96,31 +89,36 @@ function hairPaint([root, middle, tip]: Design['hair'], from: number, to: number
 /** Fringe strands: azimuth at the crown, middle and tip, tip height, width, and how far the strand floats. */
 const fringes: Record<Design['fringe'], [number, number, number, number, number, number][]> = {
   swept: [
-    [.02, -.86, -1.2, -.3, .13, 0], [.12, -.6, -.9, -.03, .15, .028], [.2, -.3, -.52, .05, .15, 0], [.28, -.04, -.17, -.03, .14, .034],
-    [.36, .22, .14, .09, .11, 0], [.42, .56, .62, .04, .14, .03], [.46, .86, 1.0, -.06, .13, 0], [.5, 1.04, 1.26, -.32, .11, .02],
+    [.22, -.96, -1.28, -.36, .105, 0], [.24, -.76, -1.06, -.13, .115, .022], [.27, -.5, -.78, .035, .12, 0], [.3, -.3, -.54, .075, .105, .034],
+    [.33, -.1, -.3, .0, .1, 0], [.35, .05, -.09, -.13, .088, .03], [.38, .22, .13, -.02, .075, 0], [.42, .5, .46, .085, .1, .022],
+    [.46, .72, .76, .015, .115, 0], [.49, .92, 1.04, -.14, .105, .026], [.52, 1.06, 1.28, -.36, .095, 0],
   ],
   split: [
-    [-.1, -.98, -1.24, -.34, .12, .02], [-.06, -.72, -1.0, -.06, .14, 0], [-.02, -.42, -.66, .03, .15, .03], [.02, -.16, -.32, .08, .11, 0],
-    [.0, .0, .05, -.03, .115, .036], [.02, .22, .4, .09, .11, 0], [.04, .46, .7, .02, .15, .03], [.08, .74, 1.02, -.08, .14, 0], [.12, 1.0, 1.26, -.34, .12, .02],
+    [-.1, -1.02, -1.28, -.36, .1, .02], [-.08, -.82, -1.06, -.13, .115, 0], [-.05, -.58, -.82, .02, .12, .028], [-.03, -.36, -.56, .075, .105, 0],
+    [-.02, -.18, -.31, .01, .092, .03], [.0, -.03, -.09, -.14, .085, .008], [.03, .13, .17, -.07, .075, .036], [.05, .34, .5, .07, .108, 0],
+    [.07, .58, .8, .01, .118, .028], [.09, .82, 1.05, -.14, .115, 0], [.12, 1.02, 1.28, -.36, .1, .02],
   ],
   blunt: [
-    [-.7, -.96, -1.04, -.06, .12, .02], [-.5, -.66, -.7, .05, .13, 0], [-.3, -.38, -.4, .035, .13, .026], [-.1, -.12, -.12, .055, .12, 0],
-    [.12, .14, .14, .03, .12, .028], [.32, .4, .42, .055, .13, 0], [.52, .68, .72, .035, .13, .026], [.72, .96, 1.04, -.06, .12, 0],
+    [-.7, -.98, -1.06, -.1, .1, .02], [-.54, -.74, -.8, .035, .108, 0], [-.4, -.53, -.56, .06, .1, .024], [-.25, -.33, -.35, .045, .105, 0], [-.1, -.13, -.13, .02, .1, .028],
+    [.05, .06, .04, -.05, .078, .004], [.19, .25, .27, .045, .1, .026], [.34, .45, .48, .065, .105, 0], [.49, .64, .7, .04, .108, .024], [.66, .86, .9, .015, .1, 0], [.74, 1.02, 1.1, -.12, .095, .02],
   ],
   wild: [
-    [-.3, -.92, -1.26, -.26, .13, .02], [-.22, -.66, -1.0, -.02, .13, 0], [-.14, -.4, -.68, .05, .14, .034], [-.06, -.14, -.3, .08, .12, 0],
-    [.02, .04, .1, -.05, .12, .04], [.1, .28, .46, .08, .12, 0], [.16, .5, .8, .03, .14, .034], [.24, .76, 1.06, -.06, .13, 0], [.32, 1.0, 1.28, -.28, .12, .02],
+    [-.3, -.98, -1.32, -.3, .105, .02], [-.24, -.78, -1.12, -.08, .11, 0], [-.18, -.54, -.86, .05, .115, .034], [-.12, -.34, -.6, .1, .1, 0], [-.06, -.16, -.36, .03, .092, .03],
+    [.0, .0, -.06, -.12, .09, .012], [.06, .16, .2, -.03, .08, .038], [.12, .34, .5, .1, .1, 0], [.17, .54, .82, .035, .112, .034], [.24, .78, 1.08, -.08, .112, 0], [.32, 1.0, 1.3, -.32, .1, .02],
   ],
 }
 
 function buildHair(design: Design, head: Sculpt, pieces: Record<'mane' | 'tailL' | 'tailR', Sculpt>) {
   const { hair, style } = design
   const top = hairPaint(hair, .5, -.8)
+  // Bangs run through the whole gradient, so their tips catch the light.
+  const fringe = hairPaint([hair[0], hair[1], new Color(hair[1]).lerp(new Color(hair[2]), .55).getStyle()], .46, -.22)
   const glossy = surface.hair
   head.add(scalp(style === 'fluffy' ? .085 : .07, style === 'bun' ? -.3 : -.42), top, {}, glossy)
   for (const [a, b, c, tip, width, float] of fringes[design.fringe]) {
-    const path = [onHead(a, .5, .085), onHead(a * .4 + b * .6, .4, .115 + float * .6), onHead(b, .24, .105 + float), onHead((b + c) / 2, tip * .55 + .09, .08 + float), onHead(c, tip, .045 + float * .4)]
-    head.add(lock(path, [.045, width * .92, width, width * (design.fringe === 'blunt' ? .78 : .56), design.fringe === 'blunt' ? .03 : .003], { flat: .5, combed: true, steps: 16 }), top, {}, glossy)
+    const path = [onHead(a, .5, .12), onHead(a * .4 + b * .6, .41, .125 + float * .6), onHead(b, .24, .1 + float), onHead((b + c) / 2, tip * .55 + .09, .072 + float), onHead(c, tip, .04 + float * .5)]
+    const taper = design.fringe === 'blunt' && Math.abs(b) > .1 ? [.95, 1, 1, .8, .012] : [.95, 1, .8, .42, .003]
+    head.add(lock(path, [.045, ...taper.map(k => k * width)], { flat: .5, combed: true, steps: 18 }), fringe, {}, glossy)
   }
   const reach = { long: -.72, wavy: -.6, twin: -.42, bun: -.5, fluffy: -.42, bob: -.5, loops: -.32 }[style]
   for (const side of [-1, 1]) {
@@ -131,8 +129,8 @@ function buildHair(design: Design, head: Sculpt, pieces: Record<'mane' | 'tailL'
     lockAt(.05, reach * .74, -.07, .085)
   }
   // A springy strand on the crown and a small one beside it.
-  head.add(lock([[.04, .55, .02], [.08, .7, .04], [-.02, .8, .1], [-.16, .77, .16], [-.23, .66, .2]], [.035, .042, .038, .024, .003], { flat: .5, sides: 12 }), top, {}, glossy)
-  head.add(lock([[.06, .55, .0], [.13, .66, .02], [.22, .7, .06], [.29, .66, .1]], [.03, .032, .022, .003], { flat: .5, sides: 12 }), top, {}, glossy)
+  head.add(lock([[.04, .57, .02], [.08, .73, .04], [-.02, .83, .1], [-.16, .8, .16], [-.23, .69, .2]], [.035, .042, .038, .024, .003], { flat: .5, sides: 12 }), top, {}, glossy)
+  head.add(lock([[.06, .57, .0], [.13, .69, .02], [.22, .73, .06], [.29, .69, .1]], [.03, .032, .022, .003], { flat: .5, sides: 12 }), top, {}, glossy)
 
   const mane = pieces.mane
   const back = (azimuth: number, length: number, spread: number, width: number, curl = 0, wave = 0) => {
@@ -233,7 +231,7 @@ function buildHeadwear(design: Design, look: Look, head: Sculpt) {
     head.add(plate(star(.07), .04), '#fff6d0', { at: [.46, .92, .0], turn: [0, 0, .3] }, surface.gem)
   }
   if (design.headwear === 'headset') {
-    head.add(lock([onHead(1.57, .05, .13), onHead(1.57, .4, .13), [0, .66, 0], onHead(-1.57, .4, .13), onHead(-1.57, .05, .13)], [.05, .05, .05, .05, .05], { flat: .55, steps: 24 }), '#ffffff')
+    head.add(lock([onHead(1.57, .05, .13), onHead(1.57, .4, .15), [0, .69, 0], onHead(-1.57, .4, .15), onHead(-1.57, .05, .13)], [.05, .05, .05, .05, .05], { flat: .55, steps: 24 }), '#ffffff')
     for (const side of [-1, 1]) {
       head.add(turned([[0, .09], [.15, .085], [.19, .04], [.19, -.04], [.15, -.07], [0, -.07]], { segments: 24 }).rotateZ(-side * Math.PI / 2), dark, { at: [side * .7, .0, .02] })
       head.add(turned([[0, .02], [.115, .015], [.12, -.02]], { segments: 24 }).rotateZ(-side * Math.PI / 2), design.accent, { at: [side * .795, 0, .02] }, surface.gem)
@@ -254,14 +252,14 @@ function buildHeadwear(design: Design, look: Look, head: Sculpt) {
       .add(ball(.032), gold, { at: onHead(x, -.15, .2) }, surface.gem)
   }
   if (design.headwear === 'orange') {
-    head.add(ball(.25, .205, .25, 2.2), fade('#ffc24a', '#ff8f1f', .78, .5), { at: [.02, .67, 0] }, surface.gem)
-    head.add(turned([[0, .06], [.025, .05], [.03, 0]], { segments: 8 }), '#7a9b45', { at: [.02, .86, 0] })
-    head.add(plate(leaf(.17), .02).rotateX(-.9), '#6cc95a', { at: [.03, .88, 0], turn: [0, 1, -.7] })
+    head.add(ball(.25, .205, .25, 2.2), fade('#ffc24a', '#ff8f1f', .78, .5), { at: [.02, .7, 0] }, surface.gem)
+    head.add(turned([[0, .06], [.025, .05], [.03, 0]], { segments: 8 }), '#7a9b45', { at: [.02, .89, 0] })
+    head.add(plate(leaf(.17), .02).rotateX(-.9), '#6cc95a', { at: [.03, .91, 0], turn: [0, 1, -.7] })
   }
   if (design.headwear === 'bell') {
     flower(head, onHead(-.8, .3, .16), [-.1, -.8, 0], .1, '#fff3d6')
   }
-  const crown: P3 = design.headwear === 'witch' || design.headwear === 'orange' ? onHead(-.95, .16, .17) : [-.3, .56, .22]
+  const crown: P3 = design.headwear === 'witch' || design.headwear === 'orange' ? onHead(-.95, .16, .17) : [-.3, .59, .22]
   const facing: P3 = design.headwear === 'witch' || design.headwear === 'orange' ? [0, -.95, 0] : [-.5, -.35, .25]
   if (look.pin === 'crown') {
     head.add(turned([[.14, .05], [.15, .03], [.15, -.05], [.12, -.06]], { segments: 20 }), gold, { at: crown, turn: facing }, surface.gem)

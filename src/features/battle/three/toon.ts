@@ -53,12 +53,12 @@ const fragmentShader = /* glsl */`
     vec3 tone = mix(vPaint.rgb * (skin ? vec3(.93, .66, .68) : vPaint.a > .75 ? hairShade : shade), vPaint.rgb, lit);
     if (skin) tone += vec3(.05, .006, .0) * (1. - abs(lit * 2. - 1.));
     if (vPaint.a > .75) {
-      // Angel ring: a wavy band at a fixed height on the head, only where hair faces the viewer.
-      float angle = atan(vLocal.x, vLocal.z);
-      float strand = abs(sin(angle * 8.5 + .6)) * .6 + abs(sin(angle * 19.)) * .4;
-      float off = vLocal.y - halo - .02 * cos(angle * 3.);
-      float band = smoothstep(-.03 - .07 * strand, .0, off) * (1. - smoothstep(.012, .04, off));
-      tone = mix(tone, vPaint.rgb * 1.3 + vec3(.2), band * smoothstep(.4, .8, facing) * (.25 + .5 * lit));
+      // Angel ring: each strand gets its own leaf-shaped glint at the same height.
+      float strand = clamp(vPaint.a - 1., 0., 1.);
+      float off = vLocal.y - halo - .018 * cos(atan(vLocal.x, vLocal.z) * 3.);
+      float reach = .062 * strand * strand;
+      float band = smoothstep(-reach - .006, -reach + .006, off) * (1. - smoothstep(reach * .42 - .006, reach * .42 + .006, off));
+      tone = mix(tone, vPaint.rgb * 1.25 + vec3(.24), band * smoothstep(.35, .75, facing) * (.3 + .55 * lit));
     } else if (vPaint.a > .25) {
       tone = mix(tone, vec3(1.), smoothstep(.93, .96, dot(reflect(-light, n), eye)) * .85);
     }

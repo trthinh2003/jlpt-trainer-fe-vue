@@ -1,9 +1,15 @@
 import { Vector3 } from 'three'
 import type { Attack } from '../logic/avatars'
 import { jointNames, type Joint, type Puppet } from './doll'
+import type { Mood } from './face'
 import type { P3 } from './sculpt'
 
-export type Pose = Partial<Record<Joint, P3>> & { lift?: number; forward?: number; squash?: number; spin?: number; lean?: number }
+export type Pose = Partial<Record<Joint, P3>> & { lift?: number; forward?: number; squash?: number; spin?: number; lean?: number
+  /** Expression that belongs to this pose. */
+  mood?: Mood
+  /** Where the eyes point, in head units. Without it they stay on the viewer. */
+  eyes?: [number, number]
+}
 
 const tau = Math.PI * 2
 export const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value))
@@ -14,26 +20,52 @@ export const smooth = (a: number, b: number, x: number) => {
 /** Rises to 1 at `peak`, then falls back to 0 at `end`. */
 export const pulse = (x: number, peak: number, end: number) => x < peak ? smooth(0, peak, x) : 1 - smooth(peak, end, x)
 
-export type Stance = 'calm' | 'wave' | 'shy' | 'proud' | 'ready' | 'paw' | 'lazy' | 'open'
+export type Stance = 'calm' | 'wave' | 'dream' | 'shy' | 'proud' | 'ready' | 'paw' | 'lazy' | 'tease'
 
-/** Resting left arm, plus body language where the default does not fit. */
+/** Resting body language, one line per personality. Toes, hips and head all lean into the same idea. */
 const stances: Record<Stance, (t: number) => Pose> = {
-  calm: () => ({ armL: [-.12, 0, .3], foreL: [-.75, 0, -.35] }),
-  wave: t => ({ armL: [-.35, 0, 1.95], foreL: [-.35, 0, .75 + .32 * Math.sin(t * 5) * smooth(-.2, .4, Math.sin(t * .8))], head: [0, -.06, -.1] }),
-  shy: () => ({ armL: [-.75, 0, .12], foreL: [-1.95, 0, -.35], head: [.06, .1, .13], legL: [.02, .12, .02], legR: [-.06, .16, .06], shinR: [.18, 0, 0] }),
-  proud: () => ({ armL: [.42, 0, .92], foreL: [-.35, 0, -1.75], torso: [-.05, .1, -.09], head: [-.06, -.06, .08] }),
-  ready: () => ({ armL: [-.55, 0, .16], foreL: [-1.15, 0, -.5], torso: [.05, .16, -.04], head: [.02, -.12, .05], legL: [-.16, .1, .05], shinL: [.2, 0, 0], legR: [.16, -.16, -.12], shinR: [.12, 0, 0] }),
-  paw: t => ({ armL: [-1.25, 0, .5], foreL: [-1.75 + .12 * Math.sin(t * 3), 0, -.1], head: [.02, .04, -.14] }),
-  lazy: () => ({ armL: [-.3, 0, .1], foreL: [-.12, 0, 0], torso: [.16, 0, -.05], head: [-.12, .06, .12] }),
-  open: () => ({ armL: [-.1, 0, .62], foreL: [-.3, 0, .35], head: [.02, .02, .1] }),
+  calm: () => ({ armL: [-.42, 0, .16], foreL: [-1.5, 0, -.62], torso: [-.02, -.06, -.05], head: [.06, .04, .13] }),
+  wave: t => ({
+    armL: [-.3, 0, 2.02], foreL: [-.3, 0, .62 + .34 * Math.sin(t * 5.4) * smooth(-.3, .3, Math.sin(t * .9))],
+    torso: [-.04, -.04, -.12], head: [-.03, -.05, -.17], hips: [0, .05, .1], legR: [-.12, -.16, -.2], shinR: [.4, 0, 0],
+  }),
+  dream: t => ({ armL: [.18, 0, .3], foreL: [-.25, 0, -.35], torso: [-.03, .05, .05], head: [-.09 + .02 * Math.sin(t * .8), .05, -.13], legL: [.05, .1, -.03], legR: [-.2, -.05, .06], shinR: [.34, 0, 0] }),
+  shy: () => ({
+    armL: [-.82, 0, .06], foreL: [-1.95, 0, -.42],
+    torso: [.05, .06, .04], head: [.09, .08, .19], legL: [.02, -.26, .03], legR: [-.1, .3, .05], shinR: [.24, 0, 0],
+  }),
+  proud: () => ({ armL: [.42, 0, .95], foreL: [-.35, 0, -1.78], torso: [-.08, .12, -.13], head: [-.09, -.08, .14], hips: [0, .04, .13], legR: [-.14, -.24, -.16], shinR: [.22, 0, 0] }),
+  ready: () => ({ armL: [-.62, 0, .3], foreL: [-1.75, 0, -.25], torso: [.06, .14, -.07], head: [-.05, -.12, .08], legL: [-.2, .12, .12], shinL: [.26, 0, 0], legR: [.2, -.2, -.18], shinR: [.14, 0, 0] }),
+  paw: t => ({
+    armL: [-1.2, 0, .46], foreL: [-1.85 + .16 * Math.sin(t * 3.2), 0, -.1], torso: [.05, -.02, .07], head: [.01, .05, -.2],
+    hips: [0, .02, -.06], legL: [-.24, .1, .05], shinL: [.46, 0, 0], legR: [.02, -.08, -.02], shinR: [.02, 0, 0],
+  }),
+  lazy: () => ({ armL: [-.3, 0, .1], foreL: [-.12, 0, 0], torso: [.17, 0, -.07], head: [-.14, .06, .16], legL: [0, .2, .02], legR: [-.04, -.2, -.02], shinR: [.06, 0, 0] }),
+  tease: () => ({ armL: [-.72, 0, .2], foreL: [-1.92, 0, -.5], torso: [-.05, .1, -.1], head: [.05, .02, .18], hips: [0, .05, .11], legR: [-.16, -.1, -.16], shinR: [.3, 0, 0] }),
 }
+
+/** Now and then each character does something of their own. `k` rises to 1 and back, `t` runs through the gesture. */
+const gestures: Record<Stance, (k: number, t: number) => Pose> = {
+  calm: k => ({ mood: 'joy', head: [.1 * k, 0, .1 * k], torso: [.05 * k, 0, 0], foreL: [-.35 * k, 0, 0] }),
+  wave: (k, t) => ({ mood: 'wink', lift: .1 * Math.abs(Math.sin(t * 7)) * k, head: [0, 0, -.08 * k], foreL: [0, 0, .3 * Math.sin(t * 14) * k], shinR: [.7 * k, 0, 0] }),
+  dream: k => ({ mood: 'joy', head: [-.12 * k, 0, .24 * k], torso: [-.04 * k, .12 * k, 0], armL: [-.3 * k, 0, .55 * k] }),
+  shy: (k, t) => ({ mood: 'joy', lift: .035 * Math.abs(Math.sin(t * 8)) * k, torso: [.04 * k, .22 * Math.sin(t * 6) * k, 0], head: [.05 * k, 0, .06 * k], armL: [-.15 * k, 0, -.08 * k] }),
+  proud: (k, t) => ({ mood: 'wink', head: [-.06 * k, 0, .08 * k], torso: [-.05 * k, 0, 0], tail: [0, .5 * Math.sin(t * 9) * k, 0] }),
+  ready: (k, t) => ({ mood: 'smile', lift: .07 * Math.abs(Math.sin(t * 6.3)) * k, armL: [-.9 * k, 0, .1 * k], foreL: [.35 * k, 0, 0], head: [-.08 * k, 0, 0] }),
+  paw: (k, t) => ({ mood: 'joy', foreL: [.45 * Math.sin(t * 11) * k, 0, 0], head: [0, 0, .3 * k], tail: [0, .4 * Math.sin(t * 8) * k, 0], hips: [0, 0, .08 * k] }),
+  lazy: (k, t) => ({ mood: k > .5 ? 'blink' : undefined, head: [.32 * k, 0, .04 * Math.sin(t * 5) * k], torso: [.08 * k, 0, 0] }),
+  tease: k => ({ mood: 'wink', head: [0, -.08 * k, .08 * k], torso: [0, -.1 * k, 0], foreL: [.4 * k, 0, 0] }),
+}
+
+const every = 7.4
+const lasts = 1.7
 
 /** Weight rests on one leg, the other knee stays loose, and breathing never quite repeats. */
 export function idle(t: number, stance: Stance = 'calm'): Pose {
   const breath = Math.sin(t * 2.1)
   const drift = Math.sin(t * .75) + .4 * Math.sin(t * 1.31 + 1)
   const pose: Pose = {
-    lift: 0, squash: .008 * breath, hips: [0, .05, .055],
+    lift: 0, squash: .01 * breath, hips: [0, .05, .07],
     torso: [.02, -.05, -.075], head: [.02, .02, .06],
     armR: [-.22, 0, -.42], foreR: [-.8, 0, -.1], weapon: [.8, -.2, 1.3],
     legL: [.03, .06, -.035], legR: [-.17, -.14, -.12], shinR: [.27, 0, 0], tail: [.05 * Math.sin(t * 2.1), .24 * Math.sin(t * 1.6), 0],
@@ -43,18 +75,45 @@ export function idle(t: number, stance: Stance = 'calm'): Pose {
     const [a, b, c] = pose[joint] ?? [0, 0, 0]
     pose[joint] = [a + x, b + y, c + z]
   }
-  add('hips', 0, .02 * drift, .012 * drift)
-  add('legL', 0, 0, -.012 * drift)
-  add('legR', 0, 0, -.012 * drift)
+  add('hips', 0, .02 * drift, .014 * drift)
+  // Feet stay planted while the hips tilt above them.
+  const tilt = pose.hips![2]
+  add('legL', 0, 0, -tilt)
+  add('legR', 0, 0, -tilt)
   add('torso', .018 * breath, .03 * drift, -.018 * drift)
-  add('head', .022 * Math.sin(t * 1.3), .07 * Math.sin(t * .62), .03 * drift)
+  add('head', .022 * Math.sin(t * 1.3), .07 * Math.sin(t * .62), .035 * drift)
   add('armL', -.02 * breath, 0, .035 * breath)
   add('armR', -.02 * breath, 0, -.03 * breath)
   // An occasional ear twitch.
   const twitch = pulse(t % 5.3, .06, .2) * (t % 5.3 < .2 ? 1 : 0)
   add('earL', -.1 * twitch, 0, -.32 * twitch)
   add('earR', -.05 * twitch, 0, .1 * twitch)
+
+  const since = t % every - (every - lasts)
+  if (since > 0) {
+    const extra = gestures[stance](smooth(0, .25, since) * (1 - smooth(lasts - .35, lasts, since)), since)
+    for (const joint of jointNames) if (extra[joint]) add(joint, ...extra[joint])
+    pose.lift = extra.lift ?? 0
+    if (since > .12 && since < lasts - .2) pose.mood = extra.mood
+  }
+  pose.eyes = glance(t)
   return pose
+}
+
+/** Eyes mostly rest on the player, then dart ahead or aside for a moment. */
+function glance(t: number): Pose['eyes'] {
+  const roll = Math.abs(Math.sin(Math.floor(t / 1.7) * 127.1)) * 43758.5 % 1
+  return roll < .6 ? undefined : [(roll - .8) * .09, roll * 7 % 1 * .01 - .003]
+}
+
+/** Eyelids for a clock that keeps running: half closed on the way down and up. */
+export function blinking(t: number): Mood | null {
+  const phase = t % 4.3
+  const late = phase - 4.1
+  // Every third blink is a quick double.
+  const early = t % 12.9 < 4.3 ? phase - 3.78 : -1
+  for (const p of [late, early]) if (p > 0 && p < .17) return p < .04 || p > .125 ? 'half' : 'blink'
+  return null
 }
 
 /** `p` runs from 0 to 1. Contact happens at 0.36 for every attack. */
@@ -64,7 +123,7 @@ export function attack(kind: Attack, p: number, tilt: number): Pose {
   const lean = tilt * Math.PI / 180 * hit
   const flow: Pose = {
     mane: [-.35 * hit + .1 * wind, 0, 0], tailL: [-.7 * hit, 0, .35 * hit], tailR: [-.7 * hit, 0, -.35 * hit],
-    cape: [.9 * hit, 0, 0], skirt: [-.18 * hit, .3 * wind, 0], tail: [-.4 * hit, 0, 0], earL: [-.35 * hit, 0, 0], earR: [-.35 * hit, 0, 0], lean,
+    cape: [.9 * hit, 0, 0], skirt: [-.18 * hit, .3 * wind, 0], tail: [-.4 * hit, 0, 0], earL: [-.35 * hit, 0, 0], earR: [-.35 * hit, 0, 0], lean, eyes: [0, 0],
   }
   if (kind === 'classic') return {
     ...flow, lift: .2 * Math.sin(Math.PI * smooth(.1, .5, p)), squash: -.06 * wind + .05 * hit,
@@ -134,6 +193,9 @@ export function bow(t: number): Pose {
 const axes = ['x', 'y', 'z'] as const
 const springy = new Set<Joint>(['mane', 'cape', 'skirt', 'tail', 'earL', 'earR', 'tailL', 'tailR'])
 
+/** Eyes hold on to the viewer, who stands at yaw 0, as far as they can turn. */
+const eyeReach = { x: .021, y: .012 }
+
 interface Follow { speed: Map<Joint, Vector3>; at: Vector3; velocity: Vector3; bend: Vector3; head: Vector3 }
 const follows = new WeakMap<Puppet, Follow>()
 const here = new Vector3()
@@ -164,6 +226,11 @@ export function settle(puppet: Puppet, pose: Pose, dt: number, speed: number) {
       }
     })
   }
+
+  const [ax, ay] = pose.eyes ?? [-.05 * (root.rotation.y + lean('hips').y + turned.y), .04 * turned.x]
+  const jump = still ? 1 : 1 - Math.exp(-28 * dt)
+  puppet.gaze.x += (clamp(ax, -eyeReach.x, eyeReach.x) - puppet.gaze.x) * jump
+  puppet.gaze.y += (clamp(ay, -eyeReach.y, eyeReach.y) - puppet.gaze.y) * jump
 
   // Loose ends trail behind the body: opposite to its speed, and to the way the head turns.
   root.getWorldPosition(here)

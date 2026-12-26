@@ -5,10 +5,11 @@ import AppLoading from '@/shared/components/AppLoading.vue'
 import { CardType, JlptLevel } from '@/shared/types/api'
 import { dashboardApi } from '../api/dashboard.api'
 import StudyRecommendationCard from '../components/StudyRecommendationCard.vue'
-import { lastStudyDays } from '../studyDays'
+import { lastStudyDays, studyStreak } from '../studyDays'
 import type { HeatmapEntry, ProgressStats } from '../types'
 
 const heatmapDays = 84
+const streakDays = 365
 const cardTypes = [
   { value: CardType.Vocab, label: 'Từ vựng' },
   { value: CardType.Kanji, label: 'Kanji' },
@@ -25,22 +26,31 @@ const today = ref(new Date())
 const selectedDate = ref('')
 let activeRequest: AbortController | undefined
 
-const reviewTotal = computed(() => heatmap.value.reduce((total, day) => total + day.reviewCount, 0))
+const reviewTotal = computed(() => days.value.reduce((total, day) => total + day.count, 0))
+const streak = computed(() => studyStreak(
+  lastStudyDays(today.value, streakDays),
+  new Set(heatmap.value.filter(({ reviewCount, gameCount }) => reviewCount > 0 || gameCount > 0).map(({ studyDate }) => studyDate)),
+))
+const streakHint = computed(() => {
+  if (streak.value.studiedToday) return 'Hôm nay bạn đã học. Mai quay lại nhé!'
+  return streak.value.current ? 'Ôn một thẻ hoặc chơi một trận hôm nay để giữ chuỗi.' : 'Ôn một thẻ hoặc chơi một trận để bắt đầu.'
+})
 const mastery = computed(() => cardTypes.map(({ value, label }) => {
   const stats = progress.value?.cardProgress.find((row) => row.cardType === value)
   return { value, label, total: stats?.totalCards ?? 0, mastered: stats?.masteredCount ?? 0 }
 }))
 const recentResults = computed(() => progress.value?.mockTestTrend.slice(-12).reverse() ?? [])
 const days = computed(() => {
-  const counts = new Map(heatmap.value.map(({ studyDate, reviewCount }) => [studyDate, reviewCount]))
+  const active = new Map(heatmap.value.map((day) => [day.studyDate, day]))
   return lastStudyDays(today.value, heatmapDays).map((key) => {
     const date = new Date(key)
-    const count = counts.get(key) ?? 0
+    const { reviewCount: count = 0, gameCount: games = 0 } = active.get(key) ?? {}
     return {
       key,
       count,
+      games,
       intensity: count === 0 ? 0 : count < 3 ? 1 : count < 6 ? 2 : 3,
-      label: `${dates.format(date)} · ${numbers.format(count)} lượt ôn`,
+      label: `${dates.format(date)} · ${numbers.format(count)} lượt ôn${games ? ` · ${numbers.format(games)} trận` : ''}`,
     }
   })
 })
@@ -65,7 +75,7 @@ async function loadDashboard(): Promise<void> {
   errorMessage.value = ''
   try {
     const [activity, stats] = await Promise.all([
-      dashboardApi.getHeatmap(heatmapDays, controller.signal),
+      dashboardApi.getHeatmap(streakDays, controller.signal),
       dashboardApi.getProgress(controller.signal),
     ])
     if (activeRequest !== controller) return
@@ -107,7 +117,19 @@ void loadDashboard()
       <div v-else class="dashboard-grid">
         <section class="vocab-card activity" aria-labelledby="activity-title">
           <h2 id="activity-title">Lịch ôn tập</h2>
-          <p class="muted">{{ numbers.format(reviewTotal) }} lượt trong {{ heatmapDays }} ngày gần nhất, theo giờ Việt Nam</p>
+          <div class="streak" :class="{ lit: streak.studiedToday }">
+            <span class="flame" aria-hidden="true">🔥</span>
+            <div>
+              <strong>{{ streak.current ? `${numbers.format(streak.current)} ngày liên tiếp` : 'Chưa có chuỗi ngày học' }}</strong>
+              <p>{{ streakHint }}</p>
+            </div>
+            <span v-if="streak.best" class="muted">Dài nhất trong năm qua: {{ numbers.format(streak.best) }} ngày</span>
+            <template v-if="!streak.studiedToday">
+              <RouterLink class="text-button" :to="{ name: 'review' }">Ôn ngay</RouterLink>
+              <RouterLink class="text-button" :to="{ name: 'battle' }">Chơi một trận</RouterLink>
+            </template>
+          </div>
+          <p class="muted">{{ numbers.format(reviewTotal) }} lượt ôn trong {{ heatmapDays }} ngày gần nhất, theo giờ Việt Nam</p>
           <div class="heatmap" role="group" aria-label="Lượt ôn theo ngày. Dùng phím mũi tên để chuyển ngày.">
             <button
               v-for="(day, index) in days"
@@ -118,6 +140,7 @@ void loadDashboard()
               :aria-pressed="highlightedDay?.key === day.key"
               :tabindex="highlightedDay?.key === day.key ? 0 : -1"
               :data-intensity="day.intensity"
+              :class="{ played: day.games }"
               @focus="selectedDate = day.key"
               @click="selectedDate = day.key"
               @keydown="moveHeatmapFocus($event, index)"
@@ -129,6 +152,7 @@ void loadDashboard()
             <li><span data-intensity="1"></span>1–2</li>
             <li><span data-intensity="2"></span>3–5</li>
             <li><span data-intensity="3"></span>6+</li>
+            <li><span class="played" data-intensity="0"></span>Có chơi game</li>
           </ul>
         </section>
 
@@ -150,7 +174,7 @@ void loadDashboard()
           <h2 id="scores-title">Điểm bài luyện</h2>
           <p v-if="!recentResults.length" class="muted">Bạn chưa có kết quả bài luyện.</p>
           <template v-else>
-            <p class="muted">Điểm trung bình theo ngày UTC và cấp độ, tối đa 12 nhóm gần nhất.</p>
+            <p class="muted">Điểm trung bình theo ngày giờ Việt Nam và cấp độ, tối đa 12 nhóm gần nhất.</p>
             <ol class="metric-list">
               <li v-for="row in recentResults" :key="`${row.takenDate}-${row.level}`">
                 <div class="metric-label">
@@ -175,6 +199,14 @@ void loadDashboard()
 .legend, .legend li, .metric-label { display: flex; align-items: center; gap: 12px; }
 .dashboard-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .activity { grid-column: 1 / -1; }
+.streak { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin: 4px 0 14px; padding: 10px 14px; background: #f6efe3; border-radius: 12px; }
+.streak.lit { background: #fde9dc; }
+.streak > div { flex: 1 1 170px; }
+.streak strong { font-size: 20px; }
+.streak p { margin: 0; }
+.streak a { display: inline-flex; align-items: center; min-height: 44px; }
+.flame { font-size: 30px; line-height: 1; filter: grayscale(1); opacity: .55; }
+.lit .flame { filter: none; opacity: 1; }
 .heatmap {
   display: grid;
   grid-auto-flow: column;
@@ -196,8 +228,11 @@ void loadDashboard()
 [data-intensity="1"] { background: #efb8aa; }
 [data-intensity="2"] { background: #c75c53; }
 [data-intensity="3"] { background: #96242f; }
+.played { position: relative; }
+.played::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: 6px; height: 6px; translate: -50% -50%; background: #1e2a4a; border: 1px solid #fff; border-radius: 50%; }
 .day-detail { margin: 12px 0 8px; font-weight: 700; }
 .legend, .metric-list { padding: 0; list-style: none; margin: 0; }
+.legend { flex-wrap: wrap; }
 .legend li { gap: 4px; }
 .legend span { width: 12px; height: 12px; border-radius: 2px; }
 .metric-list { display: grid; gap: 16px; }

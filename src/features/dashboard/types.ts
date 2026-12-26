@@ -3,6 +3,8 @@ import type { CardType, JlptLevel } from '@/shared/types/api'
 export interface HeatmapEntry {
   studyDate: string
   reviewCount: number
+  /** Saved games with at least one answer. */
+  gameCount: number
 }
 
 export interface CardProgress {

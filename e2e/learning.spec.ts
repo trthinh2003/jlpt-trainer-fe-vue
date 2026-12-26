@@ -203,3 +203,34 @@ test('turns the email reminder on, and off again from the email link', async ({ 
   expect(stopped).toEqual([{ token }])
   expect(unexpected).toEqual([])
 })
+
+test('shows a study streak that is still open today', async ({ page }) => {
+  await page.clock.setFixedTime('2026-12-26T14:00:00Z')
+  await signIn(page)
+  const asked: (string | null)[] = []
+  const unexpected = await mockApi(page, {
+    'GET /dashboard/heatmap': (request) => {
+      asked.push(new URL(request.url()).searchParams.get('days'))
+      return { body: [
+        { studyDate: '2026-01-10', reviewCount: 4, gameCount: 0 },
+        { studyDate: '2026-12-23', reviewCount: 4, gameCount: 0 },
+        // A day with only a game keeps the streak too.
+        { studyDate: '2026-12-24', reviewCount: 0, gameCount: 1 },
+        { studyDate: '2026-12-25', reviewCount: 2, gameCount: 3 },
+      ] }
+    },
+    'GET /dashboard/progress': () => ({ body: { cardProgress: [], mockTestTrend: [] } }),
+    'GET /reviewcards/due': () => ({ body: [] }),
+  })
+  await page.goto('/dashboard')
+  await expect(page.getByText('3 ngày liên tiếp')).toBeVisible()
+  await expect(page.getByText('Ôn một thẻ hoặc chơi một trận hôm nay để giữ chuỗi.')).toBeVisible()
+  // The calendar covers 84 days, so the review in January is left out of its total.
+  await expect(page.getByText('6 lượt ôn trong 84 ngày gần nhất')).toBeVisible()
+  await expect(page.getByRole('button', { name: '25/12/26 · 2 lượt ôn · 3 trận' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Chơi một trận' })).toHaveAttribute('href', '/battle')
+  await page.getByRole('link', { name: 'Ôn ngay' }).click()
+  await expect(page).toHaveURL(/\/review$/)
+  expect(asked).toEqual(['365'])
+  expect(unexpected).toEqual([])
+})

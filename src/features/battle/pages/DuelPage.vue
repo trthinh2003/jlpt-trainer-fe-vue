@@ -4,7 +4,9 @@ import { newId } from '@/shared/uuid'
 import BattleArena from '../components/BattleArena.vue'
 import BattleModes from '../components/BattleModes.vue'
 import BattleQuestion from '../components/BattleQuestion.vue'
+import FullscreenButton from '../components/FullscreenButton.vue'
 import { useDuel } from '../logic/useDuel'
+import { useFullscreen } from '../logic/fullscreen'
 import { createMotion, type Strike } from '../logic/motion'
 import { useStage } from '../logic/stage'
 
@@ -16,6 +18,7 @@ const { avatar, hero, look } = useAvatar()
 const { flat, broken } = useStage()
 const level = ref(5)
 const code = ref('')
+const { full } = useFullscreen()
 const reduced = ref(false)
 const strike = shallowRef<Strike | null>(null)
 const forward = ref(false)
@@ -27,6 +30,7 @@ const phase = computed(() => {
   const p = room.value?.phase
   return p === 'won' || p === 'lost' || p === 'playing' ? p : 'ready'
 })
+const playing = computed(() => !!room.value?.question)
 const titles = {
   waiting: 'Phòng chờ', countdown: 'Chuẩn bị!', playing: 'Chọn nghĩa đúng',
   won: 'Bạn thắng!', lost: 'Bạn thua rồi!', draw: 'Hòa!', cancelled: 'Phòng đã đóng',
@@ -56,13 +60,14 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main class="battle" :class="{ reduced }">
+  <main class="battle" :class="{ reduced, full, playing }">
     <header>
       <RouterLink :to="{ name: 'battle' }">← Đấu đơn</RouterLink>
       <strong>Đấu bạn bè</strong>
       <div class="controls">
         <button :aria-pressed="reduced" @click="reduced=!reduced">Giảm động</button>
         <button v-if="!broken" aria-label="Sân đấu 3D" :aria-pressed="!flat" @click="flat=!flat">3D</button>
+        <FullscreenButton />
       </div>
     </header>
     <div class="panel">

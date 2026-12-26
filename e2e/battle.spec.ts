@@ -90,6 +90,31 @@ test('previews an outfit in 3D and keeps it', async ({ page }) => {
   await expect(room.getByRole('button', { name: 'Thủy thủ' })).toHaveAttribute('aria-pressed', 'true')
 })
 
+test('fills the screen, stays full between games and ends when leaving them', async ({ page }) => {
+  await signIn(page)
+  await mockApi(page, {})
+  await page.goto('/battle')
+  const isFull = () => page.evaluate(() => document.fullscreenElement !== null)
+  const button = page.getByRole('button', { name: 'Toàn màn hình' })
+  await button.click()
+  await expect.poll(isFull).toBe(true)
+  await page.getByRole('link', { name: /Khỉ leo cây/ }).click()
+  await expect(button).toHaveAttribute('aria-pressed', 'true')
+  expect(await isFull()).toBe(true)
+  await page.getByRole('button', { name: 'Mẫu' }).click()
+  await page.getByRole('button', { name: 'Bắt đầu' }).click()
+  await answer(page, true)
+  await expect(page.getByText('Nấc 1/10')).toBeVisible()
+  await expect(page.locator('.options button').last()).toBeInViewport({ ratio: 1 })
+  // Esc is handled by the browser, which only tells the page afterwards.
+  await page.evaluate(() => document.exitFullscreen())
+  await expect(button).toHaveAttribute('aria-pressed', 'false')
+  await button.click()
+  await expect.poll(isFull).toBe(true)
+  await page.getByRole('link', { name: /Kho từ vựng/ }).click()
+  await expect.poll(isFull).toBe(false)
+})
+
 test('stays playable without WebGL', async ({ page }) => {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext

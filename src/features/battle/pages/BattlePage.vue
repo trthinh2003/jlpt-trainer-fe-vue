@@ -6,14 +6,17 @@ import BattleModes from '../components/BattleModes.vue'
 import BattleQuestion from '../components/BattleQuestion.vue'
 import BattleSetup from '../components/BattleSetup.vue'
 import BattleSummary from '../components/BattleSummary.vue'
+import FullscreenButton from '../components/FullscreenButton.vue'
 import HeroPicker from '../components/characters/HeroPicker.vue'
 import { useAvatar } from '../logic/avatars'
+import { useFullscreen } from '../logic/fullscreen'
 import { createMotion, type Strike } from '../logic/motion'
 import { useStage } from '../logic/stage'
 import { useBattleGame } from '../logic/useBattleGame'
 
 const { avatar, hero, look } = useAvatar()
 const { flat, broken } = useStage()
+const { full } = useFullscreen()
 const reduced = ref(false)
 const strike = shallowRef<Strike | null>(null)
 const forward = ref(false)
@@ -30,6 +33,7 @@ const { state, level, dueOnly, battleId, busy, error, sound, start, answer, resy
     bloom.value = 0
   },
 })
+const playing = computed(() => state.value.phase === 'playing')
 const titles = {
   ready: 'Đấu từ vựng', playing: 'Chọn nghĩa đúng', won: 'Bạn thắng!',
   lost: 'Yuki thắng!', timeout: 'Hết giờ!', completed: 'Đã hết thẻ trong lượt này!',
@@ -43,7 +47,7 @@ const hint = computed(() => {
 </script>
 
 <template>
-  <main class="battle" :class="{ reduced }">
+  <main class="battle" :class="{ reduced, full, playing }">
     <header>
       <RouterLink :to="{ name:'vocabs' }">← Kho từ vựng</RouterLink>
       <strong>Kotoba Battle</strong>
@@ -53,6 +57,7 @@ const hint = computed(() => {
         </button>
         <button :aria-pressed="reduced" @click="reduced=!reduced">Giảm động</button>
         <button v-if="!broken" aria-label="Sân đấu 3D" :aria-pressed="!flat" @click="flat=!flat">3D</button>
+        <FullscreenButton />
       </div>
     </header>
     <div class="panel">
@@ -85,7 +90,7 @@ const hint = computed(() => {
         </template>
       </div>
     </div>
-    <BattleHistory v-if="state.phase!=='playing'" :key="state.phase" :disabled="busy" @open="start" />
+    <BattleHistory v-if="!playing" :key="state.phase" :disabled="busy" @open="start" />
   </main>
 </template>
 

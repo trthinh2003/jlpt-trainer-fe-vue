@@ -87,7 +87,7 @@ function buildTree(random: () => number) {
 
 function buildGround(random: () => number) {
   const ground = new Sculpt()
-  ground.add(turned([[0, 0], [5.4, 0], [5.7, -.12], [5.4, -.5], [3.8, -1.3], [0, -1.6]], { segments: 56, depth: .66 }), fade('#93db74', '#b98358', -.14, -.45))
+  ground.add(turned([[0, 0], [7.4, 0], [7.7, -.12], [7.4, -.5], [5, -1.3], [0, -1.6]], { segments: 56, depth: .48 }), fade('#93db74', '#b98358', -.14, -.45))
   ground.add(turned([[0, .02], [.72, .02], [.78, 0]], { segments: 30, depth: .6 }), '#ffe6b0', { at: [0, 0, 1.25] })
   for (let i = 0; i < 7; i++) {
     const a = i * .9 - 2.6

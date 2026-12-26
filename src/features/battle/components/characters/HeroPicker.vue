@@ -78,9 +78,9 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-section { max-width:610px; margin:14px auto 0 }
+section { max-width:610px; margin:14px auto 0; container-type:inline-size }
 .portraits { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:7px; padding:4px }
-@media(max-width:540px) {
+@container(max-width:480px) {
   .portraits { grid-template-columns:repeat(4,minmax(0,1fr)); max-width:340px; margin:auto }
 }
 .portraits button:first-child :deep(svg) { transform:translateY(9%) scale(1.04) }

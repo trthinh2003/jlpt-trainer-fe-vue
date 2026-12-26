@@ -59,3 +59,35 @@ p { margin:6px auto 12px; font-size:15px }
 @media (prefers-reduced-motion:reduce) {
   * { animation:none!important; transition:none!important }
 }
+
+/* Full screen: the stage beside the question, or above it on an upright phone. */
+:global(body:has(main.battle.full)) { overflow:hidden }
+.battle.full {
+  position:fixed; inset:0; z-index:60; width:auto; margin:0; display:flex; flex-direction:column; overflow:hidden; background:#302643;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.full > details { display:none }
+.full header { padding:6px max(12px,2vw); color:white }
+.full header a { color:#ffd9e4 }
+.full .panel { flex:1; min-height:0; border-radius:0; box-shadow:none; display:grid; grid-template:auto minmax(0,1fr) / minmax(0,1fr) minmax(330px,34%) }
+.full .hud { grid-column:1/-1; padding:4px max(12px,2vw) 12px; font-size:clamp(13px,1.3vw,18px) }
+.full .track { height:clamp(10px,1.6vh,16px) }
+.full .panel > :deep(.stage) { position:relative; height:100%; min-height:0; max-height:none }
+.full .quiz { min-height:0; overflow-y:auto; overscroll-behavior:contain }
+.full.playing .quiz { align-content:safe center }
+@media(min-width:861px) and (min-height:541px) {
+  .full.playing .caption { font-size:22px }
+  .full.playing .quiz p { font-size:17px }
+  .full.playing :deep(h1) { font-size:clamp(64px,6.4vw,120px); margin:3vh 0 }
+  .full.playing :deep(.options) { grid-template-columns:1fr }
+  .full.playing :deep(.options button) { min-height:clamp(54px,8vh,76px); font-size:18px }
+}
+@media(max-width:860px) and (min-height:541px) {
+  .full .panel { grid-template:auto minmax(0,2fr) minmax(0,3fr) / minmax(0,1fr) }
+  .full.playing .panel { grid-template-rows:auto minmax(0,1fr) auto }
+}
+@media(max-height:540px) {
+  .full header { position:absolute; right:env(safe-area-inset-right); z-index:1; padding:4px 10px }
+  .full header :is(a,strong) { display:none }
+  .battle.full .hud { padding:6px 285px 8px 14px }
+}

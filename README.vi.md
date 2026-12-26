@@ -14,6 +14,7 @@ Frontend Vue 3 (Composition API), TypeScript và Vite cho JLPT Trainer. Ứng d�
 
 - **Đấu đơn** — Vào `/battle`, chọn **Mẫu** để chơi thử hoặc chọn N5, N4, N3 để lấy từ trong kho. Cứ ba câu đúng liên tiếp sẽ có một đòn mạnh. Bạn có thể đấu bằng thẻ đến hạn và thêm từ sai vào bộ ôn sau trận.
 - **Đấu bạn bè** — Hai tài khoản vào `/battle/friends`, chia sẻ mã phòng sáu ký tự rồi cùng bấm **Sẵn sàng**. Mỗi người trả lời theo tốc độ riêng.
+- **Toàn màn hình** — Nút ở góc trên bên phải phóng to sân đấu và ẩn thanh trình duyệt. Chế độ này được giữ khi bạn chuyển giữa các trò chơi. Trên iPhone, thanh trình duyệt vẫn hiện.
 - **Tùy chỉnh** — Chọn một trong tám nhân vật, phối đồ và thử đòn. Trình duyệt lưu lựa chọn riêng cho từng nhân vật. Các kiểu đòn dùng chung luật tính điểm.
 
 Xem [ghi công KanjiVG, phông chữ và SignalR](public/THIRD-PARTY-NOTICES.md). Khi triển khai, giữ cả `THIRD-PARTY-NOTICES.md` và `dependency-licenses.md` trong `dist/`.

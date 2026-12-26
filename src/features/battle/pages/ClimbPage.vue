@@ -6,14 +6,18 @@ import BattleQuestion from '../components/BattleQuestion.vue'
 import BattleSetup from '../components/BattleSetup.vue'
 import BattleSummary from '../components/BattleSummary.vue'
 import ClimbStage from '../components/ClimbStage.vue'
+import FullscreenButton from '../components/FullscreenButton.vue'
 import { hearts, heartsOf, rungOf, topRung } from '../logic/climb'
+import { useFullscreen } from '../logic/fullscreen'
 import { useBattleGame } from '../logic/useBattleGame'
 
+const { full } = useFullscreen()
 const reduced = ref(false)
 const round = ref(0)
 const { state, level, dueOnly, battleId, busy, error, sound, start, answer, resync } = useBattleGame({ turn() {}, clear() {} })
 const rung = computed(() => rungOf(state.value.health))
 const lives = computed(() => heartsOf(state.value.health))
+const playing = computed(() => state.value.phase === 'playing')
 const titles = {
   ready: 'Khỉ leo cây', playing: 'Chọn nghĩa đúng', won: 'Saru lên tới nhà cây rồi!',
   lost: 'Saru rơi xuống đất rồi!', timeout: 'Hết giờ!', completed: 'Đã hết thẻ trong lượt này!',
@@ -30,7 +34,7 @@ async function play(existing?: string) {
 </script>
 
 <template>
-  <main class="battle" :class="{ reduced }">
+  <main class="battle" :class="{ reduced, full, playing }">
     <header>
       <RouterLink :to="{ name:'vocabs' }">← Kho từ vựng</RouterLink>
       <strong>Khỉ leo cây</strong>
@@ -39,6 +43,7 @@ async function play(existing?: string) {
           {{ sound.enabled.value ? 'Âm bật' : 'Âm tắt' }}
         </button>
         <button :aria-pressed="reduced" @click="reduced=!reduced">Giảm động</button>
+        <FullscreenButton />
       </div>
     </header>
     <div class="panel">
@@ -69,7 +74,7 @@ async function play(existing?: string) {
         </template>
       </div>
     </div>
-    <BattleHistory v-if="state.phase!=='playing'" :key="state.phase" :disabled="busy" @open="play" />
+    <BattleHistory v-if="!playing" :key="state.phase" :disabled="busy" @open="play" />
   </main>
 </template>
 

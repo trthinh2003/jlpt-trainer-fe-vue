@@ -4,6 +4,7 @@ import { ApiError, getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import type { CardType, JlptLevel, PagedResult } from '@/shared/types/api'
 import { reviewApi } from '../api/review.api'
+import ReminderSettings from '../components/ReminderSettings.vue'
 import { cardTypeLabels, reviewCardTypes, reviewLevels, type StudyCardItem } from '../types'
 
 const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
@@ -114,6 +115,7 @@ onUnmounted(() => {
       <RouterLink class="primary-button" :to="{ name: 'review' }">Ôn thẻ đến hạn</RouterLink>
     </header>
 
+    <ReminderSettings />
     <fieldset class="study-filters" aria-label="Lọc bộ ôn" :disabled="removing">
       <div class="field study-search">
         <label for="study-search">Tìm chữ, cách đọc hoặc nghĩa</label>

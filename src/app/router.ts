@@ -43,6 +43,12 @@ export const router = createRouter({
       meta: { title: 'Đặt lại mật khẩu' },
     },
     {
+      path: '/reminder-off',
+      name: 'reminder-off',
+      component: () => import('@/features/review/pages/ReminderOffPage.vue'),
+      meta: { title: 'Tắt nhắc ôn' },
+    },
+    {
       path: '/onboarding',
       name: 'onboarding',
       component: () => import('@/features/onboarding/pages/PlacementPage.vue'),

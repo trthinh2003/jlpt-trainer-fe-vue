@@ -170,3 +170,36 @@ test('submits an answered quiz before time runs out', async ({ page }) => {
   await expect(page).toHaveURL(/\/mock-tests\/results\/result-1$/, { timeout: 12_000 })
   expect(submissions).toBe(1)
 })
+
+test('turns the email reminder on, and off again from the email link', async ({ page }) => {
+  const saved: unknown[] = []
+  const stopped: unknown[] = []
+  let reject = true
+  await signIn(page)
+  const unexpected = await mockApi(page, {
+    'GET /reviewcards': () => ({ body: { items: [], totalCount: 0, pageNumber: 1, pageSize: 20, totalPages: 0 } }),
+    'GET /review-reminder': () => ({ body: { available: true, hour: null } }),
+    'PUT /review-reminder': (request) => {
+      if (reject) { reject = false; return { status: 409, body: { error: 'Máy chủ chưa bật gửi email nhắc ôn.' } } }
+      saved.push(request.postDataJSON())
+      return { body: { available: true, ...request.postDataJSON() } }
+    },
+    'POST /review-reminder/stop': (request) => { stopped.push(request.postDataJSON()); return { status: 200 } },
+  })
+  await page.goto('/review/cards')
+  const reminder = page.getByLabel('Nhắc ôn qua email').getByRole('combobox')
+  await reminder.selectOption('20')
+  await expect(page.getByText('Máy chủ chưa bật gửi email nhắc ôn.')).toBeVisible()
+  await expect(reminder).toHaveValue('')
+  await reminder.selectOption('20')
+  await expect(page.getByText('Sẽ nhắc lúc 20:00 khi có thẻ đến hạn.')).toBeVisible()
+  expect(saved).toEqual([{ hour: 20 }])
+
+  const token = '3f2b8c1e-7a4d-4f6b-9c2e-1d5a8b7c6e4f'
+  await page.goto(`/reminder-off#token=${token}`)
+  await expect(page).toHaveURL(/\/reminder-off$/)
+  await page.getByRole('button', { name: 'Tắt nhắc ôn' }).click()
+  await expect(page.getByText('Đã tắt.')).toBeVisible()
+  expect(stopped).toEqual([{ token }])
+  expect(unexpected).toEqual([])
+})

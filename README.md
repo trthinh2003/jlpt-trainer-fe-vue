@@ -14,7 +14,7 @@ Sign in and open **Kotoba Battle** from the catalog. The screenshots above use s
 
 - **Solo** — Open `/battle` and choose **Mẫu** for a local practice round, or pick N5, N4 or N3 to play from the catalog. Three correct answers in a row trigger a stronger hit. You can practice due cards and add missed words to review after the round.
 - **Friends** — Open `/battle/friends` with two accounts. Share the six-character room code and both press **Sẵn sàng**. Each player answers at their own pace.
-- **Customization** — Choose from seven characters, try an outfit and preview an attack. Settings stay in this browser. Both players use the same scoring rules.
+- **Customization** — Choose from eight characters, try an outfit and preview an attack. Settings stay in this browser. Both players use the same scoring rules.
 
 [Third-party notices](public/THIRD-PARTY-NOTICES.md) cover KanjiVG, fonts and SignalR. Deploy both `THIRD-PARTY-NOTICES.md` and `dependency-licenses.md` from `dist/`.
 
@@ -70,7 +70,7 @@ New features can follow the same layout under `features/<name>`, with `api/`, `p
 
 ## Review study cards
 
-Sign in, add a vocabulary, kanji, or grammar item to your review queue with **Thêm vào bộ ôn** (Add to review), then open **Ôn tập** (Review). Choose **Hiện đáp án** (Show answer) or press Space to flip the card. Rate it with the on-screen buttons or keys 1 through 4. Each round shows up to 20 due cards, tracks your progress, and ends with a summary of saved ratings and any skipped cards. The server calculates the next review time.
+Sign in, add a vocabulary, kanji, or grammar item to your review queue with **Thêm vào bộ ôn** (Add to review), then open **Ôn tập** (Review). Choose **Hiện đáp án** (Show answer) or press Space to flip the card. Rate it with the on-screen buttons or keys 1 through 4. Press Z or **Hoàn tác lượt chấm** (Undo grade) to take back the latest rating. Each round shows up to 20 due cards, tracks your progress, and ends with a summary of saved ratings and any skipped cards. The server calculates the next review time.
 
 The vocabulary page fetches catalog permissions from `GET /api/auth/me`. **Thêm từ** (Add vocabulary) and **Xóa** (Delete) are available to catalog managers. [Manage account permissions](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.md#catalog-management).
 
@@ -78,7 +78,7 @@ Use **Chọn nhiều** (Select multiple) in the vocabulary, Kanji, or grammar ca
 
 In **Ôn tập** (Review), choose a card type or JLPT level, then select **Tải thẻ đến hạn** (Load due cards) to start a filtered round. Both filters default to **Tất cả** (All).
 
-Open **Ôn tập → Bộ ôn cá nhân** (My study cards) to find saved cards and check their next review times. Filter by card type, level or due status. **Gỡ thẻ** (Remove card) removes a card from your queue and keeps its review history.
+Open **Ôn tập → Bộ ôn cá nhân** (My study cards) to find saved cards and check their next review times. Filter by card type, level or due status. **Gỡ thẻ** (Remove card) removes a card from your queue and keeps its review history. If the server can send mail, pick an hour under **Nhắc ôn qua email** (Email reminder) to be reminded on days with due cards.
 
 Vocabulary images appear after you reveal the answer. If an image fails to load, choose **Tải lại ảnh** (Reload image) or continue grading. Catalog managers can upload or remove the image from the vocabulary editor.
 
@@ -106,7 +106,7 @@ If you cannot sign in, choose **Quên mật khẩu?** (Forgot password?) on the 
 
 Open **Bài luyện** (Quiz) to choose a JLPT level, take a 15-minute vocabulary quiz, review missed or skipped questions, and download the result PDF. Apply the backend migrations to enable quizzes and the **Thêm vào bộ ôn** (Add to review) action for newly issued quizzes.
 
-Open **Tiến độ** (Progress) from the vocabulary or review page to see 84 days of UTC review activity, card mastery by type, and recent quiz scores. Run the backend's `AddReviewEvents` migration and use HTTPS for a deployed frontend so review submissions can use the browser's UUID generator.
+Open **Tiến độ** (Progress) from the vocabulary or review page to see 84 days of review activity in Vietnam time, card mastery by type, and recent quiz scores. Run the backend's `AddReviewEvents` migration first.
 
 `VITE_API_BASE_URL` defaults to `/api`. For deployment, configure a reverse proxy for `/api` or set the variable to the API URL before building. See `.env.example` for the configuration format. Keep tokens and secrets out of Vite environment variables.
 

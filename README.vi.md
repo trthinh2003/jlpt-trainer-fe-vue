@@ -14,7 +14,7 @@ Frontend Vue 3 (Composition API), TypeScript và Vite cho JLPT Trainer. Ứng d�
 
 - **Đấu đơn** — Vào `/battle`, chọn **Mẫu** để chơi thử hoặc chọn N5, N4, N3 để lấy từ trong kho. Cứ ba câu đúng liên tiếp sẽ có một đòn mạnh. Bạn có thể đấu bằng thẻ đến hạn và thêm từ sai vào bộ ôn sau trận.
 - **Đấu bạn bè** — Hai tài khoản vào `/battle/friends`, chia sẻ mã phòng sáu ký tự rồi cùng bấm **Sẵn sàng**. Mỗi người trả lời theo tốc độ riêng.
-- **Tùy chỉnh** — Chọn một trong bảy nhân vật, phối đồ và thử đòn. Trình duyệt lưu lựa chọn riêng cho từng nhân vật. Các kiểu đòn dùng chung luật tính điểm.
+- **Tùy chỉnh** — Chọn một trong tám nhân vật, phối đồ và thử đòn. Trình duyệt lưu lựa chọn riêng cho từng nhân vật. Các kiểu đòn dùng chung luật tính điểm.
 
 Xem [ghi công KanjiVG, phông chữ và SignalR](public/THIRD-PARTY-NOTICES.md). Khi triển khai, giữ cả `THIRD-PARTY-NOTICES.md` và `dependency-licenses.md` trong `dist/`.
 
@@ -70,7 +70,7 @@ Các feature khác có thể bổ sung theo cùng mẫu `features/<tên>/api`, `
 
 ## Ôn tập
 
-Đăng nhập, chọn **Thêm vào bộ ôn** ở một mục từ vựng, Kanji hoặc ngữ pháp rồi mở **Ôn tập**. Bấm **Hiện đáp án** hoặc phím Space để lật thẻ, sau đó chọn mức nhớ bằng nút trên màn hình hoặc phím 1 đến 4. Mỗi lượt có tối đa 20 thẻ đến hạn, thanh tiến độ và tổng kết số thẻ đã lưu theo từng mức cùng số thẻ đã bỏ qua. Server tính lịch ôn tiếp theo.
+Đăng nhập, chọn **Thêm vào bộ ôn** ở một mục từ vựng, Kanji hoặc ngữ pháp rồi mở **Ôn tập**. Bấm **Hiện đáp án** hoặc phím Space để lật thẻ, sau đó chọn mức nhớ bằng nút trên màn hình hoặc phím 1 đến 4. Bấm Z hoặc **Hoàn tác lượt chấm** để sửa lượt chấm gần nhất. Mỗi lượt có tối đa 20 thẻ đến hạn, thanh tiến độ và tổng kết số thẻ đã lưu theo từng mức cùng số thẻ đã bỏ qua. Server tính lịch ôn tiếp theo.
 
 Trang từ vựng lấy quyền quản lý kho qua `GET /api/auth/me`. Nút **Thêm từ** và **Xóa** dành cho tài khoản quản lý kho. [Cấp quyền quản lý kho](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.vi.md#quản-lý-kho-học-liệu).
 
@@ -78,7 +78,7 @@ Trong kho Từ vựng, Kanji hoặc Ngữ pháp, bấm **Chọn nhiều** để 
 
 Trong **Ôn tập**, chọn **Loại thẻ** hoặc **Cấp JLPT** rồi bấm **Tải thẻ đến hạn** để bắt đầu lượt theo bộ lọc. Hai bộ lọc mặc định là **Tất cả**.
 
-Mở **Ôn tập → Bộ ôn cá nhân** để tìm thẻ đã lưu và xem lịch ôn tiếp theo. Có thể lọc theo loại thẻ, cấp JLPT hoặc trạng thái đến hạn. **Gỡ thẻ** bỏ thẻ khỏi bộ ôn và giữ lịch sử đã ôn.
+Mở **Ôn tập → Bộ ôn cá nhân** để tìm thẻ đã lưu và xem lịch ôn tiếp theo. Có thể lọc theo loại thẻ, cấp JLPT hoặc trạng thái đến hạn. **Gỡ thẻ** bỏ thẻ khỏi bộ ôn và giữ lịch sử đã ôn. Nếu máy chủ gửi được email, chọn giờ ở **Nhắc ôn qua email** để được nhắc vào ngày có thẻ đến hạn.
 
 Ảnh minh họa từ vựng xuất hiện sau khi lật thẻ. Khi ảnh tải lỗi, chọn **Tải lại ảnh** hoặc tiếp tục chấm thẻ. Quản lý kho có thể tải hoặc gỡ ảnh trong phần sửa từ.
 
@@ -106,7 +106,7 @@ Nếu chưa đăng nhập, chọn **Quên mật khẩu?** trên trang đăng nh�
 
 Mở **Bài luyện** để chọn cấp JLPT, làm bài từ vựng trong 15 phút, xem lại câu sai hoặc bỏ trống và tải PDF kết quả. Cập nhật migration backend để dùng bài luyện và nút **Thêm vào bộ ôn** trên các đề được cấp mới.
 
-Mở **Tiến độ** từ trang từ vựng hoặc ôn tập để xem lịch ôn trong 84 ngày UTC, mức độ ghi nhớ theo loại thẻ và điểm bài luyện gần đây. Áp dụng migration `AddReviewEvents` ở backend và dùng HTTPS khi triển khai frontend để trình duyệt có thể tạo UUID cho lượt ôn.
+Mở **Tiến độ** từ trang từ vựng hoặc ôn tập để xem lịch ôn trong 84 ngày theo giờ Việt Nam, mức độ ghi nhớ theo loại thẻ và điểm bài luyện gần đây. Áp dụng migration `AddReviewEvents` ở backend trước.
 
 `VITE_API_BASE_URL` mặc định là `/api`. Với bản triển khai, cấu hình reverse proxy cho `/api` hoặc đặt biến này thành URL API phù hợp trước khi build. Xem `.env.example` để biết định dạng cấu hình. Giữ token và secret ngoài các biến Vite.
 

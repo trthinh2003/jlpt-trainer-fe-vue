@@ -1,5 +1,8 @@
+/* The first font of each pair covers Vietnamese, the second covers Japanese. */
 :root {
-  font-family: "Zen Kaku Gothic New", sans-serif;
+  --serif: "Playfair Display", "Shippori Mincho", serif;
+  font-family: Nunito, "Zen Kaku Gothic New", sans-serif;
+  font-variant-numeric: lining-nums;
   color: #1e2a4a;
   background: #f1ede2;
   font-synthesis: none;
@@ -69,13 +72,12 @@ p {
   border-radius: 50%;
   color: #b7282e;
   font:
-    700 22px "Shippori Mincho",
-    serif;
+    700 22px var(--serif);
   background: #faf8f2;
 }
 h1,
 h2 {
-  font-family: "Shippori Mincho", serif;
+  font-family: var(--serif);
 }
 .auth-card h1 {
   font-size: 26px;
@@ -124,7 +126,7 @@ h2 {
   background: #1e2a4a;
   color: #faf8f2;
   padding: 12px 18px;
-  font-family: "Shippori Mincho", serif;
+  font-family: var(--serif);
   font-size: 16px;
   letter-spacing: 0.04em;
 }
@@ -169,8 +171,7 @@ h2 {
 }
 .brand {
   font:
-    700 18px "Shippori Mincho",
-    serif;
+    700 18px var(--serif);
 }
 .account {
   font-size: 13px;

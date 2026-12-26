@@ -1,11 +1,13 @@
 const words = [
-  ['猫','Mèo'], ['犬','Chó'], ['花','Hoa'], ['月','Mặt trăng'],
-  ['雨','Mưa'], ['雪','Tuyết'], ['空','Bầu trời'], ['水','Nước'],
-  ['山','Núi'], ['川','Sông'], ['海','Biển'], ['風','Gió'],
-  ['鳥','Chim'], ['星','Ngôi sao'], ['木','Cây'], ['魚','Cá'],
+  ['猫','Mèo','ねこ'], ['犬','Chó','いぬ'], ['花','Hoa','はな'], ['月','Mặt trăng','つき'],
+  ['雨','Mưa','あめ'], ['雪','Tuyết','ゆき'], ['空','Bầu trời','そら'], ['水','Nước','みず'],
+  ['山','Núi','やま'], ['川','Sông','かわ'], ['海','Biển','うみ'], ['風','Gió','かぜ'],
+  ['鳥','Chim','とり'], ['星','Ngôi sao','ほし'], ['木','Cây','き'], ['魚','Cá','さかな'],
 ] as const
 
-function shuffle<T>(items: readonly T[], random: () => number) {
+export const sampleWords = words.map(([word, meaning, reading]) => ({ id: '', word, reading, meaning }))
+
+export function shuffle<T>(items: readonly T[], random: () => number) {
   const deck = [...items]
   for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1))

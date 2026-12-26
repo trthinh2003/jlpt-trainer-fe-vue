@@ -14,6 +14,7 @@ Sign in and open **Kotoba Battle** from the catalog. The screenshots above use s
 
 - **Solo** — Open `/battle` and choose **Mẫu** for a local practice round, or pick N5, N4 or N3 to play from the catalog. Three correct answers in a row trigger a stronger hit. You can practice due cards and add missed words to review after the round.
 - **Friends** — Open `/battle/friends` with two accounts. Share the six-character room code and both press **Sẵn sàng**. Each player answers at their own pace.
+- **Word garden** — Open `/battle/garden` to grow six flowers at your own pace. Due cards come first, a missed word returns after two others, and touching a flower shows its reading, meaning and example. The review schedule stays unchanged.
 - **Full screen** — The button in the top right corner enlarges the stage and hides the browser bars. It stays on while you move between games. iPhones keep the browser bars.
 - **Customization** — Choose from twelve characters, try an outfit and preview an attack. Settings stay in this browser. Both players use the same scoring rules.
 

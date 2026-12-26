@@ -67,6 +67,12 @@ export const router = createRouter({
       meta: { requiresAuth: true, title: 'Lễ hội đèn lồng' },
     },
     {
+      path: '/battle/garden',
+      name: 'garden',
+      component: () => import('@/features/battle/games/garden/GardenPage.vue'),
+      meta: { requiresAuth: true, title: 'Vườn từ vựng' },
+    },
+    {
       path: '/battle/climb',
       name: 'climb',
       component: () => import('@/features/battle/games/climb/ClimbPage.vue'),

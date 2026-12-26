@@ -1,8 +1,8 @@
 import { computed, ref, watch } from 'vue'
 
-export const heroes = ['Noa','Lyra','Sora','Momo','Kohaku','Hina','Mikan','Mochi'] as const
+export const heroes = ['Noa','Lyra','Sora','Momo','Kohaku','Hina','Mikan','Mochi','Ryu','Kuro','Hayate','Shion'] as const
 export type Hero = typeof heroes[number]
-export const colors = ['#7aedff','#ff85ba','#ffbd49','#ab99ff','#6be5b1']
+export const colors = ['#7aedff','#ff85ba','#ffbd49','#ab99ff','#6be5b1','#ff6a4d']
 export const fabrics = {
   plum: ['Mận tím','#683ca2','#bf94fc'],
   lagoon: ['Xanh biển','#147999','#70efe3'],
@@ -10,8 +10,16 @@ export const fabrics = {
   honey: ['Mật ong','#b3592d','#ffcd67'],
   night: ['Đêm sao','#302e60','#888ed7'],
   pearl: ['Ngọc trai','#ae98c9','#fff7ee'],
+  onyx: ['Đen huyền','#262839','#565d85'],
+  crimson: ['Đỏ rượu','#8f1f36','#ea5563'],
 } as const
 export const cuts = { original: 'Nguyên bản', lace: 'Váy bèo', cape: 'Áo choàng', sailor: 'Thủy thủ' }
+const boyCuts = { ...cuts, lace: 'Vest lịch lãm', sailor: 'Đồng phục' }
+const boys = ['Ryu','Kuro','Hayate','Shion'] as const
+export type Boy = typeof boys[number]
+export const isBoy = (hero: Hero): hero is Boy => (boys as readonly Hero[]).includes(hero)
+/** Saved cuts are shared, but each body wears its own version of them. */
+export const cutsFor = (hero: Hero) => isBoy(hero) ? boyCuts : cuts
 export const pins = { none: 'Không', crown: 'Vương miện', flower: 'Hoa anh đào', bow: 'Nơ lụa' }
 export const prints = { plain: 'Trơn', stars: 'Sao', hearts: 'Tim', dots: 'Chấm bi' }
 export const attacks = {
@@ -35,6 +43,10 @@ export const presets: Record<Hero, Look & { title:string; jump:number; tilt:numb
   Hina: { ...original, fabric:'lagoon', title: 'Kiếm hoa đào', jump: 8, tilt: 9, color: colors[1] },
   Mikan: { ...original, fabric:'honey', title: 'Vuốt nắng', jump: 12, tilt: 6, color: colors[4] },
   Mochi: { ...original, fabric:'pearl', title: 'Bánh nếp đội cam', jump: 22, tilt: 16, color: colors[2] },
+  Ryu: { ...original, fabric:'crimson', title: 'Nắm đấm rồng lửa', jump: 14, tilt: 16, color: colors[5] },
+  Kuro: { ...original, fabric:'onyx', title: 'Hắc kiếm song tinh', jump: 6, tilt: 12, color: colors[0] },
+  Hayate: { ...original, fabric:'night', title: 'Phi tiêu cuồng phong', jump: 20, tilt: -10, color: colors[2] },
+  Shion: { ...original, fabric:'pearl', title: 'Hồng ngọc đêm', jump: 4, tilt: -6, color: colors[1] },
 }
 
 export function readAvatar(raw: string | null) {

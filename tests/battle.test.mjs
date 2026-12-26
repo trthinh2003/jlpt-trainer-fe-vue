@@ -44,6 +44,23 @@ test('wardrobe preserves existing motion settings and isolates outfits for each 
   assert.equal(avatar.styles.Lyra.print, 'plain')
 })
 
+test('the boys join saved settings and wear their own version of each cut', async () => {
+  const { cuts, cutsFor, heroes, isBoy, presets, readAvatar } = await vite.ssrLoadModule('/src/features/battle/logic/avatars.ts')
+  const boys = heroes.filter(isBoy)
+  assert.deepEqual(boys, ['Ryu', 'Kuro', 'Hayate', 'Shion'])
+  // Settings saved before the boys were added.
+  const avatar = readAvatar(JSON.stringify({ hero: 'Noa', styles: { Noa: { cut: 'lace' } } }))
+  for (const name of boys) {
+    assert.deepEqual(avatar.styles[name], presets[name])
+    assert.deepEqual(Object.keys(cutsFor(name)), Object.keys(cuts))
+    assert.equal(cutsFor(name).lace, 'Vest lịch lãm')
+  }
+  assert.equal(cutsFor('Noa').lace, 'Váy bèo')
+  Object.assign(avatar, { hero: 'Kuro' })
+  Object.assign(avatar.styles.Kuro, { cut: 'sailor', fabric: 'onyx', color: '#ff6a4d' })
+  assert.deepEqual(readAvatar(JSON.stringify(avatar)), avatar)
+})
+
 test('avatar settings round-trip per hero and reject invalid browser data', async () => {
   const { readAvatar, presets, colors } = await vite.ssrLoadModule('/src/features/battle/logic/avatars.ts')
   const edited = readAvatar(null)

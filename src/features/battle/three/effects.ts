@@ -6,13 +6,14 @@ import type { Attack } from '../logic/avatars'
 import { clamp, smooth } from './motion'
 import { heart, leaf, moon, petal, plate, star, turned } from './sculpt'
 
-export type Motif = 'star' | 'heart' | 'petal' | 'moon' | 'note' | 'orange' | 'leaf' | 'bubble'
+export type Motif = 'star' | 'heart' | 'petal' | 'moon' | 'note' | 'orange' | 'leaf' | 'bubble' | 'flame' | 'shard' | 'shuriken'
 
 const cuts: Record<Motif, () => BufferGeometry> = {
   star: () => plate(star(.1), .03, .008), heart: () => plate(heart(.06), .03, .01), petal: () => plate(petal(.12), .01, .003),
   moon: () => plate(moon(.09), .03, .008), leaf: () => plate(leaf(.12), .01, .003), bubble: () => new SphereGeometry(.07, 12, 8),
   orange: () => turned([[0, .06], [.055, .045], [.07, 0], [.055, -.045], [0, -.06]], { segments: 10 }),
   note: () => plate(star(.085, 4, .3), .02, .006),
+  flame: () => plate(leaf(.13), .03, .012), shard: () => plate(star(.1, 3, .5), .012, .002), shuriken: () => plate(star(.12, 4, .3), .02, .006),
 }
 
 interface Particle { at: Vector3; speed: Vector3; age: number; life: number; size: number; spin: number }
@@ -236,7 +237,8 @@ export function createEffects(scene: Scene) {
           orb.add(ring)
         }
       } else {
-        const core = new Mesh(plate(star(.2 * size), .08, .02), flat(kind === 'magic' ? pale : '#ffe27a'))
+        const shape = motif === 'shuriken' ? star(.3 * size, 4, .3) : star(.2 * size)
+        const core = new Mesh(plate(shape, .08, .02), flat(motif === 'shuriken' ? '#6d7ab0' : kind === 'magic' ? pale : '#ffe27a'))
         orb.add(core)
       }
       orb.add(glow(main, 1.15 * size, .8))

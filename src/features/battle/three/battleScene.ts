@@ -6,7 +6,7 @@ import { designs, type DollName } from './designs'
 import { createDoll, type Puppet } from './doll'
 import { createEffects, createShadow, type Motif } from './effects'
 import type { Mood } from './face'
-import { attack, blinking, bow, cheer, clamp, hurt, idle, settle, sit, smooth, type Pose } from './motion'
+import { attack, blinking, bow, cheer, clamp, hurt, idle, settle, sit, smooth, triumph, type Pose } from './motion'
 import type { P3 } from './sculpt'
 import { createShrine } from './shrine'
 import { createView } from './view'
@@ -93,7 +93,8 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
 
   function strike(hit: Strike) {
     if (action && !action.landed) land(action)
-    action = { hit, kind: hit.actor ? 'magic' : style.attack, age: 0, length: hit.fast ? .46 : .74, launched: false, landed: false }
+    const own = style.attack === 'classic' && designs[fighters[0].name].ranged ? 'magic' : style.attack
+    action = { hit, kind: hit.actor ? 'magic' : own, age: 0, length: hit.fast ? .46 : .74, launched: false, landed: false }
   }
 
   function finish(phase: Phase) {
@@ -123,7 +124,7 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
     } else if (ending) {
       const wins = ending === (index ? 'lost' : 'won')
       if (ending === 'draw') return { pose: bow(endingAge), mood: 'joy', travel: 0, speed: 8 }
-      return wins ? { pose: cheer(endingAge), mood: 'joy', travel: 0, speed: 16 } : { pose: sit(endingAge), mood: 'dizzy', travel: 0, speed: 9 }
+      return wins ? { pose: designs[fighter.name].boy ? triumph(endingAge) : cheer(endingAge), mood: 'joy', travel: 0, speed: 16 } : { pose: sit(endingAge), mood: 'dizzy', travel: 0, speed: 9 }
     }
     const time = clock + index * 3.1
     const pose = idle(time, designs[fighter.name].stance)

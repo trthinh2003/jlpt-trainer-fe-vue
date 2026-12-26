@@ -66,7 +66,7 @@ onUnmounted(() => {
         </div>
         <div class="colors" role="group" aria-label="Màu hào quang">
           <button v-for="(color,i) in colors" :key="color" :style="{'--tint':color}" type="button"
-            :aria-label="['Xanh trời','Hồng','Vàng','Tím','Xanh ngọc'][i]" :aria-pressed="style.color===color"
+            :aria-label="['Xanh trời','Hồng','Vàng','Tím','Xanh ngọc','Đỏ lửa'][i]" :aria-pressed="style.color===color"
             @click="style.color=color;play()"><span>{{ style.color===color?'✓':'' }}</span></button>
         </div>
         <button type="button" @click="play">Thử đòn</button>
@@ -79,8 +79,8 @@ onUnmounted(() => {
 
 <style scoped>
 section { max-width:610px; margin:14px auto 0; container-type:inline-size }
-.portraits { display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:7px; padding:4px }
-@container(max-width:480px) {
+.portraits { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; padding:4px }
+@container(max-width:400px) {
   .portraits { grid-template-columns:repeat(4,minmax(0,1fr)); max-width:340px; margin:auto }
 }
 .portraits button:first-child :deep(svg) { transform:translateY(9%) scale(1.04) }

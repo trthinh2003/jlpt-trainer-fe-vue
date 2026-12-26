@@ -22,7 +22,7 @@ export const smooth = (a: number, b: number, x: number) => {
 /** Rises to 1 at `peak`, then falls back to 0 at `end`. */
 export const pulse = (x: number, peak: number, end: number) => x < peak ? smooth(0, peak, x) : 1 - smooth(peak, end, x)
 
-export type Stance = 'calm' | 'wave' | 'dream' | 'shy' | 'proud' | 'ready' | 'paw' | 'lazy' | 'tease'
+export type Stance = 'calm' | 'wave' | 'dream' | 'shy' | 'proud' | 'ready' | 'paw' | 'lazy' | 'tease' | 'blaze' | 'aloof' | 'seal' | 'gent'
 
 /** Resting body language, one line per personality. Toes, hips and head all lean into the same idea. */
 const stances: Record<Stance, (t: number) => Pose> = {
@@ -44,6 +44,22 @@ const stances: Record<Stance, (t: number) => Pose> = {
   }),
   lazy: () => ({ armL: [-.3, 0, .1], foreL: [-.12, 0, 0], torso: [.17, 0, -.07], head: [-.14, .06, .16], legL: [0, .2, .02], legR: [-.04, -.2, -.02], shinR: [.06, 0, 0] }),
   tease: () => ({ armL: [-.72, 0, .2], foreL: [-1.92, 0, -.5], torso: [-.05, .1, -.1], head: [.05, .02, .18], hips: [0, .05, .11], legR: [-.16, -.1, -.16], shinR: [.3, 0, 0] }),
+  blaze: t => ({
+    armL: [-.55, 0, .42], foreL: [-1.95, 0, -.3 + .05 * Math.sin(t * 6)], armR: [-.5, 0, -.42], foreR: [-1.35, 0, .1], torso: [.1, .12, -.09], head: [-.08, -.08, .1],
+    hips: [0, .06, .03], legL: [-.26, .16, .17], shinL: [.36, 0, 0], legR: [.2, -.24, -.24], shinR: [.2, 0, 0], tail: [.1 * Math.sin(t * 2.4), .4 * Math.sin(t * 1.9), 0],
+  }),
+  aloof: () => ({
+    armL: [.12, 0, .2], foreL: [-.42, 0, -.12], armR: [-.1, 0, -.36], foreR: [-.45, 0, -.05], torso: [-.05, -.12, -.05], head: [.08, .06, .07],
+    hips: [0, .06, .07], legL: [.04, .1, .02], legR: [-.16, -.2, -.14], shinR: [.18, 0, 0],
+  }),
+  seal: t => ({
+    armL: [-1.02, 0, -.06], foreL: [-1.62, 0, -.42], torso: [.12, .1, .04], head: [-.08, -.06, -.1 + .02 * Math.sin(t * 2)],
+    hips: [0, .04, -.04], legL: [-.42, .14, .14], shinL: [.62, 0, 0], legR: [.18, -.22, -.18], shinR: [.4, 0, 0], lift: -.035,
+  }),
+  gent: () => ({
+    armL: [-.34, 0, .14], foreL: [-1.72, 0, -.86], armR: [-.3, 0, -.34], foreR: [-.62, 0, 0], torso: [-.07, .08, -.06], head: [-.02, -.04, .13],
+    hips: [0, .04, .1], legL: [.02, .06, -.02], legR: [-.1, -.3, .1], shinR: [.2, 0, 0],
+  }),
 }
 
 /** Now and then each character does something of their own. `k` rises to 1 and back, `t` runs through the gesture. */
@@ -57,6 +73,13 @@ const gestures: Record<Stance, (k: number, t: number) => Pose> = {
   paw: (k, t) => ({ mood: 'joy', foreL: [.45 * Math.sin(t * 11) * k, 0, 0], head: [0, 0, .3 * k], tail: [0, .4 * Math.sin(t * 8) * k, 0], hips: [0, 0, .08 * k] }),
   lazy: (k, t) => ({ mood: k > .5 ? 'blink' : undefined, head: [.32 * k, 0, .04 * Math.sin(t * 5) * k], torso: [.08 * k, 0, 0] }),
   tease: k => ({ mood: 'wink', head: [0, -.08 * k, .08 * k], torso: [0, -.1 * k, 0], foreL: [.4 * k, 0, 0] }),
+  // Laughs and punches the air.
+  blaze: (k, t) => ({ mood: 'joy', lift: .1 * Math.abs(Math.sin(t * 7)) * k, armL: [-2.1 * k, 0, .1 * k], foreL: [1.5 * k, 0, 0], head: [-.12 * k, 0, -.06 * k], torso: [-.12 * k, 0, 0] }),
+  // Closes his eyes and lowers his chin for a moment.
+  aloof: k => ({ mood: k > .55 ? 'blink' : undefined, head: [.12 * k, -.1 * k, .05 * k], armL: [-.2 * k, 0, .1 * k], foreL: [-.5 * k, 0, 0] }),
+  seal: (k, t) => ({ mood: 'smile', lift: .12 * Math.abs(Math.sin(t * 6.3)) * k, foreL: [.25 * Math.sin(t * 12) * k, 0, 0], head: [0, 0, .2 * k] }),
+  // Touches the brim of his hat and bows.
+  gent: k => ({ mood: 'wink', armL: [-1.5 * k, 0, .42 * k], foreL: [-.35 * k, 0, .5 * k], torso: [.16 * k, 0, 0], head: [.1 * k, 0, .06 * k] }),
 }
 
 const every = 7.4
@@ -95,7 +118,7 @@ export function idle(t: number, stance: Stance = 'calm'): Pose {
   if (since > 0) {
     const extra = gestures[stance](smooth(0, .25, since) * (1 - smooth(lasts - .35, lasts, since)), since)
     for (const joint of jointNames) if (extra[joint]) add(joint, ...extra[joint])
-    pose.lift = extra.lift ?? 0
+    pose.lift = (pose.lift ?? 0) + (extra.lift ?? 0)
     if (since > .12 && since < lasts - .2) pose.mood = extra.mood
   }
   pose.eyes = glance(t)
@@ -174,6 +197,21 @@ export function cheer(t: number): Pose {
     armL: [-.25, 0, 2.5 + .25 * Math.sin(t * 10)], armR: [-.25, 0, -2.5 + .25 * Math.sin(t * 10)], foreL: [-.2, 0, .2], foreR: [-.2, 0, -.2], weapon: [1.6, 0, -1.1],
     legL: [-.5 * hop, 0, .08], shinL: [1.05 * hop, 0, 0], legR: [.12 * hop, 0, -.08], shinR: [.75 * hop, 0, 0], skirt: [-.12 * hop, 0, 0], tailL: [0, 0, .4 * hop], tailR: [0, 0, -.4 * hop], mane: [.12 * hop, 0, 0],
     earL: [-.2 * hop, 0, 0], earR: [-.2 * hop, 0, 0], tail: [0, .5 * Math.sin(t * 9), 0], cape: [.6 * hop, 0, 0],
+  }
+}
+
+/** One high jump with a turn, then a held pose: weapon up, fist on the hip. */
+export function triumph(t: number): Pose {
+  const air = Math.sin(Math.PI * smooth(.08, .62, t))
+  const held = smooth(.5, .78, t)
+  const beat = Math.sin(t * 3)
+  return {
+    lift: .5 * air, squash: -.1 * pulse(t, .06, .14) - .07 * pulse(t - .6, .06, .2), spin: tau * smooth(.12, .6, t),
+    hips: [0, .05 * held, .08 * held], torso: [-.1 * held, .14 * held, -.08 * held + .015 * beat], head: [-.1 * held, -.1 * held, .14 * held],
+    // The fist goes up and well out to the side, clear of the face and of a wide hat.
+    armR: [-.35 * held - .8 * air, 0, -1.95 * held - .2], foreR: [-.25, 0, -.35 * held], weapon: [1.5 * held + .8 * (1 - held), 0, -.95 * held], armL: [.45 * held - .6 * air, 0, .95 * held + .4 * air], foreL: [-.4 * air, 0, -1.75 * held],
+    legL: [-.7 * air + .02, .1, .12 * held], shinL: [1.1 * air, 0, 0], legR: [-.15 * air - .12 * held, -.22 * held, -.2 * held], shinR: [.8 * air + .2 * held, 0, 0],
+    skirt: [-.3 * air, 0, 0], cape: [.7 * air + .1 * beat * held, 0, 0], mane: [.2 * air, 0, 0], tail: [.3 * air, .4 * Math.sin(t * 5), 0],
   }
 }
 

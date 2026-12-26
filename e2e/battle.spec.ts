@@ -88,6 +88,14 @@ test('previews an outfit in 3D and keeps it', async ({ page }) => {
   await page.reload()
   await page.getByRole('button', { name: 'Phòng thay đồ' }).click()
   await expect(room.getByRole('button', { name: 'Thủy thủ' })).toHaveAttribute('aria-pressed', 'true')
+  await room.getByRole('button', { name: 'Hủy', exact: true }).click()
+  // Boys get a uniform in place of the sailor dress.
+  await page.getByRole('button', { name: 'Kuro', exact: true }).click()
+  await page.getByRole('button', { name: 'Phòng thay đồ · Kuro' }).click()
+  await expect(room.locator('canvas')).toBeVisible({ timeout: 15_000 })
+  await expect(room.getByRole('button', { name: 'Thủy thủ' })).toHaveCount(0)
+  await room.getByRole('button', { name: 'Đồng phục' }).click()
+  await expect(room.getByRole('button', { name: 'Đồng phục' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('fills the screen, stays full between games and ends when leaving them', async ({ page }) => {

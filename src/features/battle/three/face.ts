@@ -7,13 +7,15 @@ export interface FaceStyle {
   lash: string
   brow: string
   /** Outer corners: level, raised like a cat, or lowered and sweet. */
-  shape?: 'round' | 'sharp' | 'gentle'
+  shape?: 'round' | 'sharp' | 'gentle' | 'cool'
   /** How far the upper lid rests over the eye, from 0 to 1. */
   lid?: number
-  brows?: 'soft' | 'worry' | 'smug' | 'brave'
-  mouth?: 'beam' | 'smile' | 'cat' | 'fang' | 'smirk' | 'soft'
+  brows?: 'soft' | 'worry' | 'smug' | 'brave' | 'fierce' | 'level'
+  mouth?: 'beam' | 'smile' | 'cat' | 'fang' | 'smirk' | 'soft' | 'grin' | 'line'
   pupil?: 'round' | 'star' | 'heart' | 'moon' | 'slit'
   blush?: string
+  /** Small detail on the cheek. */
+  mark?: 'scar' | 'plaster' | 'mole'
   /** Mochi judges with half-closed eyes and goes feral when attacking. */
   silly?: boolean
   /** Animal muzzle painted under the features. */
@@ -31,6 +33,8 @@ type Area = typeof faceArea
 const scale = 720
 const tau = Math.PI * 2
 const eyeAt = { x: .213, y: -.09, size: 1.13 }
+/** Boys get slightly smaller eyes with a flatter lid, heavier brows and no lash flicks. */
+const eyeSize = (style: FaceStyle) => style.shape === 'cool' ? 1.04 : eyeAt.size
 
 type Pen = CanvasRenderingContext2D
 
@@ -114,7 +118,7 @@ function mix(a: string, b: string, amount: number) {
 }
 
 /** Runs `paint` once per eye, with the outer corner toward +x. */
-function eachEye(pen: Pen, paint: (side: number) => void, y = eyeAt.y, size = eyeAt.size) {
+function eachEye(pen: Pen, size: number, paint: (side: number) => void, y = eyeAt.y) {
   for (const side of [-1, 1]) {
     pen.save()
     pen.translate(side * eyeAt.x, y)
@@ -128,6 +132,7 @@ const corners = {
   round: { inner: -.006, outer: .004, top: .106, wing: .012 },
   sharp: { inner: -.03, outer: .032, top: .1, wing: .026 },
   gentle: { inner: .01, outer: -.018, top: .106, wing: -.004 },
+  cool: { inner: -.03, outer: .016, top: .09, wing: -.03 },
 }
 
 /** Lids of an open eye, or null when the mood closes or replaces it. */
@@ -138,7 +143,7 @@ function lids(style: FaceStyle, mood: Mood, side: number) {
   const { inner, outer, top, wing } = corners[style.shape ?? 'round']
   const rest = style.lid ?? .1
   const [lid, squeeze] = {
-    calm: [style.silly ? .74 : rest, style.silly ? .12 : 0], half: [.72, .1], smile: [rest * .6, .62], wink: [rest * .6, .62], bold: [.2, .3], sad: [.24, 0],
+    calm: [style.silly ? .74 : rest, style.silly ? .12 : style.shape === 'cool' ? .42 : 0], half: [.72, .1], smile: [rest * .6, .62], wink: [rest * .6, .62], bold: [.2, .3], sad: [.24, 0],
   }[mood as 'calm']
   return { inner, outer, wing, top: top - lid * .09, bottom: -.117 + squeeze * .034, flat: !!style.silly && mood === 'calm' }
 }
@@ -160,7 +165,7 @@ function opening(pen: Pen, { inner, outer, top, bottom, flat }: Lids) {
 }
 
 function paintWhites(pen: Pen, style: FaceStyle, mood: Mood) {
-  eachEye(pen, side => {
+  eachEye(pen, eyeSize(style), side => {
     const shape = lids(style, mood, side)
     if (!shape) return
     opening(pen, shape)
@@ -252,16 +257,19 @@ function openEye(pen: Pen, style: FaceStyle, shape: Lids) {
   pen.moveTo(-.118, inner - .012)
   pen.bezierCurveTo(-.112, inner + (top - inner) * .86, -.062, top + .026, .004, top + .032)
   pen.bezierCurveTo(.07, top + .036, .118, outer + (top - outer) * .98, .133, outer + .044)
-  pen.quadraticCurveTo(.147, outer + .024, .173, outer + .032 + wing)
+  if (style.shape === 'cool') pen.quadraticCurveTo(.142, outer + .02, .15, outer + .004)
+  else pen.quadraticCurveTo(.147, outer + .024, .173, outer + .032 + wing)
   pen.quadraticCurveTo(.156, outer - .006, .12, outer - .018)
   pen.bezierCurveTo(.108, outer + (top - outer) * .66, .062, top - .009, .004, top - .008)
   pen.bezierCurveTo(-.052, top - .008, -.092, inner + (top - inner) * .58, -.118, inner - .012)
   pen.fill()
-  pen.beginPath()
-  pen.moveTo(.104, outer + (top - outer) * .84)
-  pen.quadraticCurveTo(.13, outer + .08, .157, outer + .092 + wing)
-  pen.quadraticCurveTo(.146, outer + .056, .126, outer + .042)
-  pen.fill()
+  if (style.shape !== 'cool') {
+    pen.beginPath()
+    pen.moveTo(.104, outer + (top - outer) * .84)
+    pen.quadraticCurveTo(.13, outer + .08, .157, outer + .092 + wing)
+    pen.quadraticCurveTo(.146, outer + .056, .126, outer + .042)
+    pen.fill()
+  }
   // Lower lid: just the outer third.
   pen.strokeStyle = soft
   line(pen, .0075, .112, outer - .034, .1, bottom + .022, .044, bottom + .002)
@@ -376,16 +384,17 @@ function browLine(style: FaceStyle, mood: Mood, side: number): [number, number, 
   if (mood === 'ouch' || mood === 'sad' || mood === 'dizzy') return [.036, .03, -.026]
   const rest: [number, number, number] = {
     soft: [0, .026, 0], worry: [.024, .03, -.014], smug: side > 0 ? [.024, .056, .026] : [-.02, .004, .008], brave: [-.02, .012, .018],
+    fierce: [-.036, .008, .03], level: [-.012, .004, -.002],
   }[style.brows ?? 'soft'] as [number, number, number]
   const raised = mood === 'smile' || mood === 'joy' || mood === 'wink' ? .02 : 0
   return rest.map(value => value + raised) as [number, number, number]
 }
 
 function paintBrows(pen: Pen, style: FaceStyle, mood: Mood) {
-  eachEye(pen, side => {
+  eachEye(pen, 1, side => {
     if (style.silly && mood === 'calm' && side < 0) return
     const [inner, arch, outer] = browLine(style, mood, side)
-    const thick = mood === 'bold' ? .012 : .0095
+    const thick = (mood === 'bold' ? .012 : .0095) * (style.shape === 'cool' ? 1.65 : 1)
     pen.fillStyle = style.brow
     pen.beginPath()
     pen.moveTo(-.074, inner - thick * .7)
@@ -393,7 +402,7 @@ function paintBrows(pen: Pen, style: FaceStyle, mood: Mood) {
     pen.quadraticCurveTo(.012, arch + thick * 1.9, .096, outer)
     pen.quadraticCurveTo(.014, arch - thick * .4, -.074, inner - thick * .7)
     pen.fill()
-  }, .142, 1)
+  }, style.shape === 'cool' ? .118 : .142)
 }
 
 function openMouth(pen: Pen, style: FaceStyle, width: number, height: number, cat = false) {
@@ -450,7 +459,7 @@ function mouth(pen: Pen, style: FaceStyle, mood: Mood) {
   } else if (mood === 'joy' || mood === 'bold' || (mood === 'smile' || mood === 'wink') && !style.silly) {
     const [width, height] = mood === 'joy' ? [.082, .096] : mood === 'bold' ? [.068, .076] : [.074, .082]
     openMouth(pen, style, width, height, cat)
-    if (style.mouth === 'fang' || style.mouth === 'smirk') fang(pen, width * .52, -.012)
+    if (style.mouth === 'fang' || style.mouth === 'smirk' || style.mouth === 'grin') fang(pen, width * .52, -.012)
   } else if (mood === 'ouch' || mood === 'dizzy') {
     line(pen, .012, -.055, -.022, -.04, .004, -.02, -.016, 0, -.036, .018, -.016, .038, .004, .054, -.02)
   } else if (mood === 'sad') {
@@ -465,6 +474,21 @@ function mouth(pen: Pen, style: FaceStyle, mood: Mood) {
     pen.lineWidth = .0085
     pen.stroke()
   } else if (style.mouth === 'beam') openMouth(pen, style, .074, .084)
+  else if (style.mouth === 'grin') {
+    // Teeth first, higher on one side.
+    pen.fillStyle = '#fff'
+    pen.lineWidth = .0095
+    pen.lineJoin = 'round'
+    pen.beginPath()
+    pen.moveTo(-.068, -.002)
+    pen.quadraticCurveTo(.01, -.02, .086, .022)
+    pen.quadraticCurveTo(.07, -.058, .004, -.056)
+    pen.quadraticCurveTo(-.048, -.05, -.068, -.002)
+    pen.fill()
+    pen.stroke()
+    line(pen, .005, -.052, -.028, .01, -.044, .072, -.01)
+    fang(pen, .05, -.004)
+  } else if (style.mouth === 'line') line(pen, .0115, -.032, -.012, .004, -.022, .036, -.004)
   else if (style.mouth === 'smile') openMouth(pen, style, .054, .058)
   else if (style.mouth === 'fang') {
     openMouth(pen, style, .056, .052, true)
@@ -490,12 +514,38 @@ function muzzle(pen: Pen, color: string) {
   pen.fill()
 }
 
+function cheekMark(pen: Pen, style: FaceStyle) {
+  if (style.mark === 'mole') {
+    pen.fillStyle = style.lash
+    oval(pen, .262, -.232, .0085, .0085)
+    pen.fill()
+  } else if (style.mark === 'scar') {
+    pen.strokeStyle = '#c8604f'
+    line(pen, .0085, -.335, -.2, -.305, -.225, -.262, -.262)
+    line(pen, .006, -.318, -.238, -.303, -.226, -.286, -.216)
+  } else {
+    pen.save()
+    pen.translate(.305, -.235)
+    pen.rotate(-.32)
+    pen.fillStyle = '#fff4dc'
+    pen.strokeStyle = '#c79a6a'
+    pen.lineWidth = .005
+    pen.beginPath()
+    pen.roundRect(-.058, -.021, .116, .042, .02)
+    pen.fill()
+    pen.stroke()
+    pen.fillStyle = '#f0cfa0'
+    pen.fillRect(-.021, -.0185, .042, .037)
+    pen.restore()
+  }
+}
+
 function paintFeatures(pen: Pen, style: FaceStyle, mood: Mood) {
   if (style.mask) {
     muzzle(pen, style.mask)
     // Leave holes so the eyes below show through.
     pen.globalCompositeOperation = 'destination-out'
-    eachEye(pen, side => {
+    eachEye(pen, eyeSize(style), side => {
       const shape = lids(style, mood, side)
       if (!shape) return
       opening(pen, shape)
@@ -514,15 +564,16 @@ function paintFeatures(pen: Pen, style: FaceStyle, mood: Mood) {
     glow.addColorStop(1, blush + '00')
     pen.save()
     pen.scale(1, .58)
-    pen.globalAlpha = bright ? .82 : .54
+    pen.globalAlpha = (bright ? .82 : .54) * (style.shape === 'cool' ? .6 : 1)
     pen.fillStyle = glow
     pen.fillRect(-.1, -.1, .2, .2)
     pen.restore()
     pen.strokeStyle = blush
-    for (const x of [-.026, .002, .03]) line(pen, .006, x - .008, -.014, x, 0, x + .008, .014)
+    if (style.shape !== 'cool') for (const x of [-.026, .002, .03]) line(pen, .006, x - .008, -.014, x, 0, x + .008, .014)
     pen.restore()
   }
-  eachEye(pen, side => {
+  if (style.mark) cheekMark(pen, style)
+  eachEye(pen, eyeSize(style), side => {
     const shape = lids(style, mood, side)
     if (shape) openEye(pen, style, shape)
     else closedEye(pen, style, mood === 'wink' ? 'joy' : mood, side)
@@ -560,6 +611,6 @@ export const paintMood = (style: FaceStyle, mood: Mood) => sheet([faceArea, whit
 
 /** Irises and their reflections, shared by every mood. */
 export const paintEyes = (style: FaceStyle) => sheet([irisArea, irisArea], [
-  pen => eachEye(pen, side => paintIris(pen, style, side)),
-  pen => eachEye(pen, side => paintShine(pen, style, side)),
+  pen => eachEye(pen, eyeSize(style), side => paintIris(pen, style, side)),
+  pen => eachEye(pen, eyeSize(style), side => paintShine(pen, style, side)),
 ])

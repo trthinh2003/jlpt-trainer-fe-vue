@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref } from 'vue'
-import { cuts, fabrics, pins, prints, type Avatar, type Fashion } from '../../logic/avatars'
+import { cutsFor, fabrics, isBoy, pins, prints, type Avatar, type Fashion } from '../../logic/avatars'
 import { useStage } from '../../logic/stage'
 import HeroSprite from './HeroSprite.vue'
 
@@ -44,11 +44,11 @@ function dye(color: Fashion['fabric']) {
         <h2>Phòng thay đồ</h2>
         <fieldset>
           <legend>Trang phục</legend>
-          <button v-for="(title,key) in cuts" :key="key" type="button" :aria-pressed="draft.cut===key"
+          <button v-for="(title,key) in cutsFor(avatar.hero)" :key="key" type="button" :aria-pressed="draft.cut===key"
             @click="draft.cut=key">{{ title }}</button>
         </fieldset>
         <fieldset class="dyes">
-          <legend>Màu vải · {{ draft.cut==='original'?'Chọn màu để thử váy':fabrics[draft.fabric][0] }}</legend>
+          <legend>Màu vải · {{ draft.cut==='original'?(isBoy(avatar.hero)?'Chọn màu để thử vest':'Chọn màu để thử váy'):fabrics[draft.fabric][0] }}</legend>
           <button v-for="(fabric,key) in fabrics" :key="key" type="button" :aria-label="fabric[0]"
             :aria-pressed="draft.cut!=='original' && draft.fabric===key" @click="dye(key)">
             <span :style="{ background:'linear-gradient(135deg,'+fabric[2]+' 50%,'+fabric[1]+' 50%)' }"></span>
@@ -91,7 +91,7 @@ dialog .fitting button { min-height:44px; font-size:14px; padding:0 3px; backgro
 .prints { grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px }
 dialog .prints button { font-size:13px; padding:0 }
 dialog .fitting button[aria-pressed=true] { color:#642479; background:#f5e9ff; border:2px solid #9462bb }
-.dyes { grid-template-columns:repeat(6,1fr); gap:1px }
+.dyes { grid-template-columns:repeat(4,1fr); gap:1px }
 dialog .fitting .dyes button { border-color:transparent; background:none; display:grid; place-items:center; padding:0 }
 dialog .dyes span { box-sizing:border-box }
 dialog .dyes [aria-pressed=true] span { outline:2px solid #7428aa; outline-offset:2px }

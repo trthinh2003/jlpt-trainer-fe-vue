@@ -2,13 +2,15 @@ import {
   Color, Group, Mesh, type BufferGeometry, type Object3D, type Vector2,
 } from 'three'
 import { fabrics, type Attack, type Look } from '../logic/avatars'
+import { boyFringes, buildBoyBody, buildBoyHair, buildBoyHeadwear, buildDragonTail } from './boys'
 import { designs, type Design, type DollName } from './designs'
 import type { FaceStyle, Mood } from './face'
 import { createFace } from './faceMesh'
 import { headShape, onHead, scalp, skinPaint } from './head'
 import {
-  ball, fade, heart, leaf, lock, mirror, moon, petal, plate, Sculpt, star, surface, turned, type P3, type Paint,
+  ball, fade, heart, leaf, lock, mirror, moon, plate, Sculpt, star, surface, turned, type P3, type Paint,
 } from './sculpt'
+import { bow, buildHand, drape, flower, gold, hairPaint } from './parts'
 import { createInk, inked, type Ink } from './toon'
 
 export const jointNames = [
@@ -73,21 +75,10 @@ const rig: Record<Joint, [Joint | null, P3]> = {
 const headAt: P3 = [0, .5, 0]
 /** The head takes about 45% of the height, close to a chibi figure. */
 const headScale = .87
-const gold = '#ffcf55'
-
-function hairPaint([root, middle, tip]: Design['hair'], from: number, to: number): Paint {
-  const a = new Color(root)
-  const b = new Color(middle)
-  const c = new Color(tip)
-  return (point, color) => {
-    const t = Math.min(1, Math.max(0, (from - point.y) / (from - to)))
-    if (t < .5) color.lerpColors(a, b, t * 2)
-    else color.lerpColors(b, c, (t - .5) * 2)
-  }
-}
 
 /** Fringe strands: azimuth at the crown, middle and tip, tip height, width, and how far the strand floats. */
 const fringes: Record<Design['fringe'], [number, number, number, number, number, number][]> = {
+  ...boyFringes,
   swept: [
     [.22, -.96, -1.28, -.36, .105, 0], [.24, -.76, -1.06, -.13, .115, .022], [.27, -.5, -.78, .035, .12, 0], [.3, -.3, -.54, .075, .105, .034],
     [.33, -.1, -.3, .0, .1, 0], [.35, .05, -.09, -.13, .088, .03], [.38, .22, .13, -.02, .075, 0], [.42, .5, .46, .085, .1, .022],
@@ -114,13 +105,14 @@ function buildHair(design: Design, head: Sculpt, pieces: Record<'mane' | 'tailL'
   // Bangs run through the whole gradient, so their tips catch the light.
   const fringe = hairPaint([hair[0], hair[1], new Color(hair[1]).lerp(new Color(hair[2]), .55).getStyle()], .46, -.22)
   const glossy = surface.hair
-  head.add(scalp(style === 'fluffy' ? .085 : .07, style === 'bun' ? -.3 : -.42), top, {}, glossy)
+  head.add(scalp(style === 'fluffy' ? .085 : .07, style === 'bun' ? -.3 : design.boy ? -.34 : -.42), top, {}, glossy)
   for (const [a, b, c, tip, width, float] of fringes[design.fringe]) {
     const path = [onHead(a, .5, .12), onHead(a * .4 + b * .6, .41, .125 + float * .6), onHead(b, .24, .1 + float), onHead((b + c) / 2, tip * .55 + .09, .072 + float), onHead(c, tip, .04 + float * .5)]
     const taper = design.fringe === 'blunt' && Math.abs(b) > .1 ? [.95, 1, 1, .8, .012] : [.95, 1, .8, .42, .003]
     head.add(lock(path, [.045, ...taper.map(k => k * width)], { flat: .5, combed: true, steps: 18 }), fringe, {}, glossy)
   }
-  const reach = { long: -.72, wavy: -.6, twin: -.42, bun: -.5, fluffy: -.42, bob: -.5, loops: -.32 }[style]
+  if (design.boy) return buildBoyHair(design, head, pieces.mane)
+  const reach = { long: -.72, wavy: -.6, twin: -.42, bun: -.5, fluffy: -.42, bob: -.5, loops: -.32 }[style as 'long']
   for (const side of [-1, 1]) {
     const lockAt = (inset: number, end: number, curl: number, width: number) => head.add(lock(mirror([
       onHead(1.04, .38, .08), onHead(1.24, .08, .1), [.61 - inset, -.22, .2 - inset], [.6 - inset, (end - .22) / 2, .17 - inset], [.53 - inset + curl, end, .22 - inset],
@@ -195,6 +187,7 @@ function buildEars(design: Design, left: Sculpt, right: Sculpt) {
 }
 
 function buildTail(design: Design, tail: Sculpt) {
+  if (design.tail === 'dragon') buildDragonTail(design, tail)
   if (design.tail === 'puff') tail.add(ball(.1, .1, .1), '#ffffff', { at: [0, 0, -.06] })
   if (design.tail === 'cat') tail.add(lock([[0, 0, 0], [.1, -.02, -.24], [.3, .2, -.34], [.28, .5, -.3], [.44, .64, -.24]], [.05, .06, .065, .07, .03],
     { flat: 1, steps: 18 }), fade(design.hair[2], design.hair[0], .62, .45))
@@ -202,22 +195,6 @@ function buildTail(design: Design, tail: Sculpt) {
     tail.add(lock([[0, 0, 0], [side * .24, -.06, -.3], [side * .5, .28, -.46], [side * .62, .66 + (side ? 0 : .12), -.4]], [.05, .16, .2, .01],
       { flat: .85, steps: 16, around: [0, .3, 0] }), fade('#fff6df', design.hair[1], .56, .36))
   }
-}
-
-function flower(sculpt: Sculpt, at: P3, turn: P3, size: number, color: string) {
-  for (let i = 0; i < 5; i++) {
-    sculpt.add(plate(petal(size), .025, .01).rotateZ(Math.PI * 2 * i / 5), color, { at, turn })
-  }
-  sculpt.add(ball(size * .28, size * .28, size * .2), '#ffe08a', { at: [at[0], at[1], at[2] + size * .16], turn })
-}
-
-function bow(sculpt: Sculpt, at: P3, turn: P3, size: number, color: string, center = gold) {
-  const loop = () => ball(size * .62, size * .42, size * .24, 2.6, 16)
-  for (const side of [-1, 1]) {
-    sculpt.add(loop().rotateZ(side * .32).translate(side * size * .6, size * .06, 0), color, { at, turn })
-    sculpt.add(lock([[0, 0, 0], [side * size * .3, -size * .5, 0], [side * size * .5, -size * 1.1, size * .1]], [size * .12, size * .2, size * .22], { flat: .3, around: [0, 0, -5] }), color, { at, turn })
-  }
-  sculpt.add(ball(size * .24, size * .28, size * .3, 2.6, 14), center, { at, turn }, surface.gem)
 }
 
 function buildHeadwear(design: Design, look: Look, head: Sculpt) {
@@ -259,8 +236,9 @@ function buildHeadwear(design: Design, look: Look, head: Sculpt) {
   if (design.headwear === 'bell') {
     flower(head, onHead(-.8, .3, .16), [-.1, -.8, 0], .1, '#fff3d6')
   }
-  const crown: P3 = design.headwear === 'witch' || design.headwear === 'orange' ? onHead(-.95, .16, .17) : [-.3, .59, .22]
-  const facing: P3 = design.headwear === 'witch' || design.headwear === 'orange' ? [0, -.95, 0] : [-.5, -.35, .25]
+  const covered = design.headwear === 'witch' || design.headwear === 'orange' || design.headwear === 'fedora'
+  const crown: P3 = covered ? onHead(-.95, .16, .17) : design.boy ? onHead(-.95, .2, .2) : [-.3, .59, .22]
+  const facing: P3 = covered || design.boy ? [0, -.95, 0] : [-.5, -.35, .25]
   if (look.pin === 'crown') {
     head.add(turned([[.14, .05], [.15, .03], [.15, -.05], [.12, -.06]], { segments: 20 }), gold, { at: crown, turn: facing }, surface.gem)
     for (let i = 0; i < 5; i++) {
@@ -270,20 +248,6 @@ function buildHeadwear(design: Design, look: Look, head: Sculpt) {
   }
   if (look.pin === 'flower') flower(head, crown, facing, .15, '#ffb5cf')
   if (look.pin === 'bow') bow(head, crown, facing, .16, bright)
-}
-
-/** Thin sheet hanging around the back, from angle `spread` on each side. */
-function drape(profile: [number, number][], spread: number, thickness = .02) {
-  const outer = turned([...profile, ...[...profile].reverse().map(([r, y]): [number, number] => [r - thickness, y])], { segments: 36, square: 2.3 })
-  const p = outer.attributes.position
-  // Squeeze the open front together by remapping the angle toward the back.
-  for (let i = 0; i < p.count; i++) {
-    const a = Math.atan2(p.getX(i), -p.getZ(i))
-    const r = Math.hypot(p.getX(i), p.getZ(i))
-    p.setXYZ(i, Math.sin(a * spread) * r, p.getY(i), -Math.cos(a * spread) * r)
-  }
-  outer.computeVertexNormals()
-  return outer
 }
 
 function buildBody(design: Design, look: Look, parts: Record<Joint, Sculpt>) {
@@ -369,24 +333,6 @@ function buildBody(design: Design, look: Look, parts: Record<Joint, Sculpt>) {
   }
 }
 
-/** The right hand wraps around the weapon grip. An open hand is a small tapered mitten with a thumb. */
-function buildHand(fore: Sculpt, s: number, grips: boolean, skin: string) {
-  if (!grips) {
-    fore.add(lock([[0, -.165, 0], [0, -.205, .002], [s * -.004, -.25, .006], [s * -.016, -.292, .01], [s * -.026, -.318, .01]],
-      [.032, .044, .043, .034, .012], { flat: .56, sides: 14, steps: 12, around: [s * -9, -.25, 0] }), skin, {}, surface.skin)
-    fore.add(lock([[0, -.185, .026], [s * -.008, -.215, .056], [s * -.016, -.248, .062]], [.018, .019, .009], { flat: .9, sides: 10, steps: 8 }), skin, {}, surface.skin)
-    return
-  }
-  const finger = (path: P3[], width = .0165) =>
-    fore.add(lock(path, [width, width * 1.05, width, width * .45], { flat: 1, sides: 8, steps: 6 }), skin, {}, surface.skin)
-  fore.add(ball(.034, .046, .046, 2.4, 14), skin, { at: [0, -.205, 0] }, surface.skin)
-  for (let i = 0; i < 4; i++) {
-    const z = (i - 1.5) * .025
-    finger([[s * .024, -.225, z], [s * .02, -.258, z], [s * -.014, -.264, z], [s * -.034, -.236, z]])
-  }
-  finger([[s * -.01, -.19, .036], [s * -.034, -.214, .046], [s * -.036, -.24, .034]], .018)
-}
-
 export function buildWeapon(kind: Design['weapon'] | Attack, sculpt: Sculpt, accent: string, bright: string) {
   // The grip crosses the palm. +z points away from the body when the arm hangs down.
   const lay = (shape: BufferGeometry) => shape.rotateX(Math.PI / 2)
@@ -430,6 +376,38 @@ export function buildWeapon(kind: Design['weapon'] | Attack, sculpt: Sculpt, acc
   } else if (kind === 'orange') {
     sculpt.add(ball(.13, .115, .13, 2.2), '#ff9f2e', { at: [0, -.04, .1] }, surface.gem)
     sculpt.add(plate(leaf(.1), .015).rotateX(-1), '#6cc95a', { at: [0, .06, .1] })
+  } else if (kind === 'flame') {
+    // A burning fist: tongues of fire wrap the hand and lean forward.
+    const heat = (from: string, to: string, end: number): Paint => {
+      const [a, b] = [new Color(from), new Color(to)]
+      return (point, color) => color.lerpColors(a, b, Math.min(1, Math.max(0, point.z / end)))
+    }
+    for (let i = 0; i < 9; i++) {
+      const a = Math.PI * 2 * i / 9
+      const inner = i % 3 === 0
+      const reach = inner ? .5 : .24 + .07 * (i % 2)
+      const flare = inner ? .05 : .17
+      const ring = (r: number, twist: number, z: number): P3 => [Math.cos(a + twist) * r, Math.sin(a + twist) * r, z]
+      sculpt.add(lock([ring(.03, 0, -.09), ring(.085, .1, -.01), ring(inner ? .075 : .115, .35, reach * .5), ring(flare, .75, reach)], [.02, .062, .045, .002], { flat: .75, sides: 8, steps: 12, around: [0, 0, -.2] }),
+        inner ? heat('#ff8a2e', '#ffe97a', .3) : heat('#f2432b', '#ffb52e', .24))
+    }
+    sculpt.add(ball(.075, .075, .1), '#ffe36a', { at: [0, 0, .06] })
+  } else if (kind === 'blade') {
+    sculpt.add(lay(turned([[0, .98], [.03, .86], [.045, .5], [.045, .07], [0, .05]], { segments: 12, depth: .16 })), '#8ff0ff', {}, surface.gem)
+    sculpt.add(lay(turned([[0, .9], [.017, .82], [.03, .5], [.031, .07], [0, .05]], { segments: 10, depth: .62 })), fade('#4b5788', '#262a45', .1, -.1), {}, surface.gem)
+    sculpt.add(ball(.1, .03, .028, 4, 14), '#dfe6fb', { at: [0, 0, .055] }, surface.gem)
+    sculpt.add(ball(.026, .036, .03), accent, { at: [0, 0, .07] }, surface.gem)
+    rod(.03, .19, '#2b2e49', .025)
+    sculpt.add(ball(.035), '#dfe6fb', { at: [0, 0, -.21] }, surface.gem)
+  } else if (kind === 'shuriken') {
+    sculpt.add(lay(plate(star(.3, 4, .3), .03, .014)), '#55618f', { at: [0, 0, .24], turn: [0, .3, 0] }, surface.gem)
+    sculpt.add(lay(plate(star(.2, 4, .32), .066, .008)), '#e8eefb', { at: [0, 0, .24], turn: [0, .3, 0] }, surface.gem)
+    sculpt.add(ball(.055, .055, .055), accent, { at: [0, 0, .24] }, surface.gem)
+  } else if (kind === 'cane') {
+    rod(.52, .5, '#2f2437', .018)
+    sculpt.add(lay(turned([[.02, .56], [.034, .55], [.03, .48], [.02, .46]], { segments: 14 })), gold, {}, surface.gem)
+    sculpt.add(ball(.062, .062, .066, 2.3), accent, { at: [0, 0, .6] }, surface.gem)
+    sculpt.add(ball(.024), gold, { at: [0, 0, -.5] }, surface.gem)
   } else if (kind === 'bubble') {
     sculpt.add(ball(.06, .075, .17, 3), bright, { at: [0, .05, .14] })
     sculpt.add(ball(.07, .07, .07), '#9ff2ff', { at: [0, .16, .1] }, surface.gem)
@@ -447,21 +425,30 @@ export function createDoll(name: DollName, look: Look): Puppet {
   const strands = { mane: new Sculpt(), tailL: parts.tailL, tailR: parts.tailR }
   buildHair(design, face, strands)
   buildHeadwear(design, look, face)
+  buildBoyHeadwear(design, face, strands.mane)
   buildEars(design, parts.earL, parts.earR)
   buildTail(design, parts.tail)
-  buildBody(design, look, parts)
+  if (design.boy) buildBoyBody(design, look, parts)
+  else buildBody(design, look, parts)
   if (look.attack !== 'palm') {
     buildWeapon(look.attack === 'classic' ? design.weapon : look.attack, parts.weapon, design.accent, fabrics[look.fabric][2])
   }
   puppet.ink.body.uniforms.halo.value = .33
   puppet.joints.head.scale.setScalar(headScale)
+  if (design.boy) {
+    // Smaller, slimmer head on broader shoulders.
+    puppet.joints.head.scale.set(.785, .825, .81)
+    puppet.joints.hips.scale.setScalar(1.06)
+    puppet.joints.hips.position.y *= 1.06
+    for (const [joint, side] of [['armL', 1], ['armR', -1]] as const) puppet.joints[joint].position.x = side * .186
+  }
   head.add(inked(face.build()!, puppet.ink))
   puppet.joints.mane.add(inked(strands.mane.build()!, puppet.ink))
   for (const joint of jointNames) {
     const geometry = joint === 'mane' ? null : parts[joint].build()
     // The outfit pieces share one pattern, taken in here to fit the slim body.
-    if (joint === 'torso') geometry?.scale(.86, 1, .86)
-    if (joint === 'skirt' || joint === 'cape') geometry?.scale(.93, 1.08, .93)
+    if (joint === 'torso') geometry?.scale(...(design.boy ? [.94, 1, .94] : [.86, 1, .86]) as P3)
+    if (!design.boy && (joint === 'skirt' || joint === 'cape')) geometry?.scale(.93, 1.08, .93)
     if (geometry) puppet.joints[joint].add(inked(geometry, puppet.ink))
   }
   return puppet

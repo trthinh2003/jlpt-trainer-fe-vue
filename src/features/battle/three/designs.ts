@@ -9,13 +9,17 @@ export interface Design {
   /** Hair at the roots, in the middle and at the tips. */
   hair: [string, string, string]
   face: FaceStyle
-  fringe: 'swept' | 'split' | 'blunt' | 'wild'
-  style: 'long' | 'wavy' | 'twin' | 'bun' | 'fluffy' | 'bob' | 'loops'
+  fringe: 'swept' | 'split' | 'blunt' | 'wild' | 'jagged' | 'messy' | 'banded' | 'parted'
+  style: 'long' | 'wavy' | 'twin' | 'bun' | 'fluffy' | 'bob' | 'loops' | 'blaze' | 'tousled' | 'gale' | 'slick'
   ears?: 'cat' | 'fox' | 'bunny'
-  tail?: 'cat' | 'fox' | 'puff'
-  headwear?: 'witch' | 'headset' | 'moon' | 'ribbon' | 'plum' | 'orange' | 'bell'
-  weapon: 'staff' | 'mic' | 'moon' | 'heart' | 'fan' | 'sword' | 'paw' | 'orange'
-  sleeve: 'puff' | 'wide'
+  tail?: 'cat' | 'fox' | 'puff' | 'dragon'
+  headwear?: 'witch' | 'headset' | 'moon' | 'ribbon' | 'plum' | 'orange' | 'bell' | 'horns' | 'headband' | 'fedora'
+  weapon: 'staff' | 'mic' | 'moon' | 'heart' | 'fan' | 'sword' | 'paw' | 'orange' | 'flame' | 'blade' | 'shuriken' | 'cane'
+  sleeve?: 'puff' | 'wide'
+  /** Trousers and a jacket on a taller, broader body. */
+  boy?: { outfit: 'vest' | 'coat' | 'ninja' | 'suit'; trousers: string; boots: string }
+  /** The own attack is thrown from a distance instead of a dash. */
+  ranged?: boolean
   /** How this character stands when nothing happens. */
   stance: Stance
   /** Shape of the sparks this fighter leaves behind. */
@@ -65,6 +69,30 @@ export const designs: Record<DollName, Design> = {
     skin: '#fff4ef', hair: ['#ffb9d2', '#ffa3c4', '#ffd8e6'], style: 'loops', fringe: 'split',
     face: { iris: ['#5b2968', '#c865ae', '#ffcbe2'], lash: '#6b3a55', brow: '#6b3a55', silly: true, blush: '#ff8fae' },
     headwear: 'orange', weapon: 'orange', motif: 'orange', stance: 'lazy', sleeve: 'puff', socks: '#ffffff', accent: '#ffa033',
+  },
+  Ryu: {
+    skin: '#ffdcc2', hair: ['#d8313c', '#ff5a3a', '#ffcf52'], style: 'blaze', fringe: 'jagged', tail: 'dragon',
+    face: { iris: ['#8a2a08', '#f59a1c', '#fff08a'], lash: '#3d1518', brow: '#8f1f26', shape: 'cool', lid: .1, brows: 'fierce', pupil: 'slit', mouth: 'grin', mark: 'scar' },
+    headwear: 'horns', weapon: 'flame', motif: 'flame', stance: 'blaze', socks: '#3a2a34', accent: '#ffb52e', scarf: '#ffb23c',
+    boy: { outfit: 'vest', trousers: '#fff1de', boots: '#3b2830' },
+  },
+  Kuro: {
+    skin: '#ffe8dc', hair: ['#34364f', '#24253a', '#5f86d6'], style: 'tousled', fringe: 'messy',
+    face: { iris: ['#20264e', '#5a6fc4', '#bfe9ff'], lash: '#191a2b', brow: '#23243a', shape: 'cool', lid: .42, brows: 'level', mouth: 'line' },
+    weapon: 'blade', motif: 'shard', stance: 'aloof', socks: '#23243a', accent: '#6fe6ff',
+    boy: { outfit: 'coat', trousers: '#2c2e46', boots: '#1d1e30' },
+  },
+  Hayate: {
+    skin: '#ffe0c8', hair: ['#ffe37a', '#ffc62e', '#fff6c8'], style: 'gale', fringe: 'banded',
+    face: { iris: ['#0f4a9a', '#2f9df0', '#b8f7ff'], lash: '#3c2a20', brow: '#b07a18', shape: 'cool', lid: .02, brows: 'brave', mouth: 'beam', mark: 'plaster' },
+    headwear: 'headband', weapon: 'shuriken', motif: 'shuriken', ranged: true, stance: 'seal', socks: '#fff3e2', accent: '#ff8a2b', scarf: '#ff7a2a',
+    boy: { outfit: 'ninja', trousers: '#34365f', boots: '#2a2b4d' },
+  },
+  Shion: {
+    skin: '#fff0ea', hair: ['#3a2740', '#271a2e', '#b3203f'], style: 'slick', fringe: 'parted',
+    face: { iris: ['#6a0d22', '#e2314f', '#ffc2a8'], lash: '#241420', brow: '#2d1b30', shape: 'cool', lid: .5, brows: 'smug', pupil: 'slit', mouth: 'smirk', mark: 'mole', blush: '#ff9aa6' },
+    headwear: 'fedora', weapon: 'cane', motif: 'petal', ranged: true, stance: 'gent', socks: '#2a2130', accent: '#c4213f',
+    boy: { outfit: 'suit', trousers: '#fbf3ee', boots: '#2a2130' },
   },
   Yuki: {
     skin: '#fff0ea', hair: ['#ffffff', '#f0eaff', '#c3b2fb'], style: 'bob', fringe: 'blunt', ears: 'bunny', tail: 'puff',

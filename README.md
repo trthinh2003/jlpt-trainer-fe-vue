@@ -61,7 +61,7 @@ src/
     catalog/         Kanji and grammar browsing, shared Excel import
     review/          Review-card API and due-card page
     dashboard/       Study progress, review activity, and quiz scores
-    mock-test/       Timed vocabulary quizzes, history, and answer review
+    mock-test/       Timed vocabulary, kanji and grammar quizzes, history, and answer review
   shared/
     api/             HTTP client and error handling
     types/           Shared types and backend enums
@@ -106,7 +106,7 @@ If you cannot sign in, choose **Quên mật khẩu?** (Forgot password?) on the 
 
 ## API configuration
 
-Open **Bài luyện** (Quiz) to choose a JLPT level, take a 15-minute vocabulary quiz, review missed or skipped questions, and download the result PDF. Apply the backend migrations to enable quizzes and the **Thêm vào bộ ôn** (Add to review) action for newly issued quizzes.
+Open **Bài luyện** (Quiz) to choose vocabulary, kanji or grammar and a JLPT level, take a 15-minute quiz, review missed or skipped questions, and download the result PDF. Apply the backend migrations to enable quizzes and the **Thêm vào bộ ôn** (Add to review) action for newly issued quizzes.
 
 Open **Tiến độ** (Progress) from the vocabulary or review page to see 84 days of review activity in Vietnam time, card mastery by type, and recent quiz scores. Run the backend's `AddReviewEvents` migration first.
 

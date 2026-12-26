@@ -3,12 +3,14 @@ import { onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
-import { JlptLevel, type PagedResult } from '@/shared/types/api'
+import { cardTypeLabels, reviewCardTypes } from '@/features/review/types'
+import { CardType, JlptLevel, type PagedResult } from '@/shared/types/api'
 import { mockTestApi } from '../api/mock-test.api'
 import type { MockTestSummary } from '../types'
 
 const router = useRouter()
 const levels = [JlptLevel.N5, JlptLevel.N4, JlptLevel.N3, JlptLevel.N2, JlptLevel.N1]
+const cardType = ref(CardType.Vocab)
 const level = ref(JlptLevel.N5)
 const questionCount = ref(10)
 const starting = ref(false)
@@ -24,7 +26,7 @@ async function start(): Promise<void> {
   starting.value = true
   startError.value = ''
   try {
-    const attempt = await mockTestApi.start(level.value, questionCount.value, controller.signal)
+    const attempt = await mockTestApi.start(cardType.value, level.value, questionCount.value, controller.signal)
     if (!controller.signal.aborted) await router.push({ name: 'mock-test-attempt', params: { id: attempt.id } })
   } catch (error) {
     if (!controller.signal.aborted) startError.value = getErrorMessage(error)
@@ -53,14 +55,20 @@ void loadHistory()
 <template>
   <main class="content">
     <header class="page-heading">
-      <h1>Bài luyện từ vựng</h1>
+      <h1>Bài luyện</h1>
     </header>
 
     <section class="vocab-card">
       <h2>Tạo bài luyện</h2>
-      <p class="muted">Bạn có 15 phút làm bài. Số câu thực tế tùy vào lượng từ vựng của cấp đã chọn.</p>
+      <p class="muted">Bạn có 15 phút làm bài. Số câu thực tế tùy vào kho của cấp đã chọn.</p>
       <form @submit.prevent="start">
         <div class="form-grid">
+          <div class="field">
+            <label for="quiz-type">Nội dung</label>
+            <select id="quiz-type" v-model="cardType" :disabled="starting">
+              <option v-for="item in reviewCardTypes" :key="item" :value="item">{{ cardTypeLabels[item] }}</option>
+            </select>
+          </div>
           <div class="field">
             <label for="quiz-level">Cấp độ</label>
             <select id="quiz-level" v-model="level" :disabled="starting">
@@ -91,7 +99,7 @@ void loadHistory()
       <ul v-else>
         <li v-for="item in history.items" :key="item.id">
           <RouterLink :to="{ name: 'mock-test-result', params: { id: item.id } }">
-            {{ JlptLevel[item.level] }} · {{ dates.format(new Date(item.takenAt)) }}
+            {{ cardTypeLabels[item.cardType] }} {{ JlptLevel[item.level] }} · {{ dates.format(new Date(item.takenAt)) }}
           </RouterLink>
           <span>{{ item.correctAnswers }} / {{ item.totalQuestions }} câu đúng</span>
         </li>

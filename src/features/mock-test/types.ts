@@ -1,4 +1,4 @@
-import type { JlptLevel } from '@/shared/types/api'
+import type { CardType, JlptLevel } from '@/shared/types/api'
 
 export interface MockTestQuestion {
   word: string
@@ -8,6 +8,7 @@ export interface MockTestQuestion {
 
 export interface MockTestAttempt {
   id: string
+  cardType: CardType
   level: JlptLevel
   expiresAt: string
   serverTime: string
@@ -17,6 +18,7 @@ export interface MockTestAttempt {
 
 export interface MockTestSummary {
   id: string
+  cardType: CardType
   level: JlptLevel
   totalQuestions: number
   correctAnswers: number
@@ -28,6 +30,6 @@ export interface MockTestReview extends MockTestSummary {
   questions: (MockTestQuestion & {
     selectedChoiceIndex: number | null
     correctChoiceIndex: number
-    reviewVocabId: string | null
+    reviewReferenceId: string | null
   })[] | null
 }

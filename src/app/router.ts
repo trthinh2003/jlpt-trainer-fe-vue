@@ -151,7 +151,7 @@ export const router = createRouter({
       path: '/mock-tests',
       name: 'mock-tests',
       component: () => import('@/features/mock-test/pages/MockTestsPage.vue'),
-      meta: { requiresAuth: true, title: 'Bài luyện từ vựng', section: 'quiz' },
+      meta: { requiresAuth: true, title: 'Bài luyện', section: 'quiz' },
     },
     {
       path: '/mock-tests/attempts/:id',

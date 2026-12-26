@@ -105,7 +105,7 @@ Nếu chưa đăng nhập, chọn **Quên mật khẩu?** trên trang đăng nh�
 
 ## Cấu hình API
 
-Mở **Bài luyện** để chọn cấp JLPT, làm bài từ vựng trong 15 phút, xem lại câu sai hoặc bỏ trống và tải PDF kết quả. Cập nhật migration backend để dùng bài luyện và nút **Thêm vào bộ ôn** trên các đề được cấp mới.
+Mở **Bài luyện** để chọn từ vựng, Kanji hoặc ngữ pháp và cấp JLPT, làm bài trong 15 phút, xem lại câu sai hoặc bỏ trống và tải PDF kết quả. Cập nhật migration backend để dùng bài luyện và nút **Thêm vào bộ ôn** trên các đề được cấp mới.
 
 Mở **Tiến độ** từ trang từ vựng hoặc ôn tập để xem lịch ôn trong 84 ngày theo giờ Việt Nam, mức độ ghi nhớ theo loại thẻ và điểm bài luyện gần đây. Áp dụng migration `AddReviewEvents` ở backend trước.
 

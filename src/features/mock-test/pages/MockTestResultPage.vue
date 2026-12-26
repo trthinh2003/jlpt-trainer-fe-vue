@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { ApiError, getErrorMessage } from '@/shared/api/http'
+import { cardTypeLabels } from '@/features/review/types'
 import { CardType, JlptLevel } from '@/shared/types/api'
 import { reviewApi } from '@/features/review/api/review.api'
 import AppLoading from '@/shared/components/AppLoading.vue'
@@ -46,22 +47,22 @@ async function load(id: string): Promise<void> {
   }
 }
 
-async function addToReview(vocabId: string): Promise<void> {
+async function addToReview(cardType: CardType, referenceId: string): Promise<void> {
   const request = loadRequest
-  const status = reviewActions.value[vocabId]?.status
+  const status = reviewActions.value[referenceId]?.status
   if (!request || (status && status !== 'failed')) return
-  reviewActions.value[vocabId] = { status: 'adding' }
+  reviewActions.value[referenceId] = { status: 'adding' }
   try {
-    await reviewApi.add(CardType.Vocab, vocabId, request.signal)
-    if (!request.signal.aborted) reviewActions.value[vocabId] = { status: 'added' }
+    await reviewApi.add(cardType, referenceId, request.signal)
+    if (!request.signal.aborted) reviewActions.value[referenceId] = { status: 'added' }
   } catch (error) {
     if (request.signal.aborted) return
     if (error instanceof ApiError && error.status === 409) {
-      reviewActions.value[vocabId] = { status: 'added' }
+      reviewActions.value[referenceId] = { status: 'added' }
     } else if (error instanceof ApiError && error.status === 404) {
-      reviewActions.value[vocabId] = { status: 'missing' }
+      reviewActions.value[referenceId] = { status: 'missing' }
     } else {
-      reviewActions.value[vocabId] = { status: 'failed', message: getErrorMessage(error) }
+      reviewActions.value[referenceId] = { status: 'failed', message: getErrorMessage(error) }
     }
   }
 }
@@ -104,7 +105,7 @@ onUnmounted(() => {
     </section>
     <template v-else-if="result">
       <section class="vocab-card summary">
-        <h2>{{ JlptLevel[result.level] }} · {{ result.correctAnswers }} / {{ result.totalQuestions }} câu đúng</h2>
+        <h2>{{ cardTypeLabels[result.cardType] }} {{ JlptLevel[result.level] }} · {{ result.correctAnswers }} / {{ result.totalQuestions }} câu đúng</h2>
         <p class="muted">
           {{ percent.format(result.scorePercentage) }}% ·
           <time :datetime="result.takenAt">{{ dates.format(new Date(result.takenAt)) }}</time>
@@ -122,30 +123,30 @@ onUnmounted(() => {
         <article v-for="question in visibleQuestions" :key="question.index" class="vocab-card answer">
           <div class="pronunciation-line">
             <h3>{{ question.index + 1 }}. <span lang="ja">{{ question.word }}</span></h3>
-            <PronunciationButton :text="question.word" :reading="question.reading" />
+            <PronunciationButton v-if="result.cardType === CardType.Vocab" :text="question.word" :reading="question.reading" />
           </div>
-          <p class="reading" lang="ja">{{ question.reading }}</p>
+          <p v-if="question.reading" class="reading" lang="ja">{{ question.reading }}</p>
           <dl>
             <dt>Bạn chọn</dt>
             <dd>{{ question.selectedChoiceIndex === null ? 'Bỏ trống' : question.choices[question.selectedChoiceIndex] }}</dd>
             <dt>Đáp án</dt>
             <dd>{{ question.choices[question.correctChoiceIndex] }}</dd>
           </dl>
-          <div v-if="question.reviewVocabId" class="review-action">
-            <p v-if="reviewActions[question.reviewVocabId]?.status === 'added'" class="muted" role="status">
+          <div v-if="question.reviewReferenceId" class="review-action">
+            <p v-if="reviewActions[question.reviewReferenceId]?.status === 'added'" class="muted" role="status">
               Đã có trong bộ ôn.
             </p>
-            <p v-else-if="reviewActions[question.reviewVocabId]?.status === 'missing'" class="muted" role="status">
-              Từ này đã được gỡ khỏi kho.
+            <p v-else-if="reviewActions[question.reviewReferenceId]?.status === 'missing'" class="muted" role="status">
+              Mục này đã được gỡ khỏi kho.
             </p>
             <template v-else>
               <button type="button" class="text-button"
-                :disabled="reviewActions[question.reviewVocabId]?.status === 'adding'"
-                @click="addToReview(question.reviewVocabId)">
-                {{ reviewActions[question.reviewVocabId]?.status === 'adding' ? 'Đang thêm…' : 'Thêm vào bộ ôn' }}
+                :disabled="reviewActions[question.reviewReferenceId]?.status === 'adding'"
+                @click="addToReview(result.cardType, question.reviewReferenceId)">
+                {{ reviewActions[question.reviewReferenceId]?.status === 'adding' ? 'Đang thêm…' : 'Thêm vào bộ ôn' }}
               </button>
-              <p v-if="reviewActions[question.reviewVocabId]?.status === 'failed'" class="error" role="alert">
-                {{ reviewActions[question.reviewVocabId]?.message }}
+              <p v-if="reviewActions[question.reviewReferenceId]?.status === 'failed'" class="error" role="alert">
+                {{ reviewActions[question.reviewReferenceId]?.message }}
               </p>
             </template>
           </div>

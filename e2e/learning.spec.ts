@@ -13,14 +13,14 @@ const question = { word: '猫', reading: 'ねこ', choices: ['con mèo', 'con ch
 function attempt(seconds: number) {
   const now = Date.now()
   return {
-    id: 'attempt-1', level: 5, resultId: null, questions: [question],
+    id: 'attempt-1', cardType: 0, level: 5, resultId: null, questions: [question],
     serverTime: new Date(now).toISOString(), expiresAt: new Date(now + seconds * 1000).toISOString(),
   }
 }
 
 const result = {
-  id: 'result-1', level: 5, totalQuestions: 1, correctAnswers: 1, scorePercentage: 100, takenAt: '2026-12-22T00:00:00Z',
-  questions: [{ ...question, selectedChoiceIndex: 0, correctChoiceIndex: 0, reviewVocabId: null }],
+  id: 'result-1', cardType: 0, level: 5, totalQuestions: 1, correctAnswers: 1, scorePercentage: 100, takenAt: '2026-12-22T00:00:00Z',
+  questions: [{ ...question, selectedChoiceIndex: 0, correctChoiceIndex: 0, reviewReferenceId: null }],
 }
 
 test('signs in and returns to the requested page', async ({ page }) => {
@@ -140,7 +140,10 @@ test('completes a quiz', async ({ page }) => {
   await signIn(page)
   const unexpected = await mockApi(page, {
     'GET /mocktests/history': () => ({ body: { items: [], totalCount: 0, pageNumber: 1, pageSize: 10, totalPages: 0 } }),
-    'POST /mocktests/attempts': () => ({ body: attempt(900) }),
+    'POST /mocktests/attempts': (request) => {
+      expect(request.postDataJSON()).toEqual({ cardType: 0, level: 5, questionCount: 10 })
+      return { body: attempt(900) }
+    },
     'GET /mocktests/attempts/attempt-1': () => ({ body: attempt(900) }),
     'POST /mocktests/attempts/attempt-1/submit': (request) => {
       expect(request.postDataJSON()).toEqual({ selectedChoices: [0] })
@@ -153,7 +156,40 @@ test('completes a quiz', async ({ page }) => {
   await page.getByLabel('con mèo').check()
   await page.getByRole('button', { name: 'Nộp bài' }).click()
   await page.getByRole('button', { name: 'Xác nhận nộp' }).click()
-  await expect(page.getByRole('heading', { name: 'N5 · 1 / 1 câu đúng' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Từ vựng N5 · 1 / 1 câu đúng' })).toBeVisible()
+  expect(unexpected).toEqual([])
+})
+
+test('takes a grammar quiz and adds the missed pattern to the review deck', async ({ page }) => {
+  await signIn(page)
+  const pattern = { word: '〜てください', reading: '', choices: ['Hãy làm…', 'Đang làm…', 'Đã từng…', 'Không được…'] }
+  const quiz = { ...attempt(900), cardType: 2, level: 4, questions: [pattern] }
+  const added: unknown[] = []
+  const unexpected = await mockApi(page, {
+    'GET /mocktests/history': () => ({ body: { items: [{ ...result, cardType: 1, questions: undefined }], totalCount: 1, pageNumber: 1, pageSize: 10, totalPages: 1 } }),
+    'POST /mocktests/attempts': (request) => {
+      expect(request.postDataJSON()).toEqual({ cardType: 2, level: 4, questionCount: 10 })
+      return { body: quiz }
+    },
+    'GET /mocktests/attempts/attempt-1': () => ({ body: quiz }),
+    'POST /mocktests/attempts/attempt-1/submit': () => ({ body: 'result-1' }),
+    'GET /mocktests/result-1': () => ({ body: { ...result, cardType: 2, level: 4, correctAnswers: 0, scorePercentage: 0,
+      questions: [{ ...pattern, selectedChoiceIndex: 1, correctChoiceIndex: 0, reviewReferenceId: 'grammar-1' }] } }),
+    'POST /reviewcards': (request) => { added.push(request.postDataJSON()); return { body: 'card-9' } },
+  })
+  await page.goto('/mock-tests')
+  await expect(page.getByRole('link', { name: /^Kanji N5/ })).toBeVisible()
+  await page.getByLabel('Nội dung').selectOption({ label: 'Ngữ pháp' })
+  await page.getByLabel('Cấp độ').selectOption({ label: 'N4' })
+  await page.getByRole('button', { name: 'Bắt đầu' }).click()
+  await expect(page.getByRole('heading', { name: 'Bài luyện Ngữ pháp N4' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Nghe/ })).toHaveCount(0)
+  await page.getByLabel('Đang làm…').check()
+  await page.getByRole('button', { name: 'Nộp bài' }).click()
+  await page.getByRole('button', { name: 'Xác nhận nộp' }).click()
+  await page.getByRole('button', { name: 'Thêm vào bộ ôn' }).click()
+  await expect(page.getByText('Đã có trong bộ ôn.')).toBeVisible()
+  expect(added).toEqual([{ cardType: 2, referenceId: 'grammar-1' }])
   expect(unexpected).toEqual([])
 })
 

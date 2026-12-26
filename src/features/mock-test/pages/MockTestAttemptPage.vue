@@ -4,7 +4,8 @@ import { useRouter } from 'vue-router'
 import { ApiError, getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
-import { JlptLevel } from '@/shared/types/api'
+import { cardTypeLabels } from '@/features/review/types'
+import { CardType, JlptLevel } from '@/shared/types/api'
 import { mockTestApi } from '../api/mock-test.api'
 import { autoSubmitSeconds, shouldAutoSubmit } from '../autoSubmit'
 import type { MockTestAttempt } from '../types'
@@ -151,7 +152,7 @@ onUnmounted(() => {
 <template>
   <main class="content">
     <header class="page-heading">
-      <h1>Bài luyện {{ attempt ? JlptLevel[attempt.level] : 'từ vựng' }}</h1>
+      <h1>Bài luyện {{ attempt ? `${cardTypeLabels[attempt.cardType]} ${JlptLevel[attempt.level]}` : '' }}</h1>
       <RouterLink class="text-button" :to="{ name: 'mock-tests' }">Về danh sách bài luyện</RouterLink>
     </header>
     <AppLoading v-if="loading" label="Đang tải đề…" />
@@ -169,9 +170,9 @@ onUnmounted(() => {
       <fieldset v-for="(question, index) in attempt.questions" :key="index" class="vocab-card question"
         :disabled="questionControlsDisabled">
         <legend>{{ index + 1 }}. <strong lang="ja">{{ question.word }}</strong></legend>
-        <p class="reading pronunciation-line">
+        <p v-if="question.reading" class="reading pronunciation-line">
           <span lang="ja">{{ question.reading }}</span>
-          <PronunciationButton v-if="!questionControlsDisabled"
+          <PronunciationButton v-if="attempt.cardType === CardType.Vocab && !questionControlsDisabled"
             :text="question.word" :reading="question.reading" />
         </p>
         <label v-for="(option, optionIndex) in question.choices" :key="optionIndex">

@@ -1,13 +1,13 @@
 import { request } from '@/shared/api/http'
-import type { JlptLevel, PagedResult } from '@/shared/types/api'
+import type { CardType, JlptLevel, PagedResult } from '@/shared/types/api'
 import type { MockTestAttempt, MockTestReview, MockTestSummary } from '../types'
 
 const path = '/mocktests'
 
 export const mockTestApi = {
-  start(level: JlptLevel, questionCount: number, signal: AbortSignal): Promise<MockTestAttempt> {
+  start(cardType: CardType, level: JlptLevel, questionCount: number, signal: AbortSignal): Promise<MockTestAttempt> {
     return request(`${path}/attempts`, {
-      method: 'POST', body: JSON.stringify({ level, questionCount }), signal,
+      method: 'POST', body: JSON.stringify({ cardType, level, questionCount }), signal,
     })
   },
   getAttempt(id: string, signal: AbortSignal): Promise<MockTestAttempt> {

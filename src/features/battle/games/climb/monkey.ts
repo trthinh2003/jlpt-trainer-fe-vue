@@ -6,6 +6,8 @@ import { ball, fade, leaf, lock, petal, plate, Sculpt, surface, turned, type P3 
 import { inked } from '../../engine/toon'
 import { clamp, pulse, smooth } from '../../engine/math'
 import { facePatch, headShape, onHead } from './monkeyHead'
+import { dressMonkey } from './monkeyCostume'
+import type { Outfit } from './outfits'
 
 const face: FaceStyle = {
   iris: ['#4a1f14', '#b5602c', '#ffd27a'], lash: '#4b2620', brow: '#7a4028', mouth: 'smile', mask: '#ffe3c4', blush: '#ff7d7d',
@@ -22,20 +24,24 @@ const dark = '#7f4a2f'
 const cream = '#ffe3c4'
 
 /** Saru, the climber. Uses the same joints as the dolls so poses can be shared. */
-export function createMonkey(): Puppet {
+export function createMonkey(outfit: Outfit = 'forest'): Puppet {
   const { puppet, head } = createPuppet(face, rig, [0, .43, 0], facePatch())
   head.scale.setScalar(.88)
   const parts = Object.fromEntries(jointNames.map(joint => [joint, new Sculpt()])) as Record<Joint, Sculpt>
   const skull = new Sculpt().add(headShape(), fade('#bd7848', fur, .5, -.3), {}, surface.hair)
-  for (const [x, height, lean] of [[-.09, .2, -.1], [.02, .27, .02], [.12, .17, .14]])
-    skull.add(lock([[x, .47, .12], [x + lean * .3, .52 + height * .6, .14], [x + lean * 1.4, .52 + height, .24]], [.07, .065, .004], { flat: .55 }), '#bd7848', {}, surface.hair)
-  // Leaf crown with a hibiscus over one ear.
-  for (let i = 0; i < 7; i++) {
-    const a = -1.5 + i * .5
-    skull.add(plate(leaf(.13), .015, .005).rotateZ(i % 2 ? -.9 : .9), i % 2 ? '#86d36a' : '#5fb85a', { at: onHead(a, .33, .035), turn: [-.35, a, 0] })
+  if (outfit !== 'sailor' && outfit !== 'scout') {
+    for (const [x, height, lean] of [[-.09, .2, -.1], [.02, .27, .02], [.12, .17, .14]])
+      skull.add(lock([[x, .47, .12], [x + lean * .3, .52 + height * .6, .14], [x + lean * 1.4, .52 + height, .24]], [.07, .065, .004], { flat: .55 }), '#bd7848', {}, surface.hair)
   }
-  for (let i = 0; i < 5; i++) skull.add(plate(petal(.13), .025, .01).rotateZ(Math.PI * 2 * i / 5), '#ff6f91', { at: onHead(.72, .34, .09), turn: [-.35, .72, 0] })
-  skull.add(ball(.038), '#ffe27a', { at: onHead(.72, .345, .14) })
+  if (outfit === 'forest') {
+    // Leaf crown with a hibiscus over one ear.
+    for (let i = 0; i < 7; i++) {
+      const a = -1.5 + i * .5
+      skull.add(plate(leaf(.13), .015, .005).rotateZ(i % 2 ? -.9 : .9), i % 2 ? '#86d36a' : '#5fb85a', { at: onHead(a, .33, .035), turn: [-.35, a, 0] })
+    }
+    for (let i = 0; i < 5; i++) skull.add(plate(petal(.13), .025, .01).rotateZ(Math.PI * 2 * i / 5), '#ff6f91', { at: onHead(.72, .34, .09), turn: [-.35, .72, 0] })
+    skull.add(ball(.038), '#ffe27a', { at: onHead(.72, .345, .14) })
+  } else dressMonkey(outfit, skull, parts)
   polish(puppet.ink, { shade: [.6, .4, .46], glow: [1, .82, .62] })
   head.add(inked(skull.build()!, puppet.ink))
 
@@ -44,10 +50,12 @@ export function createMonkey(): Puppet {
     parts[name].add(ball(.125, .135, .05, 2.1), '#ffb9a3', { at: [side * .09, -.005, .045], turn: [0, side * .35, 0] })
   }
   parts.torso.add(turned([[.06, .4], [.13, .35], [.185, .22], [.215, .06], [.18, -.08], [0, -.13]], { smooth: 20, square: 2.35, depth: .88 }), fur)
-  parts.torso.add(ball(.145, .18, .08, 2.2), cream, { at: [0, .1, .128] })
-  parts.torso.add(turned([[.1, .42], [.19, .4], [.215, .34], [.18, .29], [.1, .29]], { smooth: 14, segments: 20, depth: .9 }), '#ff5d5d')
-  parts.torso.add(ball(.05, .05, .045), '#ffd257', { at: [0, .3, .2] }, surface.gem)
-  parts.cape.add(lock([[.04, .02, -.06], [.12, -.06, -.17], [.08, -.24, -.25], [.17, -.4, -.3]], [.05, .075, .085, .1], { flat: .22 }), '#ff5d5d')
+  if (outfit === 'forest') {
+    parts.torso.add(ball(.145, .18, .08, 2.2), cream, { at: [0, .1, .128] })
+    parts.torso.add(turned([[.1, .42], [.19, .4], [.215, .34], [.18, .29], [.1, .29]], { smooth: 14, segments: 20, depth: .9 }), '#ff5d5d')
+    parts.torso.add(ball(.05, .05, .045), '#ffd257', { at: [0, .3, .2] }, surface.gem)
+    parts.cape.add(lock([[.04, .02, -.06], [.12, -.06, -.17], [.08, -.24, -.25], [.17, -.4, -.3]], [.05, .075, .085, .1], { flat: .22 }), '#ff5d5d')
+  }
   parts.tail.add(lock([[0, 0, 0], [.03, -.08, -.2], [.12, .08, -.42], [.2, .38, -.46], [.12, .58, -.34], [-.02, .5, -.28], [.04, .38, -.32]],
     [.05, .048, .046, .046, .044, .042, .036], { flat: 1, steps: 30, sides: 10, around: [0, .2, 0] }), fade(dark, fur, .6, .1))
   for (const side of ['L', 'R'] as const) {

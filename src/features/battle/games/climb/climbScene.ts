@@ -1,4 +1,5 @@
 import { Group, Vector3 } from 'three'
+import type { Outfit } from './outfits'
 import { hearts } from './climb'
 import type { Phase } from '../../shared/battle'
 import { createEffects, createShadow } from '../../engine/effects'
@@ -16,7 +17,7 @@ const fruit = ['#ffe85c', '#ffc425', '#fff6c2']
 const confetti = ['#ff8fb5', '#ffe27a', '#8fe3ff', '#b6f09c', '#d3b0ff']
 
 /** Khỉ leo cây stage. The rules decide the rung, this scene only animates toward it. */
-export function createClimbScene(canvas: HTMLCanvasElement, lost: () => void) {
+export function createClimbScene(canvas: HTMLCanvasElement, lost: () => void, outfit: Outfit) {
   let clock = 0
   let rung = 0
   let action: Action | null = null
@@ -29,7 +30,7 @@ export function createClimbScene(canvas: HTMLCanvasElement, lost: () => void) {
   const view = createView(canvas, { frame: { width: 3.7, height: 3.3, distance: 7.4 }, update, lost })
   const jungle = createJungle(view.scene)
   const effects = createEffects(view.scene)
-  const monkey = createMonkey()
+  let monkey = createMonkey(outfit)
   const stand = new Group()
   const shadow = createShadow(.95)
   const coconut = createCoconut()
@@ -203,6 +204,14 @@ export function createClimbScene(canvas: HTMLCanvasElement, lost: () => void) {
   view.setStill(false)
   return {
     sync, answer, finish, setStill: view.setStill,
+    dress(next: Outfit) {
+      const replacement = createMonkey(next)
+      stand.remove(monkey.root)
+      monkey.dispose()
+      monkey = replacement
+      stand.add(monkey.root)
+      view.draw()
+    },
     dispose() {
       effects.dispose()
       jungle.dispose()

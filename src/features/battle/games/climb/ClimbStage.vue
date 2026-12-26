@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
+import type { Outfit } from './outfits'
 import { heartsOf } from './climb'
 import type { Phase } from '../../shared/battle'
 import { useStage } from '../../shared/stage'
 import { stepOf, topStep } from '../../shared/battle'
 
 const props = defineProps<{
+  outfit: Outfit
   health: number[]
   phase: Phase
   /** Number of accepted answers. Each increase plays one move. */
@@ -29,7 +31,7 @@ onMounted(async () => {
   try {
     const { createClimbScene } = await import('./climbScene')
     if (gone || !canvas.value) return
-    scene = createClimbScene(canvas.value, () => { broken.value = true })
+    scene = createClimbScene(canvas.value, () => { broken.value = true }, props.outfit)
     scene.sync(rung.value, props.phase)
     applyMotion()
   } catch {
@@ -47,6 +49,7 @@ onBeforeUnmount(() => {
 })
 watch(broken, value => { if (value) close() })
 watch(() => props.reduced, applyMotion)
+watch(() => props.outfit, next => scene?.dress(next))
 watch(() => [props.round, props.turns, props.phase] as const, ([round, turns, phase], [oldRound, oldTurns]) => {
   if (round !== oldRound || turns < oldTurns) scene?.sync(rung.value, phase)
   else if (turns > oldTurns) {
@@ -75,6 +78,6 @@ li:nth-child(1) { margin-bottom:0 } li:nth-child(2) { margin-bottom:4% } li:nth-
 li:nth-child(6) { margin-bottom:20% } li:nth-child(7) { margin-bottom:24% } li:nth-child(8) { margin-bottom:28% } li:nth-child(9) { margin-bottom:32% } li:nth-child(10) { margin-bottom:36% }
 .done { border-color:#4f9f52 }
 @media(max-height:540px) and (orientation:landscape) {
-  .stage { position:sticky; top:0; height:100%; min-height:200px; max-height:100dvh }
+  .stage { position:sticky; top:0; height:100%; min-height:200px; max-height:calc(100dvh - 96px) }
 }
 </style>

@@ -46,14 +46,14 @@ export function createPortraits(width = 352, height = 372) {
         doll.express(mood)
         renderer.render(scene, camera)
         // The picture is copied right away and compressed off the main thread.
-        return new Promise<string>((done, fail) => renderer.domElement.toBlob(
-          blob => blob ? done(URL.createObjectURL(blob)) : fail(new Error('No portrait')), 'image/webp', .92))
+        return new Promise<Blob>((done, fail) => renderer.domElement.toBlob(
+          blob => blob ? done(blob) : fail(new Error('No portrait')), 'image/webp', .92))
       }
       const pictures = Promise.all([shoot(pose.mood ?? 'calm'), shoot(happy)])
       scene.remove(doll.root)
       doll.dispose()
       const [rest, smiling] = await pictures
-      return { rest, happy: smiling }
+      return { rest: URL.createObjectURL(rest), happy: URL.createObjectURL(smiling) }
     },
     dispose() {
       renderer.dispose()

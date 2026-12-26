@@ -1,4 +1,4 @@
-import { onScopeDispose, reactive, watch } from 'vue'
+import { nextTick, onScopeDispose, reactive, watch } from 'vue'
 import { heroes, type Avatar, type Hero } from './avatars'
 import type { Portrait } from './portraits'
 import { useStage } from '../shared/stage'
@@ -7,7 +7,16 @@ const signature = (avatar: Avatar, name: Hero) => {
   const { cut, fabric, pin, print } = avatar.styles[name]
   return [name, cut, fabric, pin, print].join()
 }
-const cache = new Map<string, Portrait>()
+/** Only the latest outfit of each hero is kept. */
+const kept = new Map<Hero, { key: string; portrait: Portrait }>()
+const replaced: Portrait[] = []
+
+function release() {
+  for (const { rest, happy } of replaced.splice(0)) {
+    URL.revokeObjectURL(rest)
+    URL.revokeObjectURL(happy)
+  }
+}
 
 /** Resolves when the main thread has spare time, so the stage and the player's taps go first. */
 const idle = () => new Promise<unknown>(resolve => {
@@ -28,16 +37,21 @@ export function usePortraits(avatar: () => Avatar) {
     running = true
     try {
       for (;;) {
-        const name = heroes.find(hero => !cache.has(signature(avatar(), hero)))
+        const name = heroes.find(hero => kept.get(hero)?.key !== signature(avatar(), hero))
         if (!name) break
         await idle()
         if (closed) return
         studio ??= (await import('./portraits')).createPortraits()
         const key = signature(avatar(), name)
-        cache.set(key, await studio.draw(name, avatar().styles[name]))
+        const portrait = await studio.draw(name, avatar().styles[name])
+        const old = kept.get(name)
+        if (old) replaced.push(old.portrait)
+        kept.set(name, { key, portrait })
       }
       // Swap the whole row at once so 2D and 3D portraits never mix.
-      for (const name of heroes) images[name] = cache.get(signature(avatar(), name))
+      for (const name of heroes) images[name] = kept.get(name)?.portrait
+      await nextTick()
+      release()
     } catch {
       broken.value = true
     } finally {

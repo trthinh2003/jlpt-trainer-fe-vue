@@ -5,6 +5,8 @@ const baseURL = 'http://localhost:5175'
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
+  // The 3D pages render on the CPU here, so more browsers than this starve each other.
+  workers: process.env.CI ? undefined : 4,
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',
   use: {

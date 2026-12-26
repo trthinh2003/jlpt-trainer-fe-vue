@@ -57,26 +57,26 @@ export const router = createRouter({
     {
       path: '/battle',
       name: 'battle',
-      component: () => import('@/features/battle/pages/BattlePage.vue'),
+      component: () => import('@/features/battle/games/versus/BattlePage.vue'),
       meta: { requiresAuth: true, title: 'Kotoba Battle' },
     },
     {
       path: '/battle/lanterns',
       name: 'lanterns',
-      component: () => import('@/features/battle/pages/BattlePage.vue'),
+      component: () => import('@/features/battle/games/versus/BattlePage.vue'),
       props: { festival: true },
       meta: { requiresAuth: true, title: 'Lễ hội đèn lồng' },
     },
     {
       path: '/battle/climb',
       name: 'climb',
-      component: () => import('@/features/battle/pages/ClimbPage.vue'),
+      component: () => import('@/features/battle/games/climb/ClimbPage.vue'),
       meta: { requiresAuth: true, title: 'Khỉ leo cây' },
     },
     {
       path: '/battle/friends',
       name: 'duel',
-      component: () => import('@/features/battle/pages/DuelPage.vue'),
+      component: () => import('@/features/battle/games/versus/DuelPage.vue'),
       meta: { requiresAuth: true, title: 'Đấu bạn bè' },
     },
     {

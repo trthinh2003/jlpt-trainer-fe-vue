@@ -76,10 +76,10 @@ function dye(color: Fashion['fabric']) {
 
 <style scoped>
 button.wardrobe { margin-top:12px; background:#f7ecff; border-color:#cbb0e1; padding:0 24px; color:#603676; min-height:44px }
-dialog { width:min(92vw,670px); max-width:96vw; max-height:92dvh; padding:0; border:none; border-radius:24px; color:#412947; background:#fffbf6; overscroll-behavior:contain }
+dialog { --tall:92dvh; width:min(92vw,670px); max-width:96vw; max-height:var(--tall); padding:0; border:none; border-radius:24px; color:#412947; background:#fffbf6; overscroll-behavior:contain }
 dialog::backdrop { background:#24102ebd }
 .fitting { display:grid; grid-template-columns:42% 58% }
-.mirror { position:relative; display:grid; align-content:center; justify-items:center; background:radial-gradient(ellipse,#fffeec 16%,#fbe4ec 51%,#cfbdfc); gap:12px; overflow:hidden }
+.mirror { position:sticky; top:0; grid-row:span 2; max-height:var(--tall); display:grid; align-content:center; justify-items:center; background:radial-gradient(ellipse,#fffeec 16%,#fbe4ec 51%,#cfbdfc); gap:12px; overflow:hidden }
 .doll { width:86%; margin-top:15%; filter:drop-shadow(0 6px 0 #9962a429) }
 .mirror strong { background:#ffffffba; padding:4px 24px; border-radius:22px; color:#65418a }
 .mirror strong.below { position:absolute; bottom:14px }
@@ -98,16 +98,28 @@ dialog .dyes [aria-pressed=true] span { outline:2px solid #7428aa; outline-offse
 .dyes span { width:28px; height:28px; border-radius:50%; box-shadow:0 0 0 1px #40233733 }
 .actions { grid-column:2; padding:12px 18px 16px; background:#fffbf6; margin:0; position:sticky; bottom:0; grid-template-columns:1fr 2fr }
 dialog .fitting button.save { color:white; background:#70418f; border-color:#70418f }
-@media(min-width:601px) { .mirror { grid-row:span 2 } }
-@media(max-width:600px) {
+@media(max-width:600px) and (orientation:portrait) {
   .fitting { grid-template-columns:100% }
-  .mirror { position:sticky; top:0; z-index:1; height:clamp(135px,27dvh,225px); align-content:end }
+  .mirror { z-index:1; grid-row:auto; height:clamp(135px,27dvh,225px); align-content:end }
   .mirror strong { position:absolute; bottom:8px; left:8px; padding:3px 9px; font-size:13px }
   .doll { width:clamp(109px,22dvh,185px); margin-top:0 }
   .choices { padding:12px 10px 0 }
   h2 { display:none }
   .actions { grid-column:1; padding:10px }
 }
-@media(max-height:490px) { .mirror { position:relative } }
-
+@media(max-height:490px) and (orientation:portrait) { .mirror { position:relative } }
+@media(max-height:540px) and (orientation:landscape) {
+  dialog { --tall:94dvh; width:min(94vw,780px) }
+  .mirror strong { position:absolute; bottom:8px; left:8px; padding:3px 9px; font-size:13px }
+  .doll { width:min(86%,62dvh); margin-top:0 }
+  .choices { padding:12px 14px 0 }
+  h2 { display:none }
+  fieldset { margin-bottom:10px }
+  legend { margin-bottom:4px }
+  .actions { padding:8px 14px 10px }
+}
+@media(max-height:540px) and (orientation:landscape) and (min-width:740px) {
+  .choices fieldset { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .choices .dyes { grid-template-columns:repeat(8,1fr) }
+}
 </style>

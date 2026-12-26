@@ -200,6 +200,23 @@ test.describe('touch devices', () => {
     await expect(page.locator('body')).not.toHaveAttribute('data-lock')
     await answer(page, true)
   })
+
+  test('keeps the whole hero in view when the phone turns inside the dressing room', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('kotoba.stage.v1', '2d'))
+    await signIn(page)
+    await mockApi(page, {})
+    await page.goto('/battle')
+    await page.getByRole('button', { name: 'Phòng thay đồ' }).click()
+    const room = page.getByRole('dialog', { name: 'Phòng thay đồ' })
+    for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 568, height: 320 }]) {
+      await page.setViewportSize(size)
+      await room.getByRole('button', { name: 'Nguyên bản' }).click()
+      await expect(room.locator('.doll')).toBeInViewport({ ratio: .99 })
+      await room.getByRole('button', { name: 'Nơ lụa' }).click()
+      await expect(room.locator('.doll')).toBeInViewport({ ratio: .99 })
+      await expect(room.getByRole('button', { name: 'Mặc vào trận' })).toBeInViewport({ ratio: .99 })
+    }
+  })
 })
 
 const longChoices = [

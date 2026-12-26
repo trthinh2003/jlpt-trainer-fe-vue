@@ -2,7 +2,8 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
-import { CardType, JlptLevel } from '@/shared/types/api'
+import { JlptLevel } from '@/shared/types/api'
+import { cardTypeLabels, reviewCardTypes } from '@/features/review/types'
 import { dashboardApi } from '../api/dashboard.api'
 import StudyRecommendationCard from '../components/StudyRecommendationCard.vue'
 import { lastStudyDays, studyStreak } from '../studyDays'
@@ -10,11 +11,6 @@ import type { HeatmapEntry, ProgressStats } from '../types'
 
 const heatmapDays = 84
 const streakDays = 365
-const cardTypes = [
-  { value: CardType.Vocab, label: 'Từ vựng' },
-  { value: CardType.Kanji, label: 'Kanji' },
-  { value: CardType.Grammar, label: 'Ngữ pháp' },
-]
 const numbers = new Intl.NumberFormat('vi-VN')
 const scores = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 })
 const dates = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeZone: 'UTC' })
@@ -35,9 +31,9 @@ const streakHint = computed(() => {
   if (streak.value.studiedToday) return 'Hôm nay bạn đã học. Mai quay lại nhé!'
   return streak.value.current ? 'Ôn một thẻ hoặc chơi một trận hôm nay để giữ chuỗi.' : 'Ôn một thẻ hoặc chơi một trận để bắt đầu.'
 })
-const mastery = computed(() => cardTypes.map(({ value, label }) => {
+const mastery = computed(() => reviewCardTypes.map((value) => {
   const stats = progress.value?.cardProgress.find((row) => row.cardType === value)
-  return { value, label, total: stats?.totalCards ?? 0, mastered: stats?.masteredCount ?? 0 }
+  return { value, label: cardTypeLabels[value], total: stats?.totalCards ?? 0, mastered: stats?.masteredCount ?? 0 }
 }))
 const recentResults = computed(() => progress.value?.mockTestTrend.slice(-12).reverse() ?? [])
 const days = computed(() => {
@@ -174,17 +170,17 @@ void loadDashboard()
           <h2 id="scores-title">Điểm bài luyện</h2>
           <p v-if="!recentResults.length" class="muted">Bạn chưa có kết quả bài luyện.</p>
           <template v-else>
-            <p class="muted">Điểm trung bình theo ngày giờ Việt Nam và cấp độ, tối đa 12 nhóm gần nhất.</p>
+            <p class="muted">Điểm trung bình theo ngày giờ Việt Nam, loại bài và cấp độ, tối đa 12 nhóm gần nhất.</p>
             <ol class="metric-list">
-              <li v-for="row in recentResults" :key="`${row.takenDate}-${row.level}`">
+              <li v-for="row in recentResults" :key="`${row.takenDate}-${row.cardType}-${row.level}`">
                 <div class="metric-label">
                   <strong>
-                    {{ JlptLevel[row.level] }} ·
+                    {{ cardTypeLabels[row.cardType] }} {{ JlptLevel[row.level] }} ·
                     <time :datetime="row.takenDate">{{ dates.format(new Date(row.takenDate)) }}</time>
                   </strong>
                   <span>{{ scores.format(row.averageScore) }}% · {{ numbers.format(row.testCount) }} bài</span>
                 </div>
-                <meter :aria-label="`Điểm trung bình ${JlptLevel[row.level]} ngày ${dates.format(new Date(row.takenDate))}`"
+                <meter :aria-label="`Điểm trung bình ${cardTypeLabels[row.cardType]} ${JlptLevel[row.level]} ngày ${dates.format(new Date(row.takenDate))}`"
                   min="0" max="100" :value="row.averageScore"></meter>
               </li>
             </ol>

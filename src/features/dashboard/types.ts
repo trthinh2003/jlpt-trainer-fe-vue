@@ -15,6 +15,7 @@ export interface CardProgress {
 
 export interface MockTestTrend {
   takenDate: string
+  cardType: CardType
   level: JlptLevel
   averageScore: number
   testCount: number

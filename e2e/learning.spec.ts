@@ -256,7 +256,10 @@ test('shows a study streak that is still open today', async ({ page }) => {
         { studyDate: '2026-12-25', reviewCount: 2, gameCount: 3 },
       ] }
     },
-    'GET /dashboard/progress': () => ({ body: { cardProgress: [], mockTestTrend: [] } }),
+    'GET /dashboard/progress': () => ({ body: { cardProgress: [], mockTestTrend: [
+      { takenDate: '2026-12-25', cardType: 0, level: 5, averageScore: 75, testCount: 2 },
+      { takenDate: '2026-12-25', cardType: 1, level: 5, averageScore: 20, testCount: 1 },
+    ] } }),
     'GET /reviewcards/due': () => ({ body: [] }),
   })
   await page.goto('/dashboard')
@@ -265,6 +268,8 @@ test('shows a study streak that is still open today', async ({ page }) => {
   // The calendar covers 84 days, so the review in January is left out of its total.
   await expect(page.getByText('6 lượt ôn trong 84 ngày gần nhất')).toBeVisible()
   await expect(page.getByRole('button', { name: '25/12/26 · 2 lượt ôn · 3 trận' })).toBeVisible()
+  await expect(page.getByRole('meter', { name: 'Điểm trung bình Từ vựng N5 ngày 25/12/26' })).toHaveJSProperty('value', 75)
+  await expect(page.getByRole('meter', { name: 'Điểm trung bình Kanji N5 ngày 25/12/26' })).toHaveJSProperty('value', 20)
   await expect(page.getByRole('link', { name: 'Chơi một trận' })).toHaveAttribute('href', '/battle')
   await page.getByRole('link', { name: 'Ôn ngay' }).click()
   await expect(page).toHaveURL(/\/review$/)

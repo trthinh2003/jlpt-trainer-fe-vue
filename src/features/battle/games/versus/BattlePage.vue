@@ -6,6 +6,7 @@ import GameLayout from '../../shared/GameLayout.vue'
 import { useStage } from '../../shared/stage'
 import { useBattleGame } from '../../shared/useBattleGame'
 import BattleArena from './BattleArena.vue'
+import MoveStudio from './MoveStudio.vue'
 import { createMotion, type Strike } from './strikes'
 
 const { avatar, hero, look } = useAvatar()
@@ -54,7 +55,7 @@ const hint = computed(() => {
     <template #stage>
       <BattleArena :hero="hero" :look="look" :phase="state.phase" :strike="strike" :forward="forward" :bloom="bloom" :reduced="reduced" />
     </template>
-    <template #picker><HeroPicker v-model="avatar" /></template>
+    <template #picker><HeroPicker v-model="avatar" /><MoveStudio v-model="avatar" /></template>
   </GameLayout>
 </template>
 

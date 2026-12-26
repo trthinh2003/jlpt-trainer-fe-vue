@@ -2,6 +2,7 @@
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { newId } from '@/shared/uuid'
 import BattleArena from './BattleArena.vue'
+import MoveStudio from './MoveStudio.vue'
 import BattleModes from '../../shared/BattleModes.vue'
 import BattleQuestion from '../../shared/BattleQuestion.vue'
 import FullscreenButton from '../../shared/FullscreenButton.vue'
@@ -85,6 +86,7 @@ onUnmounted(() => {
         <template v-if="!room">
           <div class="caption">Thách đấu 1 đối 1</div>
           <HeroPicker v-model="avatar" />
+          <MoveStudio v-model="avatar" />
           <p>Cùng bộ từ, mỗi người một nhịp. Trong 60 giây, ai còn nhiều HP hơn sẽ thắng.</p>
           <div class="heroes">
             <button v-for="n in [5,4,3]" :key="n" :aria-pressed="level===n" @click="level=n">N{{ n }}</button>

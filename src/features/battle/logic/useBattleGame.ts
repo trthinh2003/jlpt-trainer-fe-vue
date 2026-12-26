@@ -1,16 +1,14 @@
 import { onUnmounted } from 'vue'
 import type { BattleAnswer } from './battle'
+import { enterOnTouch } from './fullscreen'
 import { useBattleSound } from './sound'
 import { useBattleSession } from './useBattleSession'
 
 interface Hooks {
-  /** Runs after the rules have accepted an answer. */
   turn: (answer: BattleAnswer) => void
-  /** Drops running animation when a round starts, ends early or the tab is hidden. */
   clear: () => void
 }
 
-/** Timer, keyboard and sound shared by the single-player games. */
 export function useBattleGame({ turn, clear }: Hooks) {
   const session = useBattleSession()
   const sound = useBattleSound()
@@ -52,7 +50,9 @@ export function useBattleGame({ turn, clear }: Hooks) {
   }
 
   async function start(existing?: string) {
-    if (busy.value || !await session.start(existing)) return false
+    if (busy.value) return false
+    if (!existing) enterOnTouch()
+    if (!await session.start(existing)) return false
     stop()
     if (state.value.phase !== 'playing') return true
     sound.play('start')

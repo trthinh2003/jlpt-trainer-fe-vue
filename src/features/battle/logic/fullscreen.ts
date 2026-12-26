@@ -3,30 +3,55 @@ import { onMounted, onUnmounted, ref } from 'vue'
 const full = ref(false)
 let pages = 0
 
-/** The browser can leave on its own, for example with Esc or the back gesture. */
+const touch = () => window.matchMedia('(pointer: coarse)').matches
+let locked = false
+
+function releaseOrientation() {
+  if (locked) screen.orientation?.unlock?.()
+  locked = false
+}
+
 function follow() {
-  if (!document.fullscreenElement) full.value = false
+  if (!document.fullscreenElement) {
+    full.value = false
+    releaseOrientation()
+  }
 }
 
 async function toggle() {
   full.value = !full.value
   try {
-    // The whole document goes full screen, so moving between games does not end it.
-    if (full.value) await document.documentElement.requestFullscreen({ navigationUI: 'hide' })
-    else if (document.fullscreenElement) await document.exitFullscreen()
+    if (!full.value) {
+      releaseOrientation()
+      if (document.fullscreenElement) await document.exitFullscreen()
+      return
+    }
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+    if (!full.value || !pages) {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      return
+    }
+    const orientation = screen.orientation as ScreenOrientation & { lock?: (orientation: 'landscape') => Promise<void> }
+    if (touch() && orientation?.lock) {
+      await orientation.lock('landscape')
+      locked = true
+      if (!full.value || !pages) releaseOrientation()
+    }
   } catch {
-    // iPhones only allow this for videos. The game still fills the page there.
+    return
   }
 }
 
-/** `full` makes the game cover the page, with the browser bars hidden where the device allows it. */
+export function enterOnTouch() {
+  if (touch() && !full.value) void toggle()
+}
+
 export function useFullscreen() {
   onMounted(() => {
     if (!pages++) document.addEventListener('fullscreenchange', follow)
   })
   onUnmounted(() => {
     pages--
-    // Another game may mount in the same update.
     setTimeout(() => {
       if (pages) return
       document.removeEventListener('fullscreenchange', follow)

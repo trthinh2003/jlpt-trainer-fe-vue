@@ -140,3 +140,38 @@ test('stays playable without WebGL', async ({ page }) => {
   await answer(page, true)
   await expect(page.locator('.stage li.done')).toHaveCount(1)
 })
+
+test('uses the viewport even when the browser denies fullscreen', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('kotoba.stage.v1', '2d')
+    Element.prototype.requestFullscreen = () => Promise.reject(new Error('unavailable'))
+  })
+  await startSample(page, '/battle')
+  for (const [width, height] of [[568, 320], [844, 390], [320, 568], [768, 1024], [1024, 768], [2560, 1080]]) {
+    await page.setViewportSize({ width, height })
+    const bounds = await page.locator('main.battle').boundingBox()
+    expect(bounds).toMatchObject({ x: 0, y: 0, width, height })
+    await expect(page.locator('.options button').last()).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('button', { name: 'Toàn màn hình' })).toBeInViewport({ ratio: 1 })
+    expect((await page.locator('.stage').boundingBox())!.height).toBeGreaterThan(110)
+  }
+  await answer(page, true)
+})
+
+test.describe('touch devices', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 844 } })
+  test('requests landscape on start and releases it on exit', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem('kotoba.stage.v1', '2d')
+      Object.defineProperties(screen.orientation, {
+        lock: { value: async (value: string) => { document.body.dataset.lock = value } },
+        unlock: { value: () => { delete document.body.dataset.lock } },
+      })
+    })
+    await startSample(page, '/battle')
+    await expect(page.locator('body')).toHaveAttribute('data-lock', 'landscape')
+    await page.getByRole('button', { name: 'Toàn màn hình' }).click()
+    await expect(page.locator('body')).not.toHaveAttribute('data-lock')
+    await answer(page, true)
+  })
+})

@@ -144,6 +144,10 @@ i { position:absolute; top:-10%; background:#ffeff5; border-radius:85% 0; width:
 @media(max-height:540px) and (orientation:landscape) {
   .stage { position:sticky; top:0; height:100%; max-height:100dvh }
 }
+@container (aspect-ratio > 2/1) {
+  .slot { width:50cqh; left:calc(28% - 25cqh); --reach:calc(44cqw - 50cqh) }
+  .enemy { left:calc(72% - 25cqh) }
+}
 @media (prefers-reduced-motion:reduce) {
   .stage *, .pose::after { animation:none!important; transition:none!important }
   .advance { transform:none }

@@ -22,6 +22,7 @@ function pick(value: number) {
     </label>
     <small v-if="dueOnly">Tối đa 14 thẻ từ vựng N{{ level }}. Chơi không thay đổi lịch ôn.</small>
     <small v-else>{{ level ? 'Lấy từ trong kho và lưu kết quả cá nhân' : '16 từ có sẵn · Không lưu kết quả' }}</small>
+    <p class="rotate">Xoay ngang điện thoại để thấy sân rộng hơn.</p>
     <button class="start" :disabled="busy" @click="emit('start')">{{ busy ? 'Đang tải…' : label }}</button>
   </div>
 </template>

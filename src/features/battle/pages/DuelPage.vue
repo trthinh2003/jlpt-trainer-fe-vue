@@ -6,7 +6,7 @@ import BattleModes from '../components/BattleModes.vue'
 import BattleQuestion from '../components/BattleQuestion.vue'
 import FullscreenButton from '../components/FullscreenButton.vue'
 import { useDuel } from '../logic/useDuel'
-import { useFullscreen } from '../logic/fullscreen'
+import { enterOnTouch, useFullscreen } from '../logic/fullscreen'
 import { createMotion, type Strike } from '../logic/motion'
 import { useStage } from '../logic/stage'
 
@@ -106,7 +106,8 @@ onUnmounted(() => {
             <p>Gửi mã này cho bạn cùng chơi · N{{ room.level }}</p>
             <strong class="code">{{ room.code }}</strong>
             <p>{{ !room.opponentJoined ? 'Đang chờ bạn vào phòng…' : room.opponentReady ? 'Đối thủ đã sẵn sàng!' : 'Đối thủ đã vào phòng.' }}</p>
-            <button class="start" :disabled="busy || room.ready || !room.opponentJoined" @click="act('ready')">
+            <p class="rotate">Xoay ngang điện thoại để thấy sân rộng hơn.</p>
+            <button class="start" :disabled="busy || room.ready || !room.opponentJoined" @click="enterOnTouch(); act('ready')">
               {{ room.ready ? 'Đã sẵn sàng' : 'Sẵn sàng' }}
             </button>
           </template>

@@ -63,8 +63,7 @@ export const router = createRouter({
     {
       path: '/battle/lanterns',
       name: 'lanterns',
-      component: () => import('@/features/battle/games/versus/BattlePage.vue'),
-      props: { festival: true },
+      component: () => import('@/features/battle/games/lanterns/LanternPage.vue'),
       meta: { requiresAuth: true, title: 'Lễ hội đèn lồng' },
     },
     {

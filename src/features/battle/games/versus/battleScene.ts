@@ -6,10 +6,11 @@ import { designs, type DollName } from '../../characters/doll/designs'
 import { createDoll, type Puppet } from '../../characters/doll/doll'
 import { createEffects, createShadow, type Motif } from '../../engine/effects'
 import type { Mood } from '../../characters/doll/face'
-import { attack, blinking, bow, cheer, clamp, hurt, idle, settle, sit, smooth, triumph, type Pose } from '../../characters/doll/poses'
+import { attack, blinking, bow, cheer, hurt, idle, settle, sit, triumph, type Pose } from '../../characters/doll/poses'
 import type { P3 } from '../../engine/sculpt'
 import { createShrine } from './shrine'
 import { createView } from '../../engine/view'
+import { clamp, smooth } from '../../engine/math'
 
 type Style = Look & { jump: number; tilt: number; color: string }
 type Ending = 'won' | 'lost' | 'draw' | null

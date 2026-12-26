@@ -1,19 +1,18 @@
 import {
   BackSide, Color, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, ShaderMaterial, type Scene,
 } from 'three'
-import { topRung } from './climb'
-import { releaseTree } from '../../characters/doll/doll'
-import { clamp } from '../../characters/doll/poses'
-import { scatter } from '../versus/shrine'
-import { ball, fade, heart, leaf, lock, petal, plate, Sculpt, star, surface, turned, type P3 } from '../../engine/sculpt'
+import { ball, fade, heart, leaf, lock, petal, plate, releaseTree, Sculpt, star, surface, turned, type P3 } from '../../engine/sculpt'
 import { createInk, inked } from '../../engine/toon'
+import { clamp } from '../../engine/math'
+import { scatter } from '../../engine/scenery'
+import { topStep } from '../../shared/battle'
 
 export const step = 1.25
 
 /** Where the climber stands. Rung 0 is the ground, the last one is the treehouse. */
 export function perchAt(rung: number): P3 {
   if (rung <= 0) return [0, .02, 1.25]
-  if (rung >= topRung) return [0, topRung * step + .1, .95]
+  if (rung >= topStep) return [0, topStep * step + .1, .95]
   return [(rung % 2 ? -1 : 1) * .86, rung * step, .82]
 }
 
@@ -46,7 +45,7 @@ function branch(sculpt: Sculpt, rung: number) {
 
 function buildTree(random: () => number) {
   const tree = new Sculpt()
-  const height = topRung * step
+  const height = topStep * step
   const bark: [number, number][] = [[0, height - .05]]
   for (let y = height - .05; y >= -.05; y -= .42) bark.push([trunkAt(y) * (1 + .05 * Math.sin(y * 3.1)), y])
   tree.add(turned(bark, { segments: 26, square: 2.4, pleats: 7, pleat: .05 }), fade('#e3bd92', '#c4936a', height, 0))
@@ -69,7 +68,7 @@ function buildTree(random: () => number) {
     }
   }
   tree.add(lock(vine, [.04, .04, .035], { flat: 1, steps: 160, sides: 6, around: [0, 6, 0] }), '#4f9f52')
-  for (let rung = 1; rung < topRung; rung++) branch(tree, rung)
+  for (let rung = 1; rung < topStep; rung++) branch(tree, rung)
 
   // Treehouse deck, canopy and flags.
   const deck = height
@@ -129,7 +128,7 @@ export function createJungle(scene: Scene) {
   const soft = createInk(0)
   group.add(inked(buildTree(random).build()!, ink), inked(buildGround(random).build()!, ink))
 
-  const height = topRung * step
+  const height = topStep * step
   const back = new Sculpt()
   for (let i = 0; i < 20; i++) {
     const side = i % 2 ? 1 : -1
@@ -160,7 +159,7 @@ export function createJungle(scene: Scene) {
   const fruit = new Sculpt()
   banana(fruit, 1.25)
   const fruitShape = fruit.build()!
-  const bananas = Array.from({ length: topRung - 1 }, (_, i) => {
+  const bananas = Array.from({ length: topStep - 1 }, (_, i) => {
     const item = inked(fruitShape, ink)
     const [x, y, z] = perchAt(i + 1)
     item.position.set(x, y + .62, z)

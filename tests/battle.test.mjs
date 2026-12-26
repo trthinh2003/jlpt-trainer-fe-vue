@@ -319,18 +319,19 @@ test('deadline is exclusive even after a suspended timer', () => {
 })
 
 test('a climb follows the battle result: one rung per hit, two per combo, one heart per mistake', async () => {
-  const { hearts, heartsOf, rungOf, topRung } = await vite.ssrLoadModule('/src/features/battle/games/climb/climb.ts')
+  const { hearts, heartsOf } = await vite.ssrLoadModule('/src/features/battle/games/climb/climb.ts')
+  const { stepOf, topStep } = await vite.ssrLoadModule('/src/features/battle/shared/battle.ts')
   const battle = createBattle(() => 0, () => .4)
   let state = battle.start()
-  assert.deepEqual([rungOf(state.health), heartsOf(state.health)], [0, hearts])
+  assert.deepEqual([stepOf(state.health), heartsOf(state.health)], [0, hearts])
   const meanings = new Map(makeQuestions().map(q => [q.prompt, q.meaning]))
   const reply = right => {
     const { id, prompt, choices } = state.question
     state = battle.submit(id, choices.find(choice => (choice === meanings.get(prompt)) === right))
-    return [rungOf(state.health), heartsOf(state.health)]
+    return [stepOf(state.health), heartsOf(state.health)]
   }
   assert.deepEqual([true, true, true, false, true, true, true, true, true].map(reply),
-    [[1, 5], [2, 5], [4, 5], [4, 4], [5, 4], [6, 4], [8, 4], [9, 4], [topRung, 4]])
+    [[1, 5], [2, 5], [4, 5], [4, 4], [5, 4], [6, 4], [8, 4], [9, 4], [topStep, 4]])
   assert.equal(state.phase, 'won')
 
   state = battle.start()

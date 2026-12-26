@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
-import { heartsOf, rungOf, topRung } from './climb'
+import { heartsOf } from './climb'
 import type { Phase } from '../../shared/battle'
 import { useStage } from '../../shared/stage'
+import { stepOf, topStep } from '../../shared/battle'
 
 const props = defineProps<{
   health: number[]
@@ -16,7 +17,7 @@ const props = defineProps<{
 type Scene = ReturnType<typeof import('./climbScene')['createClimbScene']>
 const { broken } = useStage()
 const canvas = useTemplateRef('canvas')
-const rung = computed(() => rungOf(props.health))
+const rung = computed(() => stepOf(props.health))
 let scene: Scene | undefined
 let gone = false
 let previous = 0
@@ -60,7 +61,7 @@ watch(() => [props.round, props.turns, props.phase] as const, ([round, turns, ph
   <div class="stage" aria-hidden="true">
     <canvas v-if="!broken" ref="canvas"></canvas>
     <ol v-else>
-      <li v-for="n in topRung" :key="n" :class="{ done: n <= rung }">{{ n === rung ? '🐒' : n === topRung ? '🏆' : '🍌' }}</li>
+      <li v-for="n in topStep" :key="n" :class="{ done: n <= rung }">{{ n === rung ? '🐒' : n === topStep ? '🏆' : '🍌' }}</li>
     </ol>
   </div>
 </template>

@@ -2,13 +2,14 @@ import { BoxGeometry, Group, Vector3 } from 'three'
 import type { Hero, Look } from '../../characters/avatars'
 import type { Phase } from '../../shared/battle'
 import { designs } from '../../characters/doll/designs'
-import { createDoll, releaseTree } from '../../characters/doll/doll'
+import { createDoll } from '../../characters/doll/doll'
 import { createEffects, createShadow } from '../../engine/effects'
-import { blinking, cheer, clamp, idle, settle, sit, triumph } from '../../characters/doll/poses'
-import { ball, fade, petal, plate, Sculpt, star, turned } from '../../engine/sculpt'
-import { gradient, scatter } from '../versus/shrine'
+import { blinking, cheer, idle, settle, sit, triumph } from '../../characters/doll/poses'
+import { ball, fade, petal, plate, releaseTree, Sculpt, star, turned } from '../../engine/sculpt'
 import { createInk, inked } from '../../engine/toon'
 import { createView } from '../../engine/view'
+import { clamp } from '../../engine/math'
+import { gradient, scatter } from '../../engine/scenery'
 
 const places = [
   [-2.16, -1.65], [2.16, -1.65], [-2.16, 1.65], [2.16, 1.65],

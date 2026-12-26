@@ -1,9 +1,10 @@
 import { createPuppet, jointNames, type Joint, type Puppet } from '../../characters/doll/doll'
 import type { FaceStyle } from '../../characters/doll/face'
 import { headShape, onHead } from '../../characters/doll/head'
-import { clamp, pulse, smooth, type Pose } from '../../characters/doll/poses'
+import type { Pose } from '../../characters/doll/poses'
 import { ball, fade, leaf, lock, petal, plate, Sculpt, surface, turned, type P3 } from '../../engine/sculpt'
 import { inked } from '../../engine/toon'
+import { clamp, pulse, smooth } from '../../engine/math'
 
 const face: FaceStyle = {
   iris: ['#4a1f14', '#b5602c', '#ffd27a'], lash: '#4b2620', brow: '#7a4028', mouth: 'smile', mask: '#ffe3c4', blush: '#ff7d7d',

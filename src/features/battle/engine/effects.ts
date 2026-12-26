@@ -3,8 +3,8 @@ import {
   RingGeometry, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Texture, TorusGeometry, Vector3, type BufferGeometry, type Scene,
 } from 'three'
 import type { Attack } from '../characters/avatars'
-import { clamp, smooth } from '../characters/doll/poses'
 import { heart, leaf, moon, petal, plate, star, turned } from './sculpt'
+import { clamp, smooth } from './math'
 
 export type Motif = 'star' | 'heart' | 'petal' | 'moon' | 'note' | 'orange' | 'leaf' | 'bubble' | 'flame' | 'shard' | 'shuriken'
 

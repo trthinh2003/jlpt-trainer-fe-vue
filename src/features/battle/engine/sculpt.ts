@@ -1,5 +1,5 @@
 import {
-  BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Euler, ExtrudeGeometry, Matrix4, Quaternion, Shape, Vector3,
+  BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Euler, ExtrudeGeometry, Matrix4, Mesh, Quaternion, Shape, Vector3, type Object3D,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
@@ -238,4 +238,8 @@ export function petal(size: number) {
 export function leaf(size: number) {
   return new Shape().moveTo(0, 0).quadraticCurveTo(-size * .55, size * .55, 0, size * 1.3)
     .quadraticCurveTo(size * .55, size * .55, 0, 0)
+}
+
+export function releaseTree(root: Object3D) {
+  root.traverse(node => { if (node instanceof Mesh) (node.geometry as BufferGeometry).dispose() })
 }

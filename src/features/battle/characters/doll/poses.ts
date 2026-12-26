@@ -3,6 +3,7 @@ import type { Attack } from '../avatars'
 import { jointNames, type Joint, type Puppet } from './doll'
 import type { Mood } from './face'
 import type { P3 } from '../../engine/sculpt'
+import { clamp, pulse, smooth } from '../../engine/math'
 
 export type Pose = Partial<Record<Joint, P3>> & { lift?: number; forward?: number; squash?: number; spin?: number; lean?: number
   /** Expression that belongs to this pose. */
@@ -14,14 +15,6 @@ export type Pose = Partial<Record<Joint, P3>> & { lift?: number; forward?: numbe
 }
 
 const tau = Math.PI * 2
-export const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value))
-export const smooth = (a: number, b: number, x: number) => {
-  const t = clamp((x - a) / (b - a))
-  return t * t * (3 - 2 * t)
-}
-/** Rises to 1 at `peak`, then falls back to 0 at `end`. */
-export const pulse = (x: number, peak: number, end: number) => x < peak ? smooth(0, peak, x) : 1 - smooth(peak, end, x)
-
 export type Stance = 'calm' | 'wave' | 'dream' | 'shy' | 'proud' | 'ready' | 'paw' | 'lazy' | 'tease' | 'blaze' | 'aloof' | 'seal' | 'gent'
 
 /** Resting body language, one line per personality. Toes, hips and head all lean into the same idea. */

@@ -28,6 +28,11 @@ export interface BattleAnswer {
   responseMs: number
 }
 
+export const topStep = 10
+
+/** Every 10 damage dealt is one step. A three-answer combo deals 20, which is two steps. */
+export const stepOf = (health: readonly number[]) => Math.round((100 - health[1]) / 10)
+
 export function summarize(answers: readonly BattleAnswer[]) {
   let streak = 0
   let best = 0

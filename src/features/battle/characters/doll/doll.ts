@@ -1,5 +1,5 @@
 import {
-  Color, Group, Mesh, type BufferGeometry, type Object3D, type Vector2,
+  Color, Group, type BufferGeometry, type Vector2,
 } from 'three'
 import { fabrics, type Attack, type Look } from '../avatars'
 import { boyFringes, buildBoyBody, buildBoyHair, buildBoyHeadwear, buildDragonTail } from './boys'
@@ -8,7 +8,7 @@ import type { FaceStyle, Mood } from './face'
 import { createFace } from './faceMesh'
 import { headShape, onHead, scalp, skinPaint } from './head'
 import {
-  ball, fade, heart, leaf, lock, mirror, moon, plate, Sculpt, star, surface, turned, type P3, type Paint,
+  ball, fade, heart, leaf, lock, mirror, moon, plate, releaseTree, Sculpt, star, surface, turned, type P3, type Paint,
 } from '../../engine/sculpt'
 import { bow, buildHand, drape, flower, gold, hairPaint } from './parts'
 import { createInk, inked, type Ink } from '../../engine/toon'
@@ -27,10 +27,6 @@ export interface Puppet {
   gaze: Vector2
   express: (mood: Mood) => void
   dispose: () => void
-}
-
-export function releaseTree(root: Object3D) {
-  root.traverse(node => { if (node instanceof Mesh) (node.geometry as BufferGeometry).dispose() })
 }
 
 /** Wires joints, face textures and cleanup. Shared by the dolls and the monkey. */

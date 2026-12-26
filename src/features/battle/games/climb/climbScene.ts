@@ -1,12 +1,14 @@
 import { Group, Vector3 } from 'three'
-import { hearts, topRung } from './climb'
+import { hearts } from './climb'
 import type { Phase } from '../../shared/battle'
 import { createEffects, createShadow } from '../../engine/effects'
 import type { Mood } from '../../characters/doll/face'
 import { createCoconut, createDaze, createJungle, perchAt } from './jungle'
 import { bonked, climb, createMonkey, perch } from './monkey'
-import { blinking, bow, cheer, clamp, settle, sit, smooth, type Pose } from '../../characters/doll/poses'
+import { blinking, bow, cheer, settle, sit, type Pose } from '../../characters/doll/poses'
 import { createView } from '../../engine/view'
+import { clamp, smooth } from '../../engine/math'
+import { topStep } from '../../shared/battle'
 
 interface Action { kind: 'hop' | 'bonk' | 'fall'; from: Vector3; to: Vector3; age: number; length: number; big: boolean; done: boolean }
 
@@ -190,7 +192,7 @@ export function createClimbScene(canvas: HTMLCanvasElement, lost: () => void) {
     daze.node.rotation.y = clock * 4
 
     if (time) effects.update(time)
-    height += (Math.min(at.y + lift * .4, topRung * 1.25 + .1) - height) * (step < 0 ? 1 : 1 - Math.exp(-(action?.kind === 'fall' ? 16 : 5.5) * step))
+    height += (Math.min(at.y + lift * .4, topStep * 1.25 + .1) - height) * (step < 0 ? 1 : 1 - Math.exp(-(action?.kind === 'fall' ? 16 : 5.5) * step))
     shake *= Math.exp(-9 * time)
     jungle.update(clock, height, phase === 'won' && !action)
     const { camera } = view

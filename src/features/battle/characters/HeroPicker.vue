@@ -38,10 +38,14 @@ onUnmounted(() => {
     <div class="portraits" role="group" aria-label="Chọn nhân vật">
       <button v-for="name in heroes" :key="name" type="button" :aria-pressed="avatar.hero===name"
         :style="{'--tint':presets[name].color}" @click="avatar.hero=name">
-        <span>
-          <img v-if="!flat && !broken && images[name]" :src="images[name]" width="200" height="180" alt="">
+        <span class="photo">
+          <template v-if="!flat && !broken && images[name]">
+            <img :src="images[name].rest" width="352" height="372" alt="">
+            <img class="happy" :src="images[name].happy" width="352" height="372" alt="">
+          </template>
           <HeroSprite v-else :hero="name" :look="avatar.styles[name]" />
-        </span>{{ name }}
+        </span>
+        <b>{{ name }}</b>
       </button>
     </div>
     <Wardrobe v-model="avatar"/>
@@ -78,17 +82,28 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-section { max-width:610px; margin:14px auto 0; container-type:inline-size }
-.portraits { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; padding:4px }
-@container(max-width:400px) {
-  .portraits { grid-template-columns:repeat(4,minmax(0,1fr)); max-width:340px; margin:auto }
+section { max-width:820px; margin:14px auto 0; container-type:inline-size }
+.portraits { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; padding:6px }
+@container(max-width:600px) {
+  .portraits { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; padding:4px }
 }
-.portraits button:first-child :deep(svg) { transform:translateY(9%) scale(1.04) }
-.portraits button { padding:4px 0 6px; font-size:clamp(11px,2.9vw,14px); background:linear-gradient(white,color-mix(in srgb,var(--tint) 26%,white)) }
-.portraits button[aria-pressed=true] { outline:2px solid #176b64; background:color-mix(in srgb,var(--tint) 52%,white); color:#342337 }
-.portraits span { display:block; overflow:hidden; aspect-ratio:1.12 }
-.portraits :deep(svg) { transform:scale(1.26); transform-origin:50% 12% }
-.portraits img { display:block; width:100%; height:100%; object-fit:cover }
+section .portraits button {
+  position:relative; padding:0; overflow:hidden; border:2px solid white; border-radius:18px; transition:transform .18s, box-shadow .18s;
+  background:radial-gradient(circle at 50% 42%,white 0 26%,transparent 62%),linear-gradient(color-mix(in srgb,var(--tint) 38%,white),color-mix(in srgb,var(--tint) 86%,white));
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--tint) 60%,#8a7f8f),0 5px 12px color-mix(in srgb,var(--tint) 40%,transparent);
+}
+.photo { display:block; position:relative; overflow:hidden; aspect-ratio:352/372 }
+.portraits img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:opacity .16s }
+.portraits .happy { opacity:0 }
+.portraits b { display:block; padding:5px 4px 6px; font-size:clamp(12px,2.6cqw,15px); line-height:1.2; color:#33233d; background:white }
+section .portraits button[aria-pressed=true] { transform:translateY(-3px); box-shadow:0 0 0 3px #176b64,0 9px 18px color-mix(in srgb,var(--tint) 62%,transparent) }
+.portraits button[aria-pressed=true] b { color:white; background:#176b64 }
+.portraits button[aria-pressed=true] .happy { opacity:1 }
+@media(hover:hover) {
+  section .portraits button:hover { transform:translateY(-3px) }
+  .portraits button:hover .happy { opacity:1 }
+}
+.portraits :deep(svg) { display:block; width:100%; height:100%; transform:scale(1.5); transform-origin:50% 16% }
 .portraits :deep(*) { animation:none!important }
 details { margin-top:8px; border-radius:16px; color:#403556 }
 details[open] { background:#f5eef9; padding:0 10px 14px }

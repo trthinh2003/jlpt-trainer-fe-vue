@@ -1,35 +1,11 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from 'vue'
-import { reviewApi } from '@/features/review/api/review.api'
-import { CardType } from '@/shared/types/api'
-import { getErrorMessage } from '@/shared/api/http'
+import { computed } from 'vue'
 import { summarize, type BattleAnswer } from './battle'
+import { useAddToReview } from './useAddToReview'
 
 const props = defineProps<{ answers: BattleAnswer[]; seconds: number }>()
 const result = computed(() => summarize(props.answers))
-const selected = ref(new Set<string>())
-const statuses = ref<Record<string, string>>({})
-const saving = ref(false)
-const error = ref('')
-const abort = new AbortController()
-onUnmounted(() => abort.abort())
-
-async function save() {
-  if (!selected.value.size || saving.value) return
-  saving.value = true
-  error.value = ''
-  try {
-    const response = await reviewApi.addBatch(CardType.Vocab, [...selected.value], abort.signal)
-    for (const id of response.addedIds) statuses.value[id] = 'Đã thêm'
-    for (const id of response.alreadyAddedIds) statuses.value[id] = 'Đã có trong bộ ôn'
-    for (const id of response.missingIds) statuses.value[id] = 'Đã gỡ khỏi kho'
-    selected.value.clear()
-  } catch (e) {
-    error.value = getErrorMessage(e)
-  } finally {
-    saving.value = false
-  }
-}
+const { selected, statuses, saving, error, toggle, save } = useAddToReview()
 </script>
 
 <template>
@@ -51,7 +27,7 @@ async function save() {
             <small v-if="statuses[item.reviewVocabId]" role="status">{{ statuses[item.reviewVocabId] }}</small>
             <label v-else>
               <input type="checkbox" :checked="selected.has(item.reviewVocabId)"
-                @change="($event.target as HTMLInputElement).checked ? selected.add(item.reviewVocabId) : selected.delete(item.reviewVocabId)"
+                @change="toggle(item.reviewVocabId)"
                 :disabled="saving" :aria-label="'Chọn ôn ' + item.prompt"> Chọn
             </label>
           </template>

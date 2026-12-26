@@ -1,22 +1,9 @@
 import {
-  CanvasTexture, DoubleSide, Group, InstancedMesh, MeshBasicMaterial, Object3D, Shape, type Scene,
+  CanvasTexture, DoubleSide, Group, InstancedMesh, MeshBasicMaterial, Object3D, type Scene,
 } from 'three'
 import { ball, fade, lock, petal, plate, releaseTree, Sculpt, turned, type P3 } from '../../engine/sculpt'
 import { createInk, inked } from '../../engine/toon'
-import { gradient, scatter } from '../../engine/scenery'
-
-function outline(points: [number, number][]) {
-  const shape = new Shape().moveTo(...points[0])
-  for (const [x, y] of points.slice(1)) shape.lineTo(x, y)
-  return plate(shape, .02, 0)
-}
-
-const ridge = (points: [number, number][]) => outline([[points[0][0], -1], ...points, [points[points.length - 1][0], -1]])
-
-function cloud(sculpt: Sculpt, at: P3, size: number) {
-  for (const [x, y, r] of [[-1, 0, .5], [-.4, .22, .68], [.35, .12, .6], [1, -.05, .42]])
-    sculpt.add(ball(r * size, r * size * .72, r * size * .5, 2, 16), fade('#ffffff', '#ffe3ee', at[1] + .3 * size, at[1] - .4 * size), { at: [at[0] + x * size, at[1] + y * size, at[2]] })
-}
+import { cloud, gradient, outline, ridge, scatter } from '../../engine/scenery'
 
 function cherryTree(sculpt: Sculpt, side: number, random: () => number) {
   const x = side * 3.75

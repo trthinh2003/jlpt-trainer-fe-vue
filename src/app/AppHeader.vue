@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { clearSession, useSession } from '@/features/auth/store/session'
 
 const sections = [
+  { section: 'beginner', route: 'beginner', get label() { return tr('Lộ trình N5') } },
   { section: 'catalog', route: 'vocabs', get label() { return tr('Kho học liệu') } },
   { section: 'review', route: 'review', get label() { return tr('Ôn tập') } },
   { section: 'quiz', route: 'mock-tests', get label() { return tr('Bài luyện') } },

@@ -1,0 +1,136 @@
+.starter {
+  --ink: #18304a;
+  --pine: #135b51;
+  --paper: #fffdf7;
+  --line: #ded5c5;
+  margin: 0 auto;
+  max-width: 1120px;
+  padding: 32px 24px 60px;
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.starter .intro, .starter .eyebrow, .starter footer, .starter .actions, .starter .cue {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+.starter .intro { margin-bottom: 22px; }
+.starter .overline { font-size: .8rem; letter-spacing: .18em; color: #a23631; font-weight: 700; }
+.starter h1 { margin: 2px 0 0; line-height: 1.2; font-size: clamp(1.6rem, 4vw, 2.4rem); }
+.starter .track { color: var(--pine); font-size: .9rem; width: min(100%, 225px); }
+.starter progress { accent-color: var(--pine); display: block; width: 100%; height: 12px; margin-top: 4px; }
+.starter .layout { display: grid; grid-template-columns: minmax(204px, 26%) minmax(0, 1fr); align-items: start; gap: 20px; }
+.starter .itinerary { display: grid; gap: 9px; }
+.starter .itinerary button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #faf8f1;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  font-weight: 700;
+  text-align: left;
+}
+.starter .itinerary button:hover { border-color: var(--pine); }
+.starter .itinerary [aria-current] { color: white; background: var(--pine); border-color: var(--pine); }
+.starter .number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #eee6d6;
+  color: #594939;
+  font-weight: 700;
+}
+.starter .number.done { color: #13554b; background: #c6f0de; }
+.starter [aria-current] .number { color: #652521; background: #ffd69b; }
+.starter .workspace {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 6px 0 #e6dece;
+  padding: clamp(18px, 3vw, 34px);
+}
+.starter .eyebrow { font-size: .875rem; font-weight: 700; color: #615845; }
+.starter .eyebrow strong { background: #fbe6d9; color: #993b29; padding: 4px 12px; border-radius: 20px; }
+.starter h2 { font-size: clamp(1.45rem, 3vw, 2rem); margin: 12px 0 4px; line-height: 1.25; scroll-margin-top: 68px; }
+.starter h2:focus { outline: none; }
+.starter .guide { margin: 10px 0 20px; color: #475466; }
+.starter .actions { margin-top: 22px; justify-content: flex-start; gap: 10px 20px; }
+.starter .forward, .starter .link, .starter footer a, .starter summary {
+  padding: 10px 0;
+  min-height: 44px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+  color: var(--pine);
+}
+.starter .forward { padding: 13px 22px; border-radius: 12px; background: var(--ink); color: white; text-decoration: none; }
+.starter .forward:hover { background: #304e6e; }
+.starter .link { text-decoration: underline; text-underline-offset: 3px; }
+.starter footer { font-size: .9rem; margin: 20px 2px; color: #5d594d; }
+.starter .due { display: block; width: fit-content; color: #96242f; font-weight: 700; margin: -10px 0 12px; padding: 10px 0; }
+.starter :is(a, button, summary):focus-visible { outline: 3px solid #a63337; outline-offset: 3px; }
+.starter .kana, .starter .answers { display: grid; gap: 10px; }
+.starter .kana, .starter .letters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.starter .kana { margin: 24px 0; }
+.starter .kana > div { display: grid; justify-items: center; gap: 4px; border-radius: 14px; background: #f5efe1; padding: 12px 0; }
+.starter .kana b { font-size: clamp(1.45rem, 4vw, 2.5rem); color: var(--pine); }
+.starter .kana [lang=ja]:not(b) { font-size: 1.25rem; }
+.starter .kana small { font-size: 1rem; font-weight: 700; color: #8e332d; }
+.starter .kana .pronunciation { flex-direction: column; }
+.starter .kana .pronunciation-feedback:not(:empty) { padding: 4px; }
+.starter .cue { justify-content: center; font-size: clamp(1.25rem, 3vw, 1.65rem); margin: 12px auto 20px; }
+.starter .cue .pronunciation { flex-wrap: wrap; }
+.starter .cue-art { display: block; margin: 12px auto; width: min(100%, 210px); border-radius: 16px; }
+.starter .answers button {
+  background: white;
+  min-height: 54px;
+  font-weight: 700;
+  color: var(--ink);
+  padding: 10px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  box-shadow: 0 3px 0 #ede4d6;
+}
+.starter .letters button { font-size: 1.5rem; padding: 6px 0; }
+.starter .pictures { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.starter .pictures button { padding: 4px; }
+.starter .pictures img, .starter .collage img { width: 100%; display: block; border-radius: 8px; }
+.starter .collage { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.starter .answers .wrong { background: #fff0ea; border-color: #b63531; }
+.starter .answers .right { background: #e2f3e9; border-color: var(--pine); }
+.starter .answers button:disabled { cursor: default; }
+@media (hover: hover) {
+  .starter .answers button:not(:disabled, .wrong):hover { border-color: var(--pine); }
+}
+.starter .feedback, .starter .result { color: var(--pine); margin: 18px 0 0; }
+.starter .feedback.mistake { color: #a52a2a; }
+.starter .result { background: #e1f2e9; border-radius: 12px; padding: 16px; }
+.starter .result p { margin: 4px 0 0; }
+.starter .correction { display: grid; margin: 12px 0; }
+.starter details { margin-top: 16px; }
+.starter .actions details { margin-top: 0; }
+.starter details .cards { margin-top: 10px; }
+@media (max-width: 800px) {
+  .starter { padding: 20px 14px 40px; }
+  .starter .layout { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .starter .itinerary { grid-template-columns: repeat(7, minmax(0,1fr)); gap: 4px; }
+  .starter .itinerary button { justify-content: center; padding: 4px 0; min-height: 44px; border-radius: 12px; }
+  .starter .itinerary .number { background: transparent; color: inherit; width: 100%; }
+  .starter .itinerary .done { color: var(--pine); background: #c6f0de; width: 28px; height: 28px; }
+  .starter .lesson-name { display: none; }
+  .starter .intro { margin-bottom: 12px; }
+  .starter .kana, .starter .answers { gap: 5px; }
+  .starter .track { width: 100%; }
+  .starter .workspace { padding: 15px; }
+  .starter .pictures button { padding: 1px; }
+}

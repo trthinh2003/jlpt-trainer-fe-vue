@@ -6,7 +6,7 @@ declare module 'vue-router' {
   interface RouteMeta {
     title?: string
     /** Marks the page in the main navigation. Pages without a section hide the shared header. */
-    section?: 'catalog' | 'review' | 'quiz' | 'dashboard' | 'battle'
+    section?: 'catalog' | 'review' | 'quiz' | 'dashboard' | 'battle' | 'beginner'
     requiresAuth?: boolean
     guestOnly?: boolean
   }
@@ -60,6 +60,12 @@ export const router = createRouter({
       name: 'onboarding',
       component: () => import('@/features/onboarding/pages/PlacementPage.vue'),
       meta: { requiresAuth: true, title: 'Quiz đầu vào' },
+    },
+    {
+      path: '/n5',
+      name: 'beginner',
+      component: () => import('@/features/beginner/BeginnerPage.vue'),
+      meta: { requiresAuth: true, title: 'Lộ trình N5', section: 'beginner' },
     },
     {
       path: '/battle',

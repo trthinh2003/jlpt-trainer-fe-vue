@@ -1,6 +1,9 @@
 import { computed, ref, watch } from 'vue'
 import { createI18n } from 'vue-i18n'
-import english from './en.json'
+import general from './en.json'
+import beginner from './beginner.en.json'
+
+const english = { ...general, ...beginner }
 
 export type Language = 'vi' | 'en'
 type MeaningPreference = 'auto' | Language | 'both'
@@ -39,6 +42,12 @@ export const i18n = createI18n({
 export const language = i18n.global.locale
 export const meaningLanguage = computed(() => meaningPreference.value === 'auto' ? language.value : meaningPreference.value)
 export const formatLocale = computed(() => language.value === 'en' ? 'en-US' : 'vi-VN')
+
+export function translatedMeaning(source: string): string {
+  if (!Object.hasOwn(english, source) || meaningLanguage.value === 'vi') return source
+  const translation = english[source as keyof typeof english]
+  return meaningLanguage.value === 'en' ? translation : source + ' · ' + translation
+}
 
 export function tr(source: string, values: unknown[] | number = []): string {
   if (!Object.hasOwn(english, source)) return source

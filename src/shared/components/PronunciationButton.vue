@@ -77,7 +77,7 @@ onBeforeUnmount(() => stopOwnSpeech?.())
   <span v-if="spokenText" class="pronunciation">
     <button
       class="pronunciation-button" type="button"
-      :aria-label="isPlaying ? tr('Dừng đọc {0}', [label]) : `Nghe ${props.label ?? `phát âm ${text}`}`"
+      :aria-label="isPlaying ? tr('Dừng đọc {0}', [label]) : props.label ? tr('Nghe {0}', [props.label]) : tr('Nghe phát âm {0}', [text])"
       :title="isPlaying ? tr('Dừng đọc') : tr('Nghe phát âm')"
       @click="toggleSpeech"
     >

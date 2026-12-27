@@ -26,6 +26,12 @@ export const router = createRouter({
   routes: [
     { path: '/', redirect: { name: 'vocabs' } },
     {
+      path: '/credits',
+      name: 'credits',
+      component: () => import('@/features/credits/CreditsPage.vue'),
+      meta: { title: 'Ghi công' },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/features/auth/pages/LoginPage.vue'),

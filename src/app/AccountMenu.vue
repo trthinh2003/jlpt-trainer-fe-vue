@@ -29,6 +29,7 @@ async function logout(): Promise<void> {
       <b>{{ name }}</b>
       <RouterLink :to="{ name: 'onboarding' }">{{ tr('Quiz đầu vào') }}</RouterLink>
       <RouterLink :to="{ name: 'change-password' }">{{ tr('Đổi mật khẩu') }}</RouterLink>
+      <RouterLink :to="{ name: 'credits' }">{{ tr('Ghi công') }}</RouterLink>
       <button type="button" @click="logout">{{ tr('Đăng xuất') }}</button>
     </div>
   </div>

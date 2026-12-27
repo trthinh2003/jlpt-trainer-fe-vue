@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import LanguageSettings from '@/shared/components/LanguageSettings.vue'
+import { tr } from '@/shared/i18n'
 defineProps<{ title: string; stamp?: string }>()
 </script>
 
@@ -12,6 +13,7 @@ defineProps<{ title: string; stamp?: string }>()
       <h1>{{ title }}</h1>
       <p class="subtitle">日本語能力試験 · JLPT Trainer</p>
       <slot />
+      <RouterLink class="credits-link" :to="{ name: 'credits' }">{{ tr('Ghi công') }}</RouterLink>
     </section>
   </main>
 </template>

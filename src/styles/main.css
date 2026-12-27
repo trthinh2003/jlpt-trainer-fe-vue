@@ -153,6 +153,14 @@ h2 {
   color: #1e2a4a;
   font-weight: 700;
 }
+.credits-link {
+  display: block;
+  width: fit-content;
+  margin: 16px auto 0;
+  padding: 6px 10px;
+  color: #6b6558;
+  font-size: 13px;
+}
 
 .app-header {
   display: flex;

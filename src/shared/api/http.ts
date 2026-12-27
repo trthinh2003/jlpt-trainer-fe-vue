@@ -27,6 +27,10 @@ export class ApiError extends Error {
   }
 }
 
+export function hasStatus(error: unknown, status: number): boolean {
+  return error instanceof ApiError && error.status === status
+}
+
 export function configureHttpSession(configuration: HttpSession): void {
   session = configuration
 }

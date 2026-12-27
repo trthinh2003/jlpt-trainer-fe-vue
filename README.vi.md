@@ -58,6 +58,7 @@ Mở `http://localhost:5173`. Vite proxy các request `/api` tới `https://loca
 - `npm run typecheck`: kiểm tra TypeScript và Vue SFC.
 - `npm test` chạy test hồi quy cho logic và HTTP client.
 - `npm run lint` chạy ESLint.
+- `npm run api:types` ghi lại `src/shared/api/schema.ts` theo backend đang chạy. Chạy lệnh này khi API đổi, sau đó `npm run typecheck` chỉ ra chỗ cần sửa.
 - `npm run test:e2e` chạy các luồng chính trên Microsoft Edge với API giả lập.
 - `npm run build`: kiểm tra kiểu và tạo `dist/`.
 - `npm run preview`: xem bản build local.

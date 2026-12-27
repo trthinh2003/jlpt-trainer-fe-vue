@@ -13,5 +13,5 @@ export default tseslint.config(
     languageOptions: { globals: globals.browser, parserOptions: { parser: tseslint.parser } },
     rules: { 'no-undef': 'off', 'vue/multi-word-component-names': 'off' },
   },
-  { files: ['tests/**/*.mjs', '*.{js,ts}', 'e2e/**/*.ts'], languageOptions: { globals: globals.node } },
+  { files: ['tests/**/*.mjs', 'scripts/**/*.mjs', '*.{js,ts}', 'e2e/**/*.ts'], languageOptions: { globals: globals.node } },
 )

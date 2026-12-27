@@ -16,9 +16,10 @@ function uploadWorkbook<T>(path: string, file: File, signal: AbortSignal): Promi
 
 export const catalogApi = {
   async getList(
-    kind: 'kanji' | 'grammar', filters: { level: JlptLevel | ''; page: number; search: string }, signal?: AbortSignal,
+    kind: 'kanji' | 'grammar', filters: { level: JlptLevel | ''; page: number; pageSize: number; search: string },
+    signal?: AbortSignal,
   ): Promise<PagedResult<CatalogBrowseItem>> {
-    const query = new URLSearchParams({ pageNumber: String(filters.page), pageSize: '20' })
+    const query = new URLSearchParams({ pageNumber: String(filters.page), pageSize: String(filters.pageSize) })
     if (filters.level !== '') query.set('level', String(filters.level))
     if (filters.search) query.set('search', filters.search)
     const path = `${catalog[kind].path}?${query}`

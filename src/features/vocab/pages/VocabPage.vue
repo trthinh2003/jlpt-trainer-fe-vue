@@ -15,6 +15,7 @@ import { hasStatus } from '@/shared/api/http'
 import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import JapaneseExample from '@/shared/components/JapaneseExample.vue'
+import PageSizeSelect from '@/shared/components/PageSizeSelect.vue'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
 import { CardType, JlptLevel } from '@/shared/types/api'
 import { vocabApi } from '../api/vocab.api'
@@ -27,7 +28,7 @@ const { searchInput, search, page, result, loading: isLoading, listError, canSel
     level: filters.level === '' ? null : filters.level,
     search: filters.search,
     pageNumber: filters.page,
-    pageSize: 20,
+    pageSize: filters.pageSize,
   }, signal))
 const { canManageCatalog, permissionError, loadCatalogPermission, refreshAfterForbidden } = useCatalogPermission()
 const write = useRequest()
@@ -203,6 +204,7 @@ async function deleteVocab(vocab: Vocab): Promise<void> {
           <option value="">{{ tr('Tất cả') }}</option>
           <option v-for="item in levels" :key="item" :value="item">N{{ item }}</option>
         </select>
+        <div><PageSizeSelect /></div>
         <span v-if="result" class="result-count">{{ result.totalCount }} {{ tr('từ') }}</span>
       </div>
       <CatalogReviewPanel kind="vocab" :review="review" />

@@ -4,7 +4,7 @@ import { after, before, test } from 'node:test'
 import { createServer } from 'vite'
 import { effectScope, nextTick, ref } from 'vue'
 
-let vite, useCatalogList
+let vite, useCatalogList, pageSize
 
 before(async () => {
   vite = await createServer({
@@ -13,6 +13,7 @@ before(async () => {
   })
   const module = await vite.ssrLoadModule('/src/features/catalog/composables/useCatalogList.ts')
   useCatalogList = module.useCatalogList
+  pageSize = (await vite.ssrLoadModule('/src/shared/pageSize.ts')).pageSize
 })
 
 after(async () => { await vite?.close() })
@@ -37,7 +38,7 @@ test('sends only the final search and goes back to page one', async t => {
   assert.equal(fetchPage.mock.callCount(), 2)
   await delay(300)
   assert.equal(fetchPage.mock.callCount(), 3)
-  assert.deepEqual(fetchPage.mock.calls[2].arguments[0], { level: '', page: 1, search: 'たべる' })
+  assert.deepEqual(fetchPage.mock.calls[2].arguments[0], { level: '', page: 1, pageSize: 10, search: 'たべる' })
   assert.equal(list.canSelectPage.value, true)
 })
 
@@ -62,6 +63,21 @@ test('aborts the obsolete request when the level changes and ignores its respons
   void list.load()
   scope.stop()
   assert.equal(requests[2].signal.aborted, true)
+})
+
+test('keeps the first item in view when the page size changes', async t => {
+  const scope = effectScope()
+  t.after(() => scope.stop())
+  const fetchPage = t.mock.fn(async ({ page }) => pagedResult(page, 20, page))
+  const list = scope.run(() => useCatalogList(ref(''), fetchPage))
+  list.page.value = 3
+  await nextTick()
+  for (const size of [5, 20, 10]) {
+    pageSize.value = size
+    await nextTick()
+  }
+  assert.deepEqual(fetchPage.mock.calls.map(({ arguments: [filters] }) => [filters.page, filters.pageSize]),
+    [[1, 10], [3, 10], [5, 5], [2, 20], [3, 10]])
 })
 
 test('reloads the last valid page when deletion empties the current page', async t => {

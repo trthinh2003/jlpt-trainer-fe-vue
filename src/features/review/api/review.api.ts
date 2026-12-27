@@ -25,7 +25,7 @@ const path = '/reviewcards'
 
 export const reviewApi = {
   list(filters: StudyCardFilters, signal: AbortSignal): Promise<StudyCardPage> {
-    const params = new URLSearchParams({ pageNumber: String(filters.pageNumber) })
+    const params = new URLSearchParams({ pageNumber: String(filters.pageNumber), pageSize: String(filters.pageSize) })
     if (filters.cardType !== undefined) params.set('cardType', String(filters.cardType))
     if (filters.level !== undefined) params.set('level', String(filters.level))
     if (filters.due !== undefined) params.set('due', String(filters.due))
@@ -38,7 +38,7 @@ export const reviewApi = {
   add(cardType: CardType, referenceId: string, signal?: AbortSignal): Promise<string> {
     return request(path, { method: 'POST', body: JSON.stringify({ cardType, referenceId } satisfies AddToReviewCommand), signal })
   },
-  addBatch(cardType: CardType, referenceIds: string[], signal: AbortSignal): Promise<ReviewCardAddition> {
+  addBatch(cardType: CardType, referenceIds: string[], signal?: AbortSignal): Promise<ReviewCardAddition> {
     return request(`${path}/batch`, {
       method: 'POST', body: JSON.stringify({ cardType, referenceIds } satisfies AddReviewCardsBatchRequest), signal,
     })

@@ -5,6 +5,8 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { hasStatus } from '@/shared/api/http'
 import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
+import PageSizeSelect from '@/shared/components/PageSizeSelect.vue'
+import { keepPlace, pageSize } from '@/shared/pageSize'
 import type { CardType, JlptLevel, PagedResult } from '@/shared/types/api'
 import { reviewApi } from '../api/review.api'
 import ReminderSettings from '../components/ReminderSettings.vue'
@@ -27,6 +29,7 @@ const feedbackStatus = ref<HTMLElement>()
 function load(): Promise<void> {
   return list.run((signal) => reviewApi.list({
     pageNumber: page.value,
+    pageSize: pageSize.value,
     cardType: cardType.value === '' ? undefined : cardType.value,
     level: level.value === '' ? undefined : level.value,
     due: schedule.value === '' ? undefined : schedule.value === 'due',
@@ -81,7 +84,8 @@ watch([cardType, level, schedule, search], () => {
   page.value = 1
   feedback.value = ''
 })
-watch([cardType, level, schedule, search, page], () => {
+keepPlace(page)
+watch([cardType, level, schedule, search, page, pageSize], () => {
   confirming.value = undefined
   removal.error = ''
   void load()
@@ -115,7 +119,7 @@ watch([cardType, level, schedule, search, page], () => {
           <option v-for="item in reviewLevels" :key="item" :value="item">N{{ item }}</option>
         </select>
       </div>
-      <div class="field study-schedule">
+      <div class="field">
         <label for="study-schedule">{{ tr('Lịch ôn') }}</label>
         <select id="study-schedule" v-model="schedule">
           <option value="">{{ tr('Tất cả') }}</option>
@@ -123,6 +127,7 @@ watch([cardType, level, schedule, search, page], () => {
           <option value="scheduled">{{ tr('Chưa đến hạn') }}</option>
         </select>
       </div>
+      <div class="field"><PageSizeSelect /></div>
     </fieldset>
 
     <p v-if="feedback" ref="feedbackStatus" class="muted" role="status" tabindex="-1">{{ feedback }}</p>
@@ -184,7 +189,7 @@ watch([cardType, level, schedule, search, page], () => {
 .page-heading h1 { margin: 0; }
 .study-filters {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   padding: 0;
   margin: 0 0 20px;
@@ -204,6 +209,5 @@ watch([cardType, level, schedule, search, page], () => {
 .study-card button { min-height: 40px; }
 @media (max-width: 520px) {
   .study-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .study-schedule { grid-column: 1 / -1; }
 }
 </style>

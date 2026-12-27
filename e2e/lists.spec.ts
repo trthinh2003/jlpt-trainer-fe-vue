@@ -82,6 +82,47 @@ for (const kind of ['audio', 'video']) {
   })
 }
 
+test('shows as many items per page as the learner picks', async ({ page }) => {
+  const words = Array.from({ length: 23 }, (_, index) => ({
+    id: `word-${index + 1}`, word: `語${index + 1}`, reading: 'ご', meaning: 'từ', level: 5, hasImage: false,
+    exampleSentence: null, exampleSentenceMeaning: null,
+  }))
+  const slice = (url: string) => {
+    const query = new URL(url).searchParams
+    const [pageNumber, pageSize] = [Number(query.get('pageNumber')), Number(query.get('pageSize'))]
+    const items = words.slice((pageNumber - 1) * pageSize, pageNumber * pageSize)
+    return { body: { items, totalCount: words.length, pageNumber, pageSize, totalPages: Math.ceil(words.length / pageSize) } }
+  }
+  const deckSizes: (string | null)[] = []
+  const unexpected = await mockApi(page, {
+    'GET /auth/me': () => ({ body: { canManageCatalog: false } }),
+    'GET /vocabs': (request) => slice(request.url()),
+    'GET /review-reminder': () => ({ body: { available: false, hour: null } }),
+    'GET /reviewcards': (request) => {
+      deckSizes.push(new URL(request.url()).searchParams.get('pageSize'))
+      return { body: { items: [], totalCount: 0, pageNumber: 1, pageSize: 5, totalPages: 0 } }
+    },
+  })
+
+  await page.addInitScript(() => { localStorage.setItem('jlpt_placement_seen:user-1', '1') })
+  await page.goto('/vocabs')
+  const cards = page.locator('.vocab-card')
+  await expect(cards).toHaveCount(10)
+  await page.getByRole('button', { name: 'Sau' }).click()
+  await expect(page.getByText('Trang 2 / 3')).toBeVisible()
+  await page.getByLabel('Mỗi trang').selectOption('5')
+  await expect(page.getByText('Trang 3 / 5')).toBeVisible()
+  await expect(cards).toHaveCount(5)
+  await expect(page.getByRole('heading', { name: '語11', exact: true })).toBeVisible()
+
+  await page.reload()
+  await expect(cards).toHaveCount(5)
+  await page.goto('/review/cards')
+  await expect(page.getByLabel('Mỗi trang')).toHaveValue('5')
+  await expect.poll(() => deckSizes).toEqual(['5'])
+  expect(unexpected).toEqual([])
+})
+
 test('removes a study card and falls back to the last page', async ({ page }) => {
   const card = (number: number) => ({
     id: `card-${number}`, cardType: 0, prompt: `語${number}`, meaning: 'từ', level: 5, isDue: true,

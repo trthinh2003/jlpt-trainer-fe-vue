@@ -14,6 +14,7 @@ export const reviewLevels = [JlptLevel.N5, JlptLevel.N4, JlptLevel.N3, JlptLevel
 
 export interface StudyCardFilters {
   pageNumber: number
+  pageSize: number
   cardType?: CardType
   level?: JlptLevel
   due?: boolean

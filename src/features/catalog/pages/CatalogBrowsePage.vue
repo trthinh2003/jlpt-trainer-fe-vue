@@ -9,6 +9,8 @@ import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import JapaneseExample from '@/shared/components/JapaneseExample.vue'
 import KanjiReadings from '@/shared/components/KanjiReadings.vue'
+import PageSizeSelect from '@/shared/components/PageSizeSelect.vue'
+import { pageSize } from '@/shared/pageSize'
 import { catalogApi } from '../api/catalog.api'
 import CatalogImportPanel from '../components/CatalogImportPanel.vue'
 import CatalogNavigation from '../components/CatalogNavigation.vue'
@@ -103,7 +105,7 @@ watch(() => props.kind, () => {
   update.cancel()
   actionError.value = ''
 })
-watch([() => props.kind, level, search, page], () => {
+watch([() => props.kind, level, search, page, pageSize], () => {
   practicingId.value = undefined
   practiceTrigger = undefined
 })
@@ -169,6 +171,7 @@ watch([() => props.kind, level, search, page], () => {
         <option value="">{{ tr('Tất cả') }}</option>
         <option v-for="item in levels" :key="item" :value="item">N{{ item }}</option>
       </select>
+      <div><PageSizeSelect /></div>
       <span v-if="result" class="result-count">{{ result.totalCount }} {{ tr('mục') }}</span>
     </div>
     <CatalogReviewPanel :kind="kind" :review="review" />

@@ -27,3 +27,8 @@ export async function signIn(page: Page): Promise<void> {
     localStorage.setItem('jlpt_user', JSON.stringify(user))
   }, account)
 }
+
+/** Answers with each reply once, then keeps repeating the last one. */
+export function inTurn(...replies: Reply[]): Handler {
+  return () => replies.length > 1 ? replies.shift()! : replies[0]!
+}

@@ -14,6 +14,10 @@ export const dashboardApi = {
   recordGarden(id: string): Promise<void> {
     return request(`/dashboard/garden-plays/${id}`, { method: 'PUT' })
   },
+  /** The same for a night at the food stall. */
+  recordStall(id: string): Promise<void> {
+    return request(`/dashboard/stall-plays/${id}`, { method: 'PUT' })
+  },
   offerRecommendations(cardType: CardType, level: JlptLevel, signal: AbortSignal): Promise<StudyRecommendation[]> {
     return request('/dashboard/study-recommendations', {
       method: 'POST', body: JSON.stringify({ cardType, level } satisfies OfferStudyRecommendationsRequest), signal,

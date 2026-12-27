@@ -95,6 +95,12 @@ export const router = createRouter({
       meta: { requiresAuth: true, title: 'Vườn từ vựng' },
     },
     {
+      path: '/battle/yatai',
+      name: 'yatai',
+      component: () => import('@/features/battle/games/yatai/YataiPage.vue'),
+      meta: { requiresAuth: true, title: 'Quán đêm yêu quái' },
+    },
+    {
       path: '/battle/climb',
       name: 'climb',
       component: () => import('@/features/battle/games/climb/ClimbPage.vue'),

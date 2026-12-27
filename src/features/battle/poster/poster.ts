@@ -1,7 +1,7 @@
 import { scatter } from '../engine/scenery'
 import type { Stat } from '../shared/battle'
 
-export type PosterScene = 'shrine' | 'jungle' | 'festival' | 'garden'
+export type PosterScene = 'shrine' | 'jungle' | 'festival' | 'garden' | 'stall'
 
 export interface Poster {
   scene: PosterScene
@@ -86,6 +86,7 @@ const themes: Record<PosterScene, Theme> = {
   jungle: { sky: ['#7fd8ff', '#d6f5cf', '#fff6cf'], ground: ['#a9dd7d', '#79bb5c'], ink: '#2d5631', ribbon: '#e07a2f', bits: ['#7cc95f', '#a8dc6a', '#4fae67'], draw: leaf },
   festival: { sky: ['#231f5c', '#6d3f93', '#e08a9d'], ground: ['#7d5296', '#573a78'], ink: '#4a2470', ribbon: '#d9506b', bits: ['#ffd36b', '#ff9d7c', '#ffb0cf', '#8fe3d5'], draw: lantern },
   garden: { sky: ['#8ddcff', '#ddf6e4', '#fff7d8'], ground: ['#b3e08c', '#83c46c'], ink: '#2f6040', ribbon: '#d8588c', bits: ['#ff9cc0', '#c3a2ff', '#ffffff', '#ffb27a'], draw: flower },
+  stall: { sky: ['#1b1745', '#54377f', '#f0a08a'], ground: ['#a5623f', '#7c4430'], ink: '#4b2154', ribbon: '#c4453f', bits: ['#ff8d5c', '#ffd36b', '#ff6f6f'], draw: lantern },
 }
 
 /** Uses the largest size that keeps the text inside `room`. */

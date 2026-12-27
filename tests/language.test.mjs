@@ -25,7 +25,7 @@ test('saved preference overrides the first supported browser language', () => {
 
 test('both language catalogs render with all interpolation slots intact', () => {
   const { language, tr } = locale
-  const args = ['first', 'second', 'third']
+  const args = ['first', 'second', 'third', 'fourth']
   for (const lang of ['en', 'vi']) {
     language.value = lang
     for (const [key, translation] of Object.entries(en)) {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
-defineProps<{ busy: boolean; label: string }>()
+withDefaults(defineProps<{ busy: boolean; label: string; levels?: number[] }>(), { levels: () => [5, 4, 3, 0] })
 const level = defineModel<number>('level', { required: true })
 const dueOnly = defineModel<boolean>('dueOnly')
 const emit = defineEmits<{ start: []; change: [] }>()
@@ -15,7 +15,7 @@ function pick(value: number) {
 <template>
   <div class="setup">
     <div class="levels" role="group" :aria-label="tr('Chọn cấp từ vựng')">
-      <button v-for="n in [5,4,3,0]" :key="n" :disabled="busy" :aria-pressed="level===n" @click="pick(n)">{{ n ? 'N'+n : tr('Mẫu') }}</button>
+      <button v-for="n in levels" :key="n" :disabled="busy" :aria-pressed="level===n" @click="pick(n)">{{ n ? 'N'+n : tr('Mẫu') }}</button>
     </div>
     <slot>
       <label v-if="level" class="due">
@@ -31,7 +31,7 @@ function pick(value: number) {
 </template>
 
 <style scoped>
-.setup .levels { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:12px auto 6px; max-width:390px }
+.setup .levels { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; margin:12px auto 6px; max-width:390px }
 .setup .levels button { min-height:44px }
 .setup .levels button[aria-pressed=true] { background:#302643; color:white }
 small { display:block }

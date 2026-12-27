@@ -9,6 +9,8 @@ Frontend Vue 3 (Composition API), TypeScript và Vite cho JLPT Trainer. Ứng d�
 | [![Kho từ vựng](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![Trận đấu 60 giây](docs/screenshots/battle.jpg)](docs/screenshots/battle.jpg) | [![Phòng thay đồ](docs/screenshots/wardrobe.jpg)](docs/screenshots/wardrobe.jpg) |
 | **Khỉ leo cây** | **Lễ hội đèn lồng** | **Vườn từ vựng** |
 | [![Khỉ leo cây](docs/screenshots/climb.jpg)](docs/screenshots/climb.jpg) | [![Lễ hội đèn lồng](docs/screenshots/lanterns.jpg)](docs/screenshots/lanterns.jpg) | [![Vườn từ vựng](docs/screenshots/garden.jpg)](docs/screenshots/garden.jpg) |
+| **Quán đêm yêu quái** | **Lộ trình N5** | **Lộ trình N3** |
+| [![Quán đêm yêu quái](docs/screenshots/yatai.jpg)](docs/screenshots/yatai.jpg) | [![Lộ trình N5](docs/screenshots/path-n5.jpg)](docs/screenshots/path-n5.jpg) | [![Lộ trình N3](docs/screenshots/path-n3.jpg)](docs/screenshots/path-n3.jpg) |
 
 ## Ngôn ngữ
 
@@ -34,6 +36,7 @@ Danh sách buổi nằm ở [outline.ts](src/features/path/outline.ts), nội du
 - **Đấu bạn bè** — Hai tài khoản vào `/battle/friends`, chia sẻ mã phòng sáu ký tự rồi cùng bấm **Sẵn sàng**. Mỗi người trả lời theo tốc độ riêng.
 - **Khỉ leo cây và Lễ hội đèn lồng** — Ở `/battle/climb`, mỗi câu đúng đưa Saru lên một cành. Ở `/battle/lanterns`, bạn chạy tới chiếc đèn mang nghĩa đúng.
 - **Vườn từ vựng** — Vào `/battle/garden` để trồng sáu bông hoa, không tính giờ. Thẻ đến hạn ra trước, từ sai quay lại sau hai từ khác, chạm vào hoa để xem cách đọc, nghĩa và câu ví dụ. Lịch ôn giữ nguyên.
+- **Quán đêm yêu quái** — Ở `/battle/yatai`, tám vị khách trong truyện dân gian Nhật gọi món bằng tiếng Nhật. Bạn nghe rồi bày đúng món, đúng số lượng. Bày sai thì khách nói cần đổi gì, sai lần hai mới hiện cách đọc và nghĩa. Câu gọi món theo mẫu câu N5, N4 hoặc N3. Máy không có giọng đọc tiếng Nhật thì khách viết giấy.
 - **Ảnh kết quả** — Sau mỗi lượt, **Tạo ảnh kết quả** vẽ một ảnh có nhân vật, điểm và các từ vừa nhớ. Ảnh được tạo ngay trong trình duyệt, tải về hoặc chia sẻ được.
 - **Toàn màn hình** — Nút ở góc trên bên phải phóng to sân đấu và ẩn thanh trình duyệt. Chế độ này được giữ khi bạn chuyển giữa các trò chơi. Trên iPhone, thanh trình duyệt vẫn hiện.
 - **Tùy chỉnh** — Chọn một trong mười hai nhân vật, phối đồ và thử đòn. Saru có bốn bộ trang phục riêng. Trình duyệt lưu lựa chọn riêng cho từng nhân vật. Các kiểu đòn dùng chung luật tính điểm.

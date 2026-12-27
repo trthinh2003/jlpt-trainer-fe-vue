@@ -9,6 +9,8 @@ The JLPT Trainer learning interface, built with Vue 3, the Composition API, Type
 | [![Vocabulary catalog](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![A 60-second battle](docs/screenshots/battle.jpg)](docs/screenshots/battle.jpg) | [![Character wardrobe](docs/screenshots/wardrobe.jpg)](docs/screenshots/wardrobe.jpg) |
 | **Monkey climb** | **Lantern festival** | **Word garden** |
 | [![Monkey climb](docs/screenshots/climb.jpg)](docs/screenshots/climb.jpg) | [![Lantern festival](docs/screenshots/lanterns.jpg)](docs/screenshots/lanterns.jpg) | [![Word garden](docs/screenshots/garden.jpg)](docs/screenshots/garden.jpg) |
+| **Yokai night stall** | **N5 path** | **N3 path** |
+| [![Yokai night stall](docs/screenshots/yatai.jpg)](docs/screenshots/yatai.jpg) | [![N5 path](docs/screenshots/path-n5.jpg)](docs/screenshots/path-n5.jpg) | [![N3 path](docs/screenshots/path-n3.jpg)](docs/screenshots/path-n3.jpg) |
 
 ## Language settings
 
@@ -34,6 +36,7 @@ Sign in and open **Kotoba Battle** from the catalog. The screenshots above use s
 - **Friends** — Open `/battle/friends` with two accounts. Share the six-character room code and both press **I’m ready**. Each player answers at their own pace.
 - **Monkey climb and lantern festival** — `/battle/climb` moves Saru up one branch per right answer. In `/battle/lanterns` you run to the lantern with the right meaning.
 - **Word garden** — Open `/battle/garden` to grow six flowers at your own pace. Due cards come first, a missed word returns after two others, and touching a flower shows its reading, meaning and example. The review schedule stays unchanged.
+- **Yokai night stall** — In `/battle/yatai`, eight guests from Japanese folklore order aloud. Set out the right dishes in the right number. A guest who gets the wrong tray says in Japanese what to change, and the second mistake shows readings and a translation. Orders use N5, N4 or N3 grammar. Without a Japanese voice on the device, guests write their orders.
 - **Result picture** — After a round, **Create result image** draws a picture with your character, score and remembered words. It is made in the browser and is ready to download or share.
 - **Full screen** — The button in the top right corner enlarges the stage and hides the browser bars. It stays on while you move between games. iPhones keep the browser bars.
 - **Customization** — Choose from twelve characters, try an outfit and preview an attack. Saru has four outfits of its own. Settings stay in this browser. Both players use the same scoring rules.

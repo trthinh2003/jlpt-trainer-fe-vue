@@ -10,7 +10,7 @@ async function giveVoice(page: Page) {
     Object.assign(window, { said })
     Object.defineProperty(window, 'speechSynthesis', {
       value: Object.assign(new EventTarget(), {
-        getVoices: () => [{ lang: 'ja-JP', name: 'Test', default: false }],
+        getVoices: () => [{ lang: 'ja_JP', name: 'Test', default: false }],
         cancel() {},
         speak(utterance: { text: string; onend?: () => void }) {
           said.push(utterance.text)

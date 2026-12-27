@@ -1,5 +1,6 @@
 import { onScopeDispose, ref, shallowRef } from 'vue'
 import { dashboardApi } from '@/features/dashboard/api/dashboard.api'
+import { japaneseVoices, sayInJapanese, speech } from '@/shared/speech'
 import { newId } from '@/shared/uuid'
 import type { DishId } from './dishes'
 import { createNight, type NightState } from './night'
@@ -44,15 +45,13 @@ export function useNight() {
   }
 }
 
-const speech = typeof window === 'undefined' ? undefined : window.speechSynthesis
-
 export function useJapaneseVoice() {
   const voice = shallowRef<SpeechSynthesisVoice>()
   const speaking = ref(false)
   let current: SpeechSynthesisUtterance | undefined
 
   function find() {
-    const voices = speech?.getVoices().filter(({ lang }) => /^ja(?:-|$)/i.test(lang)) ?? []
+    const voices = japaneseVoices()
     voice.value = voices.find(item => item.default) ?? voices[0]
   }
   function hush() {
@@ -64,9 +63,7 @@ export function useJapaneseVoice() {
   function speak(text: string) {
     if (!speech || !voice.value) return
     hush()
-    const utterance = current = new SpeechSynthesisUtterance(text)
-    utterance.voice = voice.value
-    utterance.lang = voice.value.lang
+    const utterance = current = sayInJapanese(text, voice.value)
     utterance.rate = .92
     utterance.onend = utterance.onerror = () => {
       if (current !== utterance) return

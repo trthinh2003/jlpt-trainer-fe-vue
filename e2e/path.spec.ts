@@ -252,6 +252,46 @@ test('a lesson started on one device is finished on another, and a lost connecti
   expect(unexpected).toEqual([])
 })
 
+test('reads aloud with whatever a phone reports, and says how to add a missing voice', async ({ browser }) => {
+  const missing = 'Máy chưa có giọng tiếng Nhật. Vào Cài đặt, tìm “Chuyển văn bản thành giọng nói” rồi tải giọng Nhật.'
+  const devices = [
+    { voices: ['en_US', 'ja_JP'], starts: true, said: 1, message: '' },
+    { voices: [], starts: true, said: 1, message: '' },
+    { voices: [], starts: false, said: 1, message: missing },
+    { voices: ['vi_VN', 'en_US'], starts: true, said: 0, message: missing },
+  ]
+  await Promise.all(devices.map(async ({ voices, starts, said, message }) => {
+    const context = await browser.newContext({ locale: 'vi-VN', userAgent: 'Mozilla/5.0 (Linux; Android 15) Chrome/140.0 Mobile' })
+    const page = await context.newPage()
+    await signIn(page)
+    await mockApi(page, due)
+    await page.addInitScript(([voices, starts]) => {
+      const spoken: string[] = []
+      Object.assign(window, { spoken })
+      Object.defineProperty(window, 'speechSynthesis', {
+        value: Object.assign(new EventTarget(), {
+          getVoices: () => voices.map((lang) => ({ lang, name: lang, voiceURI: lang, default: false })),
+          cancel() {},
+          speak(utterance: { lang: string; onstart?: () => void }) {
+            spoken.push(utterance.lang)
+            if (starts) utterance.onstart?.()
+          },
+        }),
+      })
+      Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class {} })
+    }, [voices, starts] as const)
+    await page.clock.install()
+    await page.goto('/n5')
+    const speaker = page.locator('.pronunciation').first()
+    await speaker.getByRole('button').click()
+    await page.clock.fastForward(5000)
+    await expect(speaker.getByRole('button', { name: message ? /^Nghe/ : /^Dừng đọc/ })).toBeVisible()
+    await expect(page.getByRole('alert')).toHaveText(message ? [message] : [])
+    expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual(Array(said).fill('ja-JP'))
+    await context.close()
+  }))
+})
+
 test('the N3 path names its stages by meaning and points checkpoints back to their lessons', async ({ page }) => {
   await signIn(page)
   await mockApi(page, due)

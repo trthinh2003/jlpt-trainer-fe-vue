@@ -96,7 +96,6 @@ function remove(i: number) {
 .cue p { margin: 0; text-align: center; }
 .cue b { font-size: clamp(1.25rem, 3.4vw, 1.7rem); font-weight: 700; line-height: 1.6; }
 .cue small { display: block; color: #5d594d; font-size: .95rem; }
-.cue :deep(.pronunciation) { flex-wrap: wrap; justify-content: center; }
 .listen :deep(.pronunciation-button) { width: 64px; height: 64px; border-radius: 50%; background: #135b51; color: #fff; border: 0; }
 .listen :deep(.pronunciation-button svg) { width: 28px; height: 28px; }
 mark { background: none; color: #a62b2b; border-bottom: 3px solid #e4a59a; padding: 0 2px; }

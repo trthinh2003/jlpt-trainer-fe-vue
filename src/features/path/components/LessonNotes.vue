@@ -108,8 +108,6 @@ small { color: #5d594d; }
 .kana b { font-size: clamp(1.35rem, 4vw, 2.2rem); color: #135b51; line-height: 1.2; }
 .kana.blends b { font-size: clamp(1.3rem, 3vw, 1.7rem); }
 .kana small { font-size: 1rem; font-weight: 700; color: #8e332d; }
-.kana :deep(.pronunciation) { flex-direction: column; }
-.kana :deep(.pronunciation-feedback:not(:empty)) { padding: 4px; }
 
 .words { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; }
 .words li { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 8px 6px 8px 10px; border: 1px solid #e8dfcf; border-radius: 14px; background: #fff; }

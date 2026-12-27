@@ -770,6 +770,7 @@
   "âm {0} của {1}": "reading {0} of {1}",
   "Trình duyệt này chưa hỗ trợ phát âm.": "This browser does not support speech playback.",
   "Chưa tìm thấy giọng tiếng Nhật. Hãy kiểm tra cài đặt giọng đọc rồi thử lại.": "No Japanese voice was found. Check your voice settings and try again.",
+  "Máy chưa có giọng tiếng Nhật. Vào Cài đặt, tìm “Chuyển văn bản thành giọng nói” rồi tải giọng Nhật.": "This device has no Japanese voice. Open Settings, search for “Text-to-speech” and download Japanese.",
   "Chưa phát được âm thanh. Hãy thử lại.": "Couldn’t play the audio. Please try again.",
   "Dừng đọc {0}": "Stop reading {0}",
   "Dừng đọc": "Stop reading",

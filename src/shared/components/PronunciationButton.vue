@@ -1,9 +1,13 @@
 <script lang="ts">
 import { tr } from '@/shared/i18n'
+import { japaneseVoices, sayInJapanese, speech } from '@/shared/speech'
 let stopActiveSpeech: (() => void) | undefined
 let lastVoiceUri: string | undefined
-const speech = typeof window === 'undefined' ? undefined : window.speechSynthesis
-speech?.getVoices()
+let hideActiveMessage: (() => void) | undefined
+const missingErrors = ['language-unavailable', 'voice-unavailable', 'synthesis-unavailable']
+const missingVoice = () => /Android/i.test(navigator.userAgent)
+  ? tr('Máy chưa có giọng tiếng Nhật. Vào Cài đặt, tìm “Chuyển văn bản thành giọng nói” rồi tải giọng Nhật.')
+  : tr('Chưa tìm thấy giọng tiếng Nhật. Hãy kiểm tra cài đặt giọng đọc rồi thử lại.')
 </script>
 
 <script setup lang="ts">
@@ -15,33 +19,51 @@ const label = computed(() => props.label ?? props.text)
 const isPlaying = ref(false)
 const feedback = ref('')
 let stopOwnSpeech: (() => void) | undefined
+let hiding: ReturnType<typeof setTimeout> | undefined
+
+function hide(): void {
+  clearTimeout(hiding)
+  feedback.value = ''
+  if (hideActiveMessage === hide) hideActiveMessage = undefined
+}
+function show(message: string): void {
+  hideActiveMessage?.()
+  hideActiveMessage = hide
+  feedback.value = message
+  hiding = setTimeout(hide, 8000)
+}
 
 function toggleSpeech(): void {
-  feedback.value = ''
+  hideActiveMessage?.()
   if (stopOwnSpeech) {
     stopOwnSpeech()
     return
   }
   if (!speech || typeof SpeechSynthesisUtterance === 'undefined') {
-    feedback.value = tr('Trình duyệt này chưa hỗ trợ phát âm.')
+    show(tr('Trình duyệt này chưa hỗ trợ phát âm.'))
     return
   }
 
-  const voices = speech.getVoices().filter(voice => /^ja(?:-|$)/i.test(voice.lang))
+  const voices = japaneseVoices()
   const lastVoiceIndex = voices.findIndex(voice => voice.voiceURI === lastVoiceUri)
   const voice = lastVoiceIndex < 0
     ? voices.find(item => item.default) ?? voices[0]
     : voices[(lastVoiceIndex + 1) % voices.length]
-  if (!voice) {
-    feedback.value = tr('Chưa tìm thấy giọng tiếng Nhật. Hãy kiểm tra cài đặt giọng đọc rồi thử lại.')
+  if (!voice && speech.getVoices().length) {
+    show(missingVoice())
     return
   }
 
   stopActiveSpeech?.()
-  const utterance = new SpeechSynthesisUtterance(spokenText.value)
-  utterance.voice = voice
-  utterance.lang = voice.lang
+  const utterance = sayInJapanese(spokenText.value, voice)
+  // An empty list may still be loading. Try anyway, and give up when nothing is heard.
+  const silence = voice ? undefined : setTimeout(() => {
+    stop()
+    show(missingVoice())
+  }, 4000)
+  utterance.onstart = () => clearTimeout(silence)
   function clearPlayback(): void {
+    clearTimeout(silence)
     stopActiveSpeech = undefined
     stopOwnSpeech = undefined
     isPlaying.value = false
@@ -54,7 +76,7 @@ function toggleSpeech(): void {
     if (stopOwnSpeech !== stop) return
     clearPlayback()
     if (error && error.error !== 'canceled' && error.error !== 'interrupted') {
-      feedback.value = tr('Chưa phát được âm thanh. Hãy thử lại.')
+      show(missingErrors.includes(error.error) ? missingVoice() : tr('Chưa phát được âm thanh. Hãy thử lại.'))
     }
   }
   utterance.onend = () => finish()
@@ -62,15 +84,18 @@ function toggleSpeech(): void {
   stopActiveSpeech = stop
   stopOwnSpeech = stop
   isPlaying.value = true
-  lastVoiceUri = voice.voiceURI
+  lastVoiceUri = voice?.voiceURI
   speech.speak(utterance)
 }
 
 watch([spokenText, label], () => {
   stopOwnSpeech?.()
-  feedback.value = ''
+  hide()
 })
-onBeforeUnmount(() => stopOwnSpeech?.())
+onBeforeUnmount(() => {
+  stopOwnSpeech?.()
+  hide()
+})
 </script>
 
 <template>
@@ -90,12 +115,14 @@ onBeforeUnmount(() => stopOwnSpeech?.())
         </template>
       </svg>
     </button>
-    <span class="pronunciation-feedback" role="status">{{ feedback }}</span>
+    <Teleport to="body">
+      <p v-if="feedback" class="pronunciation-message" role="alert">{{ feedback }}</p>
+    </Teleport>
   </span>
 </template>
 
 <style scoped>
-.pronunciation { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.pronunciation { display: inline-flex; align-items: center; min-width: 0; }
 .pronunciation-button {
   display: inline-grid;
   place-items: center;
@@ -111,6 +138,22 @@ onBeforeUnmount(() => stopOwnSpeech?.())
 }
 .pronunciation-button:hover { background: #f3eee4; }
 .pronunciation-button:focus-visible { outline: 2px solid #1e2a4a; outline-offset: 2px; }
-.pronunciation-feedback { color: #852229; font-size: .8rem; }
-.pronunciation-feedback:empty { position: absolute; }
+.pronunciation-message {
+  position: fixed;
+  z-index: 70;
+  left: 50%;
+  bottom: 28px;
+  width: max-content;
+  max-width: min(460px, calc(100vw - 28px));
+  margin: 0;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: #1e2a4a;
+  color: #fffdf8;
+  box-shadow: 0 8px 24px #1e2a4a40;
+  font-size: .95rem;
+  line-height: 1.45;
+  transform: translateX(-50%);
+}
+@media (max-width: 860px) { .pronunciation-message { bottom: calc(78px + env(safe-area-inset-bottom)); } }
 </style>

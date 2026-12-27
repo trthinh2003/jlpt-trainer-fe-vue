@@ -41,5 +41,4 @@ const vowels = [
   text-align: center;
 }
 .vowels [lang="ja"] { font-size: 1.125rem; font-weight: 700; }
-.vowels li :deep(.pronunciation) { flex-direction: column; overflow-wrap: anywhere; }
 </style>

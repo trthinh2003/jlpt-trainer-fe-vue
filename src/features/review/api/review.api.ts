@@ -1,8 +1,9 @@
 import { tr } from '@/shared/i18n'
 import { ApiError, request } from '@/shared/api/http'
-import { CardType, type DueCard, type GrammarPoint, type JlptLevel, type Kanji, type PagedResult, type ReviewGrade, type SubmitReviewResult } from '@/shared/types/api'
+import type { AddReviewCardsBatchRequest, AddToReviewCommand, ReviewCardAddition, StudyCardPage, SubmitReviewRequest } from '@/shared/api/schema'
+import { CardType, type DueCard, type GrammarPoint, type JlptLevel, type Kanji, type ReviewGrade, type SubmitReviewResult } from '@/shared/types/api'
 import { vocabApi } from '@/features/vocab/api/vocab.api'
-import type { StudyCardFilters, StudyCardItem } from '../types'
+import type { StudyCardFilters } from '../types'
 
 export interface ReviewContent {
   prompt: string
@@ -15,12 +16,6 @@ export interface ReviewContent {
   imageVocabId?: string
 }
 
-export interface ReviewCardAddition {
-  addedIds: string[]
-  alreadyAddedIds: string[]
-  missingIds: string[]
-}
-
 export interface DueCardFilters {
   cardType?: CardType
   level?: JlptLevel
@@ -29,7 +24,7 @@ export interface DueCardFilters {
 const path = '/reviewcards'
 
 export const reviewApi = {
-  list(filters: StudyCardFilters, signal: AbortSignal): Promise<PagedResult<StudyCardItem>> {
+  list(filters: StudyCardFilters, signal: AbortSignal): Promise<StudyCardPage> {
     const params = new URLSearchParams({ pageNumber: String(filters.pageNumber) })
     if (filters.cardType !== undefined) params.set('cardType', String(filters.cardType))
     if (filters.level !== undefined) params.set('level', String(filters.level))
@@ -41,11 +36,11 @@ export const reviewApi = {
     return request(`${path}/${encodeURIComponent(id)}`, { method: 'DELETE', signal })
   },
   add(cardType: CardType, referenceId: string, signal?: AbortSignal): Promise<string> {
-    return request(path, { method: 'POST', body: JSON.stringify({ cardType, referenceId }), signal })
+    return request(path, { method: 'POST', body: JSON.stringify({ cardType, referenceId } satisfies AddToReviewCommand), signal })
   },
   addBatch(cardType: CardType, referenceIds: string[], signal: AbortSignal): Promise<ReviewCardAddition> {
     return request(`${path}/batch`, {
-      method: 'POST', body: JSON.stringify({ cardType, referenceIds }), signal,
+      method: 'POST', body: JSON.stringify({ cardType, referenceIds } satisfies AddReviewCardsBatchRequest), signal,
     })
   },
   getDue(filters: DueCardFilters, signal: AbortSignal): Promise<DueCard[]> {
@@ -58,7 +53,7 @@ export const reviewApi = {
   submit(reviewCardId: string, grade: ReviewGrade, requestId: string): Promise<SubmitReviewResult> {
     return request(`${path}/${encodeURIComponent(reviewCardId)}/review`, {
       method: 'POST',
-      body: JSON.stringify({ grade, requestId }),
+      body: JSON.stringify({ grade, requestId } satisfies SubmitReviewRequest),
     })
   },
   undo(reviewCardId: string, requestId: string): Promise<void> {

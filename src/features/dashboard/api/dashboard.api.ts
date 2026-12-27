@@ -1,4 +1,5 @@
 import { request } from '@/shared/api/http'
+import type { OfferStudyRecommendationsRequest } from '@/shared/api/schema'
 import type { CardType, JlptLevel } from '@/shared/types/api'
 import type { HeatmapEntry, ProgressStats, StudyRecommendation } from '../types'
 
@@ -15,7 +16,7 @@ export const dashboardApi = {
   },
   offerRecommendations(cardType: CardType, level: JlptLevel, signal: AbortSignal): Promise<StudyRecommendation[]> {
     return request('/dashboard/study-recommendations', {
-      method: 'POST', body: JSON.stringify({ cardType, level }), signal,
+      method: 'POST', body: JSON.stringify({ cardType, level } satisfies OfferStudyRecommendationsRequest), signal,
     })
   },
 }

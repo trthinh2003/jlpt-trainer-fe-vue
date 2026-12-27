@@ -1,7 +1,8 @@
 import { tr } from '@/shared/i18n'
 import { computed, onUnmounted, ref, watch } from 'vue'
-import { reviewApi, type ReviewCardAddition } from '@/features/review/api/review.api'
+import { reviewApi } from '@/features/review/api/review.api'
 import { ApiError, getErrorMessage } from '@/shared/api/http'
+import type { ReviewCardAddition } from '@/shared/api/schema'
 import type { CardType } from '@/shared/types/api'
 
 export const reviewSelectionLimit = 20

@@ -1,19 +1,8 @@
 import { request } from '@/shared/api/http'
+import type { VideoLessonItem, VideoLessonPage, VideoLessonPlayback } from '@/shared/api/schema'
 import type { JlptLevel } from '@/shared/types/api'
 
-export interface VideoLesson {
-  id: string
-  title: string
-  description: string | null
-  level: JlptLevel
-}
-
-interface VideoLessonPage {
-  items: VideoLesson[]
-  totalCount: number
-  pageNumber: number
-  pageSize: number
-}
+export type VideoLesson = VideoLessonItem
 
 const path = '/video-lessons'
 
@@ -23,7 +12,7 @@ export const videoLessonsApi = {
     if (level !== '') query.set('level', String(level))
     return request(`${path}?${query}`, { signal })
   },
-  playback(id: string, signal: AbortSignal): Promise<{ url: string; expiresAt: string }> {
+  playback(id: string, signal: AbortSignal): Promise<VideoLessonPlayback> {
     return request(`${path}/${encodeURIComponent(id)}/playback`, { signal, cache: 'no-store' })
   },
   publish(input: Omit<VideoLesson, 'id'>, file: File, signal: AbortSignal): Promise<string> {

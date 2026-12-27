@@ -1,6 +1,9 @@
 import { tr } from '@/shared/i18n'
 import { request } from '@/shared/api/http'
-import type { GrammarPoint, JlptLevel, Kanji, PagedResult } from '@/shared/types/api'
+import type {
+  PagedGrammarPointResult, PagedKanjiResult, UpdateGrammarPointContentRequest, UpdateKanjiContentRequest,
+} from '@/shared/api/schema'
+import type { JlptLevel, PagedResult } from '@/shared/types/api'
 import {
   catalog, type CatalogBrowseItem, type CatalogContent, type CatalogImportPreview, type CatalogImportResult, type CatalogKind,
 } from '../types'
@@ -20,14 +23,14 @@ export const catalogApi = {
     if (filters.search) query.set('search', filters.search)
     const path = `${catalog[kind].path}?${query}`
     if (kind === 'kanji') {
-      const result = await request<PagedResult<Kanji>>(path, { signal })
+      const result = await request<PagedKanjiResult>(path, { signal })
       const items = result.items.map<CatalogBrowseItem>(({ id, character, onYomi, kunYomi, meaning, strokeCount, level }) => ({
         id, title: character, level, content: { kind, meaning, onYomi, kunYomi },
         detail: tr('{0} nét', [strokeCount]),
       }))
       return { ...result, items }
     }
-    const result = await request<PagedResult<GrammarPoint>>(path, { signal })
+    const result = await request<PagedGrammarPointResult>(path, { signal })
     const items = result.items.map<CatalogBrowseItem>(({ id, pattern, meaning, level, exampleSentence, exampleSentenceMeaning }) => ({
       id, title: pattern, level,
       content: { kind, meaning, exampleSentence, exampleSentenceMeaning },
@@ -37,7 +40,7 @@ export const catalogApi = {
   updateContent(id: string, { kind, ...content }: CatalogContent, signal: AbortSignal): Promise<void> {
     return request(`${catalog[kind].path}/${encodeURIComponent(id)}/content`, {
       method: 'PUT',
-      body: JSON.stringify(content),
+      body: JSON.stringify(content satisfies UpdateKanjiContentRequest | UpdateGrammarPointContentRequest),
       signal,
     })
   },

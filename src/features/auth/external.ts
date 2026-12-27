@@ -1,10 +1,13 @@
+import type { ExternalSignInOption } from '@/shared/api/schema'
+import type { Narrow } from '@/shared/types/api'
 import { useSession } from './store/session'
+import type { ProviderName } from './types'
 
-export type ProviderSlug = 'google' | 'github'
+export type ProviderSlug = Lowercase<ProviderName>
 
-export const providerNames: Record<ProviderSlug, 'Google' | 'GitHub'> = { google: 'Google', github: 'GitHub' }
+export const providerNames: Record<ProviderSlug, ProviderName> = { google: 'Google', github: 'GitHub' }
 
-export interface ExternalOption { provider: 'Google' | 'GitHub'; signInUrl: string }
+export type ExternalOption = Narrow<ExternalSignInOption, { provider: ProviderName }>
 
 /** `connect` adds the provider to the account that is signed in, instead of signing in with it. */
 interface Attempt { provider: string; state: string; verifier: string; redirect: string; connect: boolean; userId?: string }

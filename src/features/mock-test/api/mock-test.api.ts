@@ -1,13 +1,14 @@
 import { request } from '@/shared/api/http'
-import type { CardType, JlptLevel, PagedResult } from '@/shared/types/api'
-import type { MockTestAttempt, MockTestReview, MockTestSummary } from '../types'
+import type { PagedMockTestHistoryResult, StartMockTestAttemptCommand, SubmitAttemptRequest } from '@/shared/api/schema'
+import type { CardType, JlptLevel } from '@/shared/types/api'
+import type { MockTestAttempt, MockTestReview } from '../types'
 
 const path = '/mocktests'
 
 export const mockTestApi = {
   start(cardType: CardType, level: JlptLevel, questionCount: number, signal: AbortSignal): Promise<MockTestAttempt> {
     return request(`${path}/attempts`, {
-      method: 'POST', body: JSON.stringify({ cardType, level, questionCount }), signal,
+      method: 'POST', body: JSON.stringify({ cardType, level, questionCount } satisfies StartMockTestAttemptCommand), signal,
     })
   },
   getAttempt(id: string, signal: AbortSignal): Promise<MockTestAttempt> {
@@ -15,10 +16,10 @@ export const mockTestApi = {
   },
   submit(id: string, selectedChoices: (number | null)[], signal: AbortSignal): Promise<string> {
     return request(`${path}/attempts/${encodeURIComponent(id)}/submit`, {
-      method: 'POST', body: JSON.stringify({ selectedChoices }), signal,
+      method: 'POST', body: JSON.stringify({ selectedChoices } satisfies SubmitAttemptRequest), signal,
     })
   },
-  getHistory(page: number, signal: AbortSignal): Promise<PagedResult<MockTestSummary>> {
+  getHistory(page: number, signal: AbortSignal): Promise<PagedMockTestHistoryResult> {
     return request(`${path}/history?pageNumber=${page}&pageSize=10`, { signal })
   },
   getReview(id: string, signal: AbortSignal): Promise<MockTestReview> {

@@ -1,5 +1,9 @@
 import { tr } from '@/shared/i18n'
-import { CardType, type JlptLevel } from '@/shared/types/api'
+import { CardType, type GrammarPoint, type JlptLevel, type Kanji } from '@/shared/types/api'
+
+export type {
+  CatalogImportPreviewResponse as CatalogImportPreview, CatalogImportResponse as CatalogImportResult,
+} from '@/shared/api/schema'
 
 export type CatalogKind = 'vocab' | 'kanji' | 'grammar'
 
@@ -8,20 +12,6 @@ export const catalog = {
   kanji: { path: '/kanjis', label: 'Kanji', route: 'kanjis', template: 'kanji_import_template.xlsx', cardType: CardType.Kanji },
   grammar: { path: '/grammarpoints', get label() { return tr('Ngữ pháp') }, route: 'grammar', template: 'grammar_point_import_template.xlsx', cardType: CardType.Grammar },
 } as const
-
-interface CatalogImportSummary {
-  totalRows: number
-  skippedDuplicateCount: number
-  errors: { rowNumber: number; message: string }[]
-}
-
-export interface CatalogImportPreview extends CatalogImportSummary {
-  readyCount: number
-}
-
-export interface CatalogImportResult extends CatalogImportSummary {
-  successCount: number
-}
 
 export interface CatalogBrowseItem {
   id: string
@@ -32,5 +22,5 @@ export interface CatalogBrowseItem {
 }
 
 export type CatalogContent =
-  | { kind: 'kanji'; meaning: string; onYomi: string; kunYomi: string }
-  | { kind: 'grammar'; meaning: string; exampleSentence: string | null; exampleSentenceMeaning: string | null }
+  | ({ kind: 'kanji' } & Pick<Kanji, 'meaning' | 'onYomi' | 'kunYomi'>)
+  | ({ kind: 'grammar' } & Pick<GrammarPoint, 'meaning' | 'exampleSentence' | 'exampleSentenceMeaning'>)

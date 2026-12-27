@@ -1,4 +1,5 @@
 import { request } from '@/shared/api/http'
+import type { PreviewAudioLyrics } from '@/shared/api/schema'
 import type { JlptLevel } from '@/shared/types/api'
 import type { AudioLessonPage, AudioLessonWord, AudioPlayback, LyricLine } from '../types'
 import { readAudioPlayback, readLyricTimeline } from './audio-lessons.responses'
@@ -17,7 +18,7 @@ export const audioLessonsApi = {
   },
   previewLyrics(lyrics: string, vocabIds: string[], signal: AbortSignal): Promise<LyricLine[]> {
     return request(`${base}/preview-lyrics`, {
-      method: 'POST', body: JSON.stringify({ lyrics, vocabIds }), signal, cache: 'no-store',
+      method: 'POST', body: JSON.stringify({ lyrics, vocabIds } satisfies PreviewAudioLyrics), signal, cache: 'no-store',
     }, readLyricTimeline)
   },
   words(id: string, signal: AbortSignal): Promise<AudioLessonWord[]> {

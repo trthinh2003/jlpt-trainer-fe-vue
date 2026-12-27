@@ -1,25 +1,12 @@
 import { HubConnectionBuilder, HttpTransportType, LogLevel } from '@microsoft/signalr'
 import { baseUrl, getSessionToken, request } from '@/shared/api/http'
-import type { BattleAnswer } from '../../shared/battle'
-import type { ServerBattle } from '../../shared/battle.api'
+import type { DuelCommand, DuelView } from '@/shared/api/schema'
+import type { Narrow } from '@/shared/types/api'
 
-export interface Duel {
-  code: string
-  level: number
+/** `answers` are the player's own, sent once the room has ended. */
+export type Duel = Narrow<DuelView, {
   phase: 'waiting' | 'countdown' | 'playing' | 'won' | 'lost' | 'draw' | 'cancelled'
-  sequence: number
-  remainingMs: number
-  ready: boolean
-  opponentJoined: boolean
-  opponentReady: boolean
-  health: number[]
-  combo: number
-  turns: number
-  lastRight: boolean | null
-  question: ServerBattle['question']
-  /** Own answers, sent once the room has ended. */
-  answers: BattleAnswer[] | null
-}
+}>
 
 export function connectDuel(receive: (value: Duel) => void) {
   const hub = new HubConnectionBuilder()
@@ -33,8 +20,8 @@ export function connectDuel(receive: (value: Duel) => void) {
   return hub
 }
 
-export function command(action: string, fields: object, signal: AbortSignal) {
+export function command(action: string, fields: Omit<DuelCommand, 'action'>, signal: AbortSignal) {
   return request<Duel>('/duels', {
-    method: 'POST', body: JSON.stringify({ action, ...fields }), timeoutMs: 4000, signal,
+    method: 'POST', body: JSON.stringify({ action, ...fields } satisfies DuelCommand), timeoutMs: 4000, signal,
   })
 }

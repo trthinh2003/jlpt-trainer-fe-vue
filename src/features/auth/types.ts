@@ -1,39 +1,10 @@
-export interface LoginRequest {
-  email: string
-  password: string
-}
+import type { SignInMethodsResponse, SignInProvider } from '@/shared/api/schema'
+import type { Narrow } from '@/shared/types/api'
 
-export interface RegisterRequest extends LoginRequest {
-  displayName: string
-}
+export type {
+  AccountCapabilities, AuthResult, ChangePasswordCommand as ChangePasswordRequest, ExternalLinkOffer, ExternalSignInResult,
+  LoginCommand as LoginRequest, RegisterCommand as RegisterRequest,
+} from '@/shared/api/schema'
 
-export interface ChangePasswordRequest {
-  currentPassword: string
-  newPassword: string
-}
-
-export interface AuthResult {
-  userId: string
-  email: string
-  displayName: string
-  token: string
-}
-
-export interface ExternalLinkOffer {
-  ticket: string
-  email: string
-}
-
-export interface ExternalSignInResult {
-  session: AuthResult | null
-  link: ExternalLinkOffer | null
-}
-
-export interface SignInMethods {
-  hasPassword: boolean
-  providers: ('Google' | 'GitHub')[]
-}
-
-export interface AccountCapabilities {
-  canManageCatalog: boolean
-}
+export type ProviderName = keyof typeof SignInProvider
+export type SignInMethods = Narrow<SignInMethodsResponse, { providers: ProviderName[] }>

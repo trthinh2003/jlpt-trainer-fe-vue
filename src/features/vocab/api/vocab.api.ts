@@ -1,11 +1,11 @@
 import { request } from '@/shared/api/http'
-import type { PagedResult } from '@/shared/types/api'
+import type { PagedVocabResult, VocabImageLink } from '@/shared/api/schema'
 import type { CreateVocabRequest, GetVocabListParams, UpdateVocabContentRequest, Vocab } from '../types'
 
 const path = '/vocabs'
 
 export const vocabApi = {
-  getList(params: GetVocabListParams = {}, signal?: AbortSignal): Promise<PagedResult<Vocab>> {
+  getList(params: GetVocabListParams = {}, signal?: AbortSignal): Promise<PagedVocabResult> {
     const query = new URLSearchParams({
       pageNumber: String(params.pageNumber ?? 1),
       pageSize: String(params.pageSize ?? 20),
@@ -25,7 +25,7 @@ export const vocabApi = {
       method: 'PUT', body: JSON.stringify(payload),
     })
   },
-  getImage(id: string, signal: AbortSignal): Promise<{ url: string } | undefined> {
+  getImage(id: string, signal: AbortSignal): Promise<VocabImageLink | undefined> {
     return request(`${path}/${encodeURIComponent(id)}/image`, { signal, cache: 'no-store' })
   },
   uploadImage(id: string, file: File, signal: AbortSignal): Promise<void> {

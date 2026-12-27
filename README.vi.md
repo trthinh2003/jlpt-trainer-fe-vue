@@ -6,11 +6,11 @@ Frontend Vue 3 (Composition API), TypeScript và Vite cho JLPT Trainer. Ứng d�
 
 | Kho từ vựng | Trận đấu 60 giây | Phòng thay đồ |
 | :---: | :---: | :---: |
-| [![Kho từ vựng](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![Trận đấu 60 giây](docs/screenshots/battle.jpg)](docs/screenshots/battle.jpg) | [![Phòng thay đồ](docs/screenshots/wardrobe.jpg)](docs/screenshots/wardrobe.jpg) |
+| [![Kho từ vựng](docs/screenshots/vi/vocabulary.jpg)](docs/screenshots/vi/vocabulary.jpg) | [![Trận đấu 60 giây](docs/screenshots/vi/battle.jpg)](docs/screenshots/vi/battle.jpg) | [![Phòng thay đồ](docs/screenshots/vi/wardrobe.jpg)](docs/screenshots/vi/wardrobe.jpg) |
 | **Khỉ leo cây** | **Lễ hội đèn lồng** | **Vườn từ vựng** |
-| [![Khỉ leo cây](docs/screenshots/climb.jpg)](docs/screenshots/climb.jpg) | [![Lễ hội đèn lồng](docs/screenshots/lanterns.jpg)](docs/screenshots/lanterns.jpg) | [![Vườn từ vựng](docs/screenshots/garden.jpg)](docs/screenshots/garden.jpg) |
+| [![Khỉ leo cây](docs/screenshots/vi/climb.jpg)](docs/screenshots/vi/climb.jpg) | [![Lễ hội đèn lồng](docs/screenshots/vi/lanterns.jpg)](docs/screenshots/vi/lanterns.jpg) | [![Vườn từ vựng](docs/screenshots/vi/garden.jpg)](docs/screenshots/vi/garden.jpg) |
 | **Quán đêm yêu quái** | **Lộ trình N5** | **Lộ trình N3** |
-| [![Quán đêm yêu quái](docs/screenshots/yatai.jpg)](docs/screenshots/yatai.jpg) | [![Lộ trình N5](docs/screenshots/path-n5.jpg)](docs/screenshots/path-n5.jpg) | [![Lộ trình N3](docs/screenshots/path-n3.jpg)](docs/screenshots/path-n3.jpg) |
+| [![Quán đêm yêu quái](docs/screenshots/vi/yatai.jpg)](docs/screenshots/vi/yatai.jpg) | [![Lộ trình N5](docs/screenshots/vi/path-n5.jpg)](docs/screenshots/vi/path-n5.jpg) | [![Lộ trình N3](docs/screenshots/vi/path-n3.jpg)](docs/screenshots/vi/path-n3.jpg) |
 
 ## Ngôn ngữ
 
@@ -30,18 +30,36 @@ Danh sách buổi nằm ở [outline.ts](src/features/path/outline.ts), nội du
 
 ## Kotoba Battle
 
-Đăng nhập rồi chọn **Kotoba Battle** trong kho học liệu. Ảnh trên dùng dữ liệu mẫu. Chọn ảnh để xem kích thước đầy đủ.
+Đăng nhập rồi chọn **Trò chơi** trên thanh menu. Ảnh trên dùng dữ liệu mẫu. Chọn ảnh để xem kích thước đầy đủ.
 
 - **Đấu đơn** — Vào `/battle`, chọn **Mẫu** để chơi thử hoặc chọn N5, N4, N3 để lấy từ trong kho. Cứ ba câu đúng liên tiếp sẽ có một đòn mạnh. Bạn có thể đấu bằng thẻ đến hạn và thêm từ sai vào bộ ôn sau trận.
 - **Đấu bạn bè** — Hai tài khoản vào `/battle/friends`, chia sẻ mã phòng sáu ký tự rồi cùng bấm **Sẵn sàng**. Mỗi người trả lời theo tốc độ riêng.
 - **Khỉ leo cây và Lễ hội đèn lồng** — Ở `/battle/climb`, mỗi câu đúng đưa Saru lên một cành. Ở `/battle/lanterns`, bạn chạy tới chiếc đèn mang nghĩa đúng.
 - **Vườn từ vựng** — Vào `/battle/garden` để trồng sáu bông hoa, không tính giờ. Thẻ đến hạn ra trước, từ sai quay lại sau hai từ khác, chạm vào hoa để xem cách đọc, nghĩa và câu ví dụ. Lịch ôn giữ nguyên.
-- **Quán đêm yêu quái** — Ở `/battle/yatai`, tám vị khách trong truyện dân gian Nhật gọi món bằng tiếng Nhật. Bạn nghe rồi bày đúng món, đúng số lượng. Bày sai thì khách nói cần đổi gì, sai lần hai mới hiện cách đọc và nghĩa. Câu gọi món theo mẫu câu N5, N4 hoặc N3. Máy không có giọng đọc tiếng Nhật thì khách viết giấy.
+- **Quán đêm yêu quái** — Ở `/battle/yatai`, tám vị khách trong truyện dân gian Nhật gọi món bằng tiếng Nhật. Bạn nghe rồi bày đúng món, đúng số lượng. Bày sai thì khách nói cần đổi gì, sai lần hai mới hiện cách đọc và nghĩa. Câu gọi món theo mẫu câu N5, N4 hoặc N3. Không có bản thu và máy cũng không có giọng đọc tiếng Nhật thì khách viết giấy.
 - **Ảnh kết quả** — Sau mỗi lượt, **Tạo ảnh kết quả** vẽ một ảnh có nhân vật, điểm và các từ vừa nhớ. Ảnh được tạo ngay trong trình duyệt, tải về hoặc chia sẻ được.
 - **Toàn màn hình** — Nút ở góc trên bên phải phóng to sân đấu và ẩn thanh trình duyệt. Chế độ này được giữ khi bạn chuyển giữa các trò chơi. Trên iPhone, thanh trình duyệt vẫn hiện.
 - **Tùy chỉnh** — Chọn một trong mười hai nhân vật, phối đồ và thử đòn. Saru có bốn bộ trang phục riêng. Trình duyệt lưu lựa chọn riêng cho từng nhân vật. Các kiểu đòn dùng chung luật tính điểm.
 
-Xem [ghi công KanjiVG, phông chữ và SignalR](public/THIRD-PARTY-NOTICES.md). Khi triển khai, giữ cả `THIRD-PARTY-NOTICES.md` và `dependency-licenses.md` trong `dist/`.
+## Giọng đọc
+
+Nút loa và các vị khách ở quán đêm phát bản thu làm bằng [VOICEVOX](https://voicevox.hiroshiba.jp/). Bài học xen kẽ hai giọng nữ và một giọng nam của VOICEVOX Nemo, mỗi vị khách có một giọng riêng. Câu chưa có bản thu được đọc bằng giọng tiếng Nhật trên máy.
+
+Bản thu không nằm trong repo này. Chúng ở thư mục `voice/`, khi chạy local Vite tự phục vụ thư mục đó. Trên máy chủ, đưa thư mục này ra địa chỉ `/voice`. Cách thu:
+
+1. Tải ONNX Runtime, từ điển Open JTalk và các giọng ghi trong [record.py](scripts/voice/record.py) từ [VOICEVOX CORE](https://github.com/VOICEVOX/voicevox_core) vào một thư mục, đọc điều khoản đi kèm. Cài gói Python của VOICEVOX CORE và `lameenc`.
+2. Gom các câu rồi thu. `library.json` không bắt buộc, dùng để thêm từ và câu ví dụ trong kho. Dừng giữa chừng thì lần sau thu tiếp phần còn lại. Khoảng 17.500 đoạn mất chừng năm giờ trên laptop.
+
+   ```powershell
+   node scripts/voice/lines.mjs lines.json library.json
+   python scripts/voice/record.py lines.json C:\voicevox voice
+   ```
+
+## Ghi công và giấy phép
+
+JLPT Trainer được dựng trên công sức của nhiều người. [Ghi công](public/THIRD-PARTY-NOTICES.md) nêu nguồn và giấy phép của giọng đọc, dữ liệu học, nét chữ, phông chữ, hình ảnh, thư viện và công cụ. App hiện các ghi công này ở `/credits`. Trước khi thêm dữ liệu, giọng, hình hoặc thư viện mới, xem giấy phép có cho dùng như vậy không rồi ghi vào file đó.
+
+Khi triển khai, giữ `THIRD-PARTY-NOTICES.md`, `dependency-licenses.md` và `tatoeba-sentences.tsv` trong `dist/`.
 
 ## Chạy local
 
@@ -96,15 +114,15 @@ Các feature khác có thể bổ sung theo cùng mẫu `features/<tên>/api`, `
 
 ## Ôn tập
 
-Đăng nhập, chọn **Thêm vào bộ ôn** ở một mục từ vựng, Kanji hoặc ngữ pháp rồi mở **Ôn tập**. Bấm **Hiện đáp án** hoặc phím Space để lật thẻ, sau đó chọn mức nhớ bằng nút trên màn hình hoặc phím 1 đến 4. Bấm Z hoặc **Hoàn tác lượt chấm** để sửa lượt chấm gần nhất. Mỗi lượt có tối đa 20 thẻ đến hạn, thanh tiến độ và tổng kết số thẻ đã lưu theo từng mức cùng số thẻ đã bỏ qua. Server tính lịch ôn tiếp theo.
+Đăng nhập, chọn **Thêm vào bộ ôn** ở một mục từ vựng, Kanji hoặc ngữ pháp rồi mở **Luyện tập**. Bấm **Hiện đáp án** hoặc phím Space để lật thẻ, sau đó chọn mức nhớ bằng nút trên màn hình hoặc phím 1 đến 4. Bấm Z hoặc **Hoàn tác lượt chấm** để sửa lượt chấm gần nhất. Mỗi lượt có tối đa 20 thẻ đến hạn, thanh tiến độ và tổng kết số thẻ đã lưu theo từng mức cùng số thẻ đã bỏ qua. Server tính lịch ôn tiếp theo.
 
 Trang từ vựng lấy quyền quản lý kho qua `GET /api/auth/me`. Nút **Thêm từ** và **Xóa** dành cho tài khoản quản lý kho. [Cấp quyền quản lý kho](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.vi.md#quản-lý-kho-học-liệu).
 
 Trong kho Từ vựng, Kanji hoặc Ngữ pháp, bấm **Chọn nhiều** để chọn tối đa 20 mục cùng loại qua nhiều trang. Khi thêm vào bộ ôn, màn hình báo số mục đã thêm, đã có trong bộ ôn hoặc không còn trong kho. Ô **Mỗi trang** đặt số mục hiện trên một trang (5, 10, 15 hoặc 20) cho cả ba kho và **Bộ ôn cá nhân**. Trình duyệt giữ lựa chọn này.
 
-Trong **Ôn tập**, chọn **Loại thẻ** hoặc **Cấp JLPT** rồi bấm **Tải thẻ đến hạn** để bắt đầu lượt theo bộ lọc. Hai bộ lọc mặc định là **Tất cả**.
+Trong **Luyện tập**, chọn **Loại thẻ** hoặc **Cấp JLPT** rồi bấm **Tải thẻ đến hạn** để bắt đầu lượt theo bộ lọc. Hai bộ lọc mặc định là **Tất cả**.
 
-Mở **Ôn tập → Bộ ôn cá nhân** để tìm thẻ đã lưu và xem lịch ôn tiếp theo. Có thể lọc theo loại thẻ, cấp JLPT hoặc trạng thái đến hạn. **Gỡ thẻ** bỏ thẻ khỏi bộ ôn và giữ lịch sử đã ôn. Nếu máy chủ gửi được email, chọn giờ ở **Nhắc ôn qua email** để được nhắc vào ngày có thẻ đến hạn.
+Mở **Luyện tập → Bộ ôn cá nhân** để tìm thẻ đã lưu và xem lịch ôn tiếp theo. Có thể lọc theo loại thẻ, cấp JLPT hoặc trạng thái đến hạn. **Gỡ thẻ** bỏ thẻ khỏi bộ ôn và giữ lịch sử đã ôn. Nếu máy chủ gửi được email, chọn giờ ở **Nhắc ôn qua email** để được nhắc vào ngày có thẻ đến hạn.
 
 Ảnh minh họa từ vựng xuất hiện sau khi lật thẻ. Khi ảnh tải lỗi, chọn **Tải lại ảnh** hoặc tiếp tục chấm thẻ. Quản lý kho có thể tải hoặc gỡ ảnh trong phần sửa từ.
 
@@ -116,7 +134,7 @@ Mở **Kanji → Vẽ Kanji** và viết một chữ bằng chuột hoặc cảm
 
 Chọn **Luyện viết** trên thẻ Kanji. Đặt bút ở chấm xanh và đi theo nét tô đậm. Trình duyệt kiểm tra sau mỗi lần nhấc bút. Bạn có thể thử lại nét hiện tại, lùi một nét hoặc viết lại cả chữ.
 
-Trong **Ôn tập**, chọn **Viết từ trí nhớ** trên thẻ Kanji để xem nghĩa và viết trên ô trống. Bấm **Hiện gợi ý** để xem mẫu nét. Chế độ áp dụng cho các thẻ Kanji tiếp theo trong lượt ôn đến khi bạn đóng. Lật thẻ để luyện theo mẫu hoặc tự chấm mức độ ghi nhớ.
+Trong **Luyện tập**, chọn **Viết từ trí nhớ** trên thẻ Kanji để xem nghĩa và viết trên ô trống. Bấm **Hiện gợi ý** để xem mẫu nét. Chế độ áp dụng cho các thẻ Kanji tiếp theo trong lượt ôn đến khi bạn đóng. Lật thẻ để luyện theo mẫu hoặc tự chấm mức độ ghi nhớ.
 
 ## Nhập học liệu từ Excel
 
@@ -124,15 +142,15 @@ Tài khoản quản lý kho mở **Nhập Excel** tại trang **Từ vựng**, *
 
 ## Đổi mật khẩu
 
-Chọn **Đổi mật khẩu** ở đầu trang kho từ vựng. Nhập mật khẩu hiện tại, mật khẩu mới và xác nhận. Sau khi lưu, đăng nhập lại bằng mật khẩu mới. Các phiên cũ sẽ bị từ chối ở lần gọi API tiếp theo.
+Chọn **Đổi mật khẩu** trong menu tài khoản. Nhập mật khẩu hiện tại, mật khẩu mới và xác nhận. Sau khi lưu, đăng nhập lại bằng mật khẩu mới. Các phiên cũ sẽ bị từ chối ở lần gọi API tiếp theo.
 
 Nếu chưa đăng nhập, chọn **Quên mật khẩu?** trên trang đăng nhập. Backend gửi link tới email đã đăng ký khi Gmail SMTP đã được cấu hình. [Cấu hình Gmail và migration](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.vi.md#quên-mật-khẩu-qua-gmail).
 
 ## Cấu hình API
 
-Mở **Bài luyện** để chọn từ vựng, Kanji hoặc ngữ pháp và cấp JLPT, làm bài trong 15 phút, xem lại câu sai hoặc bỏ trống và tải PDF kết quả. Cập nhật migration backend để dùng bài luyện và nút **Thêm vào bộ ôn** trên các đề được cấp mới.
+Mở **Luyện tập → Bài luyện** để chọn từ vựng, Kanji hoặc ngữ pháp và cấp JLPT, làm bài trong 15 phút, xem lại câu sai hoặc bỏ trống và tải PDF kết quả. Cập nhật migration backend để dùng bài luyện và nút **Thêm vào bộ ôn** trên các đề được cấp mới.
 
-Mở **Tiến độ** từ trang từ vựng hoặc ôn tập để xem lịch ôn trong 84 ngày theo giờ Việt Nam, mức độ ghi nhớ theo loại thẻ và điểm bài luyện gần đây. Áp dụng migration `AddReviewEvents` ở backend trước.
+Mở **Tiến độ** trên thanh menu để xem lịch ôn trong 84 ngày theo giờ Việt Nam, mức độ ghi nhớ theo loại thẻ và điểm bài luyện gần đây. Áp dụng migration `AddReviewEvents` ở backend trước.
 
 `VITE_API_BASE_URL` mặc định là `/api`. Với bản triển khai, cấu hình reverse proxy cho `/api` hoặc đặt biến này thành URL API phù hợp trước khi build. Xem `.env.example` để biết định dạng cấu hình. Giữ token và secret ngoài các biến Vite.
 

@@ -30,18 +30,36 @@ The list of lessons is in [outline.ts](src/features/path/outline.ts), the biling
 
 ## Kotoba Battle
 
-Sign in and open **Kotoba Battle** from the catalog. The screenshots above use sample data. Select an image to enlarge it.
+Sign in and open **Games** in the header. The screenshots above use sample data. Select an image to enlarge it.
 
 - **Solo** — Open `/battle` and choose **Sample** for a local practice round, or pick N5, N4 or N3 to play from the catalog. Three correct answers in a row trigger a stronger hit. You can practice due cards and add missed words to review after the round.
 - **Friends** — Open `/battle/friends` with two accounts. Share the six-character room code and both press **I’m ready**. Each player answers at their own pace.
 - **Monkey climb and lantern festival** — `/battle/climb` moves Saru up one branch per right answer. In `/battle/lanterns` you run to the lantern with the right meaning.
 - **Word garden** — Open `/battle/garden` to grow six flowers at your own pace. Due cards come first, a missed word returns after two others, and touching a flower shows its reading, meaning and example. The review schedule stays unchanged.
-- **Yokai night stall** — In `/battle/yatai`, eight guests from Japanese folklore order aloud. Set out the right dishes in the right number. A guest who gets the wrong tray says in Japanese what to change, and the second mistake shows readings and a translation. Orders use N5, N4 or N3 grammar. Without a Japanese voice on the device, guests write their orders.
+- **Yokai night stall** — In `/battle/yatai`, eight guests from Japanese folklore order aloud. Set out the right dishes in the right number. A guest who gets the wrong tray says in Japanese what to change, and the second mistake shows readings and a translation. Orders use N5, N4 or N3 grammar. Without recordings or a Japanese voice on the device, guests write their orders.
 - **Result picture** — After a round, **Create result image** draws a picture with your character, score and remembered words. It is made in the browser and is ready to download or share.
 - **Full screen** — The button in the top right corner enlarges the stage and hides the browser bars. It stays on while you move between games. iPhones keep the browser bars.
 - **Customization** — Choose from twelve characters, try an outfit and preview an attack. Saru has four outfits of its own. Settings stay in this browser. Both players use the same scoring rules.
 
-[Third-party notices](public/THIRD-PARTY-NOTICES.md) cover KanjiVG, fonts and SignalR. Deploy both `THIRD-PARTY-NOTICES.md` and `dependency-licenses.md` from `dist/`.
+## Voices
+
+The speaker buttons and the guests of the stall play recordings made with [VOICEVOX](https://voicevox.hiroshiba.jp/). Lessons mix two female voices and a male voice of VOICEVOX Nemo, and each guest has a voice of their own. A line without a recording is read by a Japanese voice on the device.
+
+The recordings are not in this repository. They belong in the `voice/` folder, which Vite serves during development. On a server, publish that folder at `/voice`. To make them:
+
+1. Download the ONNX Runtime, the Open JTalk dictionary and the voices named in [record.py](scripts/voice/record.py) from [VOICEVOX CORE](https://github.com/VOICEVOX/voicevox_core) into one folder, and read the terms that come with them. Install its Python package and `lameenc`.
+2. List the lines, then record them. The optional `library.json` adds the words and examples of the catalog. A run that stops continues where it left off, and about 17,500 clips take five hours on a laptop.
+
+   ```powershell
+   node scripts/voice/lines.mjs lines.json library.json
+   python scripts/voice/record.py lines.json C:\voicevox voice
+   ```
+
+## Credits and licenses
+
+JLPT Trainer is built on other people’s work. [Third-party notices](public/THIRD-PARTY-NOTICES.md) credit the voices, study data, stroke shapes, fonts, pictures, packages and tools, with their licenses. The app shows the same credits at `/credits`. Before you add data, a voice, a picture or a package, check that its license allows this use and add it to the notices.
+
+Deploy `THIRD-PARTY-NOTICES.md`, `dependency-licenses.md` and `tatoeba-sentences.tsv` from `dist/` with the app.
 
 ## Run locally
 
@@ -96,43 +114,43 @@ New features can follow the same layout under `features/<name>`, with `api/`, `p
 
 ## Review study cards
 
-Sign in, add a vocabulary, kanji, or grammar item to your review queue with **Thêm vào bộ ôn** (Add to review), then open **Ôn tập** (Review). Choose **Hiện đáp án** (Show answer) or press Space to flip the card. Rate it with the on-screen buttons or keys 1 through 4. Press Z or **Hoàn tác lượt chấm** (Undo grade) to take back the latest rating. Each round shows up to 20 due cards, tracks your progress, and ends with a summary of saved ratings and any skipped cards. The server calculates the next review time.
+Sign in, add a vocabulary, kanji, or grammar item to your review queue with **Add to review**, then open **Practice**. Choose **Show answer** or press Space to flip the card. Rate it with the on-screen buttons or keys 1 through 4. Press Z or **Undo rating** to take back the latest rating. Each round shows up to 20 due cards, tracks your progress, and ends with a summary of saved ratings and any skipped cards. The server calculates the next review time.
 
-The vocabulary page fetches catalog permissions from `GET /api/auth/me`. **Thêm từ** (Add vocabulary) and **Xóa** (Delete) are available to catalog managers. [Manage account permissions](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.md#catalog-management).
+The vocabulary page fetches catalog permissions from `GET /api/auth/me`. **Add vocabulary** and **Delete** are available to catalog managers. [Manage account permissions](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.md#catalog-management).
 
-Use **Chọn nhiều** (Select multiple) in the vocabulary, Kanji, or grammar catalog to select up to 20 items of one type across pages. Add the selection to your review queue to see how many items were added, already in your queue, or missing from the catalog. **Mỗi trang** (Per page) sets how many items a page shows (5, 10, 15, or 20) in all three catalogs and **Bộ ôn cá nhân** (My study cards). The browser remembers the choice.
+Use **Select multiple** in the vocabulary, Kanji, or grammar catalog to select up to 20 items of one type across pages. Add the selection to your review queue to see how many items were added, already in your queue, or missing from the catalog. **Per page** sets how many items a page shows (5, 10, 15, or 20) in all three catalogs and **My flashcards**. The browser remembers the choice.
 
-In **Ôn tập** (Review), choose a card type or JLPT level, then select **Tải thẻ đến hạn** (Load due cards) to start a filtered round. Both filters default to **Tất cả** (All).
+In **Practice**, choose a card type or JLPT level, then select **Load due cards** to start a filtered round. Both filters default to **All**.
 
-Open **Ôn tập → Bộ ôn cá nhân** (My study cards) to find saved cards and check their next review times. Filter by card type, level or due status. **Gỡ thẻ** (Remove card) removes a card from your queue and keeps its review history. If the server can send mail, pick an hour under **Nhắc ôn qua email** (Email reminder) to be reminded on days with due cards.
+Open **Practice → My flashcards** to find saved cards and check their next review times. Filter by card type, level or due status. **Remove card** removes a card from your queue and keeps its review history. If the server can send mail, pick an hour under **Email review reminders** to be reminded on days with due cards.
 
-Vocabulary images appear after you reveal the answer. If an image fails to load, choose **Tải lại ảnh** (Reload image) or continue grading. Catalog managers can upload or remove the image from the vocabulary editor.
+Vocabulary images appear after you reveal the answer. If an image fails to load, choose **Reload image** or continue grading. Catalog managers can upload or remove the image from the vocabulary editor.
 
-Open **Bài học video** (Video lessons) from the catalog navigation to browse by JLPT level and play or seek through a lesson. Catalog managers can publish and unpublish MP4 lessons from this page.
+Open **Video lessons** in the library to browse by JLPT level and play or seek through a lesson. Catalog managers can publish and unpublish MP4 lessons from this page.
 
-Open **Học qua audio** (Learn with audio) to listen with synchronized Japanese lyrics. Click a line to seek. Vocabulary appears when playback ends, and each word can be added to the review queue.
+Open **Audio lessons** to listen with synchronized Japanese lyrics. Click a line to seek. Vocabulary appears when playback ends, and each word can be added to the review queue.
 
-Open **Kanji → Vẽ Kanji** (Draw kanji) and write one character with a mouse or touch. Suggestions appear when you pause. Select one to open it in the catalog. The browser matches strokes against 640 N5–N3 templates. [KanjiVG attribution](src/features/kanji-drawing/data/NOTICE.md)
+Open **Kanji → Draw kanji** and write one character with a mouse or touch. Suggestions appear when you pause. Select one to open it in the catalog. The browser matches strokes against 640 N5–N3 templates. [KanjiVG attribution](src/features/kanji-drawing/data/NOTICE.md)
 
-Choose **Luyện viết** (Writing practice) on a kanji card. Start at the green dot and follow the highlighted stroke. The browser checks each stroke as you lift your pen. You can retry a stroke, go back one stroke, or start the character again.
+Choose **Practice writing** on a kanji card. Start at the green dot and follow the highlighted stroke. The browser checks each stroke as you lift your pen. You can retry a stroke, go back one stroke, or start the character again.
 
-In **Ôn tập** (Review), use **Viết từ trí nhớ** (Write from memory) on a kanji flashcard to see the meaning and a blank canvas. **Hiện gợi ý** (Show hint) reveals the stroke guide. The mode stays active for later kanji in the session until you close it. Flip the card to practice tracing or choose your review grade.
+In **Practice**, use **Write from memory** on a kanji flashcard to see the meaning and a blank canvas. **Show hint** reveals the stroke guide. The mode stays active for later kanji in the session until you close it. Flip the card to practice tracing or choose your review grade.
 
 ## Import study materials from Excel
 
-Catalog managers can open **Nhập Excel** (Import Excel) on the vocabulary, kanji, or grammar page. Download the template, fill its first worksheet, and select an `.xlsx` file up to 5 MB. Choose **Xem trước** (Preview) to see how many rows are ready, how many are duplicates, and which Excel rows have errors. Choose **Xác nhận nhập** (Confirm import) to save valid new rows and see the actual import count. Learners can browse all three catalogs and add items to their personal review queue.
+Catalog managers can open **Import Excel** on the vocabulary, kanji, or grammar page. Download the template, fill its first worksheet, and select an `.xlsx` file up to 5 MB. Choose **Preview** to see how many rows are ready, how many are duplicates, and which Excel rows have errors. Choose **Confirm import** to save valid new rows and see the actual import count. Learners can browse all three catalogs and add items to their personal review queue.
 
 ## Change or reset a password
 
-Choose **Đổi mật khẩu** (Change password) at the top of the vocabulary page. Enter your current password, your new password, and the confirmation. After saving, sign in with the new password. Existing sessions are rejected the next time they call a protected endpoint.
+Choose **Change password** in the account menu. Enter your current password, your new password, and the confirmation. After saving, sign in with the new password. Existing sessions are rejected the next time they call a protected endpoint.
 
-If you cannot sign in, choose **Quên mật khẩu?** (Forgot password?) on the sign-in page. The backend sends a link to the account email when Gmail SMTP is configured. [Gmail setup and migrations](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.md#password-reset-with-gmail).
+If you cannot sign in, choose **Forgot password?** on the sign-in page. The backend sends a link to the account email when Gmail SMTP is configured. [Gmail setup and migrations](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.md#password-reset-with-gmail).
 
 ## API configuration
 
-Open **Bài luyện** (Quiz) to choose vocabulary, kanji or grammar and a JLPT level, take a 15-minute quiz, review missed or skipped questions, and download the result PDF. Apply the backend migrations to enable quizzes and the **Thêm vào bộ ôn** (Add to review) action for newly issued quizzes.
+Open **Practice → Quizzes** to choose vocabulary, kanji or grammar and a JLPT level, take a 15-minute quiz, review missed or skipped questions, and download the result PDF. Apply the backend migrations to enable quizzes and the **Add to review** action for newly issued quizzes.
 
-Open **Tiến độ** (Progress) from the vocabulary or review page to see 84 days of review activity in Vietnam time, card mastery by type, and recent quiz scores. Run the backend's `AddReviewEvents` migration first.
+Open **Progress** in the header to see 84 days of review activity in Vietnam time, card mastery by type, and recent quiz scores. Run the backend's `AddReviewEvents` migration first.
 
 `VITE_API_BASE_URL` defaults to `/api`. For deployment, configure a reverse proxy for `/api` or set the variable to the API URL before building. See `.env.example` for the configuration format. Keep tokens and secrets out of Vite environment variables.
 

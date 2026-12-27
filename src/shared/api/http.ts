@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 export const baseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 export const getSessionToken = () => session?.getToken() ?? ''
 const defaultTimeoutMs = 15_000
@@ -37,7 +38,7 @@ export async function request<T>(
 ): Promise<T> {
   const { signal, timeoutMs = defaultTimeoutMs, handleUnauthorized = true, ...requestOptions } = options
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > 2_147_483_647) {
-    throw new RangeError('timeoutMs nằm ngoài khoảng hỗ trợ.')
+    throw new RangeError(tr('timeoutMs nằm ngoài khoảng hỗ trợ.'))
   }
 
   const headers = new Headers(requestOptions.headers)
@@ -98,6 +99,10 @@ async function readHttpErrorMessage(response: Response): Promise<string> {
     : 'Đã có lỗi xảy ra, vui lòng thử lại.'
 }
 
-export function getErrorMessage(error: unknown): string {
+export function getErrorSource(error: unknown): string {
   return error instanceof ApiError ? error.message : 'Đã có lỗi xảy ra, vui lòng thử lại.'
+}
+
+export function getErrorMessage(error: unknown): string {
+  return tr(getErrorSource(error))
 }

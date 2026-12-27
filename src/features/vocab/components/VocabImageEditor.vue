@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { onUnmounted, ref, useId } from 'vue'
 import { ApiError, getErrorMessage } from '@/shared/api/http'
 import { vocabApi } from '../api/vocab.api'
@@ -22,7 +23,7 @@ function selectFile(event: Event): void {
   const file = (event.target as HTMLInputElement).files?.[0]
   feedback.value = ''
   error.value = file && (file.size === 0 || file.size > maxBytes)
-    ? 'Chọn ảnh có dung lượng từ 1 byte đến 5 MB.'
+    ? tr('Chọn ảnh có dung lượng từ 1 byte đến 5 MB.')
     : ''
   selectedFile.value = error.value ? undefined : file
 }
@@ -38,7 +39,7 @@ async function changeImage(file: File | null): Promise<void> {
     if (file) await vocabApi.uploadImage(props.vocab.id, file, controller.signal)
     else await vocabApi.removeImage(props.vocab.id, controller.signal)
     if (controller.signal.aborted) return
-    feedback.value = file ? 'Đã lưu ảnh minh họa.' : 'Đã gỡ ảnh minh họa.'
+    feedback.value = file ? tr('Đã lưu ảnh minh họa.') : tr('Đã gỡ ảnh minh họa.')
     selectedFile.value = undefined
     if (fileInput.value) fileInput.value.value = ''
     revision.value += 1
@@ -55,20 +56,20 @@ async function changeImage(file: File | null): Promise<void> {
 
 <template>
   <section class="create-panel" :aria-labelledby="`${fieldId}-heading`">
-    <h2 :id="`${fieldId}-heading`">Ảnh minh họa · <span lang="ja">{{ vocab.word }}</span></h2>
+    <h2 :id="`${fieldId}-heading`">{{ tr('Ảnh minh họa ·') }} <span lang="ja">{{ vocab.word }}</span></h2>
     <VocabImagePreview v-if="vocab.hasImage" :key="revision" :vocab-id="vocab.id" :word="vocab.word" />
     <div class="field">
-      <label :for="fieldId">Chọn ảnh JPEG, PNG hoặc WebP, tối đa 5 MB</label>
+      <label :for="fieldId">{{ tr('Chọn ảnh JPEG, PNG hoặc WebP, tối đa 5 MB') }}</label>
       <input :id="fieldId" ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp"
         :disabled="saving" @change="selectFile" />
     </div>
     <div class="image-actions">
       <button type="button" class="primary-button" :disabled="saving || !selectedFile"
         @click="selectedFile && changeImage(selectedFile)">
-        {{ saving ? 'Đang lưu…' : 'Lưu ảnh' }}
+        {{ saving ? tr('Đang lưu…') : tr('Lưu ảnh') }}
       </button>
       <button v-if="vocab.hasImage" type="button" class="text-button danger" :disabled="saving" @click="changeImage(null)">
-        Gỡ ảnh
+        {{ tr('Gỡ ảnh') }}
       </button>
     </div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>

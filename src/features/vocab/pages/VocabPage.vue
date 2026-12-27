@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { gloss } from '@/shared/i18n/meanings'
+import { tr } from '@/shared/i18n'
 import { computed, nextTick, reactive, ref } from 'vue'
 import CatalogImportPanel from '@/features/catalog/components/CatalogImportPanel.vue'
 import CatalogNavigation from '@/features/catalog/components/CatalogNavigation.vue'
@@ -55,7 +57,7 @@ const contentForm = computed(() => editingVocab.value ? editForm : createForm)
 function handleForbidden(): void {
   closeEditor()
   showImport.value = false
-  actionError.value = 'Bạn không có quyền thay đổi kho học liệu.'
+  actionError.value = tr('Bạn không có quyền thay đổi kho học liệu.')
   refreshAfterForbidden()
 }
 
@@ -113,7 +115,7 @@ async function saveVocab(): Promise<void> {
   const word = createForm.word.trim()
   const reading = createForm.reading.trim()
   if (!content.meaning || (!vocab && (!word || !reading))) {
-    actionError.value = vocab ? 'Vui lòng nhập nghĩa.' : 'Vui lòng nhập từ, cách đọc và nghĩa.'
+    actionError.value = vocab ? tr('Vui lòng nhập nghĩa.') : tr('Vui lòng nhập từ, cách đọc và nghĩa.')
     return
   }
   isSaving.value = true
@@ -138,7 +140,7 @@ async function saveVocab(): Promise<void> {
 async function deleteVocab(vocab: Vocab): Promise<void> {
   if (!canManageCatalog.value || deletingId.value || isSaving.value || adding.value.has(vocab.id) ||
       (addingBatch.value && selected.value.has(vocab.id))) return
-  if (!window.confirm(`Xóa từ "${vocab.word}" khỏi kho chung? Người đang ôn từ này vẫn giữ thẻ của họ.`)) return
+  if (!window.confirm(tr('Xóa từ "{0}" khỏi kho chung? Người đang ôn từ này vẫn giữ thẻ của họ.', [vocab.word]))) return
   deletingId.value = vocab.id
   actionError.value = ''
   try {
@@ -160,17 +162,17 @@ async function deleteVocab(vocab: Vocab): Promise<void> {
     <div class="content">
       <div class="page-heading">
         <div>
-          <p class="eyebrow">TỪ VỰNG · 語彙</p>
-          <h1>Kho từ vựng</h1>
-          <p class="muted">Học và quản lý từ vựng theo cấp độ JLPT.</p>
+          <p class="eyebrow">{{ tr('TỪ VỰNG · 語彙') }}</p>
+          <h1>{{ tr('Kho từ vựng') }}</h1>
+          <p class="muted">{{ tr('Học và quản lý từ vựng theo cấp độ JLPT.') }}</p>
         </div>
         <div v-if="canManageCatalog" class="catalog-actions">
           <button class="text-button" type="button" :aria-expanded="showImport" @click="showImport = !showImport">
-            {{ showImport ? 'Đóng nhập Excel' : 'Nhập Excel' }}
+            {{ showImport ? tr('Đóng nhập Excel') : tr('Nhập Excel') }}
           </button>
           <button class="primary-button create-toggle" type="button" :aria-expanded="showCreateForm"
             :disabled="isSaving || deletingId !== null" @click="toggleCreateForm">
-            {{ showCreateForm ? 'Đóng form' : '+ Thêm từ' }}
+            {{ showCreateForm ? tr('Đóng form') : tr('+ Thêm từ') }}
           </button>
         </div>
       </div>
@@ -179,25 +181,25 @@ async function deleteVocab(vocab: Vocab): Promise<void> {
         @imported="refreshAfterImport" @forbidden="handleForbidden" />
 
       <form v-if="showEditor && canManageCatalog" class="create-panel" @submit.prevent="saveVocab">
-        <h2>{{ editingVocab ? `Sửa ${editingVocab.word} (${editingVocab.reading})` : 'Thêm từ vựng' }}</h2>
+        <h2>{{ editingVocab ? tr('Sửa {0} ({1})', [editingVocab.word, editingVocab.reading]) : tr('Thêm từ vựng') }}</h2>
         <div class="form-grid">
           <template v-if="!editingVocab">
-            <div class="field"><label for="word">Từ *</label><input id="word" v-model="createForm.word" maxlength="100" required /></div>
-            <div class="field"><label for="reading">Cách đọc *</label><input id="reading" v-model="createForm.reading" maxlength="100" required /></div>
-            <div class="field"><label for="create-level">Cấp độ</label>
+            <div class="field"><label for="word">{{ tr('Từ *') }}</label><input id="word" v-model="createForm.word" maxlength="100" required /></div>
+            <div class="field"><label for="reading">{{ tr('Cách đọc *') }}</label><input id="reading" v-model="createForm.reading" maxlength="100" required /></div>
+            <div class="field"><label for="create-level">{{ tr('Cấp độ') }}</label>
               <select id="create-level" v-model.number="createForm.level">
                 <option v-for="item in levels" :key="item" :value="item">N{{ item }}</option>
               </select>
             </div>
           </template>
-          <div class="field"><label for="meaning">Nghĩa *</label><input id="meaning" ref="meaningInput" v-model="contentForm.meaning" maxlength="500" required /></div>
-          <div class="field"><label for="example">Ví dụ</label><input id="example" v-model="contentForm.exampleSentence" /></div>
-          <div class="field"><label for="example-meaning">Nghĩa ví dụ</label><input id="example-meaning" v-model="contentForm.exampleSentenceMeaning" /></div>
+          <div class="field"><label for="meaning">{{ tr('Nghĩa *') }}</label><input id="meaning" ref="meaningInput" v-model="contentForm.meaning" maxlength="500" required /></div>
+          <div class="field"><label for="example">{{ tr('Ví dụ') }}</label><input id="example" v-model="contentForm.exampleSentence" /></div>
+          <div class="field"><label for="example-meaning">{{ tr('Nghĩa ví dụ') }}</label><input id="example-meaning" v-model="contentForm.exampleSentenceMeaning" /></div>
         </div>
         <p v-if="actionError" class="error" role="alert">{{ actionError }}</p>
         <div class="editor-actions">
-          <button class="primary-button" type="submit" :disabled="isSaving">{{ isSaving ? 'Đang lưu...' : 'Lưu từ' }}</button>
-          <button class="text-button" type="button" :disabled="isSaving" @click="closeEditor">Hủy</button>
+          <button class="primary-button" type="submit" :disabled="isSaving">{{ isSaving ? tr('Đang lưu...') : tr('Lưu từ') }}</button>
+          <button class="text-button" type="button" :disabled="isSaving" @click="closeEditor">{{ tr('Hủy') }}</button>
         </div>
       </form>
 
@@ -205,32 +207,32 @@ async function deleteVocab(vocab: Vocab): Promise<void> {
         @updated="updateImageStatus" @forbidden="handleForbidden" />
 
       <div class="field search-field">
-        <label for="vocab-search">Tìm từ hoặc cách đọc</label>
+        <label for="vocab-search">{{ tr('Tìm từ hoặc cách đọc') }}</label>
         <div class="search-controls">
-          <input id="vocab-search" v-model="searchInput" type="text" maxlength="100" placeholder="Ví dụ 食べる hoặc たべる" />
-          <button v-if="searchInput" class="text-button" type="button" @click="clearSearch">Xóa tìm kiếm</button>
+          <input id="vocab-search" v-model="searchInput" type="text" maxlength="100" :placeholder="tr('Ví dụ 食べる hoặc たべる')" />
+          <button v-if="searchInput" class="text-button" type="button" @click="clearSearch">{{ tr('Xóa tìm kiếm') }}</button>
         </div>
       </div>
       <div class="toolbar">
-        <label for="level-filter">Cấp độ</label>
+        <label for="level-filter">{{ tr('Cấp độ') }}</label>
         <select id="level-filter" v-model.number="level">
-          <option value="">Tất cả</option>
+          <option value="">{{ tr('Tất cả') }}</option>
           <option v-for="item in levels" :key="item" :value="item">N{{ item }}</option>
         </select>
-        <span v-if="result" class="result-count">{{ result.totalCount }} từ</span>
+        <span v-if="result" class="result-count">{{ result.totalCount }} {{ tr('từ') }}</span>
       </div>
       <CatalogReviewPanel kind="vocab" :review="review" />
 
       <p v-if="actionError && !(showEditor && canManageCatalog)" class="error" role="alert">{{ actionError }}</p>
       <p v-if="permissionError" class="muted" role="status">
-        Chưa tải được quyền quản lý kho.
-        <button class="text-button" type="button" @click="loadCatalogPermission">Thử lại</button>
+        {{ tr('Chưa tải được quyền quản lý kho.') }}
+        <button class="text-button" type="button" @click="loadCatalogPermission">{{ tr('Thử lại') }}</button>
       </p>
-      <p v-if="listError" class="error" role="alert">{{ listError }} <button class="text-button" @click="loadVocabs">Thử lại</button></p>
-      <AppLoading v-else-if="isLoading && !result" label="Đang tải từ vựng…" />
-      <AppLoading v-if="isLoading && result" compact label="Đang cập nhật danh sách…" />
+      <p v-if="listError" class="error" role="alert">{{ listError }} <button class="text-button" @click="loadVocabs">{{ tr('Thử lại') }}</button></p>
+      <AppLoading v-else-if="isLoading && !result" :label="tr('Đang tải từ vựng…')" />
+      <AppLoading v-if="isLoading && result" compact :label="tr('Đang cập nhật danh sách…')" />
       <p v-if="!listError && !isLoading && result?.items.length === 0" class="muted status">
-        {{ search ? 'Không tìm thấy từ phù hợp.' : 'Chưa có từ vựng ở cấp độ này.' }}
+        {{ search ? tr('Không tìm thấy từ phù hợp.') : tr('Chưa có từ vựng ở cấp độ này.') }}
       </p>
       <div v-if="result" class="vocab-list" :aria-busy="isLoading">
         <article v-for="vocab in result.items" :key="vocab.id" class="vocab-card">
@@ -242,7 +244,7 @@ async function deleteVocab(vocab: Vocab): Promise<void> {
                 <span class="level-badge">N{{ vocab.level }}</span>
               </div>
               <p class="reading" lang="ja">{{ vocab.reading }}</p>
-              <p class="meaning">{{ vocab.meaning }}</p>
+              <p class="meaning">{{ gloss(vocab.meaning, vocab.word) }}</p>
               <JapaneseExample v-if="vocab.exampleSentence" :sentence="vocab.exampleSentence"
                 :translation="vocab.exampleSentenceMeaning" />
             </div>
@@ -251,22 +253,22 @@ async function deleteVocab(vocab: Vocab): Promise<void> {
               <button v-if="canManageCatalog" class="text-button" type="button"
                 :disabled="isSaving || deletingId !== null || editingVocab?.id === vocab.id"
                 @click="openEditor(vocab)"
-              >Sửa</button>
+              >{{ tr('Sửa') }}</button>
               <button
                 v-if="canManageCatalog" class="text-button danger" type="button"
                 :disabled="deletingId !== null || isSaving || editingVocab?.id === vocab.id || adding.has(vocab.id) ||
                   (addingBatch && selected.has(vocab.id))"
                 @click="deleteVocab(vocab)"
-              >{{ deletingId === vocab.id ? 'Đang xóa...' : 'Xóa' }}</button>
+              >{{ deletingId === vocab.id ? tr('Đang xóa...') : tr('Xóa') }}</button>
             </div>
           </div>
         </article>
       </div>
 
-      <nav v-if="result && result.totalPages > 1" class="pagination" aria-label="Phân trang">
-        <button type="button" :disabled="page <= 1 || isLoading" @click="page -= 1">Trước</button>
-        <span>Trang {{ result.pageNumber }} / {{ result.totalPages }}</span>
-        <button type="button" :disabled="page >= result.totalPages || isLoading" @click="page += 1">Sau</button>
+      <nav v-if="result && result.totalPages > 1" class="pagination" :aria-label="tr('Phân trang')">
+        <button type="button" :disabled="page <= 1 || isLoading" @click="page -= 1">{{ tr('Trước') }}</button>
+        <span>{{ tr('Trang') }} {{ result.pageNumber }} / {{ result.totalPages }}</span>
+        <button type="button" :disabled="page >= result.totalPages || isLoading" @click="page += 1">{{ tr('Sau') }}</button>
       </nav>
     </div>
   </main>

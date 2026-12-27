@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { Hero, Look } from '../../characters/avatars'
 import type { GardenState } from './garden'
@@ -58,11 +59,11 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="stage" :class="{ broken }" role="group" aria-label="Vườn từ vựng">
+  <div class="stage" :class="{ broken }" role="group" :aria-label="tr('Vườn từ vựng')">
     <canvas v-if="!broken" ref="canvas" aria-hidden="true"></canvas>
     <template v-if="state && (ready || broken)">
       <template v-for="(plant, i) in state.bed" :key="i">
-        <button v-if="plant.bloomed" type="button" class="flower" :aria-expanded="open === i" :aria-label="'Xem lại ' + plant.word"
+        <button v-if="plant.bloomed" type="button" class="flower" :aria-expanded="open === i" :aria-label="tr('Xem lại ') + plant.word"
           :style="{ left:'var(--x'+i+')', top:'var(--y'+i+')' }" @click="toggle(i)">
           <span v-if="broken" class="emoji" aria-hidden="true">{{ emojis[i] }}</span>
           <span class="tag" lang="ja">{{ plant.word }}</span>
@@ -71,8 +72,8 @@ onBeforeUnmount(() => {
       </template>
     </template>
     <div v-else-if="broken" class="cover" aria-hidden="true">🌺 🌻 🌷 🪻 🌸</div>
-    <section v-if="state?.bed[open]" class="note" aria-label="Thẻ từ">
-      <button type="button" class="close" aria-label="Đóng thẻ từ" @click="open = -1">×</button>
+    <section v-if="state?.bed[open]" class="note" :aria-label="tr('Thẻ từ')">
+      <button type="button" class="close" :aria-label="tr('Đóng thẻ từ')" @click="open = -1">×</button>
       <WordCard :word="state.bed[open]" />
     </section>
   </div>

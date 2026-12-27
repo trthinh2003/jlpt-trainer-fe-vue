@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
 
 const vowels = [
@@ -11,11 +12,11 @@ const vowels = [
 </script>
 
 <template>
-  <ul class="vowels" aria-label="Năm nguyên âm tiếng Nhật">
+  <ul class="vowels" :aria-label="tr('Năm nguyên âm tiếng Nhật')">
     <li v-for="vowel in vowels" :key="vowel.romaji">
       <span lang="ja">{{ vowel.hiragana }} {{ vowel.katakana }}</span>
       <span class="muted">{{ vowel.romaji }}</span>
-      <PronunciationButton :text="vowel.hiragana" :label="`âm ${vowel.romaji}`" />
+      <PronunciationButton :text="vowel.hiragana" :label="tr('âm {0}', [vowel.romaji])" />
     </li>
   </ul>
 </template>

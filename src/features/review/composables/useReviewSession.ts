@@ -1,3 +1,4 @@
+import { formatLocale, tr } from '@/shared/i18n'
 import { computed, onScopeDispose, ref, watch } from 'vue'
 import { ApiError, getErrorMessage } from '@/shared/api/http'
 import type { DueCard, ReviewGrade } from '@/shared/types/api'
@@ -10,7 +11,7 @@ interface ContentLoad {
   promise: Promise<ReviewContent>
 }
 
-const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
+const dateFormat = computed(() => new Intl.DateTimeFormat(formatLocale.value, { dateStyle: 'short', timeStyle: 'short' }))
 
 export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getContent' | 'submit' | 'undo'> = reviewApi) {
   const appliedFilters = ref<DueCardFilters>({})
@@ -96,7 +97,7 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
     } catch (error) {
       if (controller.signal.aborted) return
       contentError.value = error instanceof ApiError && error.status === 404
-        ? 'Học liệu của thẻ này không còn trong kho.'
+        ? tr('Học liệu của thẻ này không còn trong kho.')
         : getErrorMessage(error)
     }
   })
@@ -120,7 +121,7 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
     try {
       pendingGrade.value ??= { grade, requestId: newId() }
       const result = await api.submit(card.reviewCardId, grade, pendingGrade.value.requestId)
-      submitFeedback.value = `Đã lưu lượt ôn. Ôn lại lúc ${dateFormat.format(new Date(result.nextReviewDate))}.`
+      submitFeedback.value = tr('Đã lưu lượt ôn. Ôn lại lúc {0}.', [dateFormat.value.format(new Date(result.nextReviewDate))])
       savedGrades.value.push(grade)
       lastReview.value = { card, requestId: pendingGrade.value.requestId }
       cards.value.shift()
@@ -129,12 +130,12 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
         pendingGrade.value = null
       }
       if (error instanceof ApiError && error.status === 404) {
-        submitFeedback.value = 'Thẻ này không còn trong bộ ôn.'
+        submitFeedback.value = tr('Thẻ này không còn trong bộ ôn.')
         skipCard()
       } else {
         const message = getErrorMessage(error)
         submitError.value = pendingGrade.value
-          ? `${message} Bấm lại cùng mức chấm để gửi lại lượt ôn.`
+          ? tr('{0} Bấm lại cùng mức chấm để gửi lại lượt ôn.', [message])
           : message
       }
     } finally {
@@ -151,10 +152,10 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
       lastReview.value = null
       savedGrades.value.pop()
       cards.value.unshift(last.card)
-      submitFeedback.value = 'Đã hoàn tác. Bạn chấm lại thẻ này nhé.'
+      submitFeedback.value = tr('Đã hoàn tác. Bạn chấm lại thẻ này nhé.')
     } catch (error) {
       if (error instanceof ApiError && error.status >= 400 && error.status < 500) lastReview.value = null
-      submitFeedback.value = `Chưa hoàn tác được. ${getErrorMessage(error)}`
+      submitFeedback.value = tr('Chưa hoàn tác được. {0}', [getErrorMessage(error)])
     } finally {
       isUndoing.value = false
     }

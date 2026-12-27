@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { computed, onUnmounted, ref } from 'vue'
 import { attacks, colors, presets, type Avatar } from '../../characters/avatars'
 import BattleArena from './BattleArena.vue'
@@ -31,33 +32,33 @@ onUnmounted(() => {
 
 <template>
   <details @toggle="expanded=($event.target as HTMLDetailsElement).open">
-    <summary>Chọn đòn · {{ attacks[style.attack] }}</summary>
+    <summary>{{ tr('Chọn đòn ·') }} {{ tr(attacks[style.attack]) }}</summary>
     <div class="demo">
       <BattleArena v-if="expanded" :hero="avatar.hero" :look="style" phase="playing" :forward="advancing" :bloom="0"
         :strike="preview ? { actor:0, serial:preview, fast:false, special:false } : null" />
     </div>
-    <div class="moves" role="group" aria-label="Kiểu tấn công">
+    <div class="moves" role="group" :aria-label="tr('Kiểu tấn công')">
       <button v-for="(title,key) in attacks" :key="key" type="button" :aria-pressed="style.attack===key"
-        @click="style.attack=key; play()">{{ title }}</button>
+        @click="style.attack=key; play()">{{ tr(title) }}</button>
     </div>
     <div class="studio">
       <div class="sliders">
-        <label>Độ bật · {{ style.jump }}%
+        <label>{{ tr('Độ bật ·') }} {{ style.jump }}%
           <input v-model.number="style.jump" type="range" min="0" max="25" @change="play">
         </label>
-        <label>Góc nghiêng · {{ style.tilt }}°
+        <label>{{ tr('Góc nghiêng ·') }} {{ style.tilt }}°
           <input v-model.number="style.tilt" type="range" min="-20" max="20" @change="play">
         </label>
       </div>
-      <div class="colors" role="group" aria-label="Màu hào quang">
+      <div class="colors" role="group" :aria-label="tr('Màu hào quang')">
         <button v-for="(color,i) in colors" :key="color" :style="{'--tint':color}" type="button"
-          :aria-label="['Xanh trời','Hồng','Vàng','Tím','Xanh ngọc','Đỏ lửa'][i]" :aria-pressed="style.color===color"
+          :aria-label="[tr('Xanh trời'),tr('Hồng'),tr('Vàng'),tr('Tím'),tr('Xanh ngọc'),tr('Đỏ lửa')][i]" :aria-pressed="style.color===color"
           @click="style.color=color;play()"><span>{{ style.color===color?'✓':'' }}</span></button>
       </div>
-      <button type="button" @click="play">Thử đòn</button>
-      <button type="button" @click="resetMotion">Đặt lại</button>
+      <button type="button" @click="play">{{ tr('Thử đòn') }}</button>
+      <button type="button" @click="resetMotion">{{ tr('Đặt lại') }}</button>
     </div>
-    <small>Tùy chỉnh riêng trên máy này. Sức mạnh và tốc độ tính điểm giữ nguyên.</small>
+    <small>{{ tr('Tùy chỉnh riêng trên máy này. Sức mạnh và tốc độ tính điểm giữ nguyên.') }}</small>
   </details>
 </template>
 

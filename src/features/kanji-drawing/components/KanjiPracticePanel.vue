@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { computed, onBeforeUnmount, ref, shallowRef, useId, watch } from 'vue'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import KanjiReadings from '@/shared/components/KanjiReadings.vue'
@@ -85,48 +86,48 @@ function reset(): void {
   <section class="kanji-practice" :aria-labelledby="titleId">
     <header class="practice-header">
       <h3 :id="titleId">
-        <template v-if="memory">Viết theo nghĩa</template>
-        <template v-else>Luyện viết <span lang="ja">{{ character }}</span></template>
+        <template v-if="memory">{{ tr('Viết theo nghĩa') }}</template>
+        <template v-else>{{ tr('Luyện viết') }} <span lang="ja">{{ character }}</span></template>
       </h3>
-      <button type="button" class="text-button" @click="emit('close')">Đóng luyện viết</button>
+      <button type="button" class="text-button" @click="emit('close')">{{ tr('Đóng luyện viết') }}</button>
     </header>
-    <AppLoading v-if="model.status === 'loading'" compact label="Đang tải mẫu nét…" />
-    <p v-else-if="model.status === 'missing'" class="muted" role="status">Chữ này chưa có mẫu luyện viết.</p>
-    <p v-else-if="model.status === 'error'" class="error" role="alert">Chưa tải được mẫu nét. Hãy tải lại trang để thử lại.</p>
+    <AppLoading v-if="model.status === 'loading'" compact :label="tr('Đang tải mẫu nét…')" />
+    <p v-else-if="model.status === 'missing'" class="muted" role="status">{{ tr('Chữ này chưa có mẫu luyện viết.') }}</p>
+    <p v-else-if="model.status === 'error'" class="error" role="alert">{{ tr('Chưa tải được mẫu nét. Hãy tải lại trang để thử lại.') }}</p>
     <div v-else-if="model.status === 'ready'" class="practice-workspace">
       <audio ref="completionAudio" :src="completionSound" preload="auto" hidden />
       <div class="practice-status">
-        <progress :value="strokes.length" :max="model.guide.length" aria-label="Tiến độ luyện viết" />
+        <progress :value="strokes.length" :max="model.guide.length" :aria-label="tr('Tiến độ luyện viết')" />
         <p :id="helpId" role="status" aria-atomic="true">
-          <strong v-if="complete">Đã viết xong {{ model.guide.length }} nét.</strong>
+          <strong v-if="complete">{{ tr('Đã viết xong') }} {{ model.guide.length }} {{ tr('nét.') }}</strong>
           <template v-else-if="memory">
-            <strong>{{ strokes.length }} / {{ model.guide.length }} nét</strong>
-            <span v-if="feedback === 'memory'">Hãy thử lại và kiểm tra vị trí, thứ tự, hướng nét.</span>
-            <span v-else-if="hintVisible">Đặt bút ở chấm xanh và đi theo mũi tên.</span>
-            <span v-else>Viết chữ dựa vào nghĩa trên thẻ.</span>
+            <strong>{{ strokes.length }} / {{ model.guide.length }} {{ tr('nét') }}</strong>
+            <span v-if="feedback === 'memory'">{{ tr('Hãy thử lại và kiểm tra vị trí, thứ tự, hướng nét.') }}</span>
+            <span v-else-if="hintVisible">{{ tr('Đặt bút ở chấm xanh và đi theo mũi tên.') }}</span>
+            <span v-else>{{ tr('Viết chữ dựa vào nghĩa trên thẻ.') }}</span>
           </template>
           <template v-else>
-            <strong>Nét {{ strokes.length + 1 }} / {{ model.guide.length }}</strong>
-            <span v-if="feedback === 'direction'">Thử lại theo hướng mũi tên, bắt đầu từ chấm xanh.</span>
-            <span v-else-if="feedback === 'trace'">Thử lại nét này, đi sát đường mẫu từ chấm xanh.</span>
-            <span v-else>Đặt bút ở chấm xanh, đi theo nét đang tô đậm.</span>
+            <strong>{{ tr('Nét') }} {{ strokes.length + 1 }} / {{ model.guide.length }}</strong>
+            <span v-if="feedback === 'direction'">{{ tr('Thử lại theo hướng mũi tên, bắt đầu từ chấm xanh.') }}</span>
+            <span v-else-if="feedback === 'trace'">{{ tr('Thử lại nét này, đi sát đường mẫu từ chấm xanh.') }}</span>
+            <span v-else>{{ tr('Đặt bút ở chấm xanh, đi theo nét đang tô đậm.') }}</span>
           </template>
         </p>
         <div class="practice-actions">
           <button v-if="memory" type="button" class="text-button" :disabled="drawing" @click="hintVisible = !hintVisible">
-            {{ hintVisible ? 'Ẩn gợi ý' : 'Hiện gợi ý' }}
+            {{ hintVisible ? tr('Ẩn gợi ý') : tr('Hiện gợi ý') }}
           </button>
-          <button type="button" class="text-button" :disabled="!strokes.length || drawing" @click="undo">Lùi một nét</button>
+          <button type="button" class="text-button" :disabled="!strokes.length || drawing" @click="undo">{{ tr('Lùi một nét') }}</button>
           <button type="button" class="text-button" :disabled="(!strokes.length && !feedback) || drawing"
-            @click="reset">Viết lại cả chữ</button>
+            @click="reset">{{ tr('Viết lại cả chữ') }}</button>
         </div>
-        <small class="muted">Mẫu nét từ
+        <small class="muted">{{ tr('Mẫu nét từ') }}
           <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener noreferrer">KanjiVG</a>
           · CC BY-SA 3.0</small>
       </div>
       <KanjiDrawingCanvas class="practice-canvas" :strokes="strokes"
         :guide="!memory || hintVisible ? model.guide : undefined"
-        :disabled="allStrokesDrawn" :label="memory ? 'Ô viết từ trí nhớ' : `Ô luyện viết ${character}`"
+        :disabled="allStrokesDrawn" :label="memory ? tr('Ô viết từ trí nhớ') : tr('Ô luyện viết {0}', [character])"
         :described-by="helpId" @stroke="submitStroke" @drawing="drawing = $event" />
       <div v-if="complete" class="practice-result">
         <div class="practice-answer">

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import LanguageSettings from '@/shared/components/LanguageSettings.vue'
+import { tr } from '@/shared/i18n'
 import { computed, nextTick, onUnmounted, ref, useTemplateRef } from 'vue'
 import HeroPicker from '../../characters/HeroPicker.vue'
 import { useAvatar } from '../../characters/avatars'
@@ -31,10 +33,10 @@ const question = computed(() => state.value?.phase === 'asking' && current.value
   ? { id: `${state.value.current}-${current.value.slips}`, prompt: current.value.word, choices: state.value.choices } : null)
 const caption = computed(() => {
   const now = state.value
-  if (!now) return 'Vườn từ vựng'
-  if (now.phase === 'done') return 'Cả vườn đã nở hoa!'
-  if (now.phase === 'asking') return current.value?.slips ? 'Thử lại nhé, từ này nghĩa là gì?' : 'Từ này nghĩa là gì?'
-  return now.last?.right ? 'Đúng rồi, hoa nở!' : 'Chưa đúng, xem lại nhé'
+  if (!now) return tr('Vườn từ vựng')
+  if (now.phase === 'done') return tr('Cả vườn đã nở hoa!')
+  if (now.phase === 'asking') return current.value?.slips ? tr('Thử lại nhé, từ này nghĩa là gì?') : tr('Từ này nghĩa là gì?')
+  return now.last?.right ? tr('Đúng rồi, hoa nở!') : tr('Chưa đúng, xem lại nhé')
 })
 
 async function start() {
@@ -65,17 +67,18 @@ onUnmounted(() => {
 <template>
   <main class="battle garden" :class="{ reduced, full, playing }">
     <header>
-      <RouterLink :to="{ name:'vocabs' }">← Kho từ vựng</RouterLink>
-      <strong>Vườn từ vựng</strong>
+      <RouterLink :to="{ name:'vocabs' }">{{ tr('← Kho từ vựng') }}</RouterLink>
+      <strong>{{ tr('Vườn từ vựng') }}</strong>
       <div class="controls">
-        <button aria-label="Âm thanh" :aria-pressed="sound.enabled.value" @click="sound.toggle">{{ sound.enabled.value ? 'Âm bật' : 'Âm tắt' }}</button>
-        <button :aria-pressed="reduced" @click="reduced=!reduced">Giảm động</button>
+        <button :aria-label="tr('Âm thanh')" :aria-pressed="sound.enabled.value" @click="sound.toggle">{{ sound.enabled.value ? tr('Âm bật') : tr('Âm tắt') }}</button>
+        <button :aria-pressed="reduced" @click="reduced=!reduced">{{ tr('Giảm động') }}</button>
         <FullscreenButton />
       </div>
+      <LanguageSettings v-if="!playing && !full" />
     </header>
     <div class="panel">
       <div class="hud">
-        <b>{{ state ? `Hoa nở ${bloomed}/${state.bed.length}` : `Mỗi luống ${bedSize} từ` }}</b>
+        <b>{{ state ? tr('Hoa nở {0}/{1}', [bloomed, state.bed.length]) : tr('Mỗi luống {0} từ', [bedSize]) }}</b>
         <span v-if="state" class="beds" aria-hidden="true"><i v-for="(plant, i) in state.bed" :key="i" :class="{ on: plant.bloomed, now: playing && i === state.current }"></i></span>
       </div>
       <GardenStage :key="outfit" :hero="hero" :look="look" :state="state" :reduced="reduced" />
@@ -84,25 +87,25 @@ onUnmounted(() => {
         <div v-if="error" role="alert">{{ error }}</div>
         <BattleQuestion v-if="question" :question="question" :disabled="false" @answer="choose" />
         <template v-else-if="playing && state && current">
-          <p v-if="!state.last?.right" class="picked">Bạn chọn: {{ state.last?.choice }}</p>
+          <p v-if="!state.last?.right" class="picked">{{ tr('Bạn chọn:') }} {{ state.last?.choice }}</p>
           <WordCard :word="current" />
-          <button ref="onward" class="start" @click="proceed">Tiếp tục</button>
+          <button ref="onward" class="start" @click="proceed">{{ tr('Tiếp tục') }}</button>
         </template>
         <template v-else>
-          <p v-if="!state">Trả lời đúng để tưới cho hoa nở. Từ sai sẽ quay lại sau, bạn cứ thong thả.</p>
+          <p v-if="!state">{{ tr('Trả lời đúng để tưới cho hoa nở. Từ sai sẽ quay lại sau, bạn cứ thong thả.') }}</p>
           <template v-else>
             <GardenSummary :bed="state.bed" />
-            <ResultPoster scene="garden" game="Vườn từ vựng" won victory="Cả vườn đã nở hoa!" :photograph="photograph"
+            <ResultPoster scene="garden" :game="tr('Vườn từ vựng')" won :victory="tr('Cả vườn đã nở hoa!')" :photograph="photograph"
               :remembered="state.bed.map(plant => plant.word)"
-              :stats="[{ label:'Hoa nở', value:`${bloomed}/${state.bed.length}` }, { label:'Nhớ ngay', value:`${recalled}/${state.bed.length}` }]" />
+              :stats="[{ label:tr('Hoa nở'), value:`${bloomed}/${state.bed.length}` }, { label:tr('Nhớ ngay'), value:`${recalled}/${state.bed.length}` }]" />
           </template>
           <HeroPicker v-model="avatar" />
-          <BattleSetup v-model:level="level" :busy="busy" :label="state ? 'Trồng luống mới' : 'Bắt đầu trồng'" @start="start" @change="error=''">
-            <p class="note">{{ level ? `Ưu tiên thẻ N${level} đến hạn, còn lại lấy từ kho. Chơi không đổi lịch ôn.` : '16 từ có sẵn · Không lưu kết quả' }}</p>
+          <BattleSetup v-model:level="level" :busy="busy" :label="state ? tr('Trồng luống mới') : tr('Bắt đầu trồng')" @start="start" @change="error=''">
+            <p class="note">{{ level ? tr('Ưu tiên thẻ N{0} đến hạn, còn lại lấy từ kho. Chơi không đổi lịch ôn.', [level]) : tr('16 từ có sẵn · Không lưu kết quả') }}</p>
           </BattleSetup>
           <BattleModes class="modes" />
         </template>
-        <button v-if="playing" class="leave" @click="leave">Nghỉ tay</button>
+        <button v-if="playing" class="leave" @click="leave">{{ tr('Nghỉ tay') }}</button>
       </div>
     </div>
   </main>

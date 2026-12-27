@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { nextTick, onUnmounted, ref, watch } from 'vue'
+import { gloss, promptLabel } from '@/shared/i18n/meanings'
+import { formatLocale, tr } from '@/shared/i18n'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { ApiError, getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import type { CardType, JlptLevel, PagedResult } from '@/shared/types/api'
@@ -7,7 +9,7 @@ import { reviewApi } from '../api/review.api'
 import ReminderSettings from '../components/ReminderSettings.vue'
 import { cardTypeLabels, reviewCardTypes, reviewLevels, type StudyCardItem } from '../types'
 
-const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
+const dateFormat = computed(() => new Intl.DateTimeFormat(formatLocale.value, { dateStyle: 'short', timeStyle: 'short' }))
 const cardType = ref<CardType | ''>('')
 const level = ref<JlptLevel | ''>('')
 const schedule = ref<'due' | 'scheduled' | ''>('')
@@ -83,7 +85,7 @@ async function remove(card: StudyCardItem): Promise<void> {
   }
   if (request.signal.aborted) return
   confirming.value = undefined
-  feedback.value = `Đã gỡ ${card.prompt} khỏi bộ ôn.`
+  feedback.value = tr('Đã gỡ {0} khỏi bộ ôn.', [card.prompt])
   await load()
   await nextTick()
   if (!request.signal.aborted) feedbackStatus.value?.focus({ preventScroll: true })
@@ -111,88 +113,88 @@ onUnmounted(() => {
 <template>
   <main class="content study-cards">
     <header class="page-heading">
-      <h1>Bộ ôn cá nhân</h1>
-      <RouterLink class="primary-button" :to="{ name: 'review' }">Ôn thẻ đến hạn</RouterLink>
+      <h1>{{ tr('Bộ ôn cá nhân') }}</h1>
+      <RouterLink class="primary-button" :to="{ name: 'review' }">{{ tr('Ôn thẻ đến hạn') }}</RouterLink>
     </header>
 
     <ReminderSettings />
-    <fieldset class="study-filters" aria-label="Lọc bộ ôn" :disabled="removing">
+    <fieldset class="study-filters" :aria-label="tr('Lọc bộ ôn')" :disabled="removing">
       <div class="field study-search">
-        <label for="study-search">Tìm chữ, cách đọc hoặc nghĩa</label>
+        <label for="study-search">{{ tr('Tìm chữ, cách đọc hoặc nghĩa') }}</label>
         <input id="study-search" v-model="searchInput" type="search" maxlength="100" />
       </div>
       <div class="field">
-        <label for="study-type">Loại thẻ</label>
+        <label for="study-type">{{ tr('Loại thẻ') }}</label>
         <select id="study-type" v-model="cardType">
-          <option value="">Tất cả</option>
+          <option value="">{{ tr('Tất cả') }}</option>
           <option v-for="type in reviewCardTypes" :key="type" :value="type">{{ cardTypeLabels[type] }}</option>
         </select>
       </div>
       <div class="field">
-        <label for="study-level">Cấp JLPT</label>
+        <label for="study-level">{{ tr('Cấp JLPT') }}</label>
         <select id="study-level" v-model="level">
-          <option value="">Tất cả</option>
+          <option value="">{{ tr('Tất cả') }}</option>
           <option v-for="item in reviewLevels" :key="item" :value="item">N{{ item }}</option>
         </select>
       </div>
       <div class="field study-schedule">
-        <label for="study-schedule">Lịch ôn</label>
+        <label for="study-schedule">{{ tr('Lịch ôn') }}</label>
         <select id="study-schedule" v-model="schedule">
-          <option value="">Tất cả</option>
-          <option value="due">Đến hạn</option>
-          <option value="scheduled">Chưa đến hạn</option>
+          <option value="">{{ tr('Tất cả') }}</option>
+          <option value="due">{{ tr('Đến hạn') }}</option>
+          <option value="scheduled">{{ tr('Chưa đến hạn') }}</option>
         </select>
       </div>
     </fieldset>
 
     <p v-if="feedback" ref="feedbackStatus" class="muted" role="status" tabindex="-1">{{ feedback }}</p>
-    <AppLoading v-if="loading" label="Đang tải bộ ôn…" />
+    <AppLoading v-if="loading" :label="tr('Đang tải bộ ôn…')" />
     <div v-else-if="listError" class="vocab-card">
       <p class="error" role="alert">{{ listError }}</p>
-      <button type="button" class="text-button" @click="load">Tải lại bộ ôn</button>
+      <button type="button" class="text-button" @click="load">{{ tr('Tải lại bộ ôn') }}</button>
     </div>
     <template v-else-if="result">
       <p v-if="!result.items.length" class="muted status">
-        {{ cardType !== '' || level !== '' || schedule || search ? 'Không có thẻ phù hợp.' : 'Bộ ôn của bạn chưa có thẻ.' }}
+        {{ cardType !== '' || level !== '' || schedule || search ? tr('Không có thẻ phù hợp.') : tr('Bộ ôn của bạn chưa có thẻ.') }}
       </p>
       <template v-else>
-        <p class="result-count">{{ result.totalCount }} thẻ</p>
+        <p class="result-count">{{ result.totalCount }} {{ tr('thẻ', result.totalCount) }}</p>
         <div class="vocab-list">
           <article v-for="card in result.items" :key="card.id" class="vocab-card study-card">
             <div class="word-line">
-              <h2 lang="ja">{{ card.prompt }}</h2>
+              <h2 lang="ja">{{ promptLabel(card.prompt) }}</h2>
               <span class="level-badge">{{ cardTypeLabels[card.cardType] }} · N{{ card.level }}</span>
             </div>
-            <p class="meaning">{{ card.meaning }}</p>
+            <p class="meaning">{{ gloss(card.meaning, card.prompt) }}</p>
             <div class="card-schedule">
               <p :class="{ due: card.isDue }">
-                <strong>{{ card.isDue ? 'Đến hạn' : 'Ôn tiếp' }}</strong>
+                <strong>{{ card.isDue ? tr('Đến hạn') : tr('Ôn tiếp') }}</strong>
                 <time :datetime="card.nextReviewDate">{{ dateFormat.format(new Date(card.nextReviewDate)) }}</time>
               </p>
-              <p v-if="card.lastReviewedAt" class="muted">Ôn gần nhất
+              <p v-if="card.lastReviewedAt" class="muted">{{ tr('Ôn gần nhất') }}
                 <time :datetime="card.lastReviewedAt">{{ dateFormat.format(new Date(card.lastReviewedAt)) }}</time>
               </p>
             </div>
             <div v-if="confirming === card.id" class="remove-card">
-              <p>Gỡ thẻ này? Lịch ôn sẽ bắt đầu lại nếu bạn thêm thẻ lần nữa.</p>
+              <p>{{ tr('Gỡ thẻ này? Lịch ôn sẽ bắt đầu lại nếu bạn thêm thẻ lần nữa.') }}</p>
               <p v-if="removeError" class="error" role="alert">{{ removeError }}</p>
               <div class="remove-actions">
                 <button type="button" class="text-button danger" :disabled="removing" @click="remove(card)">
-                  {{ removing ? 'Đang gỡ…' : 'Xác nhận gỡ' }}
+                  {{ removing ? tr('Đang gỡ…') : tr('Xác nhận gỡ') }}
                 </button>
                 <button id="cancel-study-card-removal" type="button" class="text-button" :disabled="removing"
-                  @click="cancelRemoval(card.id)">Hủy</button>
+                  @click="cancelRemoval(card.id)">{{ tr('Hủy') }}</button>
               </div>
             </div>
-            <button v-else :id="`remove-card-${card.id}`" type="button" class="text-button" :aria-label="`Gỡ thẻ ${card.prompt}`"
-              :disabled="removing" @click="confirmRemoval(card.id)">Gỡ thẻ</button>
+            <button v-else :id="`remove-card-${card.id}`" type="button" class="text-button" :aria-label="tr('Gỡ thẻ {0}', [card.prompt])"
+              :disabled="removing" @click="confirmRemoval(card.id)">{{ tr('Gỡ thẻ') }}</button>
           </article>
         </div>
       </template>
-      <nav v-if="result.totalPages > 1" class="pagination" aria-label="Phân trang bộ ôn">
-        <button type="button" :disabled="page <= 1 || removing" @click="page -= 1">Trước</button>
-        <span>Trang {{ result.pageNumber }} / {{ result.totalPages }}</span>
-        <button type="button" :disabled="page >= result.totalPages || removing" @click="page += 1">Sau</button>
+      <nav v-if="result.totalPages > 1" class="pagination" :aria-label="tr('Phân trang bộ ôn')">
+        <button type="button" :disabled="page <= 1 || removing" @click="page -= 1">{{ tr('Trước') }}</button>
+        <span>{{ tr('Trang') }} {{ result.pageNumber }} / {{ result.totalPages }}</span>
+        <button type="button" :disabled="page >= result.totalPages || removing" @click="page += 1">{{ tr('Sau') }}</button>
       </nav>
     </template>
   </main>

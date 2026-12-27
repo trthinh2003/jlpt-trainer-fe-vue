@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 const words = [
   ['猫','Mèo','ねこ'], ['犬','Chó','いぬ'], ['花','Hoa','はな'], ['月','Mặt trăng','つき'],
   ['雨','Mưa','あめ'], ['雪','Tuyết','ゆき'], ['空','Bầu trời','そら'], ['水','Nước','みず'],
@@ -54,7 +55,7 @@ export interface Stat { label: string; value: string }
 
 export function answerStats(answers: readonly BattleAnswer[]): Stat[] {
   const { correct, total, best } = summarize(answers)
-  return [{ label: 'Đúng', value: `${correct}/${total}` }, { label: 'Chuỗi tốt nhất', value: String(best) }]
+  return [{ get label() { return tr('Đúng') }, value: `${correct}/${total}` }, { get label() { return tr('Chuỗi tốt nhất') }, value: String(best) }]
 }
 
 export function makeQuestions(random = Math.random) {

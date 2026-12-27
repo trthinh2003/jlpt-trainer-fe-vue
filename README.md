@@ -10,15 +10,23 @@ The JLPT Trainer learning interface, built with Vue 3, the Composition API, Type
 | **Monkey climb** | **Lantern festival** | **Word garden** |
 | [![Monkey climb](docs/screenshots/climb.jpg)](docs/screenshots/climb.jpg) | [![Lantern festival](docs/screenshots/lanterns.jpg)](docs/screenshots/lanterns.jpg) | [![Word garden](docs/screenshots/garden.jpg)](docs/screenshots/garden.jpg) |
 
+## Language settings
+
+Use the globe on the sign-in screen or in the header to choose English or Vietnamese. The app starts with the first supported browser language and remembers your choice on this device. Under **Card meanings**, follow the interface, choose either language, or show both.
+
+The bundled glossary covers selected N5 and N4 vocabulary, kanji and grammar. Unmatched definitions and examples keep their original text. A quiz keeps all its original choices if a translation is missing or ambiguous. Search and editing use the original catalog text.
+
+When adding UI text, add its Vietnamese source and English translation to [en.json](src/shared/i18n/en.json) and call `tr` where the text is displayed. Keep the Japanese prompt, original meaning and English translation together in [glossary.json](src/shared/i18n/glossary.json). Run `npm test` and `npx playwright test e2e/language.spec.ts` to verify switching and scoring.
+
 ## Kotoba Battle
 
 Sign in and open **Kotoba Battle** from the catalog. The screenshots above use sample data. Select an image to enlarge it.
 
-- **Solo** — Open `/battle` and choose **Mẫu** for a local practice round, or pick N5, N4 or N3 to play from the catalog. Three correct answers in a row trigger a stronger hit. You can practice due cards and add missed words to review after the round.
-- **Friends** — Open `/battle/friends` with two accounts. Share the six-character room code and both press **Sẵn sàng**. Each player answers at their own pace.
+- **Solo** — Open `/battle` and choose **Sample** for a local practice round, or pick N5, N4 or N3 to play from the catalog. Three correct answers in a row trigger a stronger hit. You can practice due cards and add missed words to review after the round.
+- **Friends** — Open `/battle/friends` with two accounts. Share the six-character room code and both press **I’m ready**. Each player answers at their own pace.
 - **Monkey climb and lantern festival** — `/battle/climb` moves Saru up one branch per right answer. In `/battle/lanterns` you run to the lantern with the right meaning.
 - **Word garden** — Open `/battle/garden` to grow six flowers at your own pace. Due cards come first, a missed word returns after two others, and touching a flower shows its reading, meaning and example. The review schedule stays unchanged.
-- **Result picture** — After a round, **Tạo ảnh kết quả** draws a picture with your character, score and remembered words. It is made in the browser and is ready to download or share.
+- **Result picture** — After a round, **Create result image** draws a picture with your character, score and remembered words. It is made in the browser and is ready to download or share.
 - **Full screen** — The button in the top right corner enlarges the stage and hides the browser bars. It stays on while you move between games. iPhones keep the browser bars.
 - **Customization** — Choose from twelve characters, try an outfit and preview an attack. Saru has four outfits of its own. Settings stay in this browser. Both players use the same scoring rules.
 

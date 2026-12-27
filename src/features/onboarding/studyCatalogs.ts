@@ -1,10 +1,11 @@
+import { tr } from '@/shared/i18n'
 import type { JlptLevel } from '@/shared/types/api'
 import type { PlacementCatalogRoute, PlacementStudySkill } from './types'
 
 export const placementCatalogs = {
-  vocabs: { title: 'Từ vựng', label: 'từ vựng' },
+  vocabs: { get title() { return tr('Từ vựng') }, get label() { return tr('từ vựng') } },
   kanjis: { title: 'Kanji', label: 'Kanji' },
-  grammar: { title: 'Ngữ pháp', label: 'ngữ pháp' },
+  grammar: { get title() { return tr('Ngữ pháp') }, get label() { return tr('ngữ pháp') } },
 } as const satisfies Record<PlacementCatalogRoute, { title: string; label: string }>
 
 export const catalogRouteBySkill = {

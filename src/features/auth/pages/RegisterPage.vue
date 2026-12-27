@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { authApi } from '../api/auth.api'
@@ -6,7 +7,7 @@ import AuthLayout from '../components/AuthLayout.vue'
 import ExternalSignIn from '../components/ExternalSignIn.vue'
 import { setSession } from '../store/session'
 import { isValidDisplayName, isValidEmail, isValidNewPassword, newPasswordHelp } from '../validation'
-import { getErrorMessage } from '@/shared/api/http'
+import { getErrorSource } from '@/shared/api/http'
 
 const router = useRouter()
 const form = reactive({ displayName: '', email: '', password: '' })
@@ -30,7 +31,7 @@ async function onSubmit(): Promise<void> {
     setSession(result)
     await router.replace({ name: 'vocabs' })
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    errorMessage.value = getErrorSource(error)
   } finally {
     isSubmitting.value = false
   }
@@ -38,41 +39,41 @@ async function onSubmit(): Promise<void> {
 </script>
 
 <template>
-  <AuthLayout title="Đăng ký" stamp="申">
+  <AuthLayout :title="tr('Đăng ký')" stamp="申">
     <form novalidate @submit.prevent="onSubmit">
       <div class="field">
-        <label for="displayName">Tên hiển thị</label>
+        <label for="displayName">{{ tr('Tên hiển thị') }}</label>
         <input
           id="displayName" v-model="form.displayName" type="text" autocomplete="name"
           :aria-invalid="submitted && !isValidDisplayName(form.displayName)"
           :aria-describedby="submitted && !isValidDisplayName(form.displayName) ? 'displayName-error' : undefined"
         />
         <small v-if="submitted && !isValidDisplayName(form.displayName)" id="displayName-error" class="error">
-          Tên hiển thị phải có từ 1 đến 100 ký tự.
+          {{ tr('Tên hiển thị phải có từ 1 đến 100 ký tự.') }}
         </small>
       </div>
       <div class="field">
         <label for="email">Email</label>
         <input id="email" v-model="form.email" type="email" autocomplete="email" />
-        <small v-if="submitted && !isValidEmail(form.email)" class="error">Email không hợp lệ.</small>
+        <small v-if="submitted && !isValidEmail(form.email)" class="error">{{ tr('Email không hợp lệ.') }}</small>
       </div>
       <div class="field">
-        <label for="password">Mật khẩu</label>
+        <label for="password">{{ tr('Mật khẩu') }}</label>
         <input
           id="password" v-model="form.password" type="password" autocomplete="new-password"
           aria-describedby="password-rules"
           :aria-invalid="submitted && !isValidNewPassword(form.password)"
         />
         <small id="password-rules" :class="submitted && !isValidNewPassword(form.password) ? 'error' : 'muted'">
-          {{ newPasswordHelp }}
+          {{ tr(newPasswordHelp) }}
         </small>
       </div>
-      <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+      <p v-if="errorMessage" class="error" role="alert">{{ tr(errorMessage) }}</p>
       <button class="primary-button" type="submit" :disabled="isSubmitting">
-        {{ isSubmitting ? 'Đang đăng ký...' : 'Đăng ký' }}
+        {{ isSubmitting ? tr('Đang đăng ký...') : tr('Đăng ký') }}
       </button>
     </form>
     <ExternalSignIn />
-    <p class="switch-link">Đã có tài khoản? <RouterLink to="/login">Đăng nhập</RouterLink></p>
+    <p class="switch-link">{{ tr('Đã có tài khoản?') }} <RouterLink to="/login">{{ tr('Đăng nhập') }}</RouterLink></p>
   </AuthLayout>
 </template>

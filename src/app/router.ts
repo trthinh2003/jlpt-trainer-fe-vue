@@ -190,7 +190,3 @@ router.beforeEach((to) => {
     return { name: 'onboarding' }
   }
 })
-
-router.afterEach((to, _, failure) => {
-  if (!failure) document.title = to.meta.title ? `${to.meta.title} · JLPT Trainer` : 'JLPT Trainer'
-})

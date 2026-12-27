@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
 import { authApi } from '../api/auth.api'
@@ -43,12 +44,12 @@ onUnmounted(() => {
 
 <template>
   <div v-if="options.length" class="external">
-    <p class="or"><span>hoặc</span></p>
+    <p class="or"><span>{{ tr('hoặc') }}</span></p>
     <button v-for="option in options" :key="option.provider" type="button" :disabled="leaving" @click="start(option)">
       <ProviderMark :provider="option.provider" />
-      Tiếp tục với {{ option.provider }}
+      {{ tr('Tiếp tục với') }} {{ option.provider }}
     </button>
-    <p v-if="failed" class="error" role="alert">Trình duyệt đang chặn bộ nhớ tạm nên chưa đăng nhập được bằng cách này.</p>
+    <p v-if="failed" class="error" role="alert">{{ tr('Trình duyệt đang chặn bộ nhớ tạm nên chưa đăng nhập được bằng cách này.') }}</p>
   </div>
 </template>
 

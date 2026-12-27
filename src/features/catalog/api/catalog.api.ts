@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 import { request } from '@/shared/api/http'
 import type { GrammarPoint, JlptLevel, Kanji, PagedResult } from '@/shared/types/api'
 import {
@@ -22,7 +23,7 @@ export const catalogApi = {
       const result = await request<PagedResult<Kanji>>(path, { signal })
       const items = result.items.map<CatalogBrowseItem>(({ id, character, onYomi, kunYomi, meaning, strokeCount, level }) => ({
         id, title: character, level, content: { kind, meaning, onYomi, kunYomi },
-        detail: `${strokeCount} nét`,
+        detail: tr('{0} nét', [strokeCount]),
       }))
       return { ...result, items }
     }

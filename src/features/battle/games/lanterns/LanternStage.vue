@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { choiceLabels } from '@/shared/i18n/meanings'
+import { tr } from '@/shared/i18n'
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { Hero, Look } from '../../characters/avatars'
 import type { BattleAnswer, Phase } from '../../shared/battle'
@@ -22,10 +24,10 @@ let scene: ReturnType<typeof createLanternScene> | undefined
 const still = () => props.reduced || calm.matches
 const enabled = computed(() => !!props.question && !props.disabled)
 const stageLabel = computed(() => {
-  if (props.phase === 'won') return 'Đèn lồng · Ăn mừng chiến thắng'
-  if (props.phase === 'timeout') return 'Đèn lồng · Hết giờ'
-  if (props.phase === 'lost') return 'Đèn lồng · Hết lượt'
-  return 'Đèn lồng'
+  if (props.phase === 'won') return tr('Đèn lồng · Ăn mừng chiến thắng')
+  if (props.phase === 'timeout') return tr('Đèn lồng · Hết giờ')
+  if (props.phase === 'lost') return tr('Đèn lồng · Hết lượt')
+  return tr('Đèn lồng')
 })
 function collect(index: number) {
   const q = props.question
@@ -100,9 +102,9 @@ onBeforeUnmount(() => {
 <template>
   <div class="stage" role="group" :aria-label="stageLabel">
     <canvas v-if="!fallback" ref="canvas" aria-hidden="true"></canvas>
-    <div v-else class="fallback">🏮 ✦ 🏮<br>{{ question ? 'Chạm vào đáp án để thắp đèn' : stageLabel }}</div>
+    <div v-else class="fallback">🏮 ✦ 🏮<br>{{ question ? tr('Chạm vào đáp án để thắp đèn') : stageLabel }}</div>
     <template v-if="ready && !fallback && question">
-      <button v-for="(choice, i) in question.choices" :key="i" :disabled="disabled"
+      <button v-for="(choice, i) in choiceLabels(question.choices)" :key="i" :disabled="disabled"
         :style="{ left: 'var(--x'+i+')', top: 'var(--y'+i+')' }"
         :aria-label="choice" :title="choice" @click="choose(i)">
         <kbd aria-hidden="true">{{ i + 1 }}</kbd>

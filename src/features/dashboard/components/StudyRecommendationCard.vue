@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { computed } from 'vue'
 import { useSession } from '@/features/auth/store/session'
 import KanaVowels from '@/features/onboarding/components/KanaVowels.vue'
@@ -17,30 +18,30 @@ function studyLabel({ route, level }: StudyDestination): string {
 
 <template>
   <section class="vocab-card study-recommendation" aria-labelledby="study-recommendation-title">
-    <h2 id="study-recommendation-title">Học gì tiếp theo?</h2>
+    <h2 id="study-recommendation-title">{{ tr('Học gì tiếp theo?') }}</h2>
     <template v-if="plan">
-      <p class="muted">Gợi ý từ quiz đầu vào gần nhất.</p>
+      <p class="muted">{{ tr('Gợi ý từ quiz đầu vào gần nhất.') }}</p>
       <details v-if="plan.practiceKana" class="kana-practice">
-        <summary>Luyện 5 nguyên âm tiếng Nhật</summary>
+        <summary>{{ tr('Luyện 5 nguyên âm tiếng Nhật') }}</summary>
         <KanaVowels />
       </details>
       <div class="study-actions">
         <RouterLink class="primary-button" :to="placementCatalogLocation(plan.primary.route, plan.primary.level)">
-          Mở {{ studyLabel(plan.primary) }}
+          {{ tr('Mở') }} {{ studyLabel(plan.primary) }}
         </RouterLink>
         <RouterLink v-if="plan.review" class="text-button"
           :to="placementCatalogLocation(plan.review.route, plan.review.level)">
-          Ôn thêm {{ studyLabel(plan.review) }}
+          {{ tr('Ôn thêm') }} {{ studyLabel(plan.review) }}
         </RouterLink>
-        <RouterLink class="text-button" :to="{ name: 'onboarding' }">Làm lại quiz</RouterLink>
+        <RouterLink class="text-button" :to="{ name: 'onboarding' }">{{ tr('Làm lại quiz') }}</RouterLink>
       </div>
       <SuggestedStudyItems :key="`${currentUser?.userId}:${plan.primary.route}:${plan.primary.level}`"
         :destination="plan.primary" />
     </template>
     <template v-else>
-      <p class="muted">Làm quiz ngắn để nhận gợi ý về cấp độ và học liệu phù hợp.</p>
+      <p class="muted">{{ tr('Làm quiz ngắn để nhận gợi ý về cấp độ và học liệu phù hợp.') }}</p>
       <div class="study-actions">
-        <RouterLink class="primary-button" :to="{ name: 'onboarding' }">Làm quiz đầu vào</RouterLink>
+        <RouterLink class="primary-button" :to="{ name: 'onboarding' }">{{ tr('Làm quiz đầu vào') }}</RouterLink>
       </div>
     </template>
   </section>

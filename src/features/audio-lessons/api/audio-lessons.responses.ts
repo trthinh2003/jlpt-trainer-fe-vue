@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 import { ApiError } from '@/shared/api/http'
 import type { AudioLessonWord, AudioPlayback, LyricLine } from '../types'
 
@@ -40,7 +41,7 @@ function isLyricTimeline(value: unknown): value is LyricLine[] {
 }
 
 function invalidLyricsResponse(): ApiError {
-  return new ApiError(0, 'Máy chủ trả lời bài nghe không hợp lệ. Vui lòng thử lại.', 'invalid-response')
+  return new ApiError(0, tr('Máy chủ trả lời bài nghe không hợp lệ. Vui lòng thử lại.'), 'invalid-response')
 }
 
 export async function readAudioPlayback(response: Response): Promise<AudioPlayback> {

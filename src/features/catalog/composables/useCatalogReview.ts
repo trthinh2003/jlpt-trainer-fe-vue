@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { reviewApi, type ReviewCardAddition } from '@/features/review/api/review.api'
 import { ApiError, getErrorMessage } from '@/shared/api/http'
@@ -56,7 +57,7 @@ export function useCatalogReview(options: CatalogReviewOptions) {
     } catch (cause) {
       if (signal.aborted) return
       if (cause instanceof ApiError && cause.status === 409) added.value.add(id)
-      else error.value = `Không thể thêm “${title}” vào bộ ôn. ${getErrorMessage(cause)}`
+      else error.value = tr('Không thể thêm “{0}” vào bộ ôn. {1}', [title, getErrorMessage(cause)])
     } finally {
       if (!signal.aborted) adding.value.delete(id)
     }

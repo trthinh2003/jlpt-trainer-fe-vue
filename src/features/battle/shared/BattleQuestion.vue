@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { choiceLabels } from '@/shared/i18n/meanings'
 defineProps<{ question: { id: number | string; prompt: string; choices: string[] }; disabled: boolean }>()
 const emit = defineEmits<{ answer: [id: number | string, choice: string] }>()
 </script>
@@ -6,8 +7,8 @@ const emit = defineEmits<{ answer: [id: number | string, choice: string] }>()
 <template>
   <h1 lang="ja">{{ question.prompt }}</h1>
   <div class="options">
-    <button v-for="(choice, index) in question.choices" :key="index" type="button" :disabled="disabled" :aria-keyshortcuts="String(index + 1)"
-      @click="emit('answer', question.id, choice)">
+    <button v-for="(choice, index) in choiceLabels(question.choices)" :key="index" type="button" :disabled="disabled" :aria-keyshortcuts="String(index + 1)"
+      @click="emit('answer', question.id, question.choices[index])">
       <kbd aria-hidden="true">{{ index + 1 }}</kbd>{{ choice }}
     </button>
   </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+import { tr } from '@/shared/i18n'
 let stopActiveSpeech: (() => void) | undefined
 let lastVoiceUri: string | undefined
 const speech = typeof window === 'undefined' ? undefined : window.speechSynthesis
@@ -22,7 +23,7 @@ function toggleSpeech(): void {
     return
   }
   if (!speech || typeof SpeechSynthesisUtterance === 'undefined') {
-    feedback.value = 'Trình duyệt này chưa hỗ trợ phát âm.'
+    feedback.value = tr('Trình duyệt này chưa hỗ trợ phát âm.')
     return
   }
 
@@ -32,7 +33,7 @@ function toggleSpeech(): void {
     ? voices.find(item => item.default) ?? voices[0]
     : voices[(lastVoiceIndex + 1) % voices.length]
   if (!voice) {
-    feedback.value = 'Chưa tìm thấy giọng tiếng Nhật. Hãy kiểm tra cài đặt giọng đọc rồi thử lại.'
+    feedback.value = tr('Chưa tìm thấy giọng tiếng Nhật. Hãy kiểm tra cài đặt giọng đọc rồi thử lại.')
     return
   }
 
@@ -53,7 +54,7 @@ function toggleSpeech(): void {
     if (stopOwnSpeech !== stop) return
     clearPlayback()
     if (error && error.error !== 'canceled' && error.error !== 'interrupted') {
-      feedback.value = 'Chưa phát được âm thanh. Hãy thử lại.'
+      feedback.value = tr('Chưa phát được âm thanh. Hãy thử lại.')
     }
   }
   utterance.onend = () => finish()
@@ -76,8 +77,8 @@ onBeforeUnmount(() => stopOwnSpeech?.())
   <span v-if="spokenText" class="pronunciation">
     <button
       class="pronunciation-button" type="button"
-      :aria-label="isPlaying ? `Dừng đọc ${label}` : `Nghe ${props.label ?? `phát âm ${text}`}`"
-      :title="isPlaying ? 'Dừng đọc' : 'Nghe phát âm'"
+      :aria-label="isPlaying ? tr('Dừng đọc {0}', [label]) : `Nghe ${props.label ?? `phát âm ${text}`}`"
+      :title="isPlaying ? tr('Dừng đọc') : tr('Nghe phát âm')"
       @click="toggleSpeech"
     >
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { heroes, presets, type Avatar } from './avatars'
 import { usePortraits } from './usePortraits'
 import Wardrobe from './Wardrobe.vue'
@@ -9,8 +10,8 @@ const { images, flat, broken } = usePortraits(() => avatar.value)
 </script>
 
 <template>
-  <section aria-label="Nhân vật">
-    <div class="portraits" role="group" aria-label="Chọn nhân vật">
+  <section :aria-label="tr('Nhân vật')">
+    <div class="portraits" role="group" :aria-label="tr('Chọn nhân vật')">
       <button v-for="name in heroes" :key="name" type="button" :aria-pressed="avatar.hero===name"
         :style="{'--tint':presets[name].color}" @click="avatar.hero=name">
         <span class="photo">

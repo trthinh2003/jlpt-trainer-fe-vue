@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getErrorMessage } from '@/shared/api/http'
+import { getErrorSource } from '@/shared/api/http'
 import { authApi } from '../api/auth.api'
 import AuthLayout from '../components/AuthLayout.vue'
 import { clearSession } from '../store/session'
@@ -30,7 +31,7 @@ async function onSubmit(): Promise<void> {
     clearSession()
     await router.replace({ name: 'login', query: { passwordChanged: '1' } })
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    errorMessage.value = getErrorSource(error)
   } finally {
     isSubmitting.value = false
   }
@@ -38,35 +39,35 @@ async function onSubmit(): Promise<void> {
 </script>
 
 <template>
-  <AuthLayout title="Đặt lại mật khẩu">
-    <p v-if="!hasValidToken" class="error" role="alert">Liên kết đặt lại mật khẩu không hợp lệ.</p>
+  <AuthLayout :title="tr('Đặt lại mật khẩu')">
+    <p v-if="!hasValidToken" class="error" role="alert">{{ tr('Liên kết đặt lại mật khẩu không hợp lệ.') }}</p>
     <form v-else novalidate @submit.prevent="onSubmit">
       <div class="field">
-        <label for="new-password">Mật khẩu mới</label>
+        <label for="new-password">{{ tr('Mật khẩu mới') }}</label>
         <input
           id="new-password" v-model="form.newPassword" type="password" autocomplete="new-password"
           aria-describedby="new-password-help" :aria-invalid="submitted && !isValidNewPassword(form.newPassword)"
         />
         <small id="new-password-help" :class="submitted && !isValidNewPassword(form.newPassword) ? 'error' : 'muted'">
-          {{ newPasswordHelp }}
+          {{ tr(newPasswordHelp) }}
         </small>
       </div>
       <div class="field">
-        <label for="confirm-password">Xác nhận mật khẩu mới</label>
+        <label for="confirm-password">{{ tr('Xác nhận mật khẩu mới') }}</label>
         <input
           id="confirm-password" v-model="form.confirmation" type="password" autocomplete="new-password"
           :aria-invalid="submitted && form.confirmation !== form.newPassword"
           :aria-describedby="submitted && form.confirmation !== form.newPassword ? 'confirm-reset-error' : undefined"
         />
         <small v-if="submitted && form.confirmation !== form.newPassword" id="confirm-reset-error" class="error">
-          Xác nhận mật khẩu mới chưa khớp.
+          {{ tr('Xác nhận mật khẩu mới chưa khớp.') }}
         </small>
       </div>
-      <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+      <p v-if="errorMessage" class="error" role="alert">{{ tr(errorMessage) }}</p>
       <button class="primary-button" type="submit" :disabled="isSubmitting">
-        {{ isSubmitting ? 'Đang lưu...' : 'Lưu mật khẩu mới' }}
+        {{ isSubmitting ? tr('Đang lưu...') : tr('Lưu mật khẩu mới') }}
       </button>
     </form>
-    <p class="switch-link"><RouterLink :to="{ name: 'forgot-password' }">Yêu cầu link mới</RouterLink></p>
+    <p class="switch-link"><RouterLink :to="{ name: 'forgot-password' }">{{ tr('Yêu cầu link mới') }}</RouterLink></p>
   </AuthLayout>
 </template>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { gloss, promptLabel } from '@/shared/i18n/meanings'
+import { tr } from '@/shared/i18n'
 import { onUnmounted, ref } from 'vue'
 import CatalogReviewAction from '@/features/catalog/components/CatalogReviewAction.vue'
 import { useCatalogReview } from '@/features/catalog/composables/useCatalogReview'
@@ -57,23 +59,23 @@ void loadRecommendations()
 
 <template>
   <div class="suggestions">
-    <h3>{{ placementCatalogs[destination.route].title }} N{{ destination.level }} nên học</h3>
-    <p v-if="loading" class="muted" role="status">Đang tải học liệu gợi ý…</p>
+    <h3>{{ placementCatalogs[destination.route].title }} N{{ destination.level }} {{ tr('nên học') }}</h3>
+    <p v-if="loading" class="muted" role="status">{{ tr('Đang tải học liệu gợi ý…') }}</p>
     <template v-else-if="loadFailed">
-      <p class="muted" role="status">Chưa tải được học liệu gợi ý.</p>
-      <button class="text-button" type="button" @click="loadRecommendations">Tải lại gợi ý</button>
+      <p class="muted" role="status">{{ tr('Chưa tải được học liệu gợi ý.') }}</p>
+      <button class="text-button" type="button" @click="loadRecommendations">{{ tr('Tải lại gợi ý') }}</button>
     </template>
-    <p v-else-if="!items.length" class="muted">Bạn có thể mở kho để xem thêm học liệu ở cấp này.</p>
+    <p v-else-if="!items.length" class="muted">{{ tr('Bạn có thể mở kho để xem thêm học liệu ở cấp này.') }}</p>
     <template v-else>
       <ul class="suggestion-list">
         <li v-for="item in items" :key="item.id" class="suggestion-item">
           <div class="item-text">
             <div class="item-title">
-              <strong lang="ja">{{ item.prompt }}</strong>
+              <strong lang="ja">{{ promptLabel(item.prompt) }}</strong>
               <PronunciationButton :text="item.prompt" :reading="item.reading" />
             </div>
             <p v-if="item.reading && item.reading !== item.prompt" class="muted" lang="ja">{{ item.reading }}</p>
-            <p>{{ item.meaning }}</p>
+            <p>{{ gloss(item.meaning, item.prompt) }}</p>
           </div>
           <CatalogReviewAction :review="review" :item-id="item.id" :title="item.prompt" />
         </li>

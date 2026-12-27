@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { gloss } from '@/shared/i18n/meanings'
+import { tr } from '@/shared/i18n'
 import { computed, ref, shallowRef } from 'vue'
 import { useAvatar } from '../../characters/avatars'
 import HeroPicker from '../../characters/HeroPicker.vue'
@@ -30,22 +32,22 @@ const game = useBattleGame({
 const { state, start } = game
 const poster = { scene: 'shrine' as const, photograph: async (won: boolean) => (await import('../../poster/photograph')).photographHero(hero.value, look.value, won) }
 const titles = {
-  ready: 'Đấu từ vựng', playing: 'Chọn nghĩa đúng', won: 'Bạn thắng!',
-  lost: 'Yuki thắng!', timeout: 'Hết giờ!', completed: 'Đã hết thẻ trong lượt này!',
+  get ready() { return tr('Đấu từ vựng') }, get playing() { return tr('Chọn nghĩa đúng') }, get won() { return tr('Bạn thắng!') },
+  get lost() { return tr('Yuki thắng!') }, get timeout() { return tr('Hết giờ!') }, get completed() { return tr('Đã hết thẻ trong lượt này!') },
 }
 const hint = computed(() => {
   const last = state.value.last
-  if (!last) return 'Trả lời đúng để ' + hero.value + ' ra đòn. Đúng liên tiếp 3 câu để đánh mạnh!'
-  const feedback = last.right ? (last.special ? 'Liên kích!' : 'Đúng!') : 'Sai rồi!'
-  return feedback + '  ' + last.prompt + ' · ' + last.meaning
+  if (!last) return tr('Trả lời đúng để ') + hero.value + tr(' ra đòn. Đúng liên tiếp 3 câu để đánh mạnh!')
+  const feedback = last.right ? (last.special ? tr('Liên kích!') : tr('Đúng!')) : tr('Sai rồi!')
+  return feedback + '  ' + last.prompt + ' · ' + gloss(last.meaning, last.prompt)
 })
 </script>
 
 <template>
   <GameLayout v-model:reduced="reduced" name="Kotoba Battle" :game="game" :titles="titles" :hint="hint"
-    rules="Mỗi trận tối đa 60 giây. Mỗi lần sai, Yuki sẽ phản công." :poster="poster" @start="start">
+    :rules="tr('Mỗi trận tối đa 60 giây. Mỗi lần sai, Yuki sẽ phản công.')" :poster="poster" @start="start">
     <template #controls>
-      <button v-if="!broken" aria-label="Sân đấu 3D" :aria-pressed="!flat" @click="flat=!flat">3D</button>
+      <button v-if="!broken" :aria-label="tr('Sân đấu 3D')" :aria-pressed="!flat" @click="flat=!flat">3D</button>
     </template>
     <template #hud>
       <div v-for="(hp,i) in state.health" :key="i">

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import LanguageSettings from '@/shared/components/LanguageSettings.vue'
+import { tr } from '@/shared/i18n'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSession } from '@/features/auth/store/session'
@@ -69,65 +71,68 @@ function openCatalog(name: PlacementCatalogRoute = 'vocabs', level?: JlptLevel):
   <main class="placement-page">
     <div class="placement-shell">
       <header class="placement-header">
-        <div class="brand">
-          <img src="/jlpt-mark.svg" width="36" height="36" alt="" />
-          <span>JLPT Trainer</span>
+        <div class="identity">
+          <div class="brand">
+            <img src="/jlpt-mark.svg" width="36" height="36" alt="" />
+            <span>JLPT Trainer</span>
+          </div>
+          <LanguageSettings />
         </div>
         <button type="button" class="text-button" @click="openCatalog()">
-          {{ step === 'result' ? 'Về kho học liệu' : 'Bỏ qua' }}
+          {{ step === 'result' ? tr('Về kho học liệu') : tr('Bỏ qua') }}
         </button>
       </header>
 
       <section v-if="step === 'welcome'" class="placement-card welcome">
-        <h1 ref="heading" tabindex="-1">Bắt đầu học tiếng Nhật</h1>
-        <p class="muted">Làm quiz ngắn để tìm bài đầu tiên phù hợp với bạn.</p>
+        <h1 ref="heading" tabindex="-1">{{ tr('Bắt đầu học tiếng Nhật') }}</h1>
+        <p class="muted">{{ tr('Làm quiz ngắn để tìm bài đầu tiên phù hợp với bạn.') }}</p>
         <div class="welcome-actions">
-          <button type="button" class="primary-button" @click="startQuiz(JlptLevel.N5)">Mình mới bắt đầu</button>
-          <button type="button" class="secondary-button" @click="step = 'level'">Mình đã học tiếng Nhật</button>
+          <button type="button" class="primary-button" @click="startQuiz(JlptLevel.N5)">{{ tr('Mình mới bắt đầu') }}</button>
+          <button type="button" class="secondary-button" @click="step = 'level'">{{ tr('Mình đã học tiếng Nhật') }}</button>
         </div>
       </section>
 
       <section v-else-if="step === 'level'" class="placement-card">
-        <h1 ref="heading" tabindex="-1">Bạn muốn học ở cấp nào?</h1>
-        <p class="muted">Chọn quiz theo cấp để nhận gợi ý hoặc mở thẳng kho học liệu.</p>
-        <div class="placement-actions quiz-levels" role="group" aria-label="Làm quiz theo cấp">
+        <h1 ref="heading" tabindex="-1">{{ tr('Bạn muốn học ở cấp nào?') }}</h1>
+        <p class="muted">{{ tr('Chọn quiz theo cấp để nhận gợi ý hoặc mở thẳng kho học liệu.') }}</p>
+        <div class="placement-actions quiz-levels" role="group" :aria-label="tr('Làm quiz theo cấp')">
           <button v-for="level in placementLevels" :key="level" type="button"
-            class="secondary-button" @click="startQuiz(level)">Làm quiz N{{ level }}</button>
+            class="secondary-button" @click="startQuiz(level)">{{ tr('Làm quiz N') }}{{ level }}</button>
         </div>
-        <div class="placement-actions" role="group" aria-label="Mở kho học liệu theo cấp">
+        <div class="placement-actions" role="group" :aria-label="tr('Mở kho học liệu theo cấp')">
           <button v-for="level in placementLevels" :key="level" type="button"
-            class="secondary-button" @click="openCatalog('vocabs', level)">Học N{{ level }}</button>
+            class="secondary-button" @click="openCatalog('vocabs', level)">{{ tr('Học N') }}{{ level }}</button>
         </div>
         <div class="placement-actions">
-          <button type="button" class="text-button" @click="step = 'welcome'">Quay lại</button>
+          <button type="button" class="text-button" @click="step = 'welcome'">{{ tr('Quay lại') }}</button>
         </div>
       </section>
 
       <section v-else-if="step === 'quiz'" class="placement-card">
         <div class="quiz-progress">
-          <span>Câu {{ questionIndex + 1 }} / {{ questions.length }}</span>
-          <progress :value="questionIndex + 1" :max="questions.length" aria-label="Vị trí trong quiz" />
+          <span>{{ tr('Câu') }} {{ questionIndex + 1 }} / {{ questions.length }}</span>
+          <progress :value="questionIndex + 1" :max="questions.length" :aria-label="tr('Vị trí trong quiz')" />
         </div>
-        <h1 id="placement-question" ref="heading" tabindex="-1">{{ question.prompt }}</h1>
+        <h1 id="placement-question" ref="heading" tabindex="-1">{{ tr(question.prompt) }}</h1>
         <img v-if="question.image" :key="question.id" class="question-image"
-          :src="question.image.src" :alt="question.image.alt" width="900" height="600" />
+          :src="question.image.src" :alt="tr(question.image.alt)" width="900" height="600" />
         <p v-if="question.japanese" class="japanese-prompt" lang="ja">{{ question.japanese }}</p>
         <form @submit.prevent="advance">
           <fieldset :key="question.id" class="answers" aria-labelledby="placement-question">
             <label v-for="(option, index) in question.options" :key="option"
               class="answer" :class="{ selected: answers[questionIndex] === index }">
               <input v-model="answers[questionIndex]" type="radio" :name="question.id" :value="index" />
-              <span :lang="question.optionsLang">{{ option }}</span>
+              <span :lang="question.optionsLang === 'ja' ? 'ja' : undefined">{{ tr(option) }}</span>
             </label>
             <label class="answer" :class="{ selected: answers[questionIndex] === null }">
               <input v-model="answers[questionIndex]" type="radio" :name="question.id" :value="null" />
-              <span>Chưa biết</span>
+              <span>{{ tr('Chưa biết') }}</span>
             </label>
           </fieldset>
           <div class="placement-actions">
-            <button type="button" class="text-button" @click="back">Quay lại</button>
+            <button type="button" class="text-button" @click="back">{{ tr('Quay lại') }}</button>
             <button type="submit" class="primary-button" :disabled="answers[questionIndex] === undefined">
-              {{ questionIndex === questions.length - 1 ? 'Xem gợi ý' : 'Tiếp theo' }}
+              {{ questionIndex === questions.length - 1 ? tr('Xem gợi ý') : tr('Tiếp theo') }}
             </button>
           </div>
         </form>
@@ -135,9 +140,9 @@ function openCatalog(name: PlacementCatalogRoute = 'vocabs', level?: JlptLevel):
 
       <section v-else class="placement-card">
         <h1 ref="heading" tabindex="-1">{{ recommendation.title }}</h1>
-        <p class="muted">Bạn trả lời đúng {{ recommendation.score }} / {{ questions.length }} câu trong quiz ngắn.</p>
+        <p class="muted">{{ tr('Bạn trả lời đúng') }} {{ recommendation.score }} / {{ questions.length }} {{ tr('câu trong quiz ngắn.') }}</p>
         <p v-if="recommendation.detail">{{ recommendation.detail }}</p>
-        <dl v-if="recommendation.breakdown" class="skill-results" aria-label="Kết quả theo nhóm câu hỏi">
+        <dl v-if="recommendation.breakdown" class="skill-results" :aria-label="tr('Kết quả theo nhóm câu hỏi')">
           <div v-for="skill in recommendation.breakdown" :key="skill.label">
             <dt>{{ skill.label }}</dt>
             <dd>{{ skill.score }} / {{ skill.total }}</dd>
@@ -155,8 +160,8 @@ function openCatalog(name: PlacementCatalogRoute = 'vocabs', level?: JlptLevel):
           </button>
         </div>
         <div class="placement-actions result-actions">
-          <button type="button" class="text-button" @click="startQuiz(quizLevel)">Làm lại quiz</button>
-          <RouterLink class="text-button" :to="{ name: 'dashboard' }">Xem trên Tiến độ</RouterLink>
+          <button type="button" class="text-button" @click="startQuiz(quizLevel)">{{ tr('Làm lại quiz') }}</button>
+          <RouterLink class="text-button" :to="{ name: 'dashboard' }">{{ tr('Xem trên Tiến độ') }}</RouterLink>
         </div>
       </section>
     </div>
@@ -178,6 +183,11 @@ function openCatalog(name: PlacementCatalogRoute = 'vocabs', level?: JlptLevel):
   gap: 8px 14px;
 }
 .placement-header { margin-bottom: 12px; }
+.identity { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 540px) {
+  .placement-header { flex-wrap: wrap; }
+  .identity { width: 100%; }
+}
 .placement-card {
   padding: clamp(16px, 4vw, 32px);
   border: 1px solid #dfd2c2;

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { ref, shallowRef, watch } from 'vue'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import { findKanjiCandidates } from '../recognition'
@@ -37,34 +38,34 @@ watch([strokes, drawing], ([completed, active], _, onCleanup) => {
 
 <template>
   <section id="kanji-drawing-panel" class="create-panel drawing-panel" aria-labelledby="kanji-drawing-title">
-    <h2 id="kanji-drawing-title">Vẽ Kanji để tra</h2>
-    <p id="kanji-drawing-help" class="muted">Viết từng nét. Gợi ý tự hiện khi bạn dừng vẽ.</p>
+    <h2 id="kanji-drawing-title">{{ tr('Vẽ Kanji để tra') }}</h2>
+    <p id="kanji-drawing-help" class="muted">{{ tr('Viết từng nét. Gợi ý tự hiện khi bạn dừng vẽ.') }}</p>
     <div class="drawing-workspace">
-      <KanjiDrawingCanvas :strokes="strokes" label="Ô vẽ Kanji" described-by="kanji-drawing-help"
+      <KanjiDrawingCanvas :strokes="strokes" :label="tr('Ô vẽ Kanji')" described-by="kanji-drawing-help"
         @stroke="strokes = [...strokes, $event]" @drawing="drawing = $event" />
       <div class="drawing-results">
         <div class="drawing-actions">
           <button type="button" class="text-button" :disabled="!strokes.length || drawing"
-            @click="strokes = strokes.slice(0, -1)">Hoàn tác nét</button>
+            @click="strokes = strokes.slice(0, -1)">{{ tr('Hoàn tác nét') }}</button>
           <button type="button" class="text-button" :disabled="!strokes.length || drawing"
-            @click="strokes = []">Xóa nét vẽ</button>
+            @click="strokes = []">{{ tr('Xóa nét vẽ') }}</button>
         </div>
-        <p class="muted">{{ strokes.length }} nét</p>
-        <AppLoading v-if="recognition.status === 'loading'" compact label="Đang tìm chữ Kanji…" />
-        <p v-else-if="recognition.status === 'error'" class="error" role="alert">Chưa tải được mẫu Kanji. Hãy tải lại trang để thử lại.</p>
+        <p class="muted">{{ strokes.length }} {{ tr('nét') }}</p>
+        <AppLoading v-if="recognition.status === 'loading'" compact :label="tr('Đang tìm chữ Kanji…')" />
+        <p v-else-if="recognition.status === 'error'" class="error" role="alert">{{ tr('Chưa tải được mẫu Kanji. Hãy tải lại trang để thử lại.') }}</p>
         <div v-else-if="recognition.status === 'ready'" aria-live="polite">
           <template v-if="recognition.suggestions.length">
-            <p class="suggestion-label">Chọn chữ bạn muốn học</p>
+            <p class="suggestion-label">{{ tr('Chọn chữ bạn muốn học') }}</p>
             <div class="suggestions">
               <button v-for="character in recognition.suggestions" :key="character" type="button"
-                :aria-label="`Học chữ ${character}`" @click="emit('choose', character)">
+                :aria-label="tr('Học chữ {0}', [character])" @click="emit('choose', character)">
                 <span lang="ja">{{ character }}</span>
               </button>
             </div>
           </template>
-          <p v-else class="muted">Chưa tìm thấy chữ gần giống. Thử dùng đúng số nét hoặc vẽ lại rõ hơn.</p>
+          <p v-else class="muted">{{ tr('Chưa tìm thấy chữ gần giống. Thử dùng đúng số nét hoặc vẽ lại rõ hơn.') }}</p>
         </div>
-        <small class="muted drawing-credit">Mẫu nét N5–N3 từ
+        <small class="muted drawing-credit">{{ tr('Mẫu nét N5–N3 từ') }}
           <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener noreferrer">KanjiVG</a>
           · CC BY-SA 3.0</small>
       </div>

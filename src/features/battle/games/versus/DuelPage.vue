@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import LanguageSettings from '@/shared/components/LanguageSettings.vue'
+import { tr } from '@/shared/i18n'
 import { computed, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { newId } from '@/shared/uuid'
 import BattleArena from './BattleArena.vue'
@@ -35,11 +37,11 @@ const phase = computed(() => {
 })
 const playing = computed(() => !!room.value?.question)
 const answers = computed(() => room.value?.answers ?? [])
-const stats = computed(() => [...answerStats(answers.value), { label: 'HP còn lại', value: String(room.value?.health[0] ?? 0) }])
+const stats = computed(() => [...answerStats(answers.value), { get label() { return tr('HP còn lại') }, value: String(room.value?.health[0] ?? 0) }])
 const photograph = async (won: boolean) => (await import('../../poster/photograph')).photographHero(hero.value, look.value, won)
 const titles = {
-  waiting: 'Phòng chờ', countdown: 'Chuẩn bị!', playing: 'Chọn nghĩa đúng',
-  won: 'Bạn thắng!', lost: 'Bạn thua rồi!', draw: 'Hòa!', cancelled: 'Phòng đã đóng',
+  get waiting() { return tr('Phòng chờ') }, get countdown() { return tr('Chuẩn bị!') }, get playing() { return tr('Chọn nghĩa đúng') },
+  get won() { return tr('Bạn thắng!') }, get lost() { return tr('Bạn thua rồi!') }, get draw() { return tr('Hòa!') }, get cancelled() { return tr('Phòng đã đóng') },
 }
 watch(room, (next, prev) => {
   if (!next || !prev) return motion.clear()
@@ -68,18 +70,19 @@ onUnmounted(() => {
 <template>
   <main class="battle" :class="{ reduced, full, playing }">
     <header>
-      <RouterLink :to="{ name: 'battle' }">← Đấu đơn</RouterLink>
-      <strong>Đấu bạn bè</strong>
+      <RouterLink :to="{ name: 'battle' }">{{ tr('← Đấu đơn') }}</RouterLink>
+      <strong>{{ tr('Đấu bạn bè') }}</strong>
       <div class="controls">
-        <button :aria-pressed="reduced" @click="reduced=!reduced">Giảm động</button>
-        <button v-if="!broken" aria-label="Sân đấu 3D" :aria-pressed="!flat" @click="flat=!flat">3D</button>
+        <button :aria-pressed="reduced" @click="reduced=!reduced">{{ tr('Giảm động') }}</button>
+        <button v-if="!broken" :aria-label="tr('Sân đấu 3D')" :aria-pressed="!flat" @click="flat=!flat">3D</button>
         <FullscreenButton />
       </div>
+      <LanguageSettings v-if="!playing && !full" />
     </header>
     <div class="panel">
       <div class="hud">
         <div v-for="(hp,i) in room?.health ?? [100,100]" :key="i">
-          {{ i ? 'Đối thủ' : 'Bạn' }} · {{ hp }} HP
+          {{ i ? tr('Đối thủ') : tr('Bạn') }} · {{ hp }} HP
           <div class="track"><div :style="{width:hp+'%'}"></div></div>
         </div>
         <b>{{ room ? seconds+'s' : 'VS' }}</b>
@@ -89,18 +92,18 @@ onUnmounted(() => {
       <div class="quiz">
         <div v-if="problem" role="alert">{{ problem }}</div>
         <template v-if="!room">
-          <div class="caption">Thách đấu 1 đối 1</div>
+          <div class="caption">{{ tr('Thách đấu 1 đối 1') }}</div>
           <HeroPicker v-model="avatar" />
           <MoveStudio v-model="avatar" />
-          <p>Cùng bộ từ, mỗi người một nhịp. Trong 60 giây, ai còn nhiều HP hơn sẽ thắng.</p>
+          <p>{{ tr('Cùng bộ từ, mỗi người một nhịp. Trong 60 giây, ai còn nhiều HP hơn sẽ thắng.') }}</p>
           <div class="heroes">
             <button v-for="n in [5,4,3]" :key="n" :aria-pressed="level===n" @click="level=n">N{{ n }}</button>
           </div>
-          <button class="start" :disabled="busy" @click="act('create',{level})">Tạo phòng N{{ level }}</button>
+          <button class="start" :disabled="busy" @click="act('create',{level})">{{ tr('Tạo phòng N') }}{{ level }}</button>
           <form @submit.prevent="act('join',{code:code.trim().toUpperCase()})">
-            <label for="invite">Đã có mã mời?</label>
+            <label for="invite">{{ tr('Đã có mã mời?') }}</label>
             <input id="invite" v-model.trim="code" maxlength="6" placeholder="ABC234" autocomplete="off" />
-            <button :disabled="busy || !/^[a-z2-9]{6}$/i.test(code)">Vào phòng</button>
+            <button :disabled="busy || !/^[a-z2-9]{6}$/i.test(code)">{{ tr('Vào phòng') }}</button>
           </form>
           <BattleModes />
         </template>
@@ -110,29 +113,29 @@ onUnmounted(() => {
             <b v-if="room.combo">🔥 ×{{ room.combo }}</b>
           </div>
           <template v-if="room.phase==='waiting'">
-            <p>Gửi mã này cho bạn cùng chơi · N{{ room.level }}</p>
+            <p>{{ tr('Gửi mã này cho bạn cùng chơi · N') }}{{ room.level }}</p>
             <strong class="code">{{ room.code }}</strong>
-            <p>{{ !room.opponentJoined ? 'Đang chờ bạn vào phòng…' : room.opponentReady ? 'Đối thủ đã sẵn sàng!' : 'Đối thủ đã vào phòng.' }}</p>
-            <p class="rotate">Xoay ngang điện thoại để thấy sân rộng hơn.</p>
+            <p>{{ !room.opponentJoined ? tr('Đang chờ bạn vào phòng…') : room.opponentReady ? tr('Đối thủ đã sẵn sàng!') : tr('Đối thủ đã vào phòng.') }}</p>
+            <p class="rotate">{{ tr('Xoay ngang điện thoại để thấy sân rộng hơn.') }}</p>
             <button class="start" :disabled="busy || room.ready || !room.opponentJoined" @click="enterOnTouch(); act('ready')">
-              {{ room.ready ? 'Đã sẵn sàng' : 'Sẵn sàng' }}
+              {{ room.ready ? tr('Đã sẵn sàng') : tr('Sẵn sàng') }}
             </button>
           </template>
           <template v-if="room.question">
-            <p role="status">{{ room.lastRight === null ? 'Đúng 3 câu liên tiếp để đánh mạnh!' : room.lastRight ? 'Đúng rồi!' : 'Sai rồi! −20 HP' }}</p>
+            <p role="status">{{ room.lastRight === null ? tr('Đúng 3 câu liên tiếp để đánh mạnh!') : room.lastRight ? tr('Đúng rồi!') : tr('Sai rồi! −20 HP') }}</p>
             <BattleQuestion :question="room.question" :disabled="busy || !seconds || !!problem" @answer="answer" />
           </template>
           <template v-if="done && answers.length">
             <BattleSummary :answers="answers" :stats="stats" />
-            <ResultPoster scene="shrine" game="Đấu bạn bè" :won="room.phase==='won'" :victory="titles.won"
+            <ResultPoster scene="shrine" :game="tr('Đấu bạn bè')" :won="room.phase==='won'" :victory="titles.won"
               :photograph="photograph" :remembered="remembered(answers)" :stats="stats" />
           </template>
-          <button v-if="done" class="start" :disabled="busy" @click="reset(); code=''">Về sảnh</button>
+          <button v-if="done" class="start" :disabled="busy" @click="reset(); code=''">{{ tr('Về sảnh') }}</button>
           <template v-else>
-            <p v-if="delayed">Đang đồng bộ qua API…</p>
-            <p v-if="room.phase!=='waiting'">N{{ room.level }} · {{ room.code }} · Mất kết nối 10 giây sẽ xử thua.</p>
+            <p v-if="delayed">{{ tr('Đang đồng bộ qua API…') }}</p>
+            <p v-if="room.phase!=='waiting'">N{{ room.level }} · {{ room.code }} {{ tr('· Mất kết nối 10 giây sẽ xử thua.') }}</p>
             <button class="leave" :disabled="busy" @click="act('leave')">
-              {{ room.phase==='playing' ? 'Nhận thua' : 'Rời phòng' }}
+              {{ room.phase==='playing' ? tr('Nhận thua') : tr('Rời phòng') }}
             </button>
           </template>
         </template>

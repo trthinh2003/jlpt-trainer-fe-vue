@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { formatLocale, tr } from '@/shared/i18n'
 import { computed, onUnmounted, ref } from 'vue'
 import { getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
@@ -11,9 +12,9 @@ import type { HeatmapEntry, ProgressStats } from '../types'
 
 const heatmapDays = 84
 const streakDays = 365
-const numbers = new Intl.NumberFormat('vi-VN')
-const scores = new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 })
-const dates = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeZone: 'UTC' })
+const numbers = computed(() => new Intl.NumberFormat(formatLocale.value))
+const scores = computed(() => new Intl.NumberFormat(formatLocale.value, { maximumFractionDigits: 1 }))
+const dates = computed(() => new Intl.DateTimeFormat(formatLocale.value, { dateStyle: 'short', timeZone: 'UTC' }))
 const loading = ref(true)
 const errorMessage = ref('')
 const heatmap = ref<HeatmapEntry[]>([])
@@ -28,8 +29,8 @@ const streak = computed(() => studyStreak(
   new Set(heatmap.value.filter(({ reviewCount, gameCount }) => reviewCount > 0 || gameCount > 0).map(({ studyDate }) => studyDate)),
 ))
 const streakHint = computed(() => {
-  if (streak.value.studiedToday) return 'Hôm nay bạn đã học. Mai quay lại nhé!'
-  return streak.value.current ? 'Ôn một thẻ hoặc chơi một trận hôm nay để giữ chuỗi.' : 'Ôn một thẻ hoặc chơi một trận để bắt đầu.'
+  if (streak.value.studiedToday) return tr('Hôm nay bạn đã học. Mai quay lại nhé!')
+  return streak.value.current ? tr('Ôn một thẻ hoặc chơi một trận hôm nay để giữ chuỗi.') : tr('Ôn một thẻ hoặc chơi một trận để bắt đầu.')
 })
 const mastery = computed(() => reviewCardTypes.map((value) => {
   const stats = progress.value?.cardProgress.find((row) => row.cardType === value)
@@ -46,7 +47,7 @@ const days = computed(() => {
       count,
       games,
       intensity: count === 0 ? 0 : count < 3 ? 1 : count < 6 ? 2 : 3,
-      label: `${dates.format(date)} · ${numbers.format(count)} lượt ôn${games ? ` · ${numbers.format(games)} trận` : ''}`,
+      label: tr('{0} · {1} lượt ôn{2}', [dates.value.format(date), numbers.value.format(count), games ? ' · ' + tr('{0} trận', [numbers.value.format(games)]) : '']),
     }
   })
 })
@@ -101,32 +102,32 @@ void loadDashboard()
   <main class="app-page">
     <div class="content">
       <header class="page-heading">
-        <h1>Tiến độ học</h1>
+        <h1>{{ tr('Tiến độ học') }}</h1>
       </header>
 
       <StudyRecommendationCard />
-      <AppLoading v-if="loading" label="Đang tải tiến độ…" />
+      <AppLoading v-if="loading" :label="tr('Đang tải tiến độ…')" />
       <section v-else-if="errorMessage" class="vocab-card">
         <p class="error" role="alert">{{ errorMessage }}</p>
-        <button class="text-button" type="button" @click="loadDashboard">Thử lại</button>
+        <button class="text-button" type="button" @click="loadDashboard">{{ tr('Thử lại') }}</button>
       </section>
       <div v-else class="dashboard-grid">
         <section class="vocab-card activity" aria-labelledby="activity-title">
-          <h2 id="activity-title">Lịch ôn tập</h2>
+          <h2 id="activity-title">{{ tr('Lịch ôn tập') }}</h2>
           <div class="streak" :class="{ lit: streak.studiedToday }">
             <span class="flame" aria-hidden="true">🔥</span>
             <div>
-              <strong>{{ streak.current ? `${numbers.format(streak.current)} ngày liên tiếp` : 'Chưa có chuỗi ngày học' }}</strong>
+              <strong>{{ streak.current ? tr('{0} ngày liên tiếp', [numbers.format(streak.current)]) : tr('Chưa có chuỗi ngày học') }}</strong>
               <p>{{ streakHint }}</p>
             </div>
-            <span v-if="streak.best" class="muted">Dài nhất trong năm qua: {{ numbers.format(streak.best) }} ngày</span>
+            <span v-if="streak.best" class="muted">{{ tr('Dài nhất trong năm qua:') }} {{ numbers.format(streak.best) }} {{ tr('ngày', streak.best) }}</span>
             <template v-if="!streak.studiedToday">
-              <RouterLink class="text-button" :to="{ name: 'review' }">Ôn ngay</RouterLink>
-              <RouterLink class="text-button" :to="{ name: 'battle' }">Chơi một trận</RouterLink>
+              <RouterLink class="text-button" :to="{ name: 'review' }">{{ tr('Ôn ngay') }}</RouterLink>
+              <RouterLink class="text-button" :to="{ name: 'battle' }">{{ tr('Chơi một trận') }}</RouterLink>
             </template>
           </div>
-          <p class="muted">{{ numbers.format(reviewTotal) }} lượt ôn trong {{ heatmapDays }} ngày gần nhất, theo giờ Việt Nam</p>
-          <div class="heatmap" role="group" aria-label="Lượt ôn theo ngày. Dùng phím mũi tên để chuyển ngày.">
+          <p class="muted">{{ numbers.format(reviewTotal) }} {{ tr('lượt ôn trong') }} {{ heatmapDays }} {{ tr('ngày gần nhất, theo giờ Việt Nam') }}</p>
+          <div class="heatmap" role="group" :aria-label="tr('Lượt ôn theo ngày. Dùng phím mũi tên để chuyển ngày.')">
             <button
               v-for="(day, index) in days"
               :key="day.key"
@@ -143,34 +144,34 @@ void loadDashboard()
             ></button>
           </div>
           <p class="day-detail" role="status">{{ highlightedDay?.label }}</p>
-          <ul class="legend muted" aria-label="Chú giải số lượt ôn">
+          <ul class="legend muted" :aria-label="tr('Chú giải số lượt ôn')">
             <li><span data-intensity="0"></span>0</li>
             <li><span data-intensity="1"></span>1–2</li>
             <li><span data-intensity="2"></span>3–5</li>
             <li><span data-intensity="3"></span>6+</li>
-            <li><span class="played" data-intensity="0"></span>Có chơi game</li>
+            <li><span class="played" data-intensity="0"></span>{{ tr('Có chơi game') }}</li>
           </ul>
         </section>
 
         <section class="vocab-card" aria-labelledby="mastery-title">
-          <h2 id="mastery-title">Mức độ ghi nhớ</h2>
-          <p class="muted">Thẻ thành thạo có ít nhất 3 lần ghi nhớ liên tiếp.</p>
+          <h2 id="mastery-title">{{ tr('Mức độ ghi nhớ') }}</h2>
+          <p class="muted">{{ tr('Thẻ thành thạo có ít nhất 3 lần ghi nhớ liên tiếp.') }}</p>
           <ul class="metric-list">
             <li v-for="row in mastery" :key="row.value">
               <div class="metric-label">
                 <strong>{{ row.label }}</strong>
-                <span>{{ numbers.format(row.mastered) }} / {{ numbers.format(row.total) }} thẻ</span>
+                <span>{{ numbers.format(row.mastered) }} / {{ numbers.format(row.total) }} {{ tr('thẻ', row.total) }}</span>
               </div>
-              <progress :aria-label="`Thẻ thành thạo · ${row.label}`" :value="row.mastered" :max="row.total || 1"></progress>
+              <progress :aria-label="tr('Thẻ thành thạo · {0}', [row.label])" :value="row.mastered" :max="row.total || 1"></progress>
             </li>
           </ul>
         </section>
 
         <section class="vocab-card" aria-labelledby="scores-title">
-          <h2 id="scores-title">Điểm bài luyện</h2>
-          <p v-if="!recentResults.length" class="muted">Bạn chưa có kết quả bài luyện.</p>
+          <h2 id="scores-title">{{ tr('Điểm bài luyện') }}</h2>
+          <p v-if="!recentResults.length" class="muted">{{ tr('Bạn chưa có kết quả bài luyện.') }}</p>
           <template v-else>
-            <p class="muted">Điểm trung bình theo ngày giờ Việt Nam, loại bài và cấp độ, tối đa 12 nhóm gần nhất.</p>
+            <p class="muted">{{ tr('Điểm trung bình theo ngày giờ Việt Nam, loại bài và cấp độ, tối đa 12 nhóm gần nhất.') }}</p>
             <ol class="metric-list">
               <li v-for="row in recentResults" :key="`${row.takenDate}-${row.cardType}-${row.level}`">
                 <div class="metric-label">
@@ -178,9 +179,9 @@ void loadDashboard()
                     {{ cardTypeLabels[row.cardType] }} {{ JlptLevel[row.level] }} ·
                     <time :datetime="row.takenDate">{{ dates.format(new Date(row.takenDate)) }}</time>
                   </strong>
-                  <span>{{ scores.format(row.averageScore) }}% · {{ numbers.format(row.testCount) }} bài</span>
+                  <span>{{ scores.format(row.averageScore) }}% · {{ numbers.format(row.testCount) }} {{ tr('bài', row.testCount) }}</span>
                 </div>
-                <meter :aria-label="`Điểm trung bình ${cardTypeLabels[row.cardType]} ${JlptLevel[row.level]} ngày ${dates.format(new Date(row.takenDate))}`"
+                <meter :aria-label="tr('Điểm trung bình {0} {1} ngày {2}', [cardTypeLabels[row.cardType], JlptLevel[row.level], dates.format(new Date(row.takenDate))])"
                   min="0" max="100" :value="row.averageScore"></meter>
               </li>
             </ol>

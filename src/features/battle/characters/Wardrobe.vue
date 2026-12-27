@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { defineAsyncComponent, ref } from 'vue'
 import { cutsFor, fabrics, isBoy, pins, prints, type Avatar, type Fashion } from './avatars'
 import { useStage } from '../shared/stage'
@@ -31,8 +32,8 @@ function dye(color: Fashion['fabric']) {
 </script>
 
 <template>
-  <button type="button" class="wardrobe" @click="open">✧ Phòng thay đồ · {{ avatar.hero }}</button>
-  <dialog ref="dialog" aria-label="Phòng thay đồ" @close="opened=false">
+  <button type="button" class="wardrobe" @click="open">{{ tr('✧ Phòng thay đồ ·') }} {{ avatar.hero }}</button>
+  <dialog ref="dialog" :aria-label="tr('Phòng thay đồ')" @close="opened=false">
     <div class="fitting">
       <div class="mirror">
         <DollMirror v-if="opened && !flat && !broken" :hero="avatar.hero"
@@ -41,34 +42,34 @@ function dye(color: Fashion['fabric']) {
         <strong :class="{ below: !flat && !broken }">{{ avatar.hero }}</strong>
       </div>
       <div class="choices">
-        <h2>Phòng thay đồ</h2>
+        <h2>{{ tr('Phòng thay đồ') }}</h2>
         <fieldset>
-          <legend>Trang phục</legend>
+          <legend>{{ tr('Trang phục') }}</legend>
           <button v-for="(title,key) in cutsFor(avatar.hero)" :key="key" type="button" :aria-pressed="draft.cut===key"
-            @click="draft.cut=key">{{ title }}</button>
+            @click="draft.cut=key">{{ tr(title) }}</button>
         </fieldset>
         <fieldset class="dyes">
-          <legend>Màu vải · {{ draft.cut==='original'?(isBoy(avatar.hero)?'Chọn màu để thử vest':'Chọn màu để thử váy'):fabrics[draft.fabric][0] }}</legend>
-          <button v-for="(fabric,key) in fabrics" :key="key" type="button" :aria-label="fabric[0]"
+          <legend>{{ tr('Màu vải ·') }} {{ draft.cut==='original'?(isBoy(avatar.hero)?tr('Chọn màu để thử vest'):tr('Chọn màu để thử váy')):tr(fabrics[draft.fabric][0]) }}</legend>
+          <button v-for="(fabric,key) in fabrics" :key="key" type="button" :aria-label="tr(fabric[0])"
             :aria-pressed="draft.cut!=='original' && draft.fabric===key" @click="dye(key)">
             <span :style="{ background:'linear-gradient(135deg,'+fabric[2]+' 50%,'+fabric[1]+' 50%)' }"></span>
           </button>
         </fieldset>
         <fieldset v-if="draft.cut!=='original'" class="prints">
-          <legend>Họa tiết</legend>
+          <legend>{{ tr('Họa tiết') }}</legend>
           <button v-for="(title,key) in prints" :key="key" type="button" :aria-pressed="draft.print===key"
-            @click="draft.print=key">{{ title }}</button>
+            @click="draft.print=key">{{ tr(title) }}</button>
         </fieldset>
         <fieldset>
-          <legend>Phụ kiện tóc</legend>
+          <legend>{{ tr('Phụ kiện tóc') }}</legend>
           <button v-for="(title,key) in pins" :key="key" type="button" :aria-pressed="draft.pin===key"
-            @click="draft.pin=key">{{ title }}</button>
+            @click="draft.pin=key">{{ tr(title) }}</button>
         </fieldset>
-        <small>Lưu riêng cho {{ avatar.hero }} trên trình duyệt này.</small>
+        <small>{{ tr('Lưu riêng cho') }} {{ avatar.hero }} {{ tr('trên trình duyệt này.') }}</small>
       </div>
       <div class="actions">
-        <button type="button" @click="dialog?.close()">Hủy</button>
-        <button type="button" class="save" @click="save">Mặc vào trận</button>
+        <button type="button" @click="dialog?.close()">{{ tr('Hủy') }}</button>
+        <button type="button" class="save" @click="save">{{ tr('Mặc vào trận') }}</button>
       </div>
     </div>
   </dialog>

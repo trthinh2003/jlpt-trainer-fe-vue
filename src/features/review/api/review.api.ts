@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 import { ApiError, request } from '@/shared/api/http'
 import { CardType, type DueCard, type GrammarPoint, type JlptLevel, type Kanji, type PagedResult, type ReviewGrade, type SubmitReviewResult } from '@/shared/types/api'
 import { vocabApi } from '@/features/vocab/api/vocab.api'
@@ -96,7 +97,7 @@ export const reviewApi = {
         }
       }
       default:
-        throw new ApiError(422, 'Loại thẻ này chưa được hỗ trợ.')
+        throw new ApiError(422, tr('Loại thẻ này chưa được hỗ trợ.'))
     }
   },
 }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 import { pointDistance } from '../strokeGeometry'
 import type { Point, Stroke } from '../types'
@@ -151,7 +152,7 @@ onUnmounted(() => observer?.disconnect())
     :aria-disabled="disabled"
     @pointerdown="startStroke" @pointermove="moveStroke" @pointerup="endStroke"
     @pointercancel="cancelStroke" @lostpointercapture="cancelStroke">
-    Sử dụng ô tìm kiếm Kanji nếu thiết bị không hỗ trợ vẽ.
+    {{ tr('Sử dụng ô tìm kiếm Kanji nếu thiết bị không hỗ trợ vẽ.') }}
   </canvas>
 </template>
 

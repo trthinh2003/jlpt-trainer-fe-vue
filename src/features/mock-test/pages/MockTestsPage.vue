@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onUnmounted, ref } from 'vue'
+import { formatLocale, tr } from '@/shared/i18n'
+import { computed, onUnmounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
@@ -18,7 +19,7 @@ const startError = ref('')
 const loading = ref(false)
 const historyError = ref('')
 const history = ref<PagedResult<MockTestSummary> | null>(null)
-const dates = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short' })
+const dates = computed(() => new Intl.DateTimeFormat(formatLocale.value, { dateStyle: 'short', timeStyle: 'short' }))
 const controller = new AbortController()
 
 async function start(): Promise<void> {
@@ -55,62 +56,62 @@ void loadHistory()
 <template>
   <main class="content">
     <header class="page-heading">
-      <h1>Bài luyện</h1>
+      <h1>{{ tr('Bài luyện') }}</h1>
     </header>
 
     <section class="vocab-card">
-      <h2>Tạo bài luyện</h2>
-      <p class="muted">Bạn có 15 phút làm bài. Số câu thực tế tùy vào kho của cấp đã chọn.</p>
+      <h2>{{ tr('Tạo bài luyện') }}</h2>
+      <p class="muted">{{ tr('Bạn có 15 phút làm bài. Số câu thực tế tùy vào kho của cấp đã chọn.') }}</p>
       <form @submit.prevent="start">
         <div class="form-grid">
           <div class="field">
-            <label for="quiz-type">Nội dung</label>
+            <label for="quiz-type">{{ tr('Nội dung') }}</label>
             <select id="quiz-type" v-model="cardType" :disabled="starting">
               <option v-for="item in reviewCardTypes" :key="item" :value="item">{{ cardTypeLabels[item] }}</option>
             </select>
           </div>
           <div class="field">
-            <label for="quiz-level">Cấp độ</label>
+            <label for="quiz-level">{{ tr('Cấp độ') }}</label>
             <select id="quiz-level" v-model="level" :disabled="starting">
               <option v-for="item in levels" :key="item" :value="item">{{ JlptLevel[item] }}</option>
             </select>
           </div>
           <div class="field">
-            <label for="question-count">Số câu</label>
+            <label for="question-count">{{ tr('Số câu') }}</label>
             <input id="question-count" v-model.number="questionCount" type="number" min="1" max="50" required
               :disabled="starting" />
           </div>
         </div>
         <p v-if="startError" class="error" role="alert">{{ startError }}</p>
         <button class="primary-button" type="submit" :disabled="starting">
-          {{ starting ? 'Đang tạo bài…' : 'Bắt đầu' }}
+          {{ starting ? tr('Đang tạo bài…') : tr('Bắt đầu') }}
         </button>
       </form>
     </section>
 
     <section class="vocab-card history">
-      <h2>Lịch sử làm bài</h2>
-      <AppLoading v-if="loading" compact label="Đang tải lịch sử…" />
+      <h2>{{ tr('Lịch sử làm bài') }}</h2>
+      <AppLoading v-if="loading" compact :label="tr('Đang tải lịch sử…')" />
       <template v-else-if="historyError">
         <p class="error" role="alert">{{ historyError }}</p>
-        <button class="text-button" type="button" @click="loadHistory(history?.pageNumber)">Thử lại</button>
+        <button class="text-button" type="button" @click="loadHistory(history?.pageNumber)">{{ tr('Thử lại') }}</button>
       </template>
-      <p v-else-if="!history?.items.length" class="muted">Bạn chưa nộp bài luyện nào.</p>
+      <p v-else-if="!history?.items.length" class="muted">{{ tr('Bạn chưa nộp bài luyện nào.') }}</p>
       <ul v-else>
         <li v-for="item in history.items" :key="item.id">
           <RouterLink :to="{ name: 'mock-test-result', params: { id: item.id } }">
             {{ cardTypeLabels[item.cardType] }} {{ JlptLevel[item.level] }} · {{ dates.format(new Date(item.takenAt)) }}
           </RouterLink>
-          <span>{{ item.correctAnswers }} / {{ item.totalQuestions }} câu đúng</span>
+          <span>{{ item.correctAnswers }} / {{ item.totalQuestions }} {{ tr('câu đúng') }}</span>
         </li>
       </ul>
-      <nav v-if="history && history.totalPages > 1" class="pagination" aria-label="Phân trang lịch sử">
+      <nav v-if="history && history.totalPages > 1" class="pagination" :aria-label="tr('Phân trang lịch sử')">
         <button type="button" :disabled="loading || history.pageNumber <= 1" @click="loadHistory(history.pageNumber - 1)">
-          Trước
+          {{ tr('Trước') }}
         </button>
         <span>{{ history.pageNumber }} / {{ history.totalPages }}</span>
         <button type="button" :disabled="loading || history.pageNumber >= history.totalPages" @click="loadHistory(history.pageNumber + 1)">
-          Sau
+          {{ tr('Sau') }}
         </button>
       </nav>
     </section>

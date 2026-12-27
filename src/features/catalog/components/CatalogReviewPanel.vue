@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import { reviewSelectionLimit, type CatalogReview } from '../composables/useCatalogReview'
 import { catalog, type CatalogKind } from '../types'
 
 const props = defineProps<{ kind: CatalogKind; review: CatalogReview }>()
-const units = { vocab: 'từ', kanji: 'chữ', grammar: 'mẫu' } as const
+const units = { get vocab() { return tr('từ') }, get kanji() { return tr('chữ') }, get grammar() { return tr('mẫu') } } as const
 const {
   selecting, selected, addingBatch, batchResult, error, pageSelected, canTogglePage,
   toggleSelection, togglePage, addSelected,
@@ -15,28 +16,28 @@ const {
   <div class="review-selection">
     <button class="text-button" type="button" :aria-expanded="selecting" :disabled="addingBatch"
       @click="toggleSelection">
-      {{ selecting ? 'Đóng chọn nhiều' : `Chọn nhiều ${kind === 'kanji' ? catalog[kind].label : catalog[kind].label.toLowerCase()}` }}
+      {{ selecting ? tr('Đóng chọn nhiều') : tr('Chọn nhiều {0}', [kind === 'kanji' ? catalog[kind].label : catalog[kind].label.toLowerCase()]) }}
     </button>
     <div v-if="selecting" class="selection-panel">
       <div class="selection-actions">
-        <span role="status">Đã chọn {{ selected.size }} / {{ reviewSelectionLimit }} {{ units[kind] }}</span>
+        <span role="status">{{ tr('Đã chọn') }} {{ selected.size }} / {{ reviewSelectionLimit }} {{ units[kind] }}</span>
         <button class="text-button" type="button" :disabled="!canTogglePage" @click="togglePage">
-          {{ pageSelected ? 'Bỏ chọn trang này' : 'Chọn trang này' }}
+          {{ pageSelected ? tr('Bỏ chọn trang này') : tr('Chọn trang này') }}
         </button>
         <button class="text-button" type="button" :disabled="addingBatch || !selected.size"
-          @click="selected.clear()">Bỏ chọn hết</button>
+          @click="selected.clear()">{{ tr('Bỏ chọn hết') }}</button>
       </div>
       <button class="primary-button" type="button" :disabled="addingBatch || !selected.size" @click="addSelected">
-        Thêm {{ units[kind] }} đã chọn vào bộ ôn
+        {{ tr('Thêm {0} đã chọn vào bộ ôn', [units[kind]]) }}
       </button>
-      <AppLoading v-if="addingBatch" compact :label="`Đang thêm ${units[kind]} vào bộ ôn…`" />
+      <AppLoading v-if="addingBatch" compact :label="tr('Đang thêm {0} vào bộ ôn…', [units[kind]])" />
       <p v-if="batchResult" class="batch-result" role="status">
-        Đã thêm {{ batchResult.addedIds.length }} {{ units[kind] }}
-        <span v-if="batchResult.alreadyAddedIds.length"> · {{ batchResult.alreadyAddedIds.length }} {{ units[kind] }} đã có trong bộ ôn</span>
-        <span v-if="batchResult.missingIds.length"> · {{ batchResult.missingIds.length }} {{ units[kind] }} không còn trong kho</span>
+        {{ tr('Đã thêm') }} {{ batchResult.addedIds.length }} {{ units[kind] }}
+        <span v-if="batchResult.alreadyAddedIds.length"> · {{ batchResult.alreadyAddedIds.length }} {{ units[kind] }} {{ tr('đã có trong bộ ôn') }}</span>
+        <span v-if="batchResult.missingIds.length"> · {{ batchResult.missingIds.length }} {{ units[kind] }} {{ tr('không còn trong kho') }}</span>
       </p>
       <RouterLink v-if="batchResult && (batchResult.addedIds.length || batchResult.alreadyAddedIds.length)"
-        class="text-button" :to="{ name: 'review' }">Mở Ôn tập</RouterLink>
+        class="text-button" :to="{ name: 'review' }">{{ tr('Mở Ôn tập') }}</RouterLink>
     </div>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
   </div>

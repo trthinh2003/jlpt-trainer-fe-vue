@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { gloss, promptLabel } from '@/shared/i18n/meanings'
+import { tr } from '@/shared/i18n'
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import KanjiDrawingPanel from '@/features/kanji-drawing/components/KanjiDrawingPanel.vue'
 import KanjiPracticePanel from '@/features/kanji-drawing/components/KanjiPracticePanel.vue'
@@ -20,7 +22,7 @@ import { catalog, type CatalogBrowseItem, type CatalogImportResult } from '../ty
 const props = defineProps<{ kind: 'kanji' | 'grammar' }>()
 const metadata = computed(() => catalog[props.kind])
 const { levels, level } = useCatalogLevel()
-const searchLabel = computed(() => props.kind === 'kanji' ? 'Tìm chữ, cách đọc hoặc nghĩa' : 'Tìm mẫu câu hoặc nghĩa')
+const searchLabel = computed(() => props.kind === 'kanji' ? tr('Tìm chữ, cách đọc hoặc nghĩa') : tr('Tìm mẫu câu hoặc nghĩa'))
 const { searchInput, search, page, result, loading, listError, canSelectPage, setSearch, clearSearch, load } =
   useCatalogList(level, (filters, signal) => catalogApi.getList(props.kind, filters, signal), () => props.kind)
 const actionError = ref('')
@@ -44,7 +46,7 @@ let practiceTrigger: HTMLButtonElement | undefined
 function handleForbidden(): void {
   showImport.value = false
   editing.value = null
-  actionError.value = 'Bạn không có quyền thay đổi kho học liệu.'
+  actionError.value = tr('Bạn không có quyền thay đổi kho học liệu.')
   refreshAfterForbidden()
 }
 
@@ -60,7 +62,7 @@ async function save(): Promise<void> {
   if (!item || !canManageCatalog.value || saving.value) return
   const meaning = item.content.meaning.trim()
   if (!meaning) {
-    editError.value = 'Nhập nghĩa của học liệu.'
+    editError.value = tr('Nhập nghĩa của học liệu.')
     return
   }
   const request = new AbortController()
@@ -127,45 +129,45 @@ onUnmounted(() => editRequest?.abort())
 <template>
   <main class="content">
     <header class="page-heading">
-      <h1>Kho {{ metadata.label.toLowerCase() }}</h1>
+      <h1>{{ kind === 'kanji' ? tr('Kho kanji') : tr('Kho ngữ pháp') }}</h1>
       <button v-if="canManageCatalog" class="primary-button" type="button" :aria-expanded="showImport"
-        @click="showImport = !showImport">{{ showImport ? 'Đóng nhập Excel' : 'Nhập Excel' }}</button>
+        @click="showImport = !showImport">{{ showImport ? tr('Đóng nhập Excel') : tr('Nhập Excel') }}</button>
     </header>
     <CatalogNavigation />
     <CatalogImportPanel v-if="canManageCatalog" v-show="showImport" :key="kind" :kind="kind"
       @imported="refreshAfterImport" @forbidden="handleForbidden" />
     <form v-if="canManageCatalog && editing" class="create-panel" @submit.prevent="save">
-      <h2>Sửa <span lang="ja">{{ editing.title }}</span></h2>
+      <h2>{{ tr('Sửa') }} <span lang="ja">{{ editing.title }}</span></h2>
       <div class="form-grid">
         <div class="field">
-          <label for="catalog-meaning">Nghĩa</label>
+          <label for="catalog-meaning">{{ tr('Nghĩa') }}</label>
           <input id="catalog-meaning" ref="editorInput" v-model="editing.content.meaning" required maxlength="500" :disabled="saving" />
         </div>
         <template v-if="editing.content.kind === 'kanji'">
           <div class="field">
-            <label for="catalog-onyomi">Âm On</label>
+            <label for="catalog-onyomi">{{ tr('Âm On') }}</label>
             <input id="catalog-onyomi" v-model="editing.content.onYomi" lang="ja" maxlength="200" :disabled="saving" />
           </div>
           <div class="field">
-            <label for="catalog-kunyomi">Âm Kun</label>
+            <label for="catalog-kunyomi">{{ tr('Âm Kun') }}</label>
             <input id="catalog-kunyomi" v-model="editing.content.kunYomi" lang="ja" maxlength="200" :disabled="saving" />
           </div>
         </template>
         <template v-else>
           <div class="field">
-            <label for="catalog-example">Ví dụ tiếng Nhật</label>
+            <label for="catalog-example">{{ tr('Ví dụ tiếng Nhật') }}</label>
             <input id="catalog-example" v-model="editing.content.exampleSentence" lang="ja" :disabled="saving" />
           </div>
           <div class="field">
-            <label for="catalog-example-meaning">Nghĩa ví dụ</label>
+            <label for="catalog-example-meaning">{{ tr('Nghĩa ví dụ') }}</label>
             <input id="catalog-example-meaning" v-model="editing.content.exampleSentenceMeaning" :disabled="saving" />
           </div>
         </template>
       </div>
       <p v-if="editError" class="error" role="alert">{{ editError }}</p>
       <div class="catalog-actions">
-        <button class="primary-button" type="submit" :disabled="saving">{{ saving ? 'Đang lưu…' : 'Lưu' }}</button>
-        <button class="text-button" type="button" :disabled="saving" @click="editing = null">Hủy</button>
+        <button class="primary-button" type="submit" :disabled="saving">{{ saving ? tr('Đang lưu…') : tr('Lưu') }}</button>
+        <button class="text-button" type="button" :disabled="saving" @click="editing = null">{{ tr('Hủy') }}</button>
       </div>
     </form>
     <div class="field search-field">
@@ -173,63 +175,63 @@ onUnmounted(() => editRequest?.abort())
       <div class="search-controls">
         <input id="catalog-search" v-model="searchInput" type="search" maxlength="100" />
         <button v-if="kind === 'kanji'" class="text-button" type="button" aria-controls="kanji-drawing-panel"
-          :aria-expanded="showDrawing" @click="showDrawing = !showDrawing">{{ showDrawing ? 'Đóng ô vẽ' : 'Vẽ Kanji' }}</button>
-        <button v-if="searchInput" class="text-button" type="button" @click="clearSearch">Xóa tìm kiếm</button>
+          :aria-expanded="showDrawing" @click="showDrawing = !showDrawing">{{ showDrawing ? tr('Đóng ô vẽ') : tr('Vẽ Kanji') }}</button>
+        <button v-if="searchInput" class="text-button" type="button" @click="clearSearch">{{ tr('Xóa tìm kiếm') }}</button>
       </div>
     </div>
     <KanjiDrawingPanel v-if="kind === 'kanji' && showDrawing" @choose="chooseDrawnKanji" />
     <div class="toolbar">
-      <label for="catalog-level">Cấp độ</label>
+      <label for="catalog-level">{{ tr('Cấp độ') }}</label>
       <select id="catalog-level" v-model.number="level">
-        <option value="">Tất cả</option>
+        <option value="">{{ tr('Tất cả') }}</option>
         <option v-for="item in levels" :key="item" :value="item">N{{ item }}</option>
       </select>
-      <span v-if="result" class="result-count">{{ result.totalCount }} mục</span>
+      <span v-if="result" class="result-count">{{ result.totalCount }} {{ tr('mục') }}</span>
     </div>
     <CatalogReviewPanel :kind="kind" :review="review" />
     <p v-if="permissionError" class="muted" role="status">
-      Chưa tải được quyền quản lý kho.
-      <button class="text-button" type="button" @click="loadCatalogPermission">Thử lại</button>
+      {{ tr('Chưa tải được quyền quản lý kho.') }}
+      <button class="text-button" type="button" @click="loadCatalogPermission">{{ tr('Thử lại') }}</button>
     </p>
     <p v-if="actionError" class="error" role="alert">{{ actionError }}</p>
     <p v-if="listError" class="error" role="alert">
-      {{ listError }} <button class="text-button" type="button" @click="load">Tải lại danh sách</button>
+      {{ listError }} <button class="text-button" type="button" @click="load">{{ tr('Tải lại danh sách') }}</button>
     </p>
-    <AppLoading v-if="loading" :compact="result !== null" label="Đang tải học liệu…" />
+    <AppLoading v-if="loading" :compact="result !== null" :label="tr('Đang tải học liệu…')" />
     <p v-if="!loading && !listError && result?.items.length === 0" class="muted status">
-      {{ search ? 'Không tìm thấy học liệu phù hợp.' : 'Chưa có học liệu ở cấp độ này.' }}
+      {{ search ? tr('Không tìm thấy học liệu phù hợp.') : tr('Chưa có học liệu ở cấp độ này.') }}
     </p>
     <div v-if="result" class="vocab-list" :aria-busy="loading">
       <article v-for="item in result.items" :key="item.id" class="vocab-card">
         <div class="catalog-item">
           <div>
-            <div class="word-line"><h2 lang="ja">{{ item.title }}</h2><span class="level-badge">N{{ item.level }}</span></div>
+            <div class="word-line"><h2 lang="ja">{{ promptLabel(item.title) }}</h2><span class="level-badge">N{{ item.level }}</span></div>
             <KanjiReadings v-if="item.content.kind === 'kanji'" :character="item.title"
               :on-yomi="item.content.onYomi" :kun-yomi="item.content.kunYomi" />
             <p v-if="item.detail" class="muted">{{ item.detail }}</p>
-            <p class="meaning">{{ item.content.meaning }}</p>
+            <p class="meaning">{{ gloss(item.content.meaning, item.title) }}</p>
             <JapaneseExample v-if="item.content.kind === 'grammar' && item.content.exampleSentence"
               :sentence="item.content.exampleSentence" :translation="item.content.exampleSentenceMeaning" />
           </div>
           <div class="catalog-actions">
             <button v-if="item.content.kind === 'kanji'" class="text-button" type="button"
-              :aria-label="`Luyện viết ${item.title}`" :aria-expanded="practicingId === item.id"
+              :aria-label="tr('Luyện viết {0}', [item.title])" :aria-expanded="practicingId === item.id"
               :aria-controls="practicingId === item.id ? 'kanji-practice-panel' : undefined"
-              @click="togglePractice(item.id, $event)">Luyện viết</button>
+              @click="togglePractice(item.id, $event)">{{ tr('Luyện viết') }}</button>
             <CatalogReviewAction :review="review" :item-id="item.id" :title="item.title" />
             <button v-if="canManageCatalog" class="text-button" type="button"
-              :aria-label="`Sửa ${item.title}`" :disabled="saving || editing?.id === item.id" @click="edit(item)">Sửa</button>
+              :aria-label="tr('Sửa {0}', [item.title])" :disabled="saving || editing?.id === item.id" @click="edit(item)">{{ tr('Sửa') }}</button>
           </div>
         </div>
         <KanjiPracticePanel v-if="item.content.kind === 'kanji' && practicingId === item.id"
-          id="kanji-practice-panel" :character="item.title" :meaning="item.content.meaning"
+          id="kanji-practice-panel" :character="item.title" :meaning="gloss(item.content.meaning, item.title)"
           :on-yomi="item.content.onYomi" :kun-yomi="item.content.kunYomi" @close="closePractice" />
       </article>
     </div>
-    <nav v-if="result && result.totalPages > 1" class="pagination" aria-label="Phân trang học liệu">
-      <button type="button" :disabled="page <= 1 || loading" @click="page -= 1">Trước</button>
-      <span>Trang {{ result.pageNumber }} / {{ result.totalPages }}</span>
-      <button type="button" :disabled="page >= result.totalPages || loading" @click="page += 1">Sau</button>
+    <nav v-if="result && result.totalPages > 1" class="pagination" :aria-label="tr('Phân trang học liệu')">
+      <button type="button" :disabled="page <= 1 || loading" @click="page -= 1">{{ tr('Trước') }}</button>
+      <span>{{ tr('Trang') }} {{ result.pageNumber }} / {{ result.totalPages }}</span>
+      <button type="button" :disabled="page >= result.totalPages || loading" @click="page += 1">{{ tr('Sau') }}</button>
     </nav>
   </main>
 </template>

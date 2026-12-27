@@ -10,6 +10,12 @@ Vue 3（Composition API）、TypeScript、Vite で構築した JLPT Trainer の�
 | **さるの木登り** | **ランタン祭り** | **単語の庭** |
 | [![さるの木登り](docs/screenshots/climb.jpg)](docs/screenshots/climb.jpg) | [![ランタン祭り](docs/screenshots/lanterns.jpg)](docs/screenshots/lanterns.jpg) | [![単語の庭](docs/screenshots/garden.jpg)](docs/screenshots/garden.jpg) |
 
+## 言語設定
+
+ログイン画面やヘッダーの地球のアイコンから、表示言語をベトナム語または英語に切り替えられます。初回はブラウザーの言語設定に従い、変更後は同じブラウザーに選択を保存します。カードの意味は画面と同じ言語、ベトナム語、英語、両言語の併記から選べます。
+
+付属の辞書は N5・N4 の語彙、漢字、文法の一部に対応しています。翻訳がない場合や例文は原文を表示します。選択肢に未翻訳の項目や翻訳の重複がある場合、その問題ではすべての選択肢を原文で表示します。検索と編集には元の教材を使用します。以下の操作説明はベトナム語の画面に合わせています。
+
 ## Kotoba Battle
 
 ログインして教材一覧から **Kotoba Battle** を開きます。上の画像はサンプルデータを使った画面です。クリックすると拡大できます。

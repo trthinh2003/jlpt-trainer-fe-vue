@@ -1,9 +1,10 @@
+import { tr } from '@/shared/i18n'
 import { CardType, JlptLevel } from '@/shared/types/api'
 
 export const cardTypeLabels: Record<CardType, string> = {
-  [CardType.Vocab]: 'Từ vựng',
+  get [CardType.Vocab]() { return tr('Từ vựng') },
   [CardType.Kanji]: 'Kanji',
-  [CardType.Grammar]: 'Ngữ pháp',
+  get [CardType.Grammar]() { return tr('Ngữ pháp') },
 }
 
 export const reviewCardTypes = [CardType.Vocab, CardType.Kanji, CardType.Grammar]

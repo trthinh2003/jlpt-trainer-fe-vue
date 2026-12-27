@@ -3,6 +3,11 @@
 .quiz :deep(button:disabled) { opacity:.65; cursor:wait }
 .battle { width:min(1100px,96%); margin:auto; padding:8px env(safe-area-inset-right) max(24px,env(safe-area-inset-bottom)) env(safe-area-inset-left) }
 .controls { display:flex; gap:6px }
+.battle:not(.playing,.full) header { flex-wrap:wrap; gap:6px }
+.battle:not(.playing,.full) .controls { flex-wrap:wrap; justify-content:flex-end; align-items:center }
+@media (max-width:760px) {
+  .battle:not(.playing,.full) .controls { order:1; width:100%; justify-content:center }
+}
 .controls button { background:#fffdf7; color:#473148; border:1px solid #cebcb4; border-radius:12px; min-height:44px; padding:0 10px; font-size:14px }
 .controls [aria-pressed=true] { background:#d8f4ea; color:#105f54; border-color:#147269 }
 .battle :deep(:focus-visible) { outline:3px solid #137876; outline-offset:2px }

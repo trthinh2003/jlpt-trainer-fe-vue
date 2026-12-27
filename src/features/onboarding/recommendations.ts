@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 import { JlptLevel } from '@/shared/types/api'
 import { assessLevelPlacement, assessPlacement, type PlacementAnswer, type PlacementTrack } from './placement'
 import { placementQuizzes } from './quizzes'
@@ -19,20 +20,20 @@ interface Recommendation extends PlacementStudyPlan {
 
 const beginnerRecommendations: Record<PlacementTrack, Omit<Recommendation, 'score'>> = {
   kana: {
-    title: 'Bắt đầu N5 từ kana',
-    detail: 'Nghe và đọc theo 5 nguyên âm trước khi mở kho từ vựng N5.',
-    primary: { label: 'Mở từ vựng N5', route: 'vocabs', level: JlptLevel.N5 },
+    get title() { return tr('Bắt đầu N5 từ kana') },
+    get detail() { return tr('Nghe và đọc theo 5 nguyên âm trước khi mở kho từ vựng N5.') },
+    primary: { get label() { return tr('Mở từ vựng N5') }, route: 'vocabs', level: JlptLevel.N5 },
     practiceKana: true,
   },
   words: {
-    title: 'Bắt đầu với từ vựng N5',
-    detail: 'Chọn vài từ trong kho, nghe cách đọc và thử ghi nhớ nghĩa.',
-    primary: { label: 'Học từ vựng N5', route: 'vocabs', level: JlptLevel.N5 },
+    get title() { return tr('Bắt đầu với từ vựng N5') },
+    get detail() { return tr('Chọn vài từ trong kho, nghe cách đọc và thử ghi nhớ nghĩa.') },
+    primary: { get label() { return tr('Học từ vựng N5') }, route: 'vocabs', level: JlptLevel.N5 },
   },
   sentences: {
-    title: 'Thử đọc câu với ngữ pháp N5',
-    detail: 'Mở các mẫu câu N5 và thử hiểu ví dụ tiếng Nhật trước khi xem bản dịch.',
-    primary: { label: 'Học ngữ pháp N5', route: 'grammar', level: JlptLevel.N5 },
+    get title() { return tr('Thử đọc câu với ngữ pháp N5') },
+    get detail() { return tr('Mở các mẫu câu N5 và thử hiểu ví dụ tiếng Nhật trước khi xem bản dịch.') },
+    primary: { get label() { return tr('Học ngữ pháp N5') }, route: 'grammar', level: JlptLevel.N5 },
   },
 }
 
@@ -52,11 +53,11 @@ export function recommendPlacement(quizLevel: PlacementLevel, answers: readonly 
   const { level, score, skills, focus, review } = assessLevelPlacement(quiz, answers)
   const onTarget = level === quiz.level
   return {
-    title: onTarget ? `Học tiếp N${level}` : `Củng cố N${level} trước`,
-    detail: onTarget ? undefined : `Ôn nhóm được gợi ý rồi thử lại quiz N${quiz.level}.`,
+    title: onTarget ? tr('Học tiếp N{0}', [level]) : tr('Củng cố N{0} trước', [level]),
+    detail: onTarget ? undefined : tr('Ôn nhóm được gợi ý rồi thử lại quiz N{0}.', [quiz.level]),
     score,
-    primary: studyLink(focus, level, onTarget ? 'Học' : 'Ôn'),
-    review: review ? studyLink(review, quiz.foundation, 'Ôn thêm') : undefined,
+    primary: studyLink(focus, level, onTarget ? tr('Học') : tr('Ôn')),
+    review: review ? studyLink(review, quiz.foundation, tr('Ôn thêm')) : undefined,
     breakdown: skills.map(({ skill, score, total }) => ({
       label: placementCatalogs[catalogRouteBySkill[skill]].title, score, total,
     })),

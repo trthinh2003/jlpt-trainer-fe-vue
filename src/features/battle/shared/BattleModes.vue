@@ -1,15 +1,16 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 const modes = [
-  { name: 'battle', icon: '⚔️', title: 'Đấu từ vựng', note: 'Một mình đấu Yuki' },
-  { name: 'climb', icon: '🐒', title: 'Khỉ leo cây', note: 'Đúng một câu, lên một nấc' },
-  { name: 'lanterns', icon: '🏮', title: 'Lễ hội đèn lồng', note: 'Chạy đến nghĩa đúng' },
-  { name: 'garden', icon: '🌷', title: 'Vườn từ vựng', note: 'Thong thả, không tính giờ' },
-  { name: 'duel', icon: '🤝', title: 'Đấu bạn bè', note: 'Tạo hoặc nhập mã phòng' },
+  { name: 'battle', icon: '⚔️', get title() { return tr('Đấu từ vựng') }, get note() { return tr('Một mình đấu Yuki') } },
+  { name: 'climb', icon: '🐒', get title() { return tr('Khỉ leo cây') }, get note() { return tr('Đúng một câu, lên một nấc') } },
+  { name: 'lanterns', icon: '🏮', get title() { return tr('Lễ hội đèn lồng') }, get note() { return tr('Chạy đến nghĩa đúng') } },
+  { name: 'garden', icon: '🌷', get title() { return tr('Vườn từ vựng') }, get note() { return tr('Thong thả, không tính giờ') } },
+  { name: 'duel', icon: '🤝', get title() { return tr('Đấu bạn bè') }, get note() { return tr('Tạo hoặc nhập mã phòng') } },
 ]
 </script>
 
 <template>
-  <nav aria-label="Chọn trò chơi">
+  <nav :aria-label="tr('Chọn trò chơi')">
     <RouterLink v-for="mode in modes" :key="mode.name" :to="{ name: mode.name }">
       <span aria-hidden="true">{{ mode.icon }}</span>
       <b>{{ mode.title }}</b>

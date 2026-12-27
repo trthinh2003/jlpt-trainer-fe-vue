@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import LanguageSettings from '@/shared/components/LanguageSettings.vue'
+import { choiceLabels, promptLabel } from '@/shared/i18n/meanings'
+import { tr } from '@/shared/i18n'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { ApiError, getErrorMessage } from '@/shared/api/http'
@@ -152,30 +155,31 @@ onUnmounted(() => {
 <template>
   <main class="content">
     <header class="page-heading">
-      <h1>Bài luyện {{ attempt ? `${cardTypeLabels[attempt.cardType]} ${JlptLevel[attempt.level]}` : '' }}</h1>
-      <RouterLink class="text-button" :to="{ name: 'mock-tests' }">Về danh sách bài luyện</RouterLink>
+      <h1>{{ tr('Bài luyện') }} {{ attempt ? `${cardTypeLabels[attempt.cardType]} ${JlptLevel[attempt.level]}` : '' }}</h1>
+      <RouterLink class="text-button" :to="{ name: 'mock-tests' }">{{ tr('Về danh sách bài luyện') }}</RouterLink>
+      <LanguageSettings class="language-settings" />
     </header>
-    <AppLoading v-if="loading" label="Đang tải đề…" />
+    <AppLoading v-if="loading" :label="tr('Đang tải đề…')" />
     <section v-else-if="loadError" class="vocab-card">
       <p class="error" role="alert">{{ loadError }}</p>
-      <button class="text-button" type="button" @click="load(id)">Tải lại đề</button>
+      <button class="text-button" type="button" @click="load(id)">{{ tr('Tải lại đề') }}</button>
     </section>
     <form v-else-if="attempt" @submit.prevent="confirming = true">
       <div class="attempt-status">
-        <span>Đã chọn {{ answered }} / {{ attempt.questions.length }} câu</span>
-        <strong role="timer">Còn {{ clock }}</strong>
+        <span>{{ tr('Đã chọn') }} {{ answered }} / {{ attempt.questions.length }} {{ tr('câu', attempt.questions.length) }}</span>
+        <strong role="timer">{{ tr('Còn') }} {{ clock }}</strong>
       </div>
-      <p v-if="remaining > 0">Bài tự nộp khi còn {{ autoSubmitSeconds }} giây nếu bạn đã chọn ít nhất một câu.</p>
-      <p v-if="remaining === 0 && !uncertain && !submitting" class="error" role="status">Phiên làm bài đã hết thời gian.</p>
+      <p v-if="remaining > 0">{{ tr('Bài tự nộp khi còn') }} {{ autoSubmitSeconds }} {{ tr('giây nếu bạn đã chọn ít nhất một câu.') }}</p>
+      <p v-if="remaining === 0 && !uncertain && !submitting" class="error" role="status">{{ tr('Phiên làm bài đã hết thời gian.') }}</p>
       <fieldset v-for="(question, index) in attempt.questions" :key="index" class="vocab-card question"
         :disabled="questionControlsDisabled">
-        <legend>{{ index + 1 }}. <strong lang="ja">{{ question.word }}</strong></legend>
+        <legend>{{ index + 1 }}. <strong lang="ja">{{ promptLabel(question.word) }}</strong></legend>
         <p v-if="question.reading" class="reading pronunciation-line">
           <span lang="ja">{{ question.reading }}</span>
           <PronunciationButton v-if="attempt.cardType === CardType.Vocab && !questionControlsDisabled"
             :text="question.word" :reading="question.reading" />
         </p>
-        <label v-for="(option, optionIndex) in question.choices" :key="optionIndex">
+        <label v-for="(option, optionIndex) in choiceLabels(question.choices)" :key="optionIndex">
           <input type="radio" :name="`question-${index}`" :checked="choices[index] === optionIndex"
             @change="choose(index, optionIndex)" />
           {{ option }}
@@ -183,15 +187,15 @@ onUnmounted(() => {
       </fieldset>
       <p v-if="submitError" class="error" role="alert">{{ submitError }}</p>
       <div v-if="(confirming && remaining > 0) || submitting || uncertain" class="vocab-card confirmation">
-        <p v-if="uncertain">Bạn có thể gửi lại bộ câu trả lời vừa nộp.</p>
-        <p v-else-if="!submitting">Nộp {{ answered }} / {{ attempt.questions.length }} câu đã chọn?</p>
+        <p v-if="uncertain">{{ tr('Bạn có thể gửi lại bộ câu trả lời vừa nộp.') }}</p>
+        <p v-else-if="!submitting">{{ tr('Nộp') }} {{ answered }} / {{ attempt.questions.length }} {{ tr('câu đã chọn?') }}</p>
         <button type="button" class="primary-button" :disabled="submitting" @click="submit">
-          {{ submitting ? 'Đang nộp…' : uncertain ? 'Gửi lại' : 'Xác nhận nộp' }}
+          {{ submitting ? tr('Đang nộp…') : uncertain ? tr('Gửi lại') : tr('Xác nhận nộp') }}
         </button>
-        <button v-if="!submitting && !uncertain" type="button" class="text-button" @click="confirming = false">Làm tiếp</button>
+        <button v-if="!submitting && !uncertain" type="button" class="text-button" @click="confirming = false">{{ tr('Làm tiếp') }}</button>
       </div>
-      <button v-else-if="remaining > 0" type="submit" class="primary-button">Nộp bài</button>
-      <RouterLink v-else class="text-button" :to="{ name: 'mock-tests' }">Chọn bài luyện mới</RouterLink>
+      <button v-else-if="remaining > 0" type="submit" class="primary-button">{{ tr('Nộp bài') }}</button>
+      <RouterLink v-else class="text-button" :to="{ name: 'mock-tests' }">{{ tr('Chọn bài luyện mới') }}</RouterLink>
     </form>
   </main>
 </template>
@@ -209,6 +213,7 @@ onUnmounted(() => {
   margin-bottom: 12px;
   background: #f1ede2;
 }
+.language-settings { margin-left: auto; }
 .question { min-width: 0; margin: 0 0 16px; }
 .question legend { padding: 0 6px; }
 .question legend strong { font-size: 1.25rem; }

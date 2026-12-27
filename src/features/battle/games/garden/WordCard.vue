@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gloss } from '@/shared/i18n/meanings'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
 import type { Word } from './garden'
 
@@ -12,7 +13,7 @@ defineProps<{ word: Word }>()
       <PronunciationButton :text="word.word" :reading="word.reading" />
     </div>
     <div v-if="word.reading && word.reading !== word.word" class="reading" lang="ja">{{ word.reading }}</div>
-    <div class="meaning">{{ word.meaning }}</div>
+    <div class="meaning">{{ gloss(word.meaning, word.word) }}</div>
     <div v-if="word.exampleSentence" class="example">
       <span lang="ja">{{ word.exampleSentence }}</span>
       <small v-if="word.exampleSentenceMeaning">{{ word.exampleSentenceMeaning }}</small>

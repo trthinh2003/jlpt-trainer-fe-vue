@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { computed } from 'vue'
 import type { AudioLessonWord, LyricWordLink } from '../types'
 
@@ -21,7 +22,7 @@ const parts = computed(() => {
 <template>
   <span lang="ja">
     <template v-for="(part, index) in parts" :key="index">
-      <button v-if="part.word" type="button" class="lyric-word" :aria-label="`Tra từ ${part.text}`"
+      <button v-if="part.word" type="button" class="lyric-word" :aria-label="tr('Tra từ {0}', [part.text])"
         @click.stop="emit('lookup', part.word, $event)">{{ part.text }}</button>
       <template v-else>{{ part.text }}</template>
     </template>

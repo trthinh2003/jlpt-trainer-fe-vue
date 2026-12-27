@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { gloss, promptLabel } from '@/shared/i18n/meanings'
+import { tr } from '@/shared/i18n'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import KanjiPracticePanel from '@/features/kanji-drawing/components/KanjiPracticePanel.vue'
 import type { KanjiPracticeMode } from '@/features/kanji-drawing/types'
@@ -12,10 +14,10 @@ import { useReviewSession } from '../composables/useReviewSession'
 import { cardTypeLabels, reviewCardTypes, reviewLevels } from '../types'
 
 const grades = [
-  { value: ReviewGrade.Again, label: 'Quên' },
-  { value: ReviewGrade.Hard, label: 'Khó' },
-  { value: ReviewGrade.Good, label: 'Nhớ' },
-  { value: ReviewGrade.Easy, label: 'Dễ' },
+  { value: ReviewGrade.Again, get label() { return tr('Quên') } },
+  { value: ReviewGrade.Hard, get label() { return tr('Khó') } },
+  { value: ReviewGrade.Good, get label() { return tr('Nhớ') } },
+  { value: ReviewGrade.Easy, get label() { return tr('Dễ') } },
 ]
 const selectedType = ref<CardType | ''>('')
 const selectedLevel = ref<JlptLevel | ''>('')
@@ -130,35 +132,35 @@ onUnmounted(() => {
   <main class="app-page">
     <div class="content review-content">
       <div class="page-heading">
-        <h1>Ôn tập</h1>
-        <RouterLink class="text-button" :to="{ name: 'study-cards' }">Bộ ôn cá nhân</RouterLink>
+        <h1>{{ tr('Ôn tập') }}</h1>
+        <RouterLink class="text-button" :to="{ name: 'study-cards' }">{{ tr('Bộ ôn cá nhân') }}</RouterLink>
       </div>
 
-      <form class="review-filters" aria-label="Lọc thẻ đến hạn" @submit.prevent="applyFilters">
+      <form class="review-filters" :aria-label="tr('Lọc thẻ đến hạn')" @submit.prevent="applyFilters">
         <div class="field">
-          <label for="review-card-type">Loại thẻ</label>
+          <label for="review-card-type">{{ tr('Loại thẻ') }}</label>
           <select id="review-card-type" v-model="selectedType" :disabled="queueLoading">
-            <option value="">Tất cả</option>
+            <option value="">{{ tr('Tất cả') }}</option>
             <option v-for="type in reviewCardTypes" :key="type" :value="type">{{ cardTypeLabels[type] }}</option>
           </select>
         </div>
         <div class="field">
-          <label for="review-level">Cấp JLPT</label>
+          <label for="review-level">{{ tr('Cấp JLPT') }}</label>
           <select id="review-level" v-model="selectedLevel" :disabled="queueLoading">
-            <option value="">Tất cả</option>
+            <option value="">{{ tr('Tất cả') }}</option>
             <option v-for="level in reviewLevels" :key="level" :value="level">N{{ level }}</option>
           </select>
         </div>
-        <button class="primary-button" type="submit" :disabled="queueLoading || isSubmitting">Tải thẻ đến hạn</button>
+        <button class="primary-button" type="submit" :disabled="queueLoading || isSubmitting">{{ tr('Tải thẻ đến hạn') }}</button>
       </form>
 
-      <AppLoading v-if="queueLoading" label="Đang tải thẻ đến hạn…" />
+      <AppLoading v-if="queueLoading" :label="tr('Đang tải thẻ đến hạn…')" />
       <section v-else-if="queueError" class="vocab-card">
         <p class="error" role="alert">{{ queueError }}</p>
-        <button class="text-button" type="button" @click="loadDueCards()">Tải lại danh sách</button>
+        <button class="text-button" type="button" @click="loadDueCards()">{{ tr('Tải lại danh sách') }}</button>
       </section>
       <section v-else-if="totalCards === 0" class="vocab-card">
-        <h2>Chưa có thẻ đến hạn</h2>
+        <h2>{{ tr('Chưa có thẻ đến hạn') }}</h2>
         <p v-if="reviewScope" class="review-scope muted">{{ reviewScope }}</p>
       </section>
       <template v-else>
@@ -166,53 +168,53 @@ onUnmounted(() => {
           <img src="/jlpt-mark.svg" width="32" height="32" alt="" />
           <div>
             <div class="progress-label">
-              <span>Tiến độ lượt ôn</span>
-              <span>{{ processedCards }} / {{ totalCards }} thẻ</span>
+              <span>{{ tr('Tiến độ lượt ôn') }}</span>
+              <span>{{ processedCards }} / {{ totalCards }} {{ tr('thẻ', totalCards) }}</span>
             </div>
-            <progress :value="processedCards" :max="totalCards" aria-label="Tiến độ lượt ôn" />
+            <progress :value="processedCards" :max="totalCards" :aria-label="tr('Tiến độ lượt ôn')" />
             <p v-if="reviewScope" class="review-scope muted">{{ reviewScope }}</p>
           </div>
         </div>
 
         <section v-if="!currentCard" class="vocab-card review-summary">
-          <h2 ref="summaryHeading" tabindex="-1">Hoàn thành lượt ôn</h2>
-          <p>Đã lưu {{ savedGrades.length }} thẻ<span v-if="skippedCards"> · Bỏ qua {{ skippedCards }} thẻ</span></p>
+          <h2 ref="summaryHeading" tabindex="-1">{{ tr('Hoàn thành lượt ôn') }}</h2>
+          <p>{{ tr('Đã lưu') }} {{ savedGrades.length }} {{ tr('thẻ', savedGrades.length) }}<span v-if="skippedCards"> {{ tr('· Bỏ qua') }} {{ skippedCards }} {{ tr('thẻ', skippedCards) }}</span></p>
           <dl class="grade-summary">
             <div v-for="grade in summary" :key="grade.value">
               <dt>{{ grade.label }}</dt>
               <dd>{{ grade.count }}</dd>
             </div>
           </dl>
-          <button class="primary-button" type="button" @click="loadDueCards(appliedFilters)">Kiểm tra thẻ đến hạn</button>
+          <button class="primary-button" type="button" @click="loadDueCards(appliedFilters)">{{ tr('Kiểm tra thẻ đến hạn') }}</button>
         </section>
         <section v-else-if="contentError" class="vocab-card review-placeholder">
           <p class="error" role="alert">{{ contentError }}</p>
           <div class="review-actions">
             <button ref="retryContentButton" class="text-button" type="button" @click="retryContent">
-              Thử tải lại thẻ
+              {{ tr('Thử tải lại thẻ') }}
             </button>
-            <button class="text-button" type="button" @click="skipCard">Bỏ qua trong lượt này</button>
+            <button class="text-button" type="button" @click="skipCard">{{ tr('Bỏ qua trong lượt này') }}</button>
           </div>
         </section>
         <div v-else-if="!content" class="vocab-card review-placeholder">
-          <AppLoading label="Đang tải nội dung thẻ…" />
+          <AppLoading :label="tr('Đang tải nội dung thẻ…')" />
         </div>
         <article v-else class="vocab-card review-card">
           <div class="card-labels">
             <span>{{ cardTypeLabels[currentCard.cardType] }}</span>
-            <span>{{ isRevealed ? 'Mặt sau' : 'Mặt trước' }}</span>
+            <span>{{ isRevealed ? tr('Mặt sau') : tr('Mặt trước') }}</span>
           </div>
           <div v-if="!isRevealed" class="card-face card-front" :class="{ 'memory-front': practiceMode === 'memory' }">
-            <h2 v-if="practiceMode === 'memory'" class="memory-prompt">{{ content.meaning }}</h2>
-            <h2 v-else lang="ja">{{ content.prompt }}</h2>
+            <h2 v-if="practiceMode === 'memory'" class="memory-prompt">{{ gloss(content.meaning, content.prompt) }}</h2>
+            <h2 v-else lang="ja">{{ promptLabel(content.prompt) }}</h2>
           </div>
           <div v-else class="card-face card-back">
             <div class="card-word">
-              <p class="card-prompt" lang="ja">{{ content.prompt }}</p>
+              <p class="card-prompt" lang="ja">{{ promptLabel(content.prompt) }}</p>
               <PronunciationButton v-if="currentCard.cardType === CardType.Vocab"
                 :text="content.prompt" :reading="content.reading" />
             </div>
-            <h2 ref="answerHeading" tabindex="-1">{{ content.meaning }}</h2>
+            <h2 ref="answerHeading" tabindex="-1">{{ gloss(content.meaning, content.prompt) }}</h2>
             <p v-if="content.reading" class="reading" lang="ja">{{ content.reading }}</p>
             <VocabImagePreview v-if="content.imageVocabId" :vocab-id="content.imageVocabId" :word="content.prompt" />
             <KanjiReadings v-if="isKanji"
@@ -223,22 +225,22 @@ onUnmounted(() => {
           <div v-if="isKanji" class="writing-controls">
             <button ref="practiceButton" type="button" class="text-button" :disabled="isSubmitting"
               :aria-expanded="Boolean(practiceMode)" :aria-controls="practiceMode ? 'review-kanji-practice' : undefined"
-              @click="togglePractice">{{ isRevealed ? 'Luyện viết' : 'Viết từ trí nhớ' }}</button>
+              @click="togglePractice">{{ isRevealed ? tr('Luyện viết') : tr('Viết từ trí nhớ') }}</button>
           </div>
           <KanjiPracticePanel v-if="practiceMode" :key="`${currentCard.reviewCardId}:${practiceMode}`"
-            id="review-kanji-practice" :mode="practiceMode" :character="content.prompt" :meaning="content.meaning"
+            id="review-kanji-practice" :mode="practiceMode" :character="content.prompt" :meaning="gloss(content.meaning, content.prompt)"
             :on-yomi="content.onYomi" :kun-yomi="content.kunYomi" @close="closePractice" />
           <footer class="card-controls">
             <template v-if="!isRevealed">
               <button
                 ref="revealButton" class="primary-button reveal-button" type="button"
                 aria-keyshortcuts="Space" @click="revealAnswer"
-              >Hiện đáp án</button>
-              <span class="shortcut-hint muted"><kbd>Space</kbd> để lật thẻ</span>
+              >{{ tr('Hiện đáp án') }}</button>
+              <span class="shortcut-hint muted"><kbd>Space</kbd> {{ tr('để lật thẻ') }}</span>
             </template>
             <template v-else>
               <p v-if="submitError" class="error" role="alert">{{ submitError }}</p>
-              <div class="grade-actions" role="group" aria-label="Mức độ ghi nhớ">
+              <div class="grade-actions" role="group" :aria-label="tr('Mức độ ghi nhớ')">
                 <button
                   v-for="(grade, index) in grades" :key="grade.value" class="grade-button" type="button"
                   :disabled="isSubmitting || isUndoing || (pendingGrade !== null && pendingGrade.grade !== grade.value)"
@@ -248,7 +250,7 @@ onUnmounted(() => {
                   {{ grade.label }}
                 </button>
               </div>
-              <p v-if="isSubmitting" class="save-status muted" role="status">Đang lưu lượt ôn…</p>
+              <p v-if="isSubmitting" class="save-status muted" role="status">{{ tr('Đang lưu lượt ôn…') }}</p>
             </template>
           </footer>
         </article>
@@ -256,7 +258,7 @@ onUnmounted(() => {
           <p class="muted" role="status">{{ submitFeedback }}</p>
           <button v-if="lastReview" class="text-button" type="button" aria-keyshortcuts="Z"
             :disabled="isUndoing || isSubmitting" @click="undo">
-            {{ isUndoing ? 'Đang hoàn tác…' : 'Hoàn tác lượt chấm' }} <kbd aria-hidden="true">Z</kbd>
+            {{ isUndoing ? tr('Đang hoàn tác…') : tr('Hoàn tác lượt chấm') }} <kbd aria-hidden="true">Z</kbd>
           </button>
         </div>
       </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { computed, onUnmounted, ref, useId } from 'vue'
 import { ApiError, getErrorMessage } from '@/shared/api/http'
 import AppLoading from '@/shared/components/AppLoading.vue'
@@ -31,7 +32,7 @@ function selectFile(event: Event): void {
   if (!candidate) return
 
   if (!candidate.name.toLowerCase().endsWith('.xlsx') || candidate.size === 0 || candidate.size > maxBytes) {
-    errorMessage.value = 'Chọn file .xlsx có dữ liệu và dung lượng tối đa 5 MB.'
+    errorMessage.value = tr('Chọn file .xlsx có dữ liệu và dung lượng tối đa 5 MB.')
     input.value = ''
     return
   }
@@ -90,7 +91,7 @@ async function confirmImport(): Promise<void> {
 function showUploadError(error: unknown): void {
   if (controller.signal.aborted) return
   if (error instanceof ApiError && error.status === 403) emit('forbidden')
-  else if (error instanceof ApiError && error.status === 413) errorMessage.value = 'File vượt giới hạn tải lên.'
+  else if (error instanceof ApiError && error.status === 413) errorMessage.value = tr('File vượt giới hạn tải lên.')
   else errorMessage.value = getErrorMessage(error)
 }
 
@@ -100,33 +101,33 @@ onUnmounted(() => controller.abort())
 <template>
   <section class="create-panel import-panel">
     <header>
-      <h2>Nhập {{ catalog[kind].label.toLowerCase() }} từ Excel</h2>
+      <h2>{{ tr('Nhập') }} {{ catalog[kind].label.toLowerCase() }} {{ tr('từ Excel') }}</h2>
       <button class="text-button" type="button" :disabled="downloading" @click="downloadTemplate">
-        {{ downloading ? 'Đang tải mẫu…' : 'Tải file mẫu' }}
+        {{ downloading ? tr('Đang tải mẫu…') : tr('Tải file mẫu') }}
       </button>
     </header>
     <p v-if="downloadError" class="error" role="alert">{{ downloadError }}</p>
     <form @submit.prevent="previewFile" :aria-busy="pending !== null">
       <div class="field">
-        <label :for="fileInputId">File Excel (.xlsx, tối đa 5 MB)</label>
+        <label :for="fileInputId">{{ tr('File Excel (.xlsx, tối đa 5 MB)') }}</label>
         <input :id="fileInputId" ref="fileInput" type="file" accept=".xlsx" :disabled="pending !== null" @change="selectFile" />
-        <p class="muted">Giữ tên cột ở dòng đầu và đặt dữ liệu trong trang tính đầu tiên.</p>
+        <p class="muted">{{ tr('Giữ tên cột ở dòng đầu và đặt dữ liệu trong trang tính đầu tiên.') }}</p>
       </div>
       <button class="primary-button" type="submit" :disabled="pending !== null || !file">
-        {{ preview ? 'Kiểm tra lại file' : 'Xem trước' }}
+        {{ preview ? tr('Kiểm tra lại file') : tr('Xem trước') }}
       </button>
     </form>
     <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
-    <AppLoading v-if="pending" compact :label="pending === 'preview' ? 'Đang kiểm tra file…' : 'Đang nhập học liệu…'" />
+    <AppLoading v-if="pending" compact :label="pending === 'preview' ? tr('Đang kiểm tra file…') : tr('Đang nhập học liệu…')" />
     <div class="import-summary" v-if="summary">
       <p role="status">
-        <template v-if="result">Đã nhập <strong>{{ result.successCount }}</strong> / {{ result.totalRows }} dòng</template>
-        <template v-else-if="preview"><strong>{{ preview.readyCount }}</strong> / {{ preview.totalRows }} dòng sẵn sàng nhập</template>
-        · {{ summary.skippedDuplicateCount }} dòng trùng · {{ summary.errors.length }} dòng lỗi
+        <template v-if="result">{{ tr('Đã nhập') }} <strong>{{ result.successCount }}</strong> / {{ result.totalRows }} {{ tr('dòng') }}</template>
+        <template v-else-if="preview"><strong>{{ preview.readyCount }}</strong> / {{ preview.totalRows }} {{ tr('dòng sẵn sàng nhập') }}</template>
+        · {{ summary.skippedDuplicateCount }} {{ tr('dòng trùng ·') }} {{ summary.errors.length }} {{ tr('dòng lỗi') }}
       </p>
-      <div v-if="summary.errors.length" class="import-errors" tabindex="0" role="region" aria-label="Lỗi theo dòng Excel">
+      <div v-if="summary.errors.length" class="import-errors" tabindex="0" role="region" :aria-label="tr('Lỗi theo dòng Excel')">
         <table>
-          <thead><tr><th scope="col">Dòng Excel</th><th scope="col">Lỗi</th></tr></thead>
+          <thead><tr><th scope="col">{{ tr('Dòng Excel') }}</th><th scope="col">{{ tr('Lỗi') }}</th></tr></thead>
           <tbody>
             <tr v-for="error in summary.errors" :key="error.rowNumber">
               <td>{{ error.rowNumber }}</td><td>{{ error.message }}</td>
@@ -135,8 +136,8 @@ onUnmounted(() => controller.abort())
         </table>
       </div>
       <div v-if="preview?.readyCount" class="import-confirmation">
-        <p v-if="preview.skippedDuplicateCount || preview.errors.length" class="muted">Các dòng trùng và dòng lỗi sẽ được bỏ qua.</p>
-        <button class="primary-button" type="button" :disabled="pending !== null" @click="confirmImport">Xác nhận nhập</button>
+        <p v-if="preview.skippedDuplicateCount || preview.errors.length" class="muted">{{ tr('Các dòng trùng và dòng lỗi sẽ được bỏ qua.') }}</p>
+        <button class="primary-button" type="button" :disabled="pending !== null" @click="confirmImport">{{ tr('Xác nhận nhập') }}</button>
       </div>
     </div>
   </section>

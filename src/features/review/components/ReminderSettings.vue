@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { onUnmounted, ref } from 'vue'
 import { getErrorMessage } from '@/shared/api/http'
 import { reminderApi } from '../api/reminder.api'
@@ -29,7 +30,7 @@ async function save(event: Event): Promise<void> {
   message.value = ''
   try {
     hour.value = (await reminderApi.set(next)).hour
-    message.value = hour.value === null ? 'Đã tắt nhắc ôn.' : `Sẽ nhắc lúc ${hour.value}:00 khi có thẻ đến hạn.`
+    message.value = hour.value === null ? tr('Đã tắt nhắc ôn.') : tr('Sẽ nhắc lúc {0}:00 khi có thẻ đến hạn.', [hour.value])
   } catch (error) {
     select.value = String(hour.value ?? '')
     failed.value = true
@@ -44,14 +45,14 @@ void load()
 </script>
 
 <template>
-  <section v-if="available || hour !== null" class="vocab-card reminder" aria-label="Nhắc ôn qua email">
-    <label for="review-reminder">Nhắc ôn qua email</label>
+  <section v-if="available || hour !== null" class="vocab-card reminder" :aria-label="tr('Nhắc ôn qua email')">
+    <label for="review-reminder">{{ tr('Nhắc ôn qua email') }}</label>
     <select id="review-reminder" :value="hour ?? ''" :disabled="saving" aria-describedby="review-reminder-note" @change="save">
-      <option value="">Tắt</option>
-      <option v-for="item in hours" :key="item" :value="item">{{ item }}:00 mỗi ngày</option>
+      <option value="">{{ tr('Tắt') }}</option>
+      <option v-for="item in hours" :key="item" :value="item">{{ item }}{{ tr(':00 mỗi ngày') }}</option>
     </select>
     <p id="review-reminder-note" :class="failed ? 'error' : 'muted'" role="status">
-      {{ message || 'Giờ Việt Nam. Chỉ gửi vào ngày có thẻ đến hạn.' }}
+      {{ message || tr('Giờ Việt Nam. Chỉ gửi vào ngày có thẻ đến hạn.') }}
     </p>
   </section>
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { onUnmounted, ref, shallowRef } from 'vue'
 import type { Stat } from '../shared/battle'
 import type { PosterScene } from './poster'
@@ -33,7 +34,7 @@ async function make() {
     const star = await props.photograph(props.won).catch(() => null)
     const blob = await drawPoster({
       scene: props.scene, game: props.game, stats: props.stats, star,
-      headline: props.won ? props.victory : `Nhớ được ${props.remembered.length} từ!`,
+      headline: props.won ? props.victory : tr('Nhớ được {0} từ!', [props.remembered.length]),
       words: props.remembered,
     })
     if (closed) return
@@ -61,15 +62,15 @@ onUnmounted(() => {
 <template>
   <div v-if="remembered.length" class="poster">
     <figure v-if="picture">
-      <img :src="picture.url" width="1080" height="1350" alt="Ảnh kết quả vừa tạo">
+      <img :src="picture.url" width="1080" height="1350" :alt="tr('Ảnh kết quả vừa tạo')">
       <figcaption>
-        <a :href="picture.url" :download="picture.file.name">Tải ảnh</a>
-        <button v-if="picture.shareable" type="button" @click="share">Chia sẻ</button>
-        <button type="button" :disabled="busy" @click="make">Vẽ lại</button>
+        <a :href="picture.url" :download="picture.file.name">{{ tr('Tải ảnh') }}</a>
+        <button v-if="picture.shareable" type="button" @click="share">{{ tr('Chia sẻ') }}</button>
+        <button type="button" :disabled="busy" @click="make">{{ tr('Vẽ lại') }}</button>
       </figcaption>
     </figure>
-    <button v-else type="button" :disabled="busy" @click="make">{{ busy ? 'Đang vẽ…' : '✨ Tạo ảnh kết quả' }}</button>
-    <p v-if="failed" role="alert">Chưa tạo được ảnh. Hãy thử lại.</p>
+    <button v-else type="button" :disabled="busy" @click="make">{{ busy ? tr('Đang vẽ…') : tr('✨ Tạo ảnh kết quả') }}</button>
+    <p v-if="failed" role="alert">{{ tr('Chưa tạo được ảnh. Hãy thử lại.') }}</p>
   </div>
 </template>
 

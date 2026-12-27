@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { computed, onUnmounted, ref, shallowRef } from 'vue'
 import { getErrorMessage } from '@/shared/api/http'
 import { authApi } from '../api/auth.api'
@@ -22,7 +23,7 @@ async function connect(option: ExternalOption): Promise<void> {
   try {
     window.location.assign(await beginExternalSignIn(option, '/account/password', true))
   } catch {
-    errorMessage.value = 'Trình duyệt đang chặn bộ nhớ tạm nên chưa gắn được.'
+    errorMessage.value = tr('Trình duyệt đang chặn bộ nhớ tạm nên chưa gắn được.')
     leaving.value = false
   }
 }
@@ -56,20 +57,20 @@ if (canSignInExternally()) {
 
 <template>
   <section v-if="methods.providers.length || available.length" class="linked" aria-labelledby="linked-title">
-    <h2 id="linked-title">Đăng nhập nhanh</h2>
+    <h2 id="linked-title">{{ tr('Đăng nhập nhanh') }}</h2>
     <ul>
       <li v-for="provider in methods.providers" :key="provider">
         <ProviderMark :provider="provider" />
         <span>{{ provider }}</span>
         <button
           v-if="methods.hasPassword || methods.providers.length > 1" class="text-button danger" type="button"
-          :disabled="!!removing" :aria-label="`Gỡ ${provider}`" @click="unlink(provider)"
-        >{{ removing === provider ? 'Đang gỡ…' : 'Gỡ' }}</button>
+          :disabled="!!removing" :aria-label="tr('Gỡ {0}', [provider])" @click="unlink(provider)"
+        >{{ removing === provider ? tr('Đang gỡ…') : tr('Gỡ') }}</button>
       </li>
       <li v-for="option in available" :key="option.provider">
         <ProviderMark :provider="option.provider" />
         <span>{{ option.provider }}</span>
-        <button class="text-button" type="button" :disabled="leaving" :aria-label="`Gắn ${option.provider}`" @click="connect(option)">Gắn</button>
+        <button class="text-button" type="button" :disabled="leaving" :aria-label="tr('Gắn {0}', [option.provider])" @click="connect(option)">{{ tr('Gắn') }}</button>
       </li>
     </ul>
     <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>

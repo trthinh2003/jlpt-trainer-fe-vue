@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { gloss } from '@/shared/i18n/meanings'
+import { tr } from '@/shared/i18n'
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import type { AudioLessonWord, LyricLine } from '../types'
 import AudioLyricText from './AudioLyricText.vue'
@@ -159,13 +161,13 @@ onUnmounted(stopClock)
               :links="currentLyric.links" @lookup="showWord" />
             <template v-else>{{ currentLyric.text }}</template>
           </p>
-          <p v-else-if="!failed" class="caption-idle">{{ ready ? '♪' : 'Đang tải audio…' }}</p>
+          <p v-else-if="!failed" class="caption-idle">{{ ready ? '♪' : tr('Đang tải audio…') }}</p>
           <p v-for="(line, index) in currentLyric?.support" :key="index" class="caption-support">{{ line }}</p>
         </div>
-        <progress ref="lyricProgress" class="caption-progress" max="1" value="0" aria-label="Tiến độ dòng lời"></progress>
+        <progress ref="lyricProgress" class="caption-progress" max="1" value="0" :aria-label="tr('Tiến độ dòng lời')"></progress>
       </div>
       <div v-if="coverUrl && !coverFailed" class="cover-frame">
-        <img :src="coverUrl" :alt="`Ảnh bìa ${title}`"
+        <img :src="coverUrl" :alt="tr('Ảnh bìa {0}', [title])"
           referrerpolicy="no-referrer" @error="coverFailed = true" />
       </div>
       <audio v-if="!failed" ref="player" :src="audioUrl" :aria-label="title" controls
@@ -174,19 +176,19 @@ onUnmounted(stopClock)
         @loadedmetadata="onMetadata" @playing="startClock" @pause="stopClock" @waiting="stopClock"
         @ended="audioEnded" @error="audioError" />
     </div>
-    <section v-if="lookupWord" class="lyric-lookup" aria-label="Tra từ trong lời" @keydown.esc="closeLookup">
+    <section v-if="lookupWord" class="lyric-lookup" :aria-label="tr('Tra từ trong lời')" @keydown.esc="closeLookup">
       <div>
         <strong lang="ja">{{ lookupWord.word }}</strong>
         <span lang="ja">（{{ lookupWord.reading }}）</span>
-        <p>{{ lookupWord.meaning }}</p>
+        <p>{{ gloss(lookupWord.meaning, lookupWord.word) }}</p>
       </div>
-      <button ref="closeButton" type="button" class="text-button" @click="closeLookup">Đóng tra từ</button>
+      <button ref="closeButton" type="button" class="text-button" @click="closeLookup">{{ tr('Đóng tra từ') }}</button>
     </section>
-    <ol ref="lyricBox" class="lyrics" aria-label="Lời bài hát">
+    <ol ref="lyricBox" class="lyrics" :aria-label="tr('Lời bài hát')">
       <li v-for="(line, index) in lyrics" :key="line.startMs" class="lyric-row"
         :class="{ active: index === activeLyric, seekable: canSeek(line.startMs) }" @click="seek(line.startMs)">
         <button type="button" class="lyric-time" :aria-current="index === activeLyric ? 'true' : undefined"
-          :aria-label="`Tua đến ${timestamp(line.startMs)}, ${line.text || 'nhạc nền'}`"
+          :aria-label="tr('Tua đến {0}, {1}', [timestamp(line.startMs), line.text || tr('nhạc nền')])"
           :disabled="!canSeek(line.startMs)" @click.stop="seek(line.startMs)">
           {{ timestamp(line.startMs) }}
         </button>

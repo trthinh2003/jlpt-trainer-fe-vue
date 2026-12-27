@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { gloss } from '@/shared/i18n/meanings'
+import { tr } from '@/shared/i18n'
 import { computed, ref } from 'vue'
 import { useAvatar } from '../../characters/avatars'
 import HeroPicker from '../../characters/HeroPicker.vue'
@@ -15,30 +17,30 @@ const poster = { scene: 'festival' as const, photograph: async (won: boolean) =>
 const lit = computed(() => stepOf(state.value.health))
 const outfit = computed(() => [hero.value, look.value.cut, look.value.fabric, look.value.print, look.value.pin].join())
 const titles = {
-  ready: 'Lễ hội đèn lồng', playing: 'Tìm đèn đúng nghĩa', won: 'Sáng cả lễ hội!',
-  lost: 'Hết lượt rồi!', timeout: 'Hết giờ!', completed: 'Đã hết thẻ trong lượt này!',
+  get ready() { return tr('Lễ hội đèn lồng') }, get playing() { return tr('Tìm đèn đúng nghĩa') }, get won() { return tr('Sáng cả lễ hội!') },
+  get lost() { return tr('Hết lượt rồi!') }, get timeout() { return tr('Hết giờ!') }, get completed() { return tr('Đã hết thẻ trong lượt này!') },
 }
 const hint = computed(() => {
   const last = state.value.last
-  if (!last) return 'Chạm đèn theo số đáp án.'
-  const feedback = last.right ? (last.special ? 'Hai đèn!' : 'Đúng!') : 'Sai rồi!'
-  return feedback + '  ' + last.prompt + ' · ' + last.meaning
+  if (!last) return tr('Chạm đèn theo số đáp án.')
+  const feedback = last.right ? (last.special ? tr('Hai đèn!') : tr('Đúng!')) : tr('Sai rồi!')
+  return feedback + '  ' + last.prompt + ' · ' + gloss(last.meaning, last.prompt)
 })
 </script>
 
 <template>
-  <GameLayout v-model:reduced="reduced" class="festival" name="Lễ hội đèn lồng" :game="game" :titles="titles" :hint="hint"
-    rules="Thắp 10 đèn trong 60 giây. Đúng 3 câu liên tiếp được 2 đèn, sai mất 20 HP." :poster="poster" @start="start">
+  <GameLayout v-model:reduced="reduced" class="festival" :name="tr('Lễ hội đèn lồng')" :game="game" :titles="titles" :hint="hint"
+    :rules="tr('Thắp 10 đèn trong 60 giây. Đúng 3 câu liên tiếp được 2 đèn, sai mất 20 HP.')" :poster="poster" @start="start">
     <template #hud>
       <div>{{ hero }} · {{ state.health[0] }} HP<div class="track"><div :style="{width:state.health[0]+'%'}"></div></div></div>
-      <div>Đèn {{ lit }}/{{ topStep }}<div class="track"><div :style="{width:lit/topStep*100+'%'}"></div></div></div>
+      <div>{{ tr('Đèn') }} {{ lit }}/{{ topStep }}<div class="track"><div :style="{width:lit/topStep*100+'%'}"></div></div></div>
     </template>
     <template #stage>
       <LanternStage :key="outfit" :hero="hero" :look="look" :question="state.question" :last="state.last"
         :phase="state.phase" :disabled="busy || !!error" :reduced="reduced" @answer="answer" />
     </template>
     <template #hint>
-      <span v-if="!state.last && !reduced" class="keys"> Dùng WASD hoặc phím mũi tên để di chuyển.</span>
+      <span v-if="!state.last && !reduced" class="keys"> {{ tr('Dùng WASD hoặc phím mũi tên để di chuyển.') }}</span>
     </template>
     <template #picker><HeroPicker v-model="avatar" /></template>
   </GameLayout>

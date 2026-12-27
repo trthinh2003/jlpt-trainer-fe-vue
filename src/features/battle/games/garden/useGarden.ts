@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 import { onScopeDispose, ref, shallowRef } from 'vue'
 import { dashboardApi } from '@/features/dashboard/api/dashboard.api'
 import { getErrorMessage } from '@/shared/api/http'
@@ -24,7 +25,7 @@ export function useGarden() {
       const { due, others } = level.value ? await gather(level.value, abort.signal) : { due: [], others: sampleWords }
       const next = createGarden(due, others)
       if (!next) {
-        error.value = `Kho N${level.value} chưa đủ từ để trồng một luống.`
+        error.value = tr('Kho N{0} chưa đủ từ để trồng một luống.', [level.value])
         return false
       }
       garden = next

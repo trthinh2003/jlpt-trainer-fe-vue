@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { ref } from 'vue'
-import { getErrorMessage } from '@/shared/api/http'
+import { getErrorSource } from '@/shared/api/http'
 import { authApi } from '../api/auth.api'
 import AuthLayout from '../components/AuthLayout.vue'
 import { isValidEmail } from '../validation'
@@ -22,7 +23,7 @@ async function onSubmit(): Promise<void> {
     const result = await authApi.forgotPassword(email.value.trim())
     notice.value = result.message
   } catch (error) {
-    errorMessage.value = getErrorMessage(error)
+    errorMessage.value = getErrorSource(error)
   } finally {
     isSubmitting.value = false
   }
@@ -30,23 +31,23 @@ async function onSubmit(): Promise<void> {
 </script>
 
 <template>
-  <AuthLayout title="Quên mật khẩu">
-    <p v-if="notice" class="muted" role="status">{{ notice }}</p>
+  <AuthLayout :title="tr('Quên mật khẩu')">
+    <p v-if="notice" class="muted" role="status">{{ tr(notice) }}</p>
     <form v-else novalidate @submit.prevent="onSubmit">
       <div class="field">
-        <label for="reset-email">Email đã đăng ký</label>
+        <label for="reset-email">{{ tr('Email đã đăng ký') }}</label>
         <input
           id="reset-email" v-model="email" type="email" autocomplete="email" maxlength="255"
           :aria-invalid="submitted && !isValidEmail(email)"
           :aria-describedby="submitted && !isValidEmail(email) ? 'reset-email-error' : undefined"
         />
-        <small v-if="submitted && !isValidEmail(email)" id="reset-email-error" class="error">Email không hợp lệ.</small>
+        <small v-if="submitted && !isValidEmail(email)" id="reset-email-error" class="error">{{ tr('Email không hợp lệ.') }}</small>
       </div>
-      <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+      <p v-if="errorMessage" class="error" role="alert">{{ tr(errorMessage) }}</p>
       <button class="primary-button" type="submit" :disabled="isSubmitting">
-        {{ isSubmitting ? 'Đang gửi yêu cầu...' : 'Gửi link đặt lại' }}
+        {{ isSubmitting ? tr('Đang gửi yêu cầu...') : tr('Gửi link đặt lại') }}
       </button>
     </form>
-    <p class="switch-link"><RouterLink :to="{ name: 'login' }">Về trang đăng nhập</RouterLink></p>
+    <p class="switch-link"><RouterLink :to="{ name: 'login' }">{{ tr('Về trang đăng nhập') }}</RouterLink></p>
   </AuthLayout>
 </template>

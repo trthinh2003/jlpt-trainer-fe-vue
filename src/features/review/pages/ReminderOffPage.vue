@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AuthLayout from '@/features/auth/components/AuthLayout.vue'
@@ -31,13 +32,13 @@ async function stop(): Promise<void> {
 </script>
 
 <template>
-  <AuthLayout title="Tắt nhắc ôn">
-    <p v-if="!validToken" class="error" role="alert">Liên kết tắt nhắc ôn không hợp lệ.</p>
-    <p v-else-if="done" role="status">Đã tắt. Bạn sẽ không nhận email nhắc ôn nữa.</p>
+  <AuthLayout :title="tr('Tắt nhắc ôn')">
+    <p v-if="!validToken" class="error" role="alert">{{ tr('Liên kết tắt nhắc ôn không hợp lệ.') }}</p>
+    <p v-else-if="done" role="status">{{ tr('Đã tắt. Bạn sẽ không nhận email nhắc ôn nữa.') }}</p>
     <template v-else>
-      <p>Ngừng gửi email nhắc ôn tới địa chỉ này?</p>
+      <p>{{ tr('Ngừng gửi email nhắc ôn tới địa chỉ này?') }}</p>
       <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
-      <button class="primary-button" type="button" :disabled="busy" @click="stop">{{ busy ? 'Đang tắt…' : 'Tắt nhắc ôn' }}</button>
+      <button class="primary-button" type="button" :disabled="busy" @click="stop">{{ busy ? tr('Đang tắt…') : tr('Tắt nhắc ôn') }}</button>
     </template>
   </AuthLayout>
 </template>

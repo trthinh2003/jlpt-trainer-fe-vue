@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { ref, watch } from 'vue'
 import { vocabApi } from '../api/vocab.api'
 
@@ -31,12 +32,12 @@ function imageFailed(): void {
 </script>
 
 <template>
-  <p v-if="loading" class="muted image-status" role="status">Đang tải ảnh minh họa…</p>
+  <p v-if="loading" class="muted image-status" role="status">{{ tr('Đang tải ảnh minh họa…') }}</p>
   <p v-else-if="failed" class="muted image-status" role="status">
-    Chưa tải được ảnh.
-    <button type="button" class="text-button" @click="attempt += 1">Tải lại ảnh</button>
+    {{ tr('Chưa tải được ảnh.') }}
+    <button type="button" class="text-button" @click="attempt += 1">{{ tr('Tải lại ảnh') }}</button>
   </p>
-  <img v-else-if="url" :src="url" :alt="`Ảnh minh họa cho ${word}`"
+  <img v-else-if="url" :src="url" :alt="tr('Ảnh minh họa cho {0}', [word])"
     class="vocab-image" referrerpolicy="no-referrer" decoding="async" @error="imageFailed" />
 </template>
 

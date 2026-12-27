@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { gloss } from '@/shared/i18n/meanings'
+import { tr } from '@/shared/i18n'
 import { computed } from 'vue'
 import { summarize, type BattleAnswer, type Stat } from './battle'
 import { useAddToReview } from './useAddToReview'
@@ -9,33 +11,33 @@ const { selected, statuses, saving, error, toggle, save } = useAddToReview()
 </script>
 
 <template>
-  <section aria-label="Kết quả trận đấu">
+  <section :aria-label="tr('Kết quả trận đấu')">
     <dl>
       <div v-for="stat in stats" :key="stat.label"><dt>{{ stat.label }}</dt><dd>{{ stat.value }}</dd></div>
     </dl>
-    <p v-if="!result.total">Bạn chưa trả lời câu nào.</p>
-    <p v-else-if="!result.mistakes.length">Bạn trả lời đúng tất cả các câu đã chọn!</p>
+    <p v-if="!result.total">{{ tr('Bạn chưa trả lời câu nào.') }}</p>
+    <p v-else-if="!result.mistakes.length">{{ tr('Bạn trả lời đúng tất cả các câu đã chọn!') }}</p>
     <template v-else>
-      <h2>Từ cần xem lại</h2>
+      <h2>{{ tr('Từ cần xem lại') }}</h2>
       <ul>
         <li v-for="item in result.mistakes" :key="item.prompt">
           <strong lang="ja">{{ item.prompt }}</strong>
-          <div><b>{{ item.meaning }}</b><small>Bạn chọn {{ item.choice }}</small></div>
+          <div><b>{{ gloss(item.meaning, item.prompt) }}</b><small>{{ tr('Bạn chọn') }} {{ gloss(item.choice) }}</small></div>
           <template v-if="item.reviewVocabId">
             <small v-if="statuses[item.reviewVocabId]" role="status">{{ statuses[item.reviewVocabId] }}</small>
             <label v-else>
               <input type="checkbox" :checked="selected.has(item.reviewVocabId)"
                 @change="toggle(item.reviewVocabId)"
-                :disabled="saving" :aria-label="'Chọn ôn ' + item.prompt"> Chọn
+                :disabled="saving" :aria-label="tr('Chọn ôn ') + item.prompt"> {{ tr('Chọn') }}
             </label>
           </template>
         </li>
       </ul>
       <p v-if="error" role="alert">{{ error }}</p>
       <button v-if="selected.size" class="save" :disabled="saving" @click="save">
-        {{ saving ? 'Đang thêm…' : 'Thêm vào bộ ôn (' + selected.size + ')' }}
+        {{ saving ? tr('Đang thêm…') : tr('Thêm vào bộ ôn (') + selected.size + ')' }}
       </button>
-      <RouterLink v-if="Object.keys(statuses).length" :to="{name:'review'}">Mở bộ ôn</RouterLink>
+      <RouterLink v-if="Object.keys(statuses).length" :to="{name:'review'}">{{ tr('Mở bộ ôn') }}</RouterLink>
     </template>
   </section>
 </template>

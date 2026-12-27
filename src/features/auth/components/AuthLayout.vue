@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import LanguageSettings from '@/shared/components/LanguageSettings.vue'
 defineProps<{ title: string; stamp?: string }>()
 </script>
 
 <template>
   <main class="auth-page">
     <section class="auth-card" :aria-label="title">
+      <LanguageSettings />
       <div v-if="stamp" class="auth-logo stamp" lang="ja" aria-hidden="true">{{ stamp }}</div>
       <img v-else class="auth-logo" src="/jlpt-mark.svg" width="56" height="56" alt="" />
       <h1>{{ title }}</h1>

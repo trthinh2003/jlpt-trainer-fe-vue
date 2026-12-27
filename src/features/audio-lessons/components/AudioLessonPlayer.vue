@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { gloss } from '@/shared/i18n/meanings'
+import { tr } from '@/shared/i18n'
 import { onMounted, onUnmounted, ref } from 'vue'
 import CatalogReviewAction from '@/features/catalog/components/CatalogReviewAction.vue'
 import { useCatalogReview } from '@/features/catalog/composables/useCatalogReview'
@@ -46,7 +48,7 @@ async function loadPlayback(): Promise<void> {
 
 function audioError(positionMs: number): void {
   resumeAtMs = positionMs
-  playerError.value = 'Chưa phát được audio. Hãy tải lại để tiếp tục.'
+  playerError.value = tr('Chưa phát được audio. Hãy tải lại để tiếp tục.')
 }
 
 async function loadWords(): Promise<void> {
@@ -75,31 +77,31 @@ void loadPlayback()
 </script>
 
 <template>
-  <section class="vocab-card audio-player" aria-label="Trình phát bài nghe">
+  <section class="vocab-card audio-player" :aria-label="tr('Trình phát bài nghe')">
     <h2 ref="title" tabindex="-1">{{ lesson.title }}</h2>
-    <AppLoading v-if="loading" compact label="Đang tải bài nghe…" />
+    <AppLoading v-if="loading" compact :label="tr('Đang tải bài nghe…')" />
     <div v-if="playerError" role="status">
       <p class="error">{{ playerError }}</p>
-      <button class="text-button" type="button" @click="loadPlayback">Tải lại audio</button>
+      <button class="text-button" type="button" @click="loadPlayback">{{ tr('Tải lại audio') }}</button>
     </div>
     <AudioLyricPlayer v-if="playback" :title="lesson.title" :audio-url="playback.audioUrl"
       :cover-url="playback.coverUrl" :lyrics="playback.lyrics" :start-at-ms="resumeAtMs"
       @ended="audioEnded" @failed="audioError" />
     <section v-if="finished" class="word-section" aria-labelledby="audio-vocabulary">
-      <h3 id="audio-vocabulary">Từ vựng trong bài</h3>
-      <AppLoading v-if="wordsLoading" compact label="Đang tải từ vựng…" />
+      <h3 id="audio-vocabulary">{{ tr('Từ vựng trong bài') }}</h3>
+      <AppLoading v-if="wordsLoading" compact :label="tr('Đang tải từ vựng…')" />
       <p v-else-if="wordsError" class="error">
         {{ wordsError }}
-        <button type="button" class="text-button" @click="loadWords">Tải lại từ vựng</button>
+        <button type="button" class="text-button" @click="loadWords">{{ tr('Tải lại từ vựng') }}</button>
       </p>
-      <p v-else-if="!words?.length" class="muted">Các từ của bài nghe này đã được gỡ khỏi kho.</p>
+      <p v-else-if="!words?.length" class="muted">{{ tr('Các từ của bài nghe này đã được gỡ khỏi kho.') }}</p>
       <ol v-else class="words">
         <li v-for="(word, index) in words" :key="word.id" :style="{ animationDelay: `${index * 180}ms` }">
           <div class="word-row">
             <div class="word-summary">
               <strong lang="ja">{{ word.word }}</strong>
               <span v-if="word.reading" class="word-reading" lang="ja">({{ word.reading }})</span>
-              <span class="word-meaning">{{ word.meaning }}</span>
+              <span class="word-meaning">{{ gloss(word.meaning, word.word) }}</span>
             </div>
             <div class="word-actions">
               <PronunciationButton :text="word.word" :reading="word.reading" />

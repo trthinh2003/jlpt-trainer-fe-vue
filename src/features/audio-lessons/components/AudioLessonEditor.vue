@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import { nextTick, onUnmounted, ref, watch } from 'vue'
 import { vocabApi } from '@/features/vocab/api/vocab.api'
 import type { Vocab } from '@/features/vocab/types'
@@ -101,7 +102,7 @@ async function markLyricWord(): Promise<void> {
     start < match.index + match[0].length && end > match.index)
   if (!surface.trim() || /[[\]|\r\n]/u.test(surface) || !timestamps ||
       start < lineStart + timestamps.length || overlaps) {
-    markError.value = 'Bôi đen phần lời Nhật cần gắn từ. Chọn trong một dòng và bỏ qua mốc thời gian.'
+    markError.value = tr('Bôi đen phần lời Nhật cần gắn từ. Chọn trong một dòng và bỏ qua mốc thời gian.')
     field.focus()
     return
   }
@@ -110,7 +111,7 @@ async function markLyricWord(): Promise<void> {
   const offset = start + surface.indexOf(text)
   const marker = `[[${text}|${markWordId.value.replaceAll('-', '')}]]`
   if (source.length - text.length + marker.length > maxLyrics) {
-    markError.value = 'Lời vượt quá 28.000 ký tự sau khi gắn từ.'
+    markError.value = tr('Lời vượt quá 28.000 ký tự sau khi gắn từ.')
     return
   }
   markError.value = ''
@@ -143,7 +144,7 @@ async function importLyrics(event: Event): Promise<void> {
     lyrics.value = text
   } catch {
     if (version === lyricReadVersion) {
-      lyricsError.value = 'Không đọc được file LRC hoặc lời vượt quá 28.000 ký tự.'
+      lyricsError.value = tr('Không đọc được file LRC hoặc lời vượt quá 28.000 ký tự.')
     }
   } finally {
     if (version === lyricReadVersion) readingLyrics.value = false
@@ -171,7 +172,7 @@ async function showPreview(): Promise<void> {
   if (!audioFile || !lyrics.value.trim() || readingLyrics.value || previewLoading.value || busy.value) return
   closePreview()
   if (mediaTooLarge(audioFile, coverFile)) {
-    previewError.value = 'Audio tối đa 25 MB và ảnh bìa tối đa 5 MB.'
+    previewError.value = tr('Audio tối đa 25 MB và ảnh bìa tối đa 5 MB.')
     return
   }
 
@@ -201,11 +202,11 @@ async function showPreview(): Promise<void> {
 async function publish(): Promise<void> {
   if (busy.value || readingLyrics.value || !audio.value || !cover.value) return
   if (mediaTooLarge(audio.value, cover.value)) {
-    error.value = 'Audio tối đa 25 MB và ảnh bìa tối đa 5 MB.'
+    error.value = tr('Audio tối đa 25 MB và ảnh bìa tối đa 5 MB.')
     return
   }
   if (!selected.value.length) {
-    error.value = 'Chọn ít nhất một mục từ để ôn sau khi nghe.'
+    error.value = tr('Chọn ít nhất một mục từ để ôn sau khi nghe.')
     return
   }
 
@@ -245,41 +246,41 @@ onUnmounted(() => {
     <fieldset :disabled="busy">
       <div class="form-grid">
         <div class="field">
-          <label for="audio-title">Tiêu đề</label>
+          <label for="audio-title">{{ tr('Tiêu đề') }}</label>
           <input id="audio-title" v-model="title" required maxlength="150" />
         </div>
         <div class="field">
-          <label for="audio-level">Cấp JLPT</label>
+          <label for="audio-level">{{ tr('Cấp JLPT') }}</label>
           <select id="audio-level" v-model.number="level">
             <option v-for="item in levels" :key="item" :value="item">N{{ item }}</option>
           </select>
         </div>
         <div class="field">
-          <label for="audio-file">Audio MP3 hoặc WAV, tối đa 25 MB</label>
+          <label for="audio-file">{{ tr('Audio MP3 hoặc WAV, tối đa 25 MB') }}</label>
           <input id="audio-file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav" required @change="audio = fileFrom($event)" />
         </div>
         <div class="field">
-          <label for="audio-cover">Ảnh bìa JPEG, PNG hoặc WebP, tối đa 5 MB</label>
+          <label for="audio-cover">{{ tr('Ảnh bìa JPEG, PNG hoặc WebP, tối đa 5 MB') }}</label>
           <input id="audio-cover" type="file" accept="image/jpeg,image/png,image/webp" required @change="cover = fileFrom($event)" />
         </div>
       </div>
       <div class="field">
-        <label for="audio-lrc">Nạp lời từ file .lrc</label>
+        <label for="audio-lrc">{{ tr('Nạp lời từ file .lrc') }}</label>
         <input id="audio-lrc" type="file" accept=".lrc,.txt,text/plain" @change="importLyrics" />
-        <label for="audio-lyrics">Lời Nhật có mốc thời gian</label>
+        <label for="audio-lyrics">{{ tr('Lời Nhật có mốc thời gian') }}</label>
         <textarea id="audio-lyrics" ref="lyricsField" v-model="lyrics" rows="5" :maxlength="maxLyrics" required @input="cancelLyricsRead"
           placeholder="[00:05.20]おはよう。" />
-        <small class="muted">Đặt dòng tiếng Nhật trước. Romaji và bản dịch có thể dùng cùng mốc thời gian ở các dòng kế tiếp.</small>
-        <p v-if="readingLyrics" class="muted" role="status">Đang đọc file LRC…</p>
+        <small class="muted">{{ tr('Đặt dòng tiếng Nhật trước. Romaji và bản dịch có thể dùng cùng mốc thời gian ở các dòng kế tiếp.') }}</small>
+        <p v-if="readingLyrics" class="muted" role="status">{{ tr('Đang đọc file LRC…') }}</p>
         <p v-if="lyricsError" class="error" role="alert">{{ lyricsError }}</p>
         <div v-if="selected.length" class="mark-lyric">
-          <small class="muted">Bôi đen chữ trong một dòng lời Nhật, rồi gắn với từ đã chọn.</small>
+          <small class="muted">{{ tr('Bôi đen chữ trong một dòng lời Nhật, rồi gắn với từ đã chọn.') }}</small>
           <div class="mark-lyric-actions">
-            <label for="audio-lyric-word">Từ gắn vào lời</label>
+            <label for="audio-lyric-word">{{ tr('Từ gắn vào lời') }}</label>
             <select id="audio-lyric-word" v-model="markWordId">
               <option v-for="word in selected" :key="word.id" :value="word.id">{{ word.word }}（{{ word.reading }}）</option>
             </select>
-            <button type="button" class="text-button" :disabled="readingLyrics" @click="markLyricWord">Gắn vào lời</button>
+            <button type="button" class="text-button" :disabled="readingLyrics" @click="markLyricWord">{{ tr('Gắn vào lời') }}</button>
           </div>
           <p v-if="markError" class="error" role="alert">{{ markError }}</p>
         </div>
@@ -287,40 +288,40 @@ onUnmounted(() => {
           <button type="button" class="text-button" aria-controls="audio-lyrics-preview"
             :aria-expanded="Boolean(preview)"
             :disabled="!audio || !lyrics.trim() || readingLyrics || previewLoading || (Boolean(preview) && !previewError)"
-            @click="showPreview">Xem trước lời</button>
-          <button v-if="preview" type="button" class="text-button" @click="closePreview">Đóng xem trước</button>
+            @click="showPreview">{{ tr('Xem trước lời') }}</button>
+          <button v-if="preview" type="button" class="text-button" @click="closePreview">{{ tr('Đóng xem trước') }}</button>
         </div>
         <div id="audio-lyrics-preview" class="lyrics-preview">
-          <AppLoading v-if="previewLoading" compact label="Đang kiểm tra mốc lời…" />
+          <AppLoading v-if="previewLoading" compact :label="tr('Đang kiểm tra mốc lời…')" />
           <p v-if="previewError" class="error" role="alert">{{ previewError }}</p>
-          <AudioLyricPlayer v-if="preview" :title="title.trim() || 'Bài nghe xem trước'"
+          <AudioLyricPlayer v-if="preview" :title="title.trim() || tr('Bài nghe xem trước')"
             :audio-url="preview.audioUrl" :cover-url="preview.coverUrl" :lyrics="preview.lyrics"
-            @failed="previewError = 'Không phát được file audio đã chọn. Hãy kiểm tra hoặc chọn file khác.'" />
+            @failed="previewError = tr('Không phát được file audio đã chọn. Hãy kiểm tra hoặc chọn file khác.')" />
         </div>
       </div>
       <div class="field">
-        <label for="audio-word-search">Tìm từ vựng để ôn sau khi nghe</label>
+        <label for="audio-word-search">{{ tr('Tìm từ vựng để ôn sau khi nghe') }}</label>
         <input id="audio-word-search" v-model="query" type="search" maxlength="100" />
         <p v-if="searchError" class="error" role="alert">{{ searchError }}</p>
-        <p v-else-if="searching" class="muted" role="status">Đang tìm…</p>
-        <p v-else-if="query.trim() && !results.length" class="muted">Không tìm thấy từ.</p>
+        <p v-else-if="searching" class="muted" role="status">{{ tr('Đang tìm…') }}</p>
+        <p v-else-if="query.trim() && !results.length" class="muted">{{ tr('Không tìm thấy từ.') }}</p>
         <ul v-if="results.length" class="word-picker">
           <li v-for="word in results" :key="word.id">
             <span><b lang="ja">{{ word.word }}</b> · {{ word.meaning }}</span>
-            <button type="button" class="text-button" :aria-label="`Chọn ${word.word}`"
-              :disabled="selected.length === maxWords || selected.some(item => item.id === word.id)" @click="selected.push(word)">Chọn</button>
+            <button type="button" class="text-button" :aria-label="tr('Chọn {0}', [word.word])"
+              :disabled="selected.length === maxWords || selected.some(item => item.id === word.id)" @click="selected.push(word)">{{ tr('Chọn') }}</button>
           </li>
         </ul>
-        <ul v-if="selected.length" class="word-picker selected-words" aria-label="Từ đã chọn">
+        <ul v-if="selected.length" class="word-picker selected-words" :aria-label="tr('Từ đã chọn')">
           <li v-for="(word, index) in selected" :key="word.id">
             <span lang="ja">{{ word.word }}</span>
-            <button type="button" class="text-button" :aria-label="`Bỏ ${word.word}`" @click="removeWord(index)">Bỏ</button>
+            <button type="button" class="text-button" :aria-label="tr('Bỏ {0}', [word.word])" @click="removeWord(index)">{{ tr('Bỏ') }}</button>
           </li>
         </ul>
       </div>
     </fieldset>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <button type="submit" class="primary-button" :disabled="busy || readingLyrics">{{ busy ? 'Đang tải lên…' : 'Xuất bản' }}</button>
+    <button type="submit" class="primary-button" :disabled="busy || readingLyrics">{{ busy ? tr('Đang tải lên…') : tr('Xuất bản') }}</button>
   </form>
 </template>
 

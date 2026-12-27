@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from '@/shared/i18n'
 import type { CatalogReview } from '../composables/useCatalogReview'
 
 const props = defineProps<{ review: CatalogReview; itemId: string; title: string; disabled?: boolean }>()
@@ -7,13 +8,13 @@ const { selecting, selected, adding, added, canSelectItem, addOne } = props.revi
 
 <template>
   <label v-if="selecting && !adding.has(itemId) && !added.has(itemId)" class="review-choice">
-    <input v-model="selected" type="checkbox" :value="itemId" :aria-label="`Chọn ${title}`"
+    <input v-model="selected" type="checkbox" :value="itemId" :aria-label="tr('Chọn {0}', [title])"
       :disabled="disabled || !canSelectItem(itemId)" />
-    Chọn
+    {{ tr('Chọn') }}
   </label>
   <button v-else class="text-button" type="button" :disabled="disabled || adding.has(itemId) || added.has(itemId)"
     @click="addOne(itemId, title)">
-    {{ added.has(itemId) ? 'Đã có trong bộ ôn' : adding.has(itemId) ? 'Đang thêm…' : 'Thêm vào bộ ôn' }}
+    {{ added.has(itemId) ? tr('Đã có trong bộ ôn') : adding.has(itemId) ? tr('Đang thêm…') : tr('Thêm vào bộ ôn') }}
   </button>
 </template>
 

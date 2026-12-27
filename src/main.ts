@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import { i18n } from './shared/i18n'
 import App from './app/App.vue'
 import { recoverFromStaleChunk } from './app/chunkRecovery'
 import { router } from './app/router'
@@ -27,4 +28,4 @@ window.addEventListener('storage', (event) => {
 
 router.onError((error, to) => { recoverFromStaleChunk(error, to.fullPath) })
 
-createApp(App).use(router).mount('#app')
+createApp(App).use(i18n).use(router).mount('#app')

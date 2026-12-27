@@ -1,3 +1,4 @@
+import { tr } from '@/shared/i18n'
 import { onScopeDispose, ref } from 'vue'
 import { reviewApi } from '@/features/review/api/review.api'
 import { getErrorMessage } from '@/shared/api/http'
@@ -22,9 +23,9 @@ export function useAddToReview() {
     error.value = ''
     try {
       const response = await reviewApi.addBatch(CardType.Vocab, [...selected.value], abort.signal)
-      for (const id of response.addedIds) statuses.value[id] = 'Đã thêm'
-      for (const id of response.alreadyAddedIds) statuses.value[id] = 'Đã có trong bộ ôn'
-      for (const id of response.missingIds) statuses.value[id] = 'Đã gỡ khỏi kho'
+      for (const id of response.addedIds) statuses.value[id] = tr('Đã thêm')
+      for (const id of response.alreadyAddedIds) statuses.value[id] = tr('Đã có trong bộ ôn')
+      for (const id of response.missingIds) statuses.value[id] = tr('Đã gỡ khỏi kho')
       selected.value.clear()
     } catch (e) {
       error.value = getErrorMessage(e)

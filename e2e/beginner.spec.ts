@@ -15,8 +15,11 @@ test('a beginner can finish all seven lessons, revisit mistakes and replay witho
     if (lesson > 0) await panel.getByRole('button', { name: 'Học buổi ' + (lesson + 1) }).click()
     await panel.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
     if (lesson === 0) {
-      await panel.getByRole('button', { name: 'い', exact: true }).click()
-      await expect(panel.locator('.feedback')).toContainText('Thử lại')
+      const feedback = panel.locator('.feedback')
+      await panel.getByRole('button', { name: 'い', exact: true }).dblclick()
+      await expect(feedback).toHaveText('Thử lại nhé!')
+      await panel.getByRole('button', { name: 'う', exact: true }).click()
+      await expect(feedback).toHaveText('Thử lại nhé! あ · ア · a')
     }
     for (const option of sequence) {
       await panel.locator('.answers button').nth(option).click()
@@ -46,7 +49,14 @@ test('dashboard resumes the next lesson, switching language and reloading preser
   await page.getByRole('combobox', { name: 'Giao diện' }).selectOption('en')
   await page.keyboard.press('Escape')
   await expect(page.getByText('Question 2 / 3')).toBeVisible()
+  const feedback = page.locator('.workspace .feedback')
+  await page.getByRole('button', { name: 'Fish', exact: true }).click()
+  await expect(feedback).toHaveText('Try again!')
+  await page.reload()
+  await page.getByRole('button', { name: 'Dog', exact: true }).click()
+  await expect(feedback).toHaveText('Try again! Cat')
   await page.getByRole('button', { name: 'Cat', exact: true }).click()
+  await expect(feedback).toContainText('Cat')
   await page.locator('.workspace .forward').click()
   await page.getByRole('button', { name: 'Fish', exact: true }).click()
   await page.locator('.workspace .forward').click()

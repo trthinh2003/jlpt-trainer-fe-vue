@@ -32,6 +32,7 @@ const completed = computed(() => progress.value.stages.filter(s => s.completed).
 const following = computed(() => nextLesson(progress.value))
 const selected = ref<number>()
 const solved = ref(false)
+const hinted = ref(false)
 const index = computed(() => stage.value.step - (solved.value ? 1 : 0))
 const question = computed(() => lesson.value.questions[index.value])
 const heading = useTemplateRef('heading')
@@ -46,6 +47,7 @@ function save() {
 function move() {
   selected.value = undefined
   solved.value = false
+  hinted.value = false
   save()
   void nextTick(() => {
     heading.value?.focus({ preventScroll: true })
@@ -61,6 +63,7 @@ function openLesson(i: number) {
 
 function answer(i: number) {
   if (solved.value) return
+  if (i !== selected.value && stage.value.missed.includes(stage.value.step)) hinted.value = true
   selected.value = i
   solved.value = recordAnswer(progress.value, i)
   save()
@@ -142,7 +145,7 @@ function replay() {
           </div>
           <p role="status" class="feedback" :class="{ mistake: !solved }">
             <template v-if="selected !== undefined">
-              <b>{{ solved ? tr('Đúng rồi!') : tr('Thử lại nhé!') }}</b> {{ tr(question.hint) }}
+              <b>{{ solved ? tr('Đúng rồi!') : tr('Thử lại nhé!') }}</b> <span v-if="solved || hinted">{{ tr(question.hint) }}</span>
             </template>
           </p>
           <div class="actions">

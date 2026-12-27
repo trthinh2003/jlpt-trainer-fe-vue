@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { gloss, promptLabel } from '@/shared/i18n/meanings'
 import { formatLocale, tr } from '@/shared/i18n'
-import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
-import { ApiError, getErrorMessage } from '@/shared/api/http'
+import { computed, nextTick, ref, watch } from 'vue'
+import { hasStatus } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import type { CardType, JlptLevel, PagedResult } from '@/shared/types/api'
 import { reviewApi } from '../api/review.api'
@@ -17,44 +18,29 @@ const searchInput = ref('')
 const search = ref('')
 const page = ref(1)
 const result = ref<PagedResult<StudyCardItem>>()
-const loading = ref(false)
-const listError = ref('')
+const list = useRequest()
+const removal = useRequest()
 const confirming = ref<string>()
-const removing = ref(false)
-const removeError = ref('')
 const feedback = ref('')
 const feedbackStatus = ref<HTMLElement>()
-let listRequest: AbortController | undefined
-let removeRequest: AbortController | undefined
 
-async function load(): Promise<void> {
-  listRequest?.abort()
-  const request = new AbortController()
-  listRequest = request
-  loading.value = true
-  listError.value = ''
-  try {
-    const data = await reviewApi.list({
-      pageNumber: page.value,
-      cardType: cardType.value === '' ? undefined : cardType.value,
-      level: level.value === '' ? undefined : level.value,
-      due: schedule.value === '' ? undefined : schedule.value === 'due',
-      search: search.value,
-    }, request.signal)
-    if (request.signal.aborted) return
+function load(): Promise<void> {
+  return list.run((signal) => reviewApi.list({
+    pageNumber: page.value,
+    cardType: cardType.value === '' ? undefined : cardType.value,
+    level: level.value === '' ? undefined : level.value,
+    due: schedule.value === '' ? undefined : schedule.value === 'due',
+    search: search.value,
+  }, signal), (data) => {
     const lastPage = Math.max(1, data.totalPages)
     if (page.value > lastPage) page.value = lastPage
     else result.value = data
-  } catch (error) {
-    if (!request.signal.aborted) listError.value = getErrorMessage(error)
-  } finally {
-    if (listRequest === request) loading.value = false
-  }
+  })
 }
 
 async function confirmRemoval(id: string): Promise<void> {
   confirming.value = id
-  removeError.value = ''
+  removal.error = ''
   feedback.value = ''
   await nextTick()
   document.getElementById('cancel-study-card-removal')?.focus()
@@ -67,28 +53,24 @@ async function cancelRemoval(id: string): Promise<void> {
 }
 
 async function remove(card: StudyCardItem): Promise<void> {
-  if (removing.value || confirming.value !== card.id) return
-  const request = new AbortController()
-  removeRequest = request
-  removing.value = true
-  removeError.value = ''
+  if (removal.loading || confirming.value !== card.id) return
+  await removal.run((signal) => removeCard(card.id, signal), () => { void showRemoved(card) })
+}
+
+async function removeCard(id: string, signal: AbortSignal): Promise<void> {
   try {
-    await reviewApi.remove(card.id, request.signal)
+    await reviewApi.remove(id, signal)
   } catch (error) {
-    if (request.signal.aborted) return
-    if (!(error instanceof ApiError && error.status === 404)) {
-      removeError.value = getErrorMessage(error)
-      return
-    }
-  } finally {
-    removing.value = false
+    if (!hasStatus(error, 404)) throw error
   }
-  if (request.signal.aborted) return
+}
+
+async function showRemoved(card: StudyCardItem): Promise<void> {
   confirming.value = undefined
   feedback.value = tr('Đã gỡ {0} khỏi bộ ôn.', [card.prompt])
   await load()
   await nextTick()
-  if (!request.signal.aborted) feedbackStatus.value?.focus({ preventScroll: true })
+  feedbackStatus.value?.focus({ preventScroll: true })
 }
 
 watch(searchInput, (value, _, onCleanup) => {
@@ -101,13 +83,9 @@ watch([cardType, level, schedule, search], () => {
 })
 watch([cardType, level, schedule, search, page], () => {
   confirming.value = undefined
-  removeError.value = ''
+  removal.error = ''
   void load()
 }, { immediate: true })
-onUnmounted(() => {
-  listRequest?.abort()
-  removeRequest?.abort()
-})
 </script>
 
 <template>
@@ -118,7 +96,7 @@ onUnmounted(() => {
     </header>
 
     <ReminderSettings />
-    <fieldset class="study-filters" :aria-label="tr('Lọc bộ ôn')" :disabled="removing">
+    <fieldset class="study-filters" :aria-label="tr('Lọc bộ ôn')" :disabled="removal.loading">
       <div class="field study-search">
         <label for="study-search">{{ tr('Tìm chữ, cách đọc hoặc nghĩa') }}</label>
         <input id="study-search" v-model="searchInput" type="search" maxlength="100" />
@@ -148,9 +126,9 @@ onUnmounted(() => {
     </fieldset>
 
     <p v-if="feedback" ref="feedbackStatus" class="muted" role="status" tabindex="-1">{{ feedback }}</p>
-    <AppLoading v-if="loading" :label="tr('Đang tải bộ ôn…')" />
-    <div v-else-if="listError" class="vocab-card">
-      <p class="error" role="alert">{{ listError }}</p>
+    <AppLoading v-if="list.loading" :label="tr('Đang tải bộ ôn…')" />
+    <div v-else-if="list.error" class="vocab-card">
+      <p class="error" role="alert">{{ list.error }}</p>
       <button type="button" class="text-button" @click="load">{{ tr('Tải lại bộ ôn') }}</button>
     </div>
     <template v-else-if="result">
@@ -177,24 +155,24 @@ onUnmounted(() => {
             </div>
             <div v-if="confirming === card.id" class="remove-card">
               <p>{{ tr('Gỡ thẻ này? Lịch ôn sẽ bắt đầu lại nếu bạn thêm thẻ lần nữa.') }}</p>
-              <p v-if="removeError" class="error" role="alert">{{ removeError }}</p>
+              <p v-if="removal.error" class="error" role="alert">{{ removal.error }}</p>
               <div class="remove-actions">
-                <button type="button" class="text-button danger" :disabled="removing" @click="remove(card)">
-                  {{ removing ? tr('Đang gỡ…') : tr('Xác nhận gỡ') }}
+                <button type="button" class="text-button danger" :disabled="removal.loading" @click="remove(card)">
+                  {{ removal.loading ? tr('Đang gỡ…') : tr('Xác nhận gỡ') }}
                 </button>
-                <button id="cancel-study-card-removal" type="button" class="text-button" :disabled="removing"
+                <button id="cancel-study-card-removal" type="button" class="text-button" :disabled="removal.loading"
                   @click="cancelRemoval(card.id)">{{ tr('Hủy') }}</button>
               </div>
             </div>
             <button v-else :id="`remove-card-${card.id}`" type="button" class="text-button" :aria-label="tr('Gỡ thẻ {0}', [card.prompt])"
-              :disabled="removing" @click="confirmRemoval(card.id)">{{ tr('Gỡ thẻ') }}</button>
+              :disabled="removal.loading" @click="confirmRemoval(card.id)">{{ tr('Gỡ thẻ') }}</button>
           </article>
         </div>
       </template>
       <nav v-if="result.totalPages > 1" class="pagination" :aria-label="tr('Phân trang bộ ôn')">
-        <button type="button" :disabled="page <= 1 || removing" @click="page -= 1">{{ tr('Trước') }}</button>
+        <button type="button" :disabled="page <= 1 || removal.loading" @click="page -= 1">{{ tr('Trước') }}</button>
         <span>{{ tr('Trang') }} {{ result.pageNumber }} / {{ result.totalPages }}</span>
-        <button type="button" :disabled="page >= result.totalPages || removing" @click="page += 1">{{ tr('Sau') }}</button>
+        <button type="button" :disabled="page >= result.totalPages || removal.loading" @click="page += 1">{{ tr('Sau') }}</button>
       </nav>
     </template>
   </main>

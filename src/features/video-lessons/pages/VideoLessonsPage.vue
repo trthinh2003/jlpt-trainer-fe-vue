@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
-import { computed, onUnmounted, reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import CatalogNavigation from '@/features/catalog/components/CatalogNavigation.vue'
 import { useCatalogPermission } from '@/features/catalog/composables/useCatalogPermission'
-import { ApiError, getErrorMessage } from '@/shared/api/http'
+import { hasStatus } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import { JlptLevel } from '@/shared/types/api'
 import { videoLessonsApi, type VideoLesson } from '../api/video-lessons.api'
@@ -15,96 +16,59 @@ const filter = ref<JlptLevel | ''>('')
 const result = ref<Awaited<ReturnType<typeof videoLessonsApi.list>>>()
 const totalPages = computed(() => result.value ? Math.max(1, Math.ceil(result.value.totalCount / result.value.pageSize)) : 1)
 const selected = ref<VideoLesson>()
-const loading = ref(false)
-const listError = ref('')
-const actionError = ref('')
+const list = useRequest()
+const write = useRequest()
 const feedback = ref('')
-const writing = ref(false)
 const showEditor = ref(false)
 const draft = reactive({ title: '', description: '', level: JlptLevel.N5 })
 const file = ref<File>()
 const maxBytes = 50 * 1024 * 1024
-const writeRequest = new AbortController()
-let listRequest: AbortController | undefined
 
-async function load(pageNumber = 1): Promise<void> {
-  listRequest?.abort()
-  const request = new AbortController()
-  listRequest = request
-  loading.value = true
-  listError.value = ''
-  try {
-    const page = await videoLessonsApi.list(filter.value, pageNumber, request.signal)
-    if (request.signal.aborted) return
+function load(pageNumber = 1): Promise<void> {
+  return list.run((signal) => videoLessonsApi.list(filter.value, pageNumber, signal), (page) => {
     const last = Math.max(1, Math.ceil(page.totalCount / page.pageSize))
-    if (pageNumber > last) await load(last)
-    else result.value = page
-  } catch (cause) {
-    if (!request.signal.aborted) listError.value = getErrorMessage(cause)
-  } finally {
-    if (listRequest === request) loading.value = false
-  }
+    if (pageNumber > last) return load(last)
+    result.value = page
+  })
 }
 
 function selectFile(event: Event): void {
   const next = (event.target as HTMLInputElement).files?.[0]
-  actionError.value = next && (next.size > maxBytes || next.size === 0) ? tr('Chọn video có dung lượng từ 1 byte đến 50 MB.') : ''
-  file.value = actionError.value ? undefined : next
+  write.error = next && (next.size > maxBytes || next.size === 0) ? 'Chọn video có dung lượng từ 1 byte đến 50 MB.' : ''
+  file.value = write.error ? undefined : next
 }
 
-function handleWriteError(cause: unknown): void {
-  if (writeRequest.signal.aborted) return
-  actionError.value = getErrorMessage(cause)
-  if (cause instanceof ApiError && cause.status === 403) {
-    showEditor.value = false
-    refreshAfterForbidden()
-  }
+function writeFailed(cause: unknown): void {
+  if (!hasStatus(cause, 403)) return
+  showEditor.value = false
+  refreshAfterForbidden()
 }
 
 async function publish(): Promise<void> {
   const upload = file.value
-  if (!upload || !draft.title.trim() || writing.value) return
-  writing.value = true
-  actionError.value = ''
+  const title = draft.title.trim()
+  if (!upload || !title || write.loading) return
   feedback.value = ''
-  try {
-    await videoLessonsApi.publish({ ...draft, title: draft.title.trim() }, upload, writeRequest.signal)
-    if (writeRequest.signal.aborted) return
+  await write.run((signal) => videoLessonsApi.publish({ ...draft, title }, upload, signal), () => {
     feedback.value = tr('Đã đăng bài học.')
     filter.value = draft.level
     showEditor.value = false
     file.value = undefined
     Object.assign(draft, { title: '', description: '' })
-    await load()
-  } catch (cause) {
-    handleWriteError(cause)
-  } finally {
-    writing.value = false
-  }
+    return load()
+  }, writeFailed)
 }
 
 async function unpublish(lesson: VideoLesson): Promise<void> {
-  if (writing.value || !window.confirm(tr('Gỡ bài học “{0}”?', [lesson.title]))) return
-  writing.value = true
-  actionError.value = ''
+  if (write.loading || !window.confirm(tr('Gỡ bài học “{0}”?', [lesson.title]))) return
   feedback.value = ''
-  try {
-    await videoLessonsApi.unpublish(lesson.id, writeRequest.signal)
-    if (writeRequest.signal.aborted) return
+  await write.run((signal) => videoLessonsApi.unpublish(lesson.id, signal), () => {
     if (selected.value?.id === lesson.id) selected.value = undefined
     feedback.value = tr('Đã gỡ bài học.')
-    await load(result.value?.pageNumber)
-  } catch (cause) {
-    handleWriteError(cause)
-  } finally {
-    writing.value = false
-  }
+    return load(result.value?.pageNumber)
+  }, writeFailed)
 }
 
-onUnmounted(() => {
-  writeRequest.abort()
-  listRequest?.abort()
-})
 void load()
 </script>
 
@@ -112,8 +76,8 @@ void load()
   <main class="content">
     <header class="page-heading">
       <h1>{{ tr('Bài học video') }}</h1>
-      <button v-if="canManageCatalog" class="primary-button" type="button" :disabled="writing"
-        :aria-expanded="showEditor" @click="showEditor = !showEditor; file = undefined; actionError = ''">
+      <button v-if="canManageCatalog" class="primary-button" type="button" :disabled="write.loading"
+        :aria-expanded="showEditor" @click="showEditor = !showEditor; file = undefined; write.error = ''">
         {{ showEditor ? tr('Đóng form') : tr('Đăng video') }}
       </button>
     </header>
@@ -123,29 +87,29 @@ void load()
       <div class="form-grid">
         <div class="field">
           <label for="video-title">{{ tr('Tiêu đề') }}</label>
-          <input id="video-title" v-model="draft.title" required maxlength="150" :disabled="writing" />
+          <input id="video-title" v-model="draft.title" required maxlength="150" :disabled="write.loading" />
         </div>
         <div class="field">
           <label for="video-level">{{ tr('Cấp JLPT') }}</label>
-          <select id="video-level" v-model.number="draft.level" :disabled="writing">
+          <select id="video-level" v-model.number="draft.level" :disabled="write.loading">
             <option v-for="level in levels" :key="level" :value="level">N{{ level }}</option>
           </select>
         </div>
         <div class="field">
           <label for="video-description">{{ tr('Mô tả') }}</label>
-          <textarea id="video-description" v-model="draft.description" rows="3" maxlength="1000" :disabled="writing" />
+          <textarea id="video-description" v-model="draft.description" rows="3" maxlength="1000" :disabled="write.loading" />
         </div>
         <div class="field">
           <label for="video-file">{{ tr('Video MP4, tối đa 50 MB') }}</label>
-          <input id="video-file" type="file" accept=".mp4,video/mp4" required :disabled="writing" @change="selectFile" />
+          <input id="video-file" type="file" accept=".mp4,video/mp4" required :disabled="write.loading" @change="selectFile" />
           <small class="muted">{{ tr('Ưu tiên MP4 với video H.264 và âm thanh AAC.') }}</small>
         </div>
       </div>
-      <button class="primary-button" type="submit" :disabled="writing || !file || !draft.title.trim()">
-        {{ writing ? tr('Đang tải lên…') : tr('Xuất bản') }}
+      <button class="primary-button" type="submit" :disabled="write.loading || !file || !draft.title.trim()">
+        {{ write.loading ? tr('Đang tải lên…') : tr('Xuất bản') }}
       </button>
     </form>
-    <p v-if="actionError" class="error" role="alert">{{ actionError }}</p>
+    <p v-if="write.error" class="error" role="alert">{{ write.error }}</p>
     <p v-if="feedback" class="muted" role="status">{{ feedback }}</p>
 
     <VideoLessonPlayer v-if="selected" :key="selected.id" :lesson="selected" />
@@ -157,9 +121,9 @@ void load()
         <option v-for="level in levels" :key="level" :value="level">N{{ level }}</option>
       </select>
     </div>
-    <AppLoading v-if="loading" compact :label="tr('Đang tải bài học…')" />
-    <p v-else-if="listError" class="error" role="alert">
-      {{ listError }}
+    <AppLoading v-if="list.loading" compact :label="tr('Đang tải bài học…')" />
+    <p v-else-if="list.error" class="error" role="alert">
+      {{ list.error }}
       <button class="text-button" type="button" @click="load()">{{ tr('Thử lại') }}</button>
     </p>
     <p v-else-if="result?.items.length === 0" class="muted status">{{ tr('Chưa có bài học video ở cấp này.') }}</p>
@@ -172,7 +136,7 @@ void load()
         <div class="lesson-actions">
           <button class="primary-button" type="button" :aria-label="`Xem ${lesson.title}`"
             :disabled="selected?.id === lesson.id" @click="selected = lesson">{{ tr('Xem video') }}</button>
-          <button v-if="canManageCatalog" class="text-button danger" type="button" :disabled="writing"
+          <button v-if="canManageCatalog" class="text-button danger" type="button" :disabled="write.loading"
             :aria-label="tr('Gỡ {0}', [lesson.title])" @click="unpublish(lesson)">{{ tr('Gỡ bài') }}</button>
         </div>
       </article>

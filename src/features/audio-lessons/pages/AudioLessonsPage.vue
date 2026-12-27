@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
-import { computed, onUnmounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import CatalogNavigation from '@/features/catalog/components/CatalogNavigation.vue'
 import { useCatalogPermission } from '@/features/catalog/composables/useCatalogPermission'
-import { ApiError, getErrorMessage } from '@/shared/api/http'
+import { hasStatus } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import { JlptLevel } from '@/shared/types/api'
 import { audioLessonsApi } from '../api/audio-lessons.api'
@@ -17,38 +18,23 @@ const filter = ref<JlptLevel | ''>('')
 const result = ref<AudioLessonPage>()
 const totalPages = computed(() => result.value ? Math.max(1, Math.ceil(result.value.totalCount / result.value.pageSize)) : 1)
 const selected = ref<AudioLesson>()
-const loading = ref(false)
-const listError = ref('')
-const actionError = ref('')
+const list = useRequest()
+const removal = useRequest()
 const feedback = ref('')
 const showEditor = ref(false)
 const uploading = ref(false)
-const unpublishing = ref(false)
-const writeRequest = new AbortController()
-let listRequest: AbortController | undefined
 
-async function load(page = 1): Promise<void> {
-  listRequest?.abort()
-  const request = new AbortController()
-  listRequest = request
-  loading.value = true
-  listError.value = ''
-  try {
-    const data = await audioLessonsApi.list(filter.value, page, request.signal)
-    if (request.signal.aborted) return
+function load(page = 1): Promise<void> {
+  return list.run((signal) => audioLessonsApi.list(filter.value, page, signal), (data) => {
     const lastPage = Math.max(1, Math.ceil(data.totalCount / data.pageSize))
-    if (page > lastPage) await load(lastPage)
-    else result.value = data
-  } catch (cause) {
-    if (!request.signal.aborted) listError.value = getErrorMessage(cause)
-  } finally {
-    if (listRequest === request) loading.value = false
-  }
+    if (page > lastPage) return load(lastPage)
+    result.value = data
+  })
 }
 
 function forbidden(): void {
   showEditor.value = false
-  actionError.value = tr('Bạn không có quyền thay đổi kho học liệu.')
+  removal.error = 'Bạn không có quyền thay đổi kho học liệu.'
   refreshAfterForbidden()
 }
 
@@ -60,29 +46,15 @@ function published(level: JlptLevel): void {
 }
 
 async function unpublish(lesson: AudioLesson): Promise<void> {
-  if (unpublishing.value || uploading.value || !window.confirm(tr('Gỡ bài nghe “{0}”?', [lesson.title]))) return
-  unpublishing.value = true
+  if (removal.loading || uploading.value || !window.confirm(tr('Gỡ bài nghe “{0}”?', [lesson.title]))) return
   feedback.value = ''
-  actionError.value = ''
-  try {
-    await audioLessonsApi.unpublish(lesson.id, writeRequest.signal)
-    if (writeRequest.signal.aborted) return
+  await removal.run((signal) => audioLessonsApi.unpublish(lesson.id, signal), () => {
     if (selected.value?.id === lesson.id) selected.value = undefined
     feedback.value = tr('Đã gỡ bài nghe.')
-    await load(result.value?.pageNumber)
-  } catch (cause) {
-    if (writeRequest.signal.aborted) return
-    if (cause instanceof ApiError && cause.status === 403) forbidden()
-    else actionError.value = getErrorMessage(cause)
-  } finally {
-    unpublishing.value = false
-  }
+    return load(result.value?.pageNumber)
+  }, (cause) => { if (hasStatus(cause, 403)) forbidden() })
 }
 
-onUnmounted(() => {
-  listRequest?.abort()
-  writeRequest.abort()
-})
 void load()
 </script>
 
@@ -91,14 +63,14 @@ void load()
     <header class="page-heading">
       <h1>{{ tr('Học qua audio') }}</h1>
       <button v-if="canManageCatalog" type="button" class="primary-button" :aria-expanded="showEditor"
-        :disabled="uploading || unpublishing" @click="showEditor = !showEditor; actionError = ''; feedback = ''">
+        :disabled="uploading || removal.loading" @click="showEditor = !showEditor; removal.error = ''; feedback = ''">
         {{ showEditor ? tr('Đóng form') : tr('Đăng bài nghe') }}
       </button>
     </header>
     <CatalogNavigation />
     <AudioLessonEditor v-if="showEditor && canManageCatalog" @published="published" @forbidden="forbidden"
       @busy="uploading = $event" />
-    <p v-if="actionError" class="error" role="alert">{{ actionError }}</p>
+    <p v-if="removal.error" class="error" role="alert">{{ removal.error }}</p>
     <p v-if="feedback" class="muted" role="status">{{ feedback }}</p>
     <AudioLessonPlayer v-if="selected" :key="selected.id" :lesson="selected" />
     <div class="toolbar">
@@ -108,9 +80,9 @@ void load()
         <option v-for="level in levels" :key="level" :value="level">N{{ level }}</option>
       </select>
     </div>
-    <AppLoading v-if="loading" compact :label="tr('Đang tải danh sách bài nghe…')" />
-    <p v-else-if="listError" class="error" role="alert">
-      {{ listError }}
+    <AppLoading v-if="list.loading" compact :label="tr('Đang tải danh sách bài nghe…')" />
+    <p v-else-if="list.error" class="error" role="alert">
+      {{ list.error }}
       <button type="button" class="text-button" @click="load()">{{ tr('Thử lại') }}</button>
     </p>
     <p v-else-if="result?.items.length === 0" class="muted status">{{ tr('Chưa có bài nghe ở cấp này.') }}</p>
@@ -121,7 +93,7 @@ void load()
           <button type="button" class="primary-button" :aria-label="`Nghe ${lesson.title}`"
             :disabled="selected?.id === lesson.id" @click="selected = lesson">{{ tr('Nghe bài') }}</button>
           <button v-if="canManageCatalog" type="button" class="text-button danger" :aria-label="tr('Gỡ {0}', [lesson.title])"
-            :disabled="uploading || unpublishing" @click="unpublish(lesson)">{{ tr('Gỡ bài') }}</button>
+            :disabled="uploading || removal.loading" @click="unpublish(lesson)">{{ tr('Gỡ bài') }}</button>
         </div>
       </article>
       <nav v-if="totalPages > 1" class="pagination" :aria-label="tr('Phân trang bài nghe')">

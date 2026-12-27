@@ -19,6 +19,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npx vite build --outDir node_modules/.e2e --emptyOutDir && npx vite preview --outDir node_modules/.e2e --port 5175 --strictPort',
+    env: { E2E: '1' },
     url: baseURL,
   },
 })

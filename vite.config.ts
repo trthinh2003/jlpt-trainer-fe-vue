@@ -46,4 +46,6 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
+  // Browser tests answer the API themselves. A page that closes can still send its last progress.
+  preview: process.env.E2E ? { proxy: {} } : {},
 }))

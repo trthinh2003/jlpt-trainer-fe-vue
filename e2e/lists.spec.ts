@@ -52,7 +52,7 @@ for (const kind of ['audio', 'video']) {
     expect(pages).toEqual(['1', '2', '2', '1'])
 
     await page.getByRole('button', { name: 'Gỡ Bài 1' }).click()
-    await expect(page.getByRole('alert')).toBeVisible()
+    await expect(page.getByRole('alert')).toHaveText('Bạn không có quyền thay đổi kho học liệu.')
     await expect(page.getByRole('button', { name: 'Gỡ Bài 1' })).toHaveCount(0)
     expect(unexpected).toEqual([])
   })

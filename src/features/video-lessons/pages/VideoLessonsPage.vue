@@ -41,6 +41,7 @@ function selectFile(event: Event): void {
 function writeFailed(cause: unknown): void {
   if (!hasStatus(cause, 403)) return
   showEditor.value = false
+  write.error = 'Bạn không có quyền thay đổi kho học liệu.'
   refreshAfterForbidden()
 }
 

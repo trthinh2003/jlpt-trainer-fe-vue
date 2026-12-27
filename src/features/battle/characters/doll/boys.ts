@@ -14,7 +14,7 @@ function edges(sculpt: Sculpt, profile: [number, number][], spread: number, widt
   }), [width, width], { flat: .55, steps: 16, sides: 8 }), paint, {}, finish)
 }
 
-function buildLegs(design: Design, parts: Record<Joint, Sculpt>, trousers: string, baggy: boolean) {
+function buildLegs(design: Design, parts: Record<Joint, Sculpt>, trousers: Paint, baggy: boolean) {
   const boy = design.boy!
   parts.hips.add(ball(baggy ? .185 : .168, .115, baggy ? .145 : .132, 2.5), trousers, { at: [0, -.05, 0] })
   for (const side of ['L', 'R'] as const) {
@@ -22,8 +22,10 @@ function buildLegs(design: Design, parts: Record<Joint, Sculpt>, trousers: strin
     const leg = parts[`leg${side}`]
     const shin = parts[`shin${side}`]
     const wide = baggy ? .022 : 0
-    leg.add(turned([[0, .06], [.094 + wide, .03], [.097 + wide, -.1], [.09 + wide * 1.2, -.25], [.082 + wide * 1.2, -.34], [0, -.4]], { smooth: 14, segments: 18, square: 2.4 }), trousers)
-    shin.add(turned([[0, .07], [.08 + wide * 1.2, .01], [.082 + wide * 1.5, -.1], [.076 + wide * 1.4, -.19], [.062, -.235], [0, -.25]], { smooth: 14, segments: 18, square: 2.4 }), trousers)
+    // A painted stripe needs finer sampling than a solid fabric.
+    const weave = typeof trousers === 'string' ? { smooth: 14, segments: 18, square: 2.4 } : { smooth: 52, segments: 32, square: 2.4 }
+    leg.add(turned([[0, .06], [.094 + wide, .03], [.097 + wide, -.1], [.09 + wide * 1.2, -.25], [.082 + wide * 1.2, -.34], [0, -.4]], weave), trousers)
+    shin.add(turned([[0, .07], [.08 + wide * 1.2, .01], [.082 + wide * 1.5, -.1], [.076 + wide * 1.4, -.19], [.062, -.235], [0, -.25]], weave), trousers)
     if (boy.outfit === 'ninja') {
       // Wrapped shins and open-toed sandals.
       for (let i = 0; i < 4; i++) shin.add(turned([[.062, .022], [.074, .012], [.074, -.016], [.062, -.024]], { segments: 16, square: 2.4 }), '#fff3e2', { at: [0, -.17 - i * .034, 0], turn: [0, 0, i % 2 ? .13 : -.13] })

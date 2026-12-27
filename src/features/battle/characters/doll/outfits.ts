@@ -374,7 +374,8 @@ function scarf(wear: Wardrobe, color: string) {
 
 export function buildOutfit(design: Design, look: Look, parts: Record<Joint, Sculpt>) {
   const { top, sleeve, skirt, legs, shoes: footwear } = design.outfit!
-  const [, dark, light] = fabrics[look.fabric]
+  const [, base, trim] = fabrics[look.fabric]
+  const [dark, light] = design.fabricColors ?? [base, trim]
   const skin = design.skin ?? '#ffe1d0'
   const wear: Wardrobe = { look, parts, dark, light, ink: darker(dark), skin, accent: design.accent }
   const { torso, cape } = parts

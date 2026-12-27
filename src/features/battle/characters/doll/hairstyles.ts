@@ -271,11 +271,22 @@ function shion({ head, mane }: HairPieces, design: Design, paint: Paint) {
   mane.add(ball(.15, .05, .13, 2.4, 20), design.accent, { at: [.13, -.44, -.59], turn: [-.45, 0, .75] })
 }
 
-const styles: Record<DollName, (pieces: HairPieces, design: Design, paint: Paint) => void> = {
+export type Haircut = DollName | 'bob' | 'crop'
+const styles: Record<Haircut, (pieces: HairPieces, design: Design, paint: Paint) => void> = {
+  bob({ head, mane }, design, paint) {
+    bangs(head, paint, pair([[.62, .76, .88, -.02, .134], [.38, .49, .54, .018, .139], [.13, .16, .17, .028, .12]]), true)
+    sides(head, paint, 1.04, -.39, .106, { blunt: true, curl: -.09 })
+    falls(mane, dye(design.hair, -.17, -.53), 13, 1.26, -.51, .132, { blunt: true, curl: -.07, rounded: .06 })
+  },
+  crop({ head, mane }, design, paint) {
+    bangs(head, paint, swept)
+    sides(head, paint, 1.03, -.24, .114, { curl: -.07 })
+    falls(mane, dye(design.hair, -.11, -.47), 12, 1.29, -.42, .153, { curl: .08, uneven: .06 })
+  },
   Noa: noa, Lyra: lyra, Sora: sora, Momo: momo, Kohaku: kohaku, Hina: hina, Mikan: mikan, Mochi: mochi, Yuki: yuki, Ryu: ryu, Kuro: kuro, Hayate: hayate, Shion: shion,
 }
 
-export function buildHair(name: DollName, design: Design, pieces: HairPieces) {
+export function buildHair(name: Haircut, design: Design, pieces: HairPieces) {
   const paint = dye(design.hair)
   pieces.head.add(crown(), paint, {}, glossy)
   styles[name](pieces, design, paint)

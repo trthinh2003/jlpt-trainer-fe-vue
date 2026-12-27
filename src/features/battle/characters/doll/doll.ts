@@ -3,11 +3,11 @@ import type { Look } from '../avatars'
 import { releaseTree, Sculpt, surface, type P3 } from '../../engine/sculpt'
 import { createInk, inked, type Ink } from '../../engine/toon'
 import { buildBoyBody } from './boys'
-import { designs, type DollName } from './designs'
+import { designs, type Design, type DollName } from './designs'
 import type { FaceStyle, Mood } from './face'
 import { createFace } from './faceMesh'
 import { polish } from './finish'
-import { buildEarlobes, buildEars, buildHair, buildTail } from './hairstyles'
+import { buildEarlobes, buildEars, buildHair, buildTail, type Haircut } from './hairstyles'
 import { chibiHead, complexion } from './head'
 import { buildHeadwear } from './headwear'
 import { buildOutfit } from './outfits'
@@ -71,19 +71,25 @@ const rig: Record<Joint, [Joint | null, P3]> = {
 const headAt: P3 = [0, .5, 0]
 
 export function createDoll(name: DollName, look: Look): Puppet {
-  const design = designs[name]
+  return assembleDoll(name, designs[name], look)
+}
+
+/** Costume details are merged into the same meshes as the doll, before posing. */
+export function assembleDoll(haircut: Haircut, design: Design, look: Look,
+  decorate?: (head: Sculpt, parts: Record<Joint, Sculpt>) => void): Puppet {
   const skin = design.skin ?? '#ffe1d0'
   const shape = chibiHead()
   const { puppet, head } = createPuppet(design.face, rig, headAt, shape.patch)
   const parts = Object.fromEntries(jointNames.map(joint => [joint, new Sculpt()])) as Record<Joint, Sculpt>
   const face = new Sculpt().add(shape.head, complexion(design.skin), {}, surface.skin)
   if (!design.ears && design.headwear !== 'headset') buildEarlobes(face, skin)
-  buildHair(name, design, { ...parts, head: face })
+  buildHair(haircut, design, { ...parts, head: face })
   buildHeadwear(design, look, face, parts.mane)
   buildEars(design, parts.earL, parts.earR)
   buildTail(design, parts.tail)
   if (design.boy) buildBoyBody(design, look, parts)
   else buildOutfit(design, look, parts)
+  decorate?.(face, parts)
   const weapon = look.attack === 'classic' ? design.weapon : look.attack
   if (weapon !== 'palm') buildWeapon(weapon, parts.weapon, look, design.accent)
 

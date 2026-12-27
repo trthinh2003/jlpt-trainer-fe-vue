@@ -15,7 +15,7 @@ export interface FaceStyle {
   pupil?: 'round' | 'star' | 'heart' | 'moon' | 'slit'
   blush?: string
   /** Small detail on the cheek. */
-  mark?: 'scar' | 'plaster' | 'mole'
+  mark?: 'scar' | 'plaster' | 'mole' | 'fox' | 'whiskers' | 'freckles'
   /** Mochi judges with half-closed eyes and goes feral when attacking. */
   silly?: boolean
   /** Animal muzzle painted under the features. */
@@ -487,6 +487,34 @@ function muzzle(pen: Pen, color: string) {
 }
 
 function cheekMark(pen: Pen, style: FaceStyle) {
+  if (style.mark === 'fox' || style.mark === 'whiskers' || style.mark === 'freckles') {
+    for (const s of [-1, 1]) {
+      pen.save()
+      pen.scale(s, 1)
+      if (style.mark === 'fox') {
+        pen.fillStyle = '#df2442'
+        for (const [x, y, w] of [[.334, -.204, .094], [.32, -.25, .067]]) {
+          pen.beginPath()
+          pen.moveTo(x - w, y - .032)
+          pen.quadraticCurveTo(x, y - .02, x + .048, y + .026)
+          pen.quadraticCurveTo(x, y - .062, x - w, y - .032)
+          pen.fill()
+        }
+      } else if (style.mark === 'whiskers') {
+        pen.strokeStyle = '#73364a'
+        line(pen, .007, .271, -.242, .33, -.222, .397, -.211)
+        line(pen, .006, .269, -.265, .32, -.264, .37, -.272)
+      } else {
+        pen.fillStyle = '#ba654a'
+        for (const [x, y] of [[.202, -.237], [.255, -.256], [.302, -.228]]) {
+          oval(pen, x, y, .009, .008)
+          pen.fill()
+        }
+      }
+      pen.restore()
+    }
+    return
+  }
   if (style.mark === 'mole') {
     pen.fillStyle = style.lash
     oval(pen, .262, -.232, .0085, .0085)

@@ -1,6 +1,7 @@
 import type { Hero } from '../avatars'
 import type { Motif } from '../../engine/effects'
 import type { FaceStyle } from './face'
+import type { Paint } from '../../engine/sculpt'
 import type { Stance } from './poses'
 
 export type DollName = Hero | 'Yuki'
@@ -27,8 +28,9 @@ export interface Design {
   headwear?: 'witch' | 'headset' | 'moon' | 'ribbon' | 'plum' | 'orange' | 'bell' | 'horns' | 'headband' | 'fedora'
   weapon: 'staff' | 'mic' | 'moon' | 'heart' | 'fan' | 'sword' | 'paw' | 'orange' | 'flame' | 'blade' | 'shuriken' | 'cane'
   outfit?: Outfit
+  fabricColors?: [dark: string, light: string]
   /** Trousers and a jacket on a taller, broader body. */
-  boy?: { outfit: 'vest' | 'coat' | 'ninja' | 'suit'; trousers: string; boots: string }
+  boy?: { outfit: 'vest' | 'coat' | 'ninja' | 'suit'; trousers: Paint; boots: string }
   /** The own attack is thrown from a distance instead of a dash. */
   ranged?: boolean
   /** How this character stands when nothing happens. */

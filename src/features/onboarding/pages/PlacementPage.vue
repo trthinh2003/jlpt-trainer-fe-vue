@@ -89,6 +89,7 @@ function openCatalog(name: PlacementCatalogRoute = 'vocabs', level?: JlptLevel):
         <div class="welcome-actions">
           <button type="button" class="primary-button" @click="startQuiz(JlptLevel.N5)">{{ tr('Mình mới bắt đầu') }}</button>
           <button type="button" class="secondary-button" @click="step = 'level'">{{ tr('Mình đã học tiếng Nhật') }}</button>
+          <RouterLink class="path-link" :to="{ name: 'beginner' }">{{ tr('Học theo lộ trình 7 buổi N5') }} →</RouterLink>
         </div>
       </section>
 
@@ -160,6 +161,9 @@ function openCatalog(name: PlacementCatalogRoute = 'vocabs', level?: JlptLevel):
           </button>
         </div>
         <div class="placement-actions result-actions">
+          <RouterLink v-if="quizLevel === JlptLevel.N5" class="path-link" :to="{ name: 'beginner' }">
+            {{ tr('Học theo lộ trình 7 buổi N5') }} →
+          </RouterLink>
           <button type="button" class="text-button" @click="startQuiz(quizLevel)">{{ tr('Làm lại quiz') }}</button>
           <RouterLink class="text-button" :to="{ name: 'dashboard' }">{{ tr('Xem trên Tiến độ') }}</RouterLink>
         </div>
@@ -205,6 +209,7 @@ function openCatalog(name: PlacementCatalogRoute = 'vocabs', level?: JlptLevel):
 .placement-card p { line-height: 1.55; }
 .welcome { padding-block: clamp(22px, 7vw, 56px); }
 .welcome-actions { display: grid; gap: 10px; }
+.path-link { text-align: center; color: #135b51; font-weight: 700; padding: 10px 0; }
 .placement-actions { margin-top: 14px; }
 .quiz-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .quiz-levels button { padding-inline: 6px; }

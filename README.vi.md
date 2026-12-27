@@ -24,7 +24,7 @@ Khi thêm nội dung giao diện, thêm khóa tiếng Việt và bản tiếng A
 
 Mở **Lộ trình** để học N5 (`/n5`), N4 (`/n4`) hoặc N3 (`/n3`). N5 có 52 buổi: bảng chữ, bảy chặng theo thứ tự bài 1–25 của Minna no Nihongo, rồi thi thử theo dạng câu của JLPT. N4 có 44 buổi: tám chặng theo bài 26–50, rồi thi thử. N3 có 59 buổi: chín chặng xếp mẫu ngữ pháp theo nhóm ý nghĩa như nguyên nhân, giả định, rồi thi thử. Mỗi buổi có từ mới, kanji kèm khung tập viết, ngữ pháp có ví dụ, và khoảng 10 đến 20 câu luyện: chọn nghĩa, nghe, điền trợ từ, sắp xếp câu, đọc đoạn văn. Ba lộ trình có đủ kanji và mẫu ngữ pháp trong kho, cùng khoảng 1.500 từ. Câu ví dụ do dự án tự viết.
 
-Học buổi nào trước cũng được. Câu sai được thử lại và hiện lại ở cuối buổi. Tiến độ lưu riêng cho từng tài khoản trên trình duyệt. Thẻ chỉ vào bộ ôn khi bạn bấm thêm từng thẻ hoặc thêm cả bài.
+Học buổi nào trước cũng được. Câu sai được thử lại và hiện lại ở cuối buổi. Tiến độ lưu vào tài khoản, nên đăng nhập ở máy khác sẽ mở đúng buổi đang học. Mất mạng vẫn học tiếp được, có mạng lại trình duyệt sẽ tự gửi tiến độ. Thẻ chỉ vào bộ ôn khi bạn bấm thêm từng thẻ hoặc thêm cả bài.
 
 Danh sách buổi nằm ở [outline.ts](src/features/path/outline.ts), nội dung song ngữ ở [content](src/features/path/content), chữ của giao diện ở [path.en.json](src/shared/i18n/path.en.json). Trong bài luyện, đáp án đúng viết đầu tiên, [questions.ts](src/features/path/questions.ts) sẽ trộn lại. `npm test` kiểm tra cách đọc, bản dịch và đáp án trùng.
 

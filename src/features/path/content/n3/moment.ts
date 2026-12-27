@@ -30,7 +30,7 @@ export default {
       ['息', 'TỨC', 'ソク・いき', 'hơi thở', 'breath', '息', 'いき'],
     ],
     points: [
-      { pattern: 'V る・V ない／A い／N の ＋ うちに', card: '〜うちに',
+      { pattern: 'V る・V ている・V ない／A い／A な／N の ＋ うちに', card: '〜うちに',
         note: ['Làm ngay vì lát nữa tình trạng sẽ khác. ないうちに nghĩa là “trước khi kịp …”. Sau ている còn có nghĩa “đang làm thì dần dần …”.', 'Act now, because the state will change. ないうちに means “before … happens”. After ている it can also mean “as I was doing it, gradually …”.'],
         examples: [['明るいうちに帰りましょう。', 'あかるいうちにかえりましょう。', 'Về lúc trời còn sáng thôi.', 'Let’s go home while it is still light.'], ['忘れないうちに、メモしておきます。', 'わすれないうちに、メモしておきます。', 'Tôi ghi lại trước khi quên.', 'I will write it down before I forget.'], ['本を読んでいるうちに、眠くなりました。', 'ほんをよんでいるうちに、ねむくなりました。', 'Đang đọc sách thì tôi thấy buồn ngủ dần.', 'I grew sleepy as I was reading.']] },
       { pattern: 'V ている／N の ＋ 最中に', card: '〜最中に',
@@ -103,7 +103,7 @@ export default {
       ['時刻', 'じこく', 'giờ giấc', 'time (of day)'],
       ['停留所', 'ていりゅうじょ', 'trạm xe buýt', 'bus stop'],
       ['通り過ぎる', 'とおりすぎる', 'đi quá', 'to pass by', '通り過ぎます'],
-      ['溺れる', 'おぼれる', 'chết đuối', 'to drown', '溺れます'],
+      ['溺れる', 'おぼれる', 'đuối nước', 'to drown', '溺れます'],
       ['間違い', 'まちがい', 'lỗi sai', 'mistake'],
       ['終える', 'おえる', 'làm xong', 'to finish', '終えます'],
     ],

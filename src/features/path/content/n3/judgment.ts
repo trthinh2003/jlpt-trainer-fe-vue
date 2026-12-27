@@ -29,15 +29,15 @@ export default {
       ['定', 'ĐỊNH', 'テイ・さだめる', 'định', 'fix, decide', '予定', 'よてい'],
     ],
     points: [
-      { pattern: '普通形／A な／N ＋ に違いない', card: '〜に違いない',
+      { pattern: '普通形（A な・N は だ なし）＋ に違いない', card: '〜に違いない',
         note: ['Tính từ な và danh từ bỏ だ. Mạnh hơn だろう.', 'Nouns and な-adjectives drop だ. Stronger than だろう.'],
         examples: [['電気が消えています。留守に違いありません。', 'でんきがきえています。るすにちがいありません。', 'Đèn tắt. Hẳn là không có ai ở nhà.', 'The lights are off. They must be out.']] },
-      { pattern: '普通形／N ＋ に決まっている', card: '〜に決まっている',
+      { pattern: '普通形（A な・N は だ なし）＋ に決まっている', card: '〜に決まっている',
         note: ['Dùng khi nói chuyện, không hợp với văn viết trang trọng.', 'For conversation. It does not suit formal writing.'],
         examples: [['あんなに練習したんだから、勝つに決まっています。', 'あんなにれんしゅうしたんだから、かつにきまっています。', 'Tập nhiều đến thế thì nhất định thắng.', 'After practicing that much, they are bound to win.']] },
     ],
     drills: [
-      fill('彼の顔を見れば、うそをついている＿。', 'かれのかおをみれば、うそをついている＿。', 'に違いありません|わけにはいきません|ところでした', 'Nhìn mặt anh ấy thì hẳn là đang nói dối.', 'You can tell from his face that he must be lying.'),
+      fill('あの顔は、うそをついている＿。', 'あのかおは、うそをついている＿。', 'に違いありません|わけにはいきません|ところでした', 'Vẻ mặt đó hẳn là đang nói dối.', 'With a face like that, he must be lying.'),
       fill('一人でこんなに食べたら、お腹が痛くなる＿よ。', 'ひとりでこんなにたべたら、おなかがいたくなる＿よ。', 'に決まっている|に比べている|ことにしている', 'Ăn một mình nhiều thế này thì đau bụng là cái chắc.', 'If you eat this much alone, you are bound to get a stomachache.'),
       fill('荷物がないから、彼はもう帰った＿違いない。', 'にもつがないから、かれはもうかえった＿ちがいない。', 'に|が|で', 'Không còn hành lý, hẳn là anh ấy về rồi.', 'His things are gone, so he must have left already.'),
       order('この|字は|山田さんが|書いたに|違い|ありません', 'Chữ này hẳn là do Yamada viết.', 'Yamada must have written this.'),

@@ -31,7 +31,7 @@ export default {
     points: [
       { pattern: 'N／普通形 の ＋ に対して', card: '〜に対して',
         note: ['Sau danh từ chỉ người là “đối với, hướng tới”. Sau mệnh đề + の là “trong khi … thì trái lại …”.', 'After a person it means “toward”. After a clause + の it means “whereas”.'],
-        examples: [['先生は学生に対して、いつも優しいです。', 'せんせいはがくせいにたいして、いつもやさしいです。', 'Thầy lúc nào cũng hiền với học trò.', 'The teacher is always kind to the students.'], ['兄が静かなのに対して、弟はよく話します。', 'あにがしずかなのにたいして、おとうとはよくはなします。', 'Anh trai tôi ít nói, còn em trai thì nói nhiều.', 'My older brother is quiet, whereas my younger brother talks a lot.']] },
+        examples: [['先生は学生に対して、いつも優しいです。', 'せんせいはがくせいにたいして、いつもやさしいです。', 'Thầy lúc nào cũng hiền với học trò.', 'The teacher is always kind to the students.'], ['兄が無口なのに対して、弟はよく話します。', 'あにがむくちなのにたいして、おとうとはよくはなします。', 'Anh trai tôi ít nói, còn em trai thì nói nhiều.', 'My older brother says little, whereas my younger brother talks a lot.']] },
       { pattern: '普通形 ＋ 一方（で）', card: '〜一方で',
         note: ['Hai mặt cùng có ở một người, một việc. Tính từ な giữ な.', 'Two sides of the same person or thing. な-adjectives keep な.'],
         examples: [['都会は便利な一方で、家賃が高いです。', 'とかいはべんりないっぽうで、やちんがたかいです。', 'Thành phố tiện lợi, nhưng mặt khác tiền nhà lại đắt.', 'The city is convenient, but on the other hand rent is high.']] },
@@ -43,7 +43,7 @@ export default {
       fill('お客様＿、丁寧な言葉を使います。', 'おきゃくさま＿、ていねいなことばをつかいます。', 'に対して|にかけて|によると', 'Với khách, chúng tôi dùng lời lẽ lịch sự.', 'We use polite language toward customers.'),
       fill('去年に＿、今年の夏は涼しいです。', 'きょねんに＿、ことしのなつはすずしいです。', '比べて|よって|ついて', 'So với năm ngoái, hè năm nay mát hơn.', 'This summer is cooler than last year’s.'),
       fill('この仕事は大変な＿、学ぶことも多いです。', 'このしごとはたいへんな＿、まなぶこともおおいです。', '一方で|ついでに|たびに', 'Việc này vất vả, nhưng mặt khác cũng học được nhiều.', 'This job is hard, but on the other hand there is a lot to learn.'),
-      order('兄が|よく|話すのに|対して|弟は|静かです', 'Anh trai tôi nói nhiều, còn em trai thì ít nói.', 'My older brother talks a lot, whereas my younger brother is quiet.'),
+      order('兄が|よく|話すのに|対して|弟は|無口です', 'Anh trai tôi nói nhiều, còn em trai thì ít nói.', 'My older brother talks a lot, whereas my younger brother says little.'),
       reading('この【地域】は住宅が多いです。', 'ちいき|じいき|ちえき', 'Khu vực này nhiều nhà ở.', 'There is a lot of housing in this area.'),
       similar('私はその意見に賛成です。', '私もその意見がいいと思います。|私はその意見がよく分かりません。|私はその意見がよくないと思います。', 'Tôi tán thành ý kiến đó.', 'I agree with that opinion.'),
     ],

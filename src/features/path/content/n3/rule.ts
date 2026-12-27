@@ -122,7 +122,7 @@ export default {
         examples: [['寝る前に、日記を書くことにしています。', 'ねるまえに、にっきをかくことにしています。', 'Tôi giữ lệ viết nhật ký trước khi ngủ.', 'I make a point of writing in my diary before bed.']] },
       { pattern: 'V る／V ない ＋ ことになっている', card: '〜ことになっている',
         note: ['Nội quy, lịch đã định, tục lệ.', 'House rules, set schedules and customs.'],
-        examples: [['この寮では、十一時までに帰ることになっています。', 'このりょうでは、じゅういちじまでにかえることになっています。', 'Ký túc xá này quy định phải về trước 11 giờ.', 'In this dormitory you have to be back by eleven.']] },
+        examples: [['この寮では、十一時までに帰ることになっています。', 'このりょうでは、じゅういちじまでにかえることになっています。', 'Ký túc xá này quy định chậm nhất 11 giờ phải về.', 'In this dormitory you have to be back by eleven.']] },
     ],
     drills: [
       fill('健康のために、毎朝走る＿。', 'けんこうのために、まいあさはしる＿。', 'ことにしています|ところでした|ことはありません', 'Vì sức khỏe, sáng nào tôi cũng chạy.', 'I make a point of running every morning for my health.'),
@@ -227,14 +227,14 @@ export default {
     passage: [
       ['学生寮に入る皆さんへ。', 'がくせいりょうにはいるみなさんへ。', 'Gửi các bạn vào ở ký túc xá.', 'To everyone moving into the student dormitory.'],
       ['この寮では、夜十一時に門を閉めることになっています。', 'このりょうでは、よるじゅういちじにもんをしめることになっています。', 'Ký túc xá này đóng cổng lúc 11 giờ đêm.', 'The gate of this dormitory closes at eleven at night.'],
-      ['遅くなる場合は、十時までに事務所に電話すること。', 'おそくなるばあいは、じゅうじまでにじむしょにでんわすること。', 'Nếu về muộn, phải gọi cho văn phòng trước 10 giờ.', 'If you will be late, phone the office by ten.'],
+      ['遅くなる場合は、十時までに事務所に電話すること。', 'おそくなるばあいは、じゅうじまでにじむしょにでんわすること。', 'Nếu về muộn, phải gọi cho văn phòng chậm nhất lúc 10 giờ.', 'If you will be late, phone the office by ten.'],
       ['部屋で料理をしてはいけませんが、一階の台所は自由に使えます。', 'へやでりょうりをしてはいけませんが、いっかいのだいどころはじゆうにつかえます。', 'Không được nấu ăn trong phòng, nhưng bếp ở tầng một thì dùng tự do.', 'You may not cook in your room, but you are free to use the kitchen on the first floor.'],
       ['使った後は、次の人のために必ず片付けてください。', 'つかったあとは、つぎのひとのためにかならずかたづけてください。', 'Dùng xong nhớ dọn cho người sau.', 'Always clean up afterwards for the next person.'],
       ['困ったことがあっても、一人で悩むことはありません。', 'こまったことがあっても、ひとりでなやむことはありません。', 'Có gặp chuyện khó cũng không việc gì phải lo một mình.', 'If you have a problem, there is no need to worry alone.'],
       ['先輩たちも同じ経験をしてきましたから、いつでも相談に来てください。', 'せんぱいたちもおなじけいけんをしてきましたから、いつでもそうだんにきてください。', 'Các anh chị khóa trước cũng từng trải qua như vậy, cứ đến hỏi bất cứ lúc nào.', 'The older students have been through the same things, so come and talk to us at any time.'],
     ],
     drills: [
-      about(['Nếu về muộn thì phải làm gì?', 'What must you do if you will be late?'], ['Gọi cho văn phòng trước 10 giờ', 'Phone the office by ten'], ['Gọi cho bạn cùng phòng', 'Phone your roommate'], ['Chờ ngoài cổng đến sáng', 'Wait outside until morning']),
+      about(['Nếu về muộn thì phải làm gì?', 'What must you do if you will be late?'], ['Gọi cho văn phòng chậm nhất lúc 10 giờ', 'Phone the office by ten'], ['Gọi cho bạn cùng phòng', 'Phone your roommate'], ['Chờ ngoài cổng đến sáng', 'Wait outside until morning']),
       about(['Được nấu ăn ở đâu?', 'Where can you cook?'], ['Bếp ở tầng một', 'In the kitchen on the first floor'], ['Trong phòng mình', 'In your own room'], ['Ở văn phòng', 'In the office']),
       about(['Gặp chuyện khó thì nên làm gì?', 'What should you do if you have a problem?'], ['Đến hỏi người ở ký túc xá', 'Talk to people at the dormitory'], ['Tự lo một mình', 'Handle it alone'], ['Viết thư về nhà', 'Write home']),
       fill('お年寄りには席を譲る＿。', 'おとしよりにはせきをゆずる＿。', 'べきです|ところです|ほどです', 'Nên nhường chỗ cho người lớn tuổi.', 'You should give up your seat to the elderly.'),

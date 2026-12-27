@@ -83,7 +83,7 @@ export default {
     ],
     drills: [
       fill('時間＿あれば、旅行に行けます。', 'じかん＿あれば、りょこうにいけます。', 'さえ|こそ|まで', 'Chỉ cần có thời gian là tôi đi du lịch được.', 'If only I had the time, I could travel.'),
-      fill('この線を＿さえすれば、動きます。', 'このせんを＿さえすれば、うごきます。', '繋ぎ|繋ぐ|繋いで', 'Chỉ cần nối dây này là máy chạy.', 'Just connect this wire and it works.'),
+      fill('この線を＿さえすれば、動きます。', 'このせんを＿さえすれば、うごきます。', '繋ぎ|繋ぐ|繋げば', 'Chỉ cần nối dây này là máy chạy.', 'Just connect this wire and it works.'),
       fill('分からないときは、先生に＿ばいいです。', 'わからないときは、せんせいに＿ばいいです。', '聞け|聞く|聞き', 'Không hiểu thì cứ hỏi thầy.', 'When you do not understand, just ask the teacher.'),
       order('スイッチを|押し|さえ|すれば|自動で|動きます', 'Chỉ cần bấm công tắc là máy tự chạy.', 'Just press the switch and it runs automatically.'),
       writing('まず、このボタンを【おして】ください。', '押して|打して|引して', 'Trước hết hãy bấm nút này.', 'First, press this button.'),
@@ -118,7 +118,7 @@ export default {
       ['横', 'HOÀNH', 'オウ・よこ', 'bên cạnh, ngang', 'side', '横', 'よこ'],
     ],
     points: [
-      { pattern: 'V た・A く ＋ たって／N だって', card: '〜たって / 〜だって',
+      { pattern: 'V た ＋ って／A い → くたって／A な・N ＋ だって', card: '〜たって / 〜だって',
         note: ['Dạng nói của ても, でも. Hay đi với いくら, どんなに.', 'Spoken forms of ても and でも. Often with いくら or どんなに.'],
         examples: [['今から急いだって、間に合わないよ。', 'いまからいそいだって、まにあわないよ。', 'Giờ có vội cũng không kịp đâu.', 'Even if you hurry now, you won’t make it.'], ['そんなこと、子供だって知っているよ。', 'そんなこと、こどもだってしっているよ。', 'Chuyện đó đến trẻ con còn biết.', 'Even a child knows that.']] },
       { pattern: '普通形／A な／N の ＋ 場合（は）', card: '〜場合（は）',
@@ -231,7 +231,7 @@ export default {
       ['先週、町の人が集まって、地震の場合の行動について話し合いました。', 'せんしゅう、まちのひとがあつまって、じしんのばあいのこうどうについてはなしあいました。', 'Tuần trước, mọi người trong thị trấn họp lại bàn cách hành động khi có động đất.', 'Last week, people in the town met to discuss what to do in an earthquake.'],
       ['夜に起きた場合は、電気をつけずに、まず靴を履いてください。', 'よるにおきたばあいは、でんきをつけずに、まずくつをはいてください。', 'Nếu xảy ra ban đêm, đừng bật đèn mà hãy đi giày vào trước đã.', 'If it happens at night, put on your shoes first, without turning on the light.'],
       ['ガスが漏れているかもしれないので、火も電気も危険だからです。', 'ガスがもれているかもしれないので、ひもでんきもきけんだからです。', 'Vì gas có thể đang rò rỉ nên lửa và điện đều nguy hiểm.', 'Gas may be leaking, so both fire and electricity are dangerous.'],
-      ['水と食べ物さえあれば、三日は待つことができるそうです。', 'みずとたべものさえあれば、みっかはまつことができるそうです。', 'Nghe nói chỉ cần có nước và đồ ăn là cầm cự được ba ngày.', 'They say that as long as you have water and food, you can wait for three days.'],
+      ['水と食べ物さえあれば、三日は過ごせるそうです。', 'みずとたべものさえあれば、みっかはすごせるそうです。', 'Nghe nói chỉ cần có nước và đồ ăn là cầm cự được ba ngày.', 'They say that as long as you have water and food, you can get by for three days.'],
       ['家に帰って棚を調べたら、水が一本しかありませんでした。', 'いえにかえってたなをしらべたら、みずがいっぽんしかありませんでした。', 'Về nhà xem lại tủ thì tôi thấy chỉ còn một chai nước.', 'When I got home and checked the shelf, there was only one bottle of water.'],
       ['すぐに買いに行きましたが、使う日が来ませんようにと願っています。', 'すぐにかいにいきましたが、つかうひがきませんようにとねがっています。', 'Tôi đi mua ngay, nhưng vẫn mong đừng có ngày phải dùng đến.', 'I went to buy more at once, but I hope the day to use it never comes.'],
     ],

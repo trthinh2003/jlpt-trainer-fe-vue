@@ -89,7 +89,7 @@ export default {
     ],
     drills: [
       fill('考えれば考える＿、分からなくなります。', 'かんがえればかんがえる＿、わからなくなります。', 'ほど|まで|くらい', 'Càng nghĩ tôi càng không hiểu.', 'The more I think about it, the less I understand.'),
-      fill('野菜は＿新しいほどおいしいです。', 'やさいは＿あたらしいほどおいしいです。', '新しければ|新しくて|新しいのに', 'Rau càng tươi càng ngon.', 'The fresher vegetables are, the better they taste.'),
+      fill('旅行の荷物は＿軽いほど楽です。', 'りょこうのにもつは＿かるいほどらくです。', '軽ければ|軽くて|軽いのに', 'Hành lý đi du lịch càng nhẹ càng khỏe.', 'The lighter your luggage, the easier the trip.'),
       fill('昨日は歩けない＿足が痛かったです。', 'きのうはあるけない＿あしがいたかったです。', 'ほど|ばかり|まま', 'Hôm qua chân tôi đau đến mức không đi nổi.', 'Yesterday my legs hurt so much that I could not walk.'),
       order('この|問題は|子供でも|解ける|ほど|簡単です', 'Bài này dễ đến mức trẻ con cũng giải được.', 'This problem is so easy that even a child could solve it.'),
       reading('合格するために【努力】しました。', 'どりょく|どりき|のうりょく', 'Tôi đã nỗ lực để thi đỗ.', 'I worked hard to pass.'),
@@ -227,7 +227,7 @@ export default {
         examples: [['足が痛くて、歩きづらいです。', 'あしがいたくて、あるきづらいです。', 'Chân đau nên khó đi.', 'My foot hurts, so it is hard to walk.']] },
     ],
     drills: [
-      fill('国の家族に会いたくて＿。', 'くにのかぞくにあいたくて＿。', 'たまりません|いけません|ありません', 'Tôi nhớ gia đình ở quê không chịu nổi.', 'I miss my family back home terribly.'),
+      fill('国の家族に会いたくて＿。', 'くにのかぞくにあいたくて＿。', 'たまりません|なりたいです|みせます', 'Tôi nhớ gia đình ở quê không chịu nổi.', 'I miss my family back home terribly.'),
       fill('子供のことが心配＿しかたがありません。', 'こどものことがしんぱい＿しかたがありません。', 'で|に|だ', 'Tôi lo cho con vô cùng.', 'I cannot help worrying about my child.'),
       fill('この靴は小さくて、歩き＿です。', 'このくつはちいさくて、あるき＿です。', 'づらい|やすい|たい', 'Giày này chật nên khó đi.', 'These shoes are small and hard to walk in.'),
       order('試験に|合格して|嬉しくて|しょうが|ありません', 'Đỗ rồi, tôi vui không tả nổi.', 'I passed the exam and I could not be happier.'),
@@ -253,7 +253,7 @@ export default {
       about(['Vì sao việc tập trở nên vui?', 'Why did training become fun?'], ['Vì càng chạy người càng nhẹ', 'The more they ran, the lighter they felt'], ['Vì bạn tặng giày mới', 'The friend gave them new shoes'], ['Vì được uống nước', 'They could drink water']),
       about(['Khi đau đầu gối, người viết làm gì?', 'What did the writer do when the knee hurt?'], ['Cùng bạn động viên nhau chạy đến đích', 'Ran to the end with the friend’s encouragement'], ['Dừng lại giữa chừng', 'Stopped halfway'], ['Đi khám', 'Went to a doctor']),
       fill('日本語が上手になる＿、仕事が楽しくなりました。', 'にほんごがじょうずになる＿、しごとがたのしくなりました。', 'につれて|にかけて|について', 'Tiếng Nhật giỏi lên thì công việc cũng vui hơn.', 'As my Japanese improved, work became more fun.'),
-      fill('一人で外国に住むのは、寂しくて＿。', 'ひとりでがいこくにすむのは、さびしくて＿。', 'たまりません|いけません|できません', 'Sống một mình ở nước ngoài cô đơn không chịu nổi.', 'Living alone abroad is unbearably lonely.'),
+      fill('一人で外国に住むのは、寂しくて＿。', 'ひとりでがいこくにすむのは、さびしくて＿。', 'たまりません|なりたいです|みました', 'Sống một mình ở nước ngoài cô đơn không chịu nổi.', 'Living alone abroad is unbearably lonely.'),
       order('読めば|読む|ほど|この|小説は|おもしろく|なります', 'Càng đọc, cuốn tiểu thuyết này càng hay.', 'The more you read this novel, the better it gets.'),
       reading('手術のあと、順調に【回復】しています。', 'かいふく|かいほく|かえふく', 'Sau phẫu thuật tôi đang hồi phục tốt.', 'I am recovering well after the operation.'),
       writing('この町は人口が【ふえて】います。', '増えて|加えて|続えて', 'Thị trấn này dân số đang tăng.', 'The population of this town is growing.'),

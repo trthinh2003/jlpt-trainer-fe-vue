@@ -52,7 +52,7 @@ export default {
       ['欠席', 'けっせき', 'vắng mặt', 'absence', '欠席します'],
       ['延期', 'えんき', 'hoãn', 'postponement', '延期します'],
       ['訪問', 'ほうもん', 'thăm viếng', 'visit', '訪問します'],
-      ['申し訳', 'もうしわけ', 'lời tạ lỗi', 'excuse, apology'],
+      ['申し訳', 'もうしわけ', 'lời phân trần', 'excuse, explanation'],
       ['正直', 'しょうじき', 'thật thà', 'honest'],
       ['実は', 'じつは', 'thật ra', 'actually'],
       ['誤解', 'ごかい', 'hiểu lầm', 'misunderstanding', '誤解します'],

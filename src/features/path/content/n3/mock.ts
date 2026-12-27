@@ -15,7 +15,7 @@ export default {
       similar('仕事はほぼ終わりました。', '仕事はだいたい終わりました。|仕事は少しだけ終わりました。|仕事は全然終わりませんでした。', 'Việc gần như đã xong.', 'The work is almost finished.'),
       similar('彼はずっと黙っていました。', '彼は何も話しませんでした。|彼は何も食べませんでした。|彼は何も聞きませんでした。', 'Anh ấy im lặng suốt.', 'He stayed silent the whole time.'),
       usage('破る', '約束を破って、友達を怒らせました。|卵を破って、料理を作りました。|機械を破って、動かなくなりました。', 'Tôi thất hứa làm bạn giận. Trứng thì 割る, máy móc thì 壊す.', 'I broke a promise and made my friend angry. Use 割る for eggs and 壊す for machines.'),
-      usage('渋滞', '道路が渋滞して、会社に遅れました。|かばんが本で渋滞しています。|川の水が渋滞して、溢れました。', 'Đường kẹt xe nên tôi đi làm muộn. 渋滞 chỉ dùng cho xe cộ trên đường.', 'The road was jammed, so I was late for work. 渋滞 is only for traffic.'),
+      usage('渋滞', '道路が渋滞して、会社に遅れました。|かばんが本で渋滞しています。|川の水が渋滞して、溢れました。', 'Đường kẹt xe nên tôi đi làm muộn. Cặp đầy sách thì nói いっぱい, sông tràn bờ thì nói 水が溢れる.', 'The road was jammed, so I was late for work. A bag full of books is いっぱい, and a river that floods is 水が溢れる.'),
     ],
   },
   n3Grammar: {
@@ -76,7 +76,7 @@ export default {
       hear('この靴、デザインは気に入っているんだけど、歩きづらくて。', ['Giày đẹp nhưng khó đi.', 'The shoes look good but are hard to walk in.'], ['Giày dễ đi nhưng xấu.', 'The shoes are comfortable but ugly.'], ['Giày đẹp và dễ đi.', 'The shoes look good and are comfortable.']),
       hear('電車が止まっているので、今日の集まりは一時間遅く始めることにしました。', ['Buổi họp mặt lùi lại một tiếng.', 'The gathering will start an hour later.'], ['Buổi họp mặt bị hủy.', 'The gathering is canceled.'], ['Buổi họp mặt bắt đầu sớm một tiếng.', 'The gathering will start an hour earlier.']),
       hear('この映画、期待していたほどじゃなかったけど、音楽だけはよかったよ。', ['Phim không hay như mong đợi, chỉ có nhạc là hay.', 'The film was not as good as expected, but the music was.'], ['Phim hay hơn mong đợi.', 'The film was better than expected.'], ['Nhạc dở nhưng phim hay.', 'The music was poor, but the film was good.']),
-      quick('すみません、この席、空いていますか。', 'ええ、どうぞ。|ええ、空けました。|いいえ、座りませんよ。', 'Vâng, mời bạn ngồi.', 'Yes, go ahead.'),
+      quick('すみません、この席、空いていますか。', 'ええ、どうぞ。|はい、窓を開けますね。|いいえ、座りませんよ。', 'Vâng, mời bạn ngồi.', 'Yes, go ahead.'),
       quick('もう少しで遅刻するところだったね。', 'うん、間に合ってよかった。|うん、遅刻して叱られたね。|ううん、まだ遅刻しているよ。', 'Ừ, may mà kịp.', 'Yeah, I’m glad we made it.'),
       quick('ご迷惑をおかけして、申し訳ありません。', 'いえ、気にしないでください。|はい、どういたしまして。|いえ、迷惑をかけてください。', 'Không sao, xin đừng bận tâm.', 'Not at all. Please don’t worry about it.'),
       quick('悪いけど、これ、コピーしてきてもらえる？', 'はい、何枚ですか。|はい、もらえました。|はい、コピーしてください。', 'Vâng, mấy bản ạ?', 'Sure. How many copies?'),

@@ -239,7 +239,7 @@ export default {
       ['そんなとき、町のセンターに外国人向けの料理教室があると聞きました。', 'そんなとき、まちのセンターにがいこくじんむけのりょうりきょうしつがあるとききました。', 'Đúng lúc ấy tôi nghe nói trung tâm của thị trấn có lớp nấu ăn cho người nước ngoài.', 'Then I heard that the town center had a cooking class for foreigners.'],
       ['そこでは、料理だけでなく、日本の季節の行事についても教えてくれました。', 'そこでは、りょうりだけでなく、にほんのきせつのぎょうじについてもおしえてくれました。', 'Ở đó không chỉ dạy nấu ăn mà còn dạy về các dịp lễ theo mùa của Nhật.', 'There they taught us not only cooking but also about Japan’s seasonal events.'],
       ['先生はとても明るくて、私のことを娘のように心配してくれます。', 'せんせいはとてもあかるくて、わたしのことをむすめのようにしんぱいしてくれます。', 'Cô giáo rất vui vẻ và lo cho tôi như con gái.', 'The teacher is very cheerful and worries about me as if I were her daughter.'],
-      ['私にとって、この教室は日本の家族のような場所になりました。', 'わたしにとって、このきょうしつはにほんのかぞくのようなばしょになりました。', 'Với tôi, lớp học này đã thành một nơi như gia đình ở Nhật.', 'To me, this class has become like a family in Japan.'],
+      ['私にとって、この教室の皆さんは日本の家族のような存在になりました。', 'わたしにとって、このきょうしつのみなさんはにほんのかぞくのようなそんざいになりました。', 'Với tôi, mọi người trong lớp này đã như gia đình ở Nhật.', 'To me, everyone in this class has become like family in Japan.'],
       ['今度は私が、新しく来た人を助けたいと思っています。', 'こんどはわたしが、あたらしくきたひとをたすけたいとおもっています。', 'Giờ đến lượt tôi muốn giúp những người mới sang.', 'Now it is my turn, and I want to help people who have just arrived.'],
     ],
     drills: [

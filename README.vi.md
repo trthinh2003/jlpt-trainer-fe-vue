@@ -18,11 +18,13 @@ Từ điển đi kèm hỗ trợ một phần từ vựng, kanji và ngữ pháp
 
 Khi thêm nội dung giao diện, thêm khóa tiếng Việt và bản tiếng Anh vào [en.json](src/shared/i18n/en.json), gọi `tr` ở nơi hiển thị. Mỗi mục trong [glossary.json](src/shared/i18n/glossary.json) gồm chữ Nhật, nghĩa gốc và nghĩa tiếng Anh. Kiểm tra đổi ngôn ngữ và chấm điểm bằng `npm test` và `npx playwright test e2e/language.spec.ts`.
 
-## Lộ trình N5
+## Lộ trình N5, N4 và N3
 
-Mở **Lộ trình N5** ở `/n5` để học bảy buổi ngắn có tranh: nguyên âm, hàng chữ K, con vật, đồ vật, 〜がほしい, 〜ている và năm câu ôn lại. Học buổi nào trước cũng được. Câu sai được thử lại và hiện lại ở cuối buổi. Tiến độ lưu riêng cho từng tài khoản trên trình duyệt. Thẻ chỉ vào bộ ôn khi bạn bấm thêm.
+Mở **Lộ trình** để học N5 (`/n5`), N4 (`/n4`) hoặc N3 (`/n3`). N5 có 52 buổi: bảng chữ, bảy chặng theo thứ tự bài 1–25 của Minna no Nihongo, rồi thi thử theo dạng câu của JLPT. N4 có 44 buổi: tám chặng theo bài 26–50, rồi thi thử. N3 có 59 buổi: chín chặng xếp mẫu ngữ pháp theo nhóm ý nghĩa như nguyên nhân, giả định, rồi thi thử. Mỗi buổi có từ mới, kanji kèm khung tập viết, ngữ pháp có ví dụ, và khoảng 10 đến 20 câu luyện: chọn nghĩa, nghe, điền trợ từ, sắp xếp câu, đọc đoạn văn. Ba lộ trình có đủ kanji và mẫu ngữ pháp trong kho, cùng khoảng 1.500 từ. Câu ví dụ do dự án tự viết.
 
-Nội dung bài học nằm ở [lessons.ts](src/features/beginner/lessons.ts), bản tiếng Anh ở [beginner.en.json](src/shared/i18n/beginner.en.json).
+Học buổi nào trước cũng được. Câu sai được thử lại và hiện lại ở cuối buổi. Tiến độ lưu riêng cho từng tài khoản trên trình duyệt. Thẻ chỉ vào bộ ôn khi bạn bấm thêm từng thẻ hoặc thêm cả bài.
+
+Danh sách buổi nằm ở [outline.ts](src/features/path/outline.ts), nội dung song ngữ ở [content](src/features/path/content), chữ của giao diện ở [path.en.json](src/shared/i18n/path.en.json). Trong bài luyện, đáp án đúng viết đầu tiên, [questions.ts](src/features/path/questions.ts) sẽ trộn lại. `npm test` kiểm tra cách đọc, bản dịch và đáp án trùng.
 
 ## Kotoba Battle
 
@@ -95,7 +97,7 @@ Các feature khác có thể bổ sung theo cùng mẫu `features/<tên>/api`, `
 
 Trang từ vựng lấy quyền quản lý kho qua `GET /api/auth/me`. Nút **Thêm từ** và **Xóa** dành cho tài khoản quản lý kho. [Cấp quyền quản lý kho](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.vi.md#quản-lý-kho-học-liệu).
 
-Trong kho Từ vựng, Kanji hoặc Ngữ pháp, bấm **Chọn nhiều** để chọn tối đa 20 mục cùng loại qua nhiều trang. Khi thêm vào bộ ôn, màn hình báo số mục đã thêm, đã có trong bộ ôn hoặc không còn trong kho.
+Trong kho Từ vựng, Kanji hoặc Ngữ pháp, bấm **Chọn nhiều** để chọn tối đa 20 mục cùng loại qua nhiều trang. Khi thêm vào bộ ôn, màn hình báo số mục đã thêm, đã có trong bộ ôn hoặc không còn trong kho. Ô **Mỗi trang** đặt số mục hiện trên một trang (5, 10, 15 hoặc 20) cho cả ba kho và **Bộ ôn cá nhân**. Trình duyệt giữ lựa chọn này.
 
 Trong **Ôn tập**, chọn **Loại thẻ** hoặc **Cấp JLPT** rồi bấm **Tải thẻ đến hạn** để bắt đầu lượt theo bộ lọc. Hai bộ lọc mặc định là **Tất cả**.
 

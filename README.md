@@ -18,11 +18,13 @@ The bundled glossary covers selected N5 and N4 vocabulary, kanji and grammar. Un
 
 When adding UI text, add its Vietnamese source and English translation to [en.json](src/shared/i18n/en.json) and call `tr` where the text is displayed. Keep the Japanese prompt, original meaning and English translation together in [glossary.json](src/shared/i18n/glossary.json). Run `npm test` and `npx playwright test e2e/language.spec.ts` to verify switching and scoring.
 
-## N5 path
+## N5, N4 and N3 paths
 
-Open **N5 path** at `/n5` for seven short lessons with pictures: vowels, the K row, animals, objects, 〜がほしい, 〜ている and a five-question review. Lessons can be taken in any order. A missed question can be retried and appears again at the end of the lesson. Progress is kept per account in this browser. Cards join the review deck only when you add them.
+Open **Path** for N5 (`/n5`), N4 (`/n4`) or N3 (`/n3`). N5 has 52 lessons: the kana, seven stages that follow lessons 1–25 of Minna no Nihongo, and a mock test with JLPT-style questions. N4 has 44 lessons: eight stages that follow lessons 26–50, and a mock test. N3 has 59 lessons: nine stages that group the grammar by meaning, such as causes or suppositions, and a mock test. Each lesson has new words, kanji with a writing pad, grammar with examples, and about 10 to 20 exercises: choosing meanings, listening, filling in particles, ordering sentences and reading short texts. Together the paths cover every kanji and grammar point in the catalog and about 1,500 words. The example sentences are original.
 
-Lesson content is in [lessons.ts](src/features/beginner/lessons.ts), its English text in [beginner.en.json](src/shared/i18n/beginner.en.json).
+Lessons can be taken in any order. A missed question can be retried and appears again at the end of the lesson. Progress is kept per account in this browser. Cards join the review deck only when you add them, one by one or a whole lesson at once.
+
+The list of lessons is in [outline.ts](src/features/path/outline.ts), the bilingual content in [content](src/features/path/content), and the interface text in [path.en.json](src/shared/i18n/path.en.json). Write the right answer of an exercise first. [questions.ts](src/features/path/questions.ts) mixes the options. `npm test` checks readings, translations and duplicate answers.
 
 ## Kotoba Battle
 
@@ -95,7 +97,7 @@ Sign in, add a vocabulary, kanji, or grammar item to your review queue with **Th
 
 The vocabulary page fetches catalog permissions from `GET /api/auth/me`. **Thêm từ** (Add vocabulary) and **Xóa** (Delete) are available to catalog managers. [Manage account permissions](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.md#catalog-management).
 
-Use **Chọn nhiều** (Select multiple) in the vocabulary, Kanji, or grammar catalog to select up to 20 items of one type across pages. Add the selection to your review queue to see how many items were added, already in your queue, or missing from the catalog.
+Use **Chọn nhiều** (Select multiple) in the vocabulary, Kanji, or grammar catalog to select up to 20 items of one type across pages. Add the selection to your review queue to see how many items were added, already in your queue, or missing from the catalog. **Mỗi trang** (Per page) sets how many items a page shows (5, 10, 15, or 20) in all three catalogs and **Bộ ôn cá nhân** (My study cards). The browser remembers the choice.
 
 In **Ôn tập** (Review), choose a card type or JLPT level, then select **Tải thẻ đến hạn** (Load due cards) to start a filtered round. Both filters default to **Tất cả** (All).
 

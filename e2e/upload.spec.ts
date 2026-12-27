@@ -61,6 +61,7 @@ test('reports a lost connection and stops sending when the page is left', async 
   await expect(page.getByText(/^[1-9]\d?%$/)).toBeVisible()
   const closed = new Promise((resolve) => second.once('error', () => {}).once('close', resolve))
   await page.getByRole('link', { name: 'Kanji' }).first().click()
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
   second.resume()
   await closed
   expect(second.complete).toBe(false)

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
-import { computed, onMounted, onUnmounted, reactive, ref, shallowRef } from 'vue'
+import { computed, reactive, ref, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { getErrorSource } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import { authApi } from '../api/auth.api'
 import AuthLayout from '../components/AuthLayout.vue'
@@ -17,7 +18,7 @@ const submitted = ref(false)
 const isSubmitting = ref(false)
 const errorMessage = ref('')
 const methods = shallowRef<SignInMethods>()
-const request = new AbortController()
+const lookup = useRequest()
 
 const currentPasswordMissing = computed(() => !form.currentPassword.trim())
 const newPasswordError = computed(() => {
@@ -45,14 +46,9 @@ async function onSubmit(): Promise<void> {
   }
 }
 
-onMounted(async () => {
-  try {
-    methods.value = await authApi.signInMethods(request.signal)
-  } catch {
-    methods.value = { hasPassword: true, providers: [] }
-  }
-})
-onUnmounted(() => request.abort())
+void lookup.run((signal) => authApi.signInMethods(signal),
+  (found) => { methods.value = found },
+  () => { methods.value = { hasPassword: true, providers: [] } })
 </script>
 
 <template>

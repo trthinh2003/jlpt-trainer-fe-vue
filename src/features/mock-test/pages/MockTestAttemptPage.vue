@@ -4,7 +4,8 @@ import { choiceLabels, promptLabel } from '@/shared/i18n/meanings'
 import { tr } from '@/shared/i18n'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { ApiError, getErrorMessage } from '@/shared/api/http'
+import { ApiError, hasStatus } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
 import { cardTypeLabels } from '@/features/review/types'
@@ -17,21 +18,17 @@ const props = defineProps<{ id: string }>()
 const router = useRouter()
 const attempt = ref<MockTestAttempt | null>(null)
 const choices = ref<(number | null)[]>([])
-const loading = ref(true)
-const submitting = ref(false)
+const paper = useRequest()
+const submission = useRequest()
 const confirming = ref(false)
 const uncertain = ref(false)
-const loadError = ref('')
-const submitError = ref('')
 const remaining = ref(0)
 let deadline = 0
 let autoSubmitted = false
-let loadRequest: AbortController | undefined
-let submitRequest: AbortController | undefined
 
 const answered = computed(() => choices.value.filter((choice) => choice !== null).length)
 const clock = computed(() => `${Math.floor(remaining.value / 60)}:${String(remaining.value % 60).padStart(2, '0')}`)
-const questionControlsDisabled = computed(() => submitting.value || confirming.value || uncertain.value || remaining.value === 0)
+const questionControlsDisabled = computed(() => submission.loading || confirming.value || uncertain.value || remaining.value === 0)
 const timer = window.setInterval(tick, 250)
 
 function updateTime(): void {
@@ -40,7 +37,7 @@ function updateTime(): void {
 
 function tick(): void {
   updateTime()
-  if (!attempt.value || autoSubmitted || submitting.value || uncertain.value ||
+  if (!attempt.value || autoSubmitted || submission.loading || uncertain.value ||
       !shouldAutoSubmit(remaining.value, answered.value)) return
   autoSubmitted = true
   void submit()
@@ -85,71 +82,41 @@ async function openResult(id: string, resultId: string): Promise<void> {
   await router.replace({ name: 'mock-test-result', params: { id: resultId } })
 }
 
-async function load(id: string): Promise<void> {
-  loadRequest?.abort()
-  submitRequest?.abort()
-  const request = new AbortController()
-  loadRequest = request
-  loading.value = true
+function load(id: string): Promise<void> {
+  submission.cancel()
   confirming.value = false
   uncertain.value = false
-  loadError.value = ''
-  submitError.value = ''
   attempt.value = null
   autoSubmitted = false
-  try {
-    const data = await mockTestApi.getAttempt(id, request.signal)
-    if (request.signal.aborted) return
-    if (data.resultId) {
-      await openResult(id, data.resultId)
-      return
-    }
+  return paper.run((signal) => mockTestApi.getAttempt(id, signal), (data) => {
+    if (data.resultId) return openResult(id, data.resultId)
     deadline = performance.now() + Date.parse(data.expiresAt) - Date.parse(data.serverTime)
     updateTime()
     choices.value = readDraft(data)
     attempt.value = data
-  } catch (error) {
-    if (!request.signal.aborted) loadError.value = getErrorMessage(error)
-  } finally {
-    if (loadRequest === request) loading.value = false
-  }
+  })
 }
 
 async function submit(): Promise<void> {
   const data = attempt.value
-  if (!data || submitting.value) return
+  if (!data || submission.loading) return
   updateTime()
   if (remaining.value === 0 && !uncertain.value) return
-  const request = new AbortController()
-  submitRequest = request
-  submitting.value = true
-  submitError.value = ''
-  try {
-    const resultId = await mockTestApi.submit(data.id, choices.value, request.signal)
-    if (!request.signal.aborted) await openResult(data.id, resultId)
-  } catch (error) {
-    if (request.signal.aborted) return
-    if (error instanceof ApiError && error.status === 409) {
-      await load(data.id)
+  await submission.run((signal) => mockTestApi.submit(data.id, choices.value, signal), (resultId) => openResult(data.id, resultId), (cause) => {
+    if (hasStatus(cause, 409)) {
+      void load(data.id)
       return
     }
-    if (error instanceof ApiError && error.status === 410) {
+    if (hasStatus(cause, 410)) {
       deadline = 0
       updateTime()
     }
-    uncertain.value = !(error instanceof ApiError && error.status >= 400 && error.status < 500)
-    submitError.value = getErrorMessage(error)
-  } finally {
-    if (submitRequest === request) submitting.value = false
-  }
+    uncertain.value = !(cause instanceof ApiError && cause.status >= 400 && cause.status < 500)
+  })
 }
 
 watch(() => props.id, load, { immediate: true })
-onUnmounted(() => {
-  window.clearInterval(timer)
-  loadRequest?.abort()
-  submitRequest?.abort()
-})
+onUnmounted(() => window.clearInterval(timer))
 </script>
 
 <template>
@@ -159,9 +126,9 @@ onUnmounted(() => {
       <RouterLink class="text-button" :to="{ name: 'mock-tests' }">{{ tr('Về danh sách bài luyện') }}</RouterLink>
       <LanguageSettings class="language-settings" />
     </header>
-    <AppLoading v-if="loading" :label="tr('Đang tải đề…')" />
-    <section v-else-if="loadError" class="vocab-card">
-      <p class="error" role="alert">{{ loadError }}</p>
+    <AppLoading v-if="paper.loading" :label="tr('Đang tải đề…')" />
+    <section v-else-if="paper.error" class="vocab-card">
+      <p class="error" role="alert">{{ paper.error }}</p>
       <button class="text-button" type="button" @click="load(id)">{{ tr('Tải lại đề') }}</button>
     </section>
     <form v-else-if="attempt" @submit.prevent="confirming = true">
@@ -170,7 +137,7 @@ onUnmounted(() => {
         <strong role="timer">{{ tr('Còn') }} {{ clock }}</strong>
       </div>
       <p v-if="remaining > 0">{{ tr('Bài tự nộp khi còn') }} {{ autoSubmitSeconds }} {{ tr('giây nếu bạn đã chọn ít nhất một câu.') }}</p>
-      <p v-if="remaining === 0 && !uncertain && !submitting" class="error" role="status">{{ tr('Phiên làm bài đã hết thời gian.') }}</p>
+      <p v-if="remaining === 0 && !uncertain && !submission.loading" class="error" role="status">{{ tr('Phiên làm bài đã hết thời gian.') }}</p>
       <fieldset v-for="(question, index) in attempt.questions" :key="index" class="vocab-card question"
         :disabled="questionControlsDisabled">
         <legend>{{ index + 1 }}. <strong lang="ja">{{ promptLabel(question.word) }}</strong></legend>
@@ -185,14 +152,14 @@ onUnmounted(() => {
           {{ option }}
         </label>
       </fieldset>
-      <p v-if="submitError" class="error" role="alert">{{ submitError }}</p>
-      <div v-if="(confirming && remaining > 0) || submitting || uncertain" class="vocab-card confirmation">
+      <p v-if="submission.error" class="error" role="alert">{{ submission.error }}</p>
+      <div v-if="(confirming && remaining > 0) || submission.loading || uncertain" class="vocab-card confirmation">
         <p v-if="uncertain">{{ tr('Bạn có thể gửi lại bộ câu trả lời vừa nộp.') }}</p>
-        <p v-else-if="!submitting">{{ tr('Nộp') }} {{ answered }} / {{ attempt.questions.length }} {{ tr('câu đã chọn?') }}</p>
-        <button type="button" class="primary-button" :disabled="submitting" @click="submit">
-          {{ submitting ? tr('Đang nộp…') : uncertain ? tr('Gửi lại') : tr('Xác nhận nộp') }}
+        <p v-else-if="!submission.loading">{{ tr('Nộp') }} {{ answered }} / {{ attempt.questions.length }} {{ tr('câu đã chọn?') }}</p>
+        <button type="button" class="primary-button" :disabled="submission.loading" @click="submit">
+          {{ submission.loading ? tr('Đang nộp…') : uncertain ? tr('Gửi lại') : tr('Xác nhận nộp') }}
         </button>
-        <button v-if="!submitting && !uncertain" type="button" class="text-button" @click="confirming = false">{{ tr('Làm tiếp') }}</button>
+        <button v-if="!submission.loading && !uncertain" type="button" class="text-button" @click="confirming = false">{{ tr('Làm tiếp') }}</button>
       </div>
       <button v-else-if="remaining > 0" type="submit" class="primary-button">{{ tr('Nộp bài') }}</button>
       <RouterLink v-else class="text-button" :to="{ name: 'mock-tests' }">{{ tr('Chọn bài luyện mới') }}</RouterLink>

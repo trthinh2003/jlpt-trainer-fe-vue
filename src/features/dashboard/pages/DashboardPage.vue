@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { formatLocale, tr } from '@/shared/i18n'
-import { computed, onUnmounted, ref } from 'vue'
-import { getErrorMessage } from '@/shared/api/http'
+import { computed, ref } from 'vue'
+import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import { JlptLevel } from '@/shared/types/api'
 import { cardTypeLabels, reviewCardTypes } from '@/features/review/types'
@@ -15,13 +15,11 @@ const streakDays = 365
 const numbers = computed(() => new Intl.NumberFormat(formatLocale.value))
 const scores = computed(() => new Intl.NumberFormat(formatLocale.value, { maximumFractionDigits: 1 }))
 const dates = computed(() => new Intl.DateTimeFormat(formatLocale.value, { dateStyle: 'short', timeZone: 'UTC' }))
-const loading = ref(true)
-const errorMessage = ref('')
+const statistics = useRequest()
 const heatmap = ref<HeatmapEntry[]>([])
 const progress = ref<ProgressStats | null>(null)
 const today = ref(new Date())
 const selectedDate = ref('')
-let activeRequest: AbortController | undefined
 
 const reviewTotal = computed(() => days.value.reduce((total, day) => total + day.count, 0))
 const streak = computed(() => studyStreak(
@@ -64,37 +62,18 @@ function moveHeatmapFocus(event: KeyboardEvent, index: number): void {
   if (target instanceof HTMLButtonElement) target.focus()
 }
 
-async function loadDashboard(): Promise<void> {
-  activeRequest?.abort()
-  const controller = new AbortController()
-  activeRequest = controller
-  loading.value = true
-  errorMessage.value = ''
-  try {
-    const [activity, stats] = await Promise.all([
-      dashboardApi.getHeatmap(streakDays, controller.signal),
-      dashboardApi.getProgress(controller.signal),
-    ])
-    if (activeRequest !== controller) return
+function loadDashboard(): Promise<void> {
+  return statistics.run((signal) => Promise.all([
+    dashboardApi.getHeatmap(streakDays, signal),
+    dashboardApi.getProgress(signal),
+  ]), ([activity, stats]) => {
     today.value = new Date()
     heatmap.value = activity
     progress.value = stats
     selectedDate.value = ''
-  } catch (error) {
-    if (activeRequest === controller) errorMessage.value = getErrorMessage(error)
-  } finally {
-    controller.abort()
-    if (activeRequest === controller) {
-      loading.value = false
-      activeRequest = undefined
-    }
-  }
+  })
 }
 
-onUnmounted(() => {
-  activeRequest?.abort()
-  activeRequest = undefined
-})
 void loadDashboard()
 </script>
 
@@ -106,9 +85,9 @@ void loadDashboard()
       </header>
 
       <StudyRecommendationCard />
-      <AppLoading v-if="loading" :label="tr('Đang tải tiến độ…')" />
-      <section v-else-if="errorMessage" class="vocab-card">
-        <p class="error" role="alert">{{ errorMessage }}</p>
+      <AppLoading v-if="statistics.loading" :label="tr('Đang tải tiến độ…')" />
+      <section v-else-if="statistics.error" class="vocab-card">
+        <p class="error" role="alert">{{ statistics.error }}</p>
         <button class="text-button" type="button" @click="loadDashboard">{{ tr('Thử lại') }}</button>
       </section>
       <div v-else class="dashboard-grid">

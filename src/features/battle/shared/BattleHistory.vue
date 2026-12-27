@@ -1,49 +1,38 @@
 <script setup lang="ts">
 import { formatLocale, tr } from '@/shared/i18n'
-import { onUnmounted, ref } from 'vue'
-import { getErrorMessage } from '@/shared/api/http'
+import { ref } from 'vue'
+import { useRequest } from '@/shared/api/useRequest'
 import { battleApi, type ServerBattle } from './battle.api'
 
 defineProps<{ disabled: boolean }>()
 defineEmits<{ open: [id: string] }>()
-const abort = new AbortController()
-const api = battleApi(abort.signal)
+const list = useRequest()
 const rows = ref<ServerBattle[]>([])
 const page = ref(1)
-const error = ref('')
-const loading = ref(false)
 const labels = { get won() { return tr('Thắng') }, get lost() { return tr('Thua') }, get timeout() { return tr('Hết giờ') }, get playing() { return tr('Chơi tiếp') }, get completed() { return tr('Hoàn thành') } }
-onUnmounted(() => abort.abort())
 
-async function load(number: number) {
-  if (loading.value) return
-  loading.value = true
-  error.value = ''
-  try {
-    rows.value = await api.history(number)
+function load(number: number) {
+  return list.run((signal) => battleApi(signal).history(number), (found) => {
+    rows.value = found
     page.value = number
-  } catch (e) {
-    error.value = getErrorMessage(e)
-  } finally {
-    loading.value = false
-  }
+  })
 }
 </script>
 
 <template>
   <details @toggle="($event.target as HTMLDetailsElement).open && load(1)">
     <summary>{{ tr('Lịch sử đấu N5–N3') }}</summary>
-    <p v-if="loading">{{ tr('Đang tải…') }}</p>
-    <p v-else-if="error" role="alert">{{ error }}</p>
+    <p v-if="list.loading">{{ tr('Đang tải…') }}</p>
+    <p v-else-if="list.error" role="alert">{{ list.error }}</p>
     <p v-else-if="!rows.length">{{ tr('Chưa có trận đấu ở trang này.') }}</p>
-    <button v-for="row in rows" :key="row.id" :disabled="disabled || loading" @click="$emit('open',row.id)">
+    <button v-for="row in rows" :key="row.id" :disabled="disabled || list.loading" @click="$emit('open',row.id)">
       <b>N{{ row.level }}{{ row.dueOnly ? tr(' · Ôn') : '' }}</b> {{ new Date(row.startedAt).toLocaleString(formatLocale) }}
       <strong>{{ labels[row.phase] }} ›</strong>
     </button>
     <nav v-if="page > 1 || rows.length === 10" :aria-label="tr('Trang lịch sử')">
-      <button :disabled="page===1 || loading" @click="load(page-1)">{{ tr('Trước') }}</button>
+      <button :disabled="page===1 || list.loading" @click="load(page-1)">{{ tr('Trước') }}</button>
       {{ page }}
-      <button :disabled="rows.length < 10 || loading" @click="load(page+1)">{{ tr('Sau') }}</button>
+      <button :disabled="rows.length < 10 || list.loading" @click="load(page+1)">{{ tr('Sau') }}</button>
     </nav>
   </details>
 </template>

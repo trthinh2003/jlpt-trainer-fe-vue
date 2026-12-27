@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { gloss, promptLabel } from '@/shared/i18n/meanings'
 import { tr } from '@/shared/i18n'
-import { onUnmounted, ref } from 'vue'
+import { ref } from 'vue'
 import CatalogReviewAction from '@/features/catalog/components/CatalogReviewAction.vue'
 import { useCatalogReview } from '@/features/catalog/composables/useCatalogReview'
 import { placementCatalogs } from '@/features/onboarding/studyCatalogs'
 import type { PlacementCatalogRoute, StudyDestination } from '@/features/onboarding/types'
+import { useRequest } from '@/shared/api/useRequest'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
 import { CardType } from '@/shared/types/api'
 import { dashboardApi } from '../api/dashboard.api'
@@ -18,9 +19,7 @@ const cardTypes: Record<PlacementCatalogRoute, CardType> = {
   grammar: CardType.Grammar,
 }
 const items = ref<StudyRecommendation[]>([])
-const loading = ref(false)
-const loadFailed = ref(false)
-let activeRequest: AbortController | undefined
+const suggestions = useRequest()
 
 const review = useCatalogReview({
   cardType: () => cardTypes[props.destination.route],
@@ -30,38 +29,19 @@ const review = useCatalogReview({
 })
 const { error: saveError } = review
 
-async function loadRecommendations(): Promise<void> {
-  activeRequest?.abort()
-  const controller = new AbortController()
-  activeRequest = controller
-  loading.value = true
-  loadFailed.value = false
-  try {
-    const { route, level } = props.destination
-    const result = await dashboardApi.offerRecommendations(cardTypes[route], level, controller.signal)
-    if (!controller.signal.aborted) items.value = result
-  } catch {
-    if (!controller.signal.aborted) loadFailed.value = true
-  } finally {
-    if (activeRequest === controller) {
-      activeRequest = undefined
-      loading.value = false
-    }
-  }
+function loadRecommendations(): Promise<void> {
+  const { route, level } = props.destination
+  return suggestions.run((signal) => dashboardApi.offerRecommendations(cardTypes[route], level, signal), (found) => { items.value = found })
 }
 
-onUnmounted(() => {
-  activeRequest?.abort()
-  activeRequest = undefined
-})
 void loadRecommendations()
 </script>
 
 <template>
   <div class="suggestions">
     <h3>{{ placementCatalogs[destination.route].title }} N{{ destination.level }} {{ tr('nên học') }}</h3>
-    <p v-if="loading" class="muted" role="status">{{ tr('Đang tải học liệu gợi ý…') }}</p>
-    <template v-else-if="loadFailed">
+    <p v-if="suggestions.loading" class="muted" role="status">{{ tr('Đang tải học liệu gợi ý…') }}</p>
+    <template v-else-if="suggestions.error">
       <p class="muted" role="status">{{ tr('Chưa tải được học liệu gợi ý.') }}</p>
       <button class="text-button" type="button" @click="loadRecommendations">{{ tr('Tải lại gợi ý') }}</button>
     </template>

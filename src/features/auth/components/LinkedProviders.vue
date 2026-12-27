@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
 import { computed, onUnmounted, ref, shallowRef } from 'vue'
-import { getErrorMessage } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import { authApi } from '../api/auth.api'
 import { beginExternalSignIn, canSignInExternally, type ExternalOption } from '../external'
 import type { SignInMethods } from '../types'
@@ -12,47 +12,36 @@ const emit = defineEmits<{ changed: [methods: SignInMethods] }>()
 const removing = ref('')
 const leaving = ref(false)
 const options = shallowRef<ExternalOption[]>([])
-const request = new AbortController()
+const lookup = useRequest()
+const change = useRequest()
 const available = computed(() => options.value.filter(({ provider }) => !props.methods.providers.includes(provider)))
-const errorMessage = ref('')
 
 async function connect(option: ExternalOption): Promise<void> {
   if (leaving.value) return
   leaving.value = true
-  errorMessage.value = ''
+  change.error = ''
   try {
     window.location.assign(await beginExternalSignIn(option, '/account/password', true))
   } catch {
-    errorMessage.value = tr('Trình duyệt đang chặn bộ nhớ tạm nên chưa gắn được.')
+    change.error = 'Trình duyệt đang chặn bộ nhớ tạm nên chưa gắn được.'
     leaving.value = false
   }
 }
 
 async function unlink(provider: SignInMethods['providers'][number]): Promise<void> {
-  if (removing.value) return
+  if (change.loading) return
   removing.value = provider
-  errorMessage.value = ''
-  try {
-    await authApi.unlinkExternal(provider)
+  await change.run(() => authApi.unlinkExternal(provider), () => {
     emit('changed', { ...props.methods, providers: props.methods.providers.filter(item => item !== provider) })
-  } catch (cause) {
-    errorMessage.value = getErrorMessage(cause)
-  } finally {
-    removing.value = ''
-  }
+  })
 }
 
 // Going back from the provider can restore this page as it was left.
 const restored = (event: PageTransitionEvent) => { if (event.persisted) leaving.value = false }
 window.addEventListener('pageshow', restored)
-onUnmounted(() => {
-  window.removeEventListener('pageshow', restored)
-  request.abort()
-})
-if (canSignInExternally()) {
-  // Without the list, the linked providers can still be removed.
-  authApi.externalOptions(request.signal).then(list => { options.value = list }, () => {})
-}
+onUnmounted(() => window.removeEventListener('pageshow', restored))
+// Without the list, the linked providers can still be removed.
+if (canSignInExternally()) void lookup.run((signal) => authApi.externalOptions(signal), (found) => { options.value = found })
 </script>
 
 <template>
@@ -64,8 +53,8 @@ if (canSignInExternally()) {
         <span>{{ provider }}</span>
         <button
           v-if="methods.hasPassword || methods.providers.length > 1" class="text-button danger" type="button"
-          :disabled="!!removing" :aria-label="tr('Gỡ {0}', [provider])" @click="unlink(provider)"
-        >{{ removing === provider ? tr('Đang gỡ…') : tr('Gỡ') }}</button>
+          :disabled="change.loading" :aria-label="tr('Gỡ {0}', [provider])" @click="unlink(provider)"
+        >{{ change.loading && removing === provider ? tr('Đang gỡ…') : tr('Gỡ') }}</button>
       </li>
       <li v-for="option in available" :key="option.provider">
         <ProviderMark :provider="option.provider" />
@@ -73,7 +62,7 @@ if (canSignInExternally()) {
         <button class="text-button" type="button" :disabled="leaving" :aria-label="tr('Gắn {0}', [option.provider])" @click="connect(option)">{{ tr('Gắn') }}</button>
       </li>
     </ul>
-    <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
+    <p v-if="change.error" class="error" role="alert">{{ change.error }}</p>
   </section>
 </template>
 

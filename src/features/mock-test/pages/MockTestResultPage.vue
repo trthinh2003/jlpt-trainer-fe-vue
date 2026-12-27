@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { choiceLabels, promptLabel } from '@/shared/i18n/meanings'
 import { formatLocale, tr } from '@/shared/i18n'
-import { computed, onUnmounted, ref, watch } from 'vue'
-import { ApiError, getErrorMessage } from '@/shared/api/http'
+import { computed, ref, watch } from 'vue'
+import { getErrorMessage, hasStatus } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import { cardTypeLabels } from '@/features/review/types'
 import { CardType, JlptLevel } from '@/shared/types/api'
 import { reviewApi } from '@/features/review/api/review.api'
@@ -14,84 +15,47 @@ import type { MockTestReview } from '../types'
 
 const props = defineProps<{ id: string }>()
 const result = ref<MockTestReview | null>(null)
-const loading = ref(true)
+const review = useRequest()
+const download = useRequest()
 const errorsOnly = ref(true)
-const downloading = ref(false)
-const loadError = ref('')
-const downloadError = ref('')
 const reviewActions = ref<Partial<Record<string, { status: 'adding' | 'added' | 'missing' | 'failed'; message?: string }>>>({})
-let loadRequest: AbortController | undefined
-let downloadRequest: AbortController | undefined
 const dates = computed(() => new Intl.DateTimeFormat(formatLocale.value, { dateStyle: 'short', timeStyle: 'short' }))
 const percent = computed(() => new Intl.NumberFormat(formatLocale.value, { maximumFractionDigits: 2 }))
 const visibleQuestions = computed(() => (result.value?.questions ?? [])
   .map((question, index) => ({ ...question, index }))
   .filter((question) => !errorsOnly.value || question.selectedChoiceIndex !== question.correctChoiceIndex))
 
-async function load(id: string): Promise<void> {
-  loadRequest?.abort()
-  downloadRequest?.abort()
-  const request = new AbortController()
-  loadRequest = request
-  loading.value = true
+function load(id: string): Promise<void> {
+  download.cancel()
   errorsOnly.value = true
-  loadError.value = ''
-  downloadError.value = ''
   reviewActions.value = {}
   result.value = null
-  try {
-    const data = await mockTestApi.getReview(id, request.signal)
-    if (!request.signal.aborted) result.value = data
-  } catch (error) {
-    if (!request.signal.aborted) loadError.value = getErrorMessage(error)
-  } finally {
-    if (loadRequest === request) loading.value = false
-  }
+  return review.run((signal) => mockTestApi.getReview(id, signal), (data) => { result.value = data })
 }
 
 async function addToReview(cardType: CardType, referenceId: string): Promise<void> {
-  const request = loadRequest
-  const status = reviewActions.value[referenceId]?.status
-  if (!request || (status && status !== 'failed')) return
-  reviewActions.value[referenceId] = { status: 'adding' }
+  // Opening another result starts a new list, so a late reply stays with the old one.
+  const actions = reviewActions.value
+  const status = actions[referenceId]?.status
+  if (status && status !== 'failed') return
+  actions[referenceId] = { status: 'adding' }
   try {
-    await reviewApi.add(cardType, referenceId, request.signal)
-    if (!request.signal.aborted) reviewActions.value[referenceId] = { status: 'added' }
+    await reviewApi.add(cardType, referenceId)
+    actions[referenceId] = { status: 'added' }
   } catch (error) {
-    if (request.signal.aborted) return
-    if (error instanceof ApiError && error.status === 409) {
-      reviewActions.value[referenceId] = { status: 'added' }
-    } else if (error instanceof ApiError && error.status === 404) {
-      reviewActions.value[referenceId] = { status: 'missing' }
-    } else {
-      reviewActions.value[referenceId] = { status: 'failed', message: getErrorMessage(error) }
-    }
+    if (hasStatus(error, 409)) actions[referenceId] = { status: 'added' }
+    else if (hasStatus(error, 404)) actions[referenceId] = { status: 'missing' }
+    else actions[referenceId] = { status: 'failed', message: getErrorMessage(error) }
   }
 }
 
 async function downloadPdf(): Promise<void> {
-  if (downloading.value || !result.value) return
-  const id = result.value.id
-  const request = new AbortController()
-  downloadRequest = request
-  downloading.value = true
-  downloadError.value = ''
-  try {
-    const pdf = await mockTestApi.getPdf(id, request.signal)
-    if (request.signal.aborted) return
-    downloadBlob(pdf, `mocktest_result_${id}.pdf`)
-  } catch (error) {
-    if (!request.signal.aborted) downloadError.value = getErrorMessage(error)
-  } finally {
-    if (downloadRequest === request) downloading.value = false
-  }
+  const id = result.value?.id
+  if (!id || download.loading) return
+  await download.run((signal) => mockTestApi.getPdf(id, signal), (pdf) => downloadBlob(pdf, `mocktest_result_${id}.pdf`))
 }
 
 watch(() => props.id, load, { immediate: true })
-onUnmounted(() => {
-  loadRequest?.abort()
-  downloadRequest?.abort()
-})
 </script>
 
 <template>
@@ -100,9 +64,9 @@ onUnmounted(() => {
       <h1>{{ tr('Kết quả bài luyện') }}</h1>
       <RouterLink class="text-button" :to="{ name: 'mock-tests' }">{{ tr('Về danh sách bài luyện') }}</RouterLink>
     </header>
-    <AppLoading v-if="loading" :label="tr('Đang tải kết quả…')" />
-    <section v-else-if="loadError" class="vocab-card">
-      <p class="error" role="alert">{{ loadError }}</p>
+    <AppLoading v-if="review.loading" :label="tr('Đang tải kết quả…')" />
+    <section v-else-if="review.error" class="vocab-card">
+      <p class="error" role="alert">{{ review.error }}</p>
       <button class="text-button" type="button" @click="load(id)">{{ tr('Thử lại') }}</button>
     </section>
     <template v-else-if="result">
@@ -112,10 +76,10 @@ onUnmounted(() => {
           {{ percent.format(result.scorePercentage) }}% ·
           <time :datetime="result.takenAt">{{ dates.format(new Date(result.takenAt)) }}</time>
         </p>
-        <button class="text-button" type="button" :disabled="downloading" @click="downloadPdf">
-          {{ downloading ? tr('Đang tải PDF…') : tr('Tải PDF') }}
+        <button class="text-button" type="button" :disabled="download.loading" @click="downloadPdf">
+          {{ download.loading ? tr('Đang tải PDF…') : tr('Tải PDF') }}
         </button>
-        <p v-if="downloadError" class="error" role="alert">{{ downloadError }}</p>
+        <p v-if="download.error" class="error" role="alert">{{ download.error }}</p>
       </section>
       <p v-if="result.questions === null" class="muted">{{ tr('Bài luyện này chỉ có bản tổng kết.') }}</p>
       <section v-else aria-labelledby="question-review">

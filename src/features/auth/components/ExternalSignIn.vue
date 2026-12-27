@@ -2,6 +2,7 @@
 import { tr } from '@/shared/i18n'
 import { onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { useRoute } from 'vue-router'
+import { useRequest } from '@/shared/api/useRequest'
 import { authApi } from '../api/auth.api'
 import { beginExternalSignIn, canSignInExternally, returnPath, type ExternalOption } from '../external'
 import ProviderMark from './ProviderMark.vue'
@@ -10,7 +11,7 @@ const route = useRoute()
 const options = shallowRef<ExternalOption[]>([])
 const leaving = ref(false)
 const failed = ref(false)
-const request = new AbortController()
+const lookup = useRequest()
 
 async function start(option: ExternalOption): Promise<void> {
   if (leaving.value) return
@@ -27,19 +28,12 @@ async function start(option: ExternalOption): Promise<void> {
 // Going back from the provider can restore this page as it was left.
 const restored = (event: PageTransitionEvent) => { if (event.persisted) leaving.value = false }
 
-onMounted(async () => {
+onMounted(() => {
   window.addEventListener('pageshow', restored)
-  if (!canSignInExternally()) return
-  try {
-    options.value = await authApi.externalOptions(request.signal)
-  } catch {
-    // The password form still works.
-  }
+  // Without the list, the password form still works.
+  if (canSignInExternally()) void lookup.run((signal) => authApi.externalOptions(signal), (found) => { options.value = found })
 })
-onUnmounted(() => {
-  window.removeEventListener('pageshow', restored)
-  request.abort()
-})
+onUnmounted(() => window.removeEventListener('pageshow', restored))
 </script>
 
 <template>

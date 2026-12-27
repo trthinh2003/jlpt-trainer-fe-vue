@@ -112,3 +112,27 @@ test('the message follows the interface language', async t => {
   assert.notEqual(request.error, vietnamese)
   assert.match(request.error, /^[\x20-\x7e’]+$/)
 })
+
+test('cancel drops the running request and its message', async t => {
+  const { request, calls, send } = setup(t)
+  const running = request.run(send, () => assert.fail('handled a cancelled reply'))
+  request.cancel()
+  assert.equal(calls[0].signal.aborted, true)
+  assert.equal(request.loading, false)
+  calls[0].resolve('late')
+  await running
+
+  request.error = 'Chọn một file.'
+  request.cancel()
+  assert.equal(request.error, '')
+})
+
+test('one failure stops the requests sent with it', async t => {
+  const { request, calls, send } = setup(t)
+  const running = request.run(signal => Promise.all([send(signal), send(signal)]), () => {})
+  calls[0].reject(new ApiError(500, 'Máy chủ đang bận.'))
+  await running
+  assert.equal(calls[1].signal.aborted, true)
+  assert.equal(request.error, 'Máy chủ đang bận.')
+  assert.equal(request.loading, false)
+})

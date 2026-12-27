@@ -9,22 +9,30 @@ export function useRequest() {
   const error = computed({ get: () => tr(message.value), set: (value) => { message.value = value } })
   let current: AbortController | undefined
 
+  function cancel(): void {
+    current?.abort()
+    current = undefined
+    loading.value = false
+    message.value = ''
+  }
+
   /** `failed` runs after `error` is filled in, so it can replace the message. Neither callback runs once cancelled. */
   async function run<T>(
     send: (signal: AbortSignal) => Promise<T>,
     done: (data: T) => unknown,
     failed?: (cause: unknown) => void,
   ): Promise<void> {
-    current?.abort()
+    cancel()
     const request = new AbortController()
     current = request
     loading.value = true
-    message.value = ''
     try {
       const data = await send(request.signal)
       if (!request.signal.aborted) await done(data)
     } catch (cause) {
       if (request.signal.aborted) return
+      // The rest of a group sent together is no longer needed.
+      request.abort()
       message.value = getErrorSource(cause)
       failed?.(cause)
     } finally {
@@ -32,7 +40,7 @@ export function useRequest() {
     }
   }
 
-  onScopeDispose(() => current?.abort())
+  onScopeDispose(cancel)
 
-  return reactive({ loading, error, run })
+  return reactive({ loading, error, run, cancel })
 }

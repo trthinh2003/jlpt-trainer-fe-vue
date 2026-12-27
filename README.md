@@ -18,6 +18,12 @@ The bundled glossary covers selected N5 and N4 vocabulary, kanji and grammar. Un
 
 When adding UI text, add its Vietnamese source and English translation to [en.json](src/shared/i18n/en.json) and call `tr` where the text is displayed. Keep the Japanese prompt, original meaning and English translation together in [glossary.json](src/shared/i18n/glossary.json). Run `npm test` and `npx playwright test e2e/language.spec.ts` to verify switching and scoring.
 
+## N5 path
+
+Open **N5 path** at `/n5` for seven short lessons with pictures: vowels, the K row, animals, objects, 〜がほしい, 〜ている and a five-question review. Lessons can be taken in any order. A missed question can be retried and appears again at the end of the lesson. Progress is kept per account in this browser. Cards join the review deck only when you add them.
+
+Lesson content is in [lessons.ts](src/features/beginner/lessons.ts), its English text in [beginner.en.json](src/shared/i18n/beginner.en.json).
+
 ## Kotoba Battle
 
 Sign in and open **Kotoba Battle** from the catalog. The screenshots above use sample data. Select an image to enlarge it.

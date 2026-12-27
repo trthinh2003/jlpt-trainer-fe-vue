@@ -18,6 +18,12 @@ Từ điển đi kèm hỗ trợ một phần từ vựng, kanji và ngữ pháp
 
 Khi thêm nội dung giao diện, thêm khóa tiếng Việt và bản tiếng Anh vào [en.json](src/shared/i18n/en.json), gọi `tr` ở nơi hiển thị. Mỗi mục trong [glossary.json](src/shared/i18n/glossary.json) gồm chữ Nhật, nghĩa gốc và nghĩa tiếng Anh. Kiểm tra đổi ngôn ngữ và chấm điểm bằng `npm test` và `npx playwright test e2e/language.spec.ts`.
 
+## Lộ trình N5
+
+Mở **Lộ trình N5** ở `/n5` để học bảy buổi ngắn có tranh: nguyên âm, hàng chữ K, con vật, đồ vật, 〜がほしい, 〜ている và năm câu ôn lại. Học buổi nào trước cũng được. Câu sai được thử lại và hiện lại ở cuối buổi. Tiến độ lưu riêng cho từng tài khoản trên trình duyệt. Thẻ chỉ vào bộ ôn khi bạn bấm thêm.
+
+Nội dung bài học nằm ở [lessons.ts](src/features/beginner/lessons.ts), bản tiếng Anh ở [beginner.en.json](src/shared/i18n/beginner.en.json).
+
 ## Kotoba Battle
 
 Đăng nhập rồi chọn **Kotoba Battle** trong kho học liệu. Ảnh trên dùng dữ liệu mẫu. Chọn ảnh để xem kích thước đầy đủ.

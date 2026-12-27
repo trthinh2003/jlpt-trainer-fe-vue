@@ -18,12 +18,12 @@ import { mostCoins, visitors } from './night'
 import NightSummary from './NightSummary.vue'
 import Pantry from './Pantry.vue'
 import RubyText from './RubyText.vue'
-import { useJapaneseVoice, useNight } from './useNight'
+import { useGuestVoice, useNight } from './useNight'
 import YataiStage from './YataiStage.vue'
 
 const { avatar, hero, look } = useAvatar()
 const { level, state, open, place, serve, next, leave } = useNight()
-const { voice, speaking, speak, hush } = useJapaneseVoice()
+const { voiced, speaking, speak, hush } = useGuestVoice()
 const sound = useBattleSound()
 const { full } = useFullscreen()
 const reduced = ref(false)
@@ -36,7 +36,7 @@ const written = ref(0)
 const ready = useTemplateRef('ready')
 const onward = useTemplateRef('onward')
 
-const talking = computed(() => spoken.value && !!voice.value)
+const talking = computed(() => spoken.value && voiced.value)
 const playing = computed(() => !!state.value && state.value.phase !== 'done')
 const outfit = computed(() => [hero.value, look.value.cut, look.value.fabric, look.value.print, look.value.pin].join())
 const visit = computed(() => state.value?.visits[state.value.current])
@@ -70,7 +70,7 @@ watch(asking, waiting => {
   if (waiting) burning = setInterval(() => { lamp.value = Math.max(0, 1 - (performance.now() - lit) / patience.value) }, 250)
 })
 
-const order = (hello = '') => { if (talking.value && visit.value) speak(plain(hello + visit.value.order.text)) }
+const order = (hello = '') => { if (talking.value && visit.value) speak(visit.value.guest, plain(hello + visit.value.order.text)) }
 function start() {
   enterOnTouch()
   welcomed.value = false
@@ -92,11 +92,11 @@ async function offer() {
   hush()
   if (done.reply) {
     sound.play('miss')
-    if (talking.value) speak(plain(done.reply.text))
+    if (talking.value) speak(visit.value!.guest, plain(done.reply.text))
     return
   }
   sound.play('hit')
-  if (talking.value) speak(plain(guest.value!.thanks))
+  if (talking.value) speak(visit.value!.guest, plain(guest.value!.thanks))
   await nextTick()
   onward.value?.focus({ preventScroll: true })
 }
@@ -191,10 +191,10 @@ onUnmounted(() => {
           <HeroPicker v-model="avatar" />
           <BattleSetup v-model:level="level" :levels="[5,4,3]" :busy="false" :label="state ? tr('Mở quán đêm nữa') : tr('Mở quán')" @start="start">
             <div class="ways" role="group" :aria-label="tr('Khách gọi món bằng')">
-              <button type="button" :aria-pressed="talking" :disabled="!voice" @click="spoken=true"><span aria-hidden="true">🗣️</span> {{ tr('Khách nói') }}</button>
+              <button type="button" :aria-pressed="talking" :disabled="!voiced" @click="spoken=true"><span aria-hidden="true">🗣️</span> {{ tr('Khách nói') }}</button>
               <button type="button" :aria-pressed="!talking" @click="spoken=false"><span aria-hidden="true">📜</span> {{ tr('Khách viết giấy') }}</button>
             </div>
-            <p class="note">{{ voice ? tr('Câu gọi món khó dần theo mẫu câu N{0}. Mỗi đêm mở quán được tính là một ngày học.', [level]) : tr('Máy này chưa có giọng đọc tiếng Nhật nên khách sẽ viết giấy.') }}</p>
+            <p class="note">{{ voiced ? tr('Câu gọi món khó dần theo mẫu câu N{0}. Mỗi đêm mở quán được tính là một ngày học.', [level]) : tr('Máy này chưa có giọng đọc tiếng Nhật nên khách sẽ viết giấy.') }}</p>
           </BattleSetup>
           <BattleModes class="modes" />
         </template>

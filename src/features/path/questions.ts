@@ -14,6 +14,8 @@ export interface Question {
   meaning?: Pair
   /** What the speaker reads. */
   audio?: string
+  /** Kana of a single word the speaker reads. */
+  reading?: string
   heard?: boolean
   passage?: boolean
   options: Option[]
@@ -86,7 +88,7 @@ export function buildQuestions(content: Content, seed: string): Question[] {
       return mix({ task: 'Chọn từ đúng với nghĩa.', meaning: [vi, en], options: choices(word, words, written, item => item[1]), hint })
     }
     const heard = i % 3 === 2
-    return mix({ task: heard ? 'Nghe rồi chọn nghĩa đúng.' : 'Từ này nghĩa là gì?', cue, audio: reading, heard,
+    return mix({ task: heard ? 'Nghe rồi chọn nghĩa đúng.' : 'Từ này nghĩa là gì?', cue, audio: text, reading, heard,
       kana: cue === reading ? undefined : reading, options: choices(word, words, meaning, item => item[1]), hint })
   })
 
@@ -94,7 +96,7 @@ export function buildQuestions(content: Content, seed: string): Question[] {
   const readings: KanjiNote[] = [...kanji, ...words.map<KanjiNote>(([text, reading]) => ['', '', '', '', '', text, reading])]
   const kanjiQuestions = shuffle(kanji).slice(0, 3).map(note => {
     const [character, , , vi, en, sample, reading] = note
-    return mix({ task: 'Chọn cách đọc đúng.', cue: sample,
+    return mix({ task: 'Chọn cách đọc đúng.', cue: sample, reading,
       options: choices(note, kanji.length > 3 ? kanji : readings, item => ({ ja: item[6] }), item => item[6]),
       hint: [`${sample} · ${reading}. ${character}: ${vi}`, `${sample} · ${reading}. ${character}: ${en}`] })
   })

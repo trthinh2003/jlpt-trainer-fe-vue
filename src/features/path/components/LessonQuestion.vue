@@ -53,7 +53,7 @@ function remove(i: number) {
     <JapaneseText v-if="question.passage && passage" :lines="passage" />
     <p v-if="question.meaning" class="prompt">{{ question.passage ? say(question.meaning) : meaningOf(question.meaning) }}</p>
     <div v-if="question.cue" class="cue" :class="{ listen: question.heard }">
-      <PronunciationButton v-if="speech" :text="speech" :label="tr('câu hỏi')" />
+      <PronunciationButton v-if="speech" :text="speech" :reading="question.reading" :label="tr('câu hỏi')" />
       <button v-if="question.heard && !shown && !solved" type="button" class="reveal" @click="shown = true">{{ tr('Hiện chữ') }}</button>
       <p v-else>
         <b lang="ja"><template v-if="mark">{{ mark[1] }}<mark>{{ mark[2] }}</mark>{{ mark[3] }}</template><template v-else>{{ full }}</template></b>

@@ -1,0 +1,135 @@
+"""Records the lines of lines.json with VOICEVOX.
+
+  python record.py <lines.json> <voicevox folder> <output folder> [voice,...] [part/parts]
+
+The VOICEVOX folder holds the ONNX Runtime, the Open JTalk dictionary and the .vvm voices named below.
+Needs voicevox_core and lameenc. Credits and terms: public/THIRD-PARTY-NOTICES.md.
+"""
+import io
+import json
+import re
+import sys
+import wave
+from pathlib import Path
+
+import lameenc
+from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
+
+# Voice of the app: voice file, styles, and the name to credit. Lessons mix two women and a man.
+VOICES = {
+    'lesson': ('n0', (10007, 10006, 10001), 'VOICEVOX Nemo'),
+    'kappa': ('0', (3,), 'VOICEVOX:ずんだもん'),
+    'kitsune': ('21', (109,), 'VOICEVOX:東北イタコ'),
+    'tanuki': ('22', (113,), 'VOICEVOX:あんこもん'),
+    'nekomata': ('0', (6,), 'VOICEVOX:四国めたん'),
+    'yukionna': ('8', (23,), 'VOICEVOX:WhiteCUL'),
+    'karakasa': ('14', (70,), 'VOICEVOX:満別花丸'),
+    'oni': ('12', (51,), 'VOICEVOX:†聖騎士 紅桜†'),
+    'zashiki': ('21', (108,), 'VOICEVOX:東北きりたん'),
+}
+SPEED = .92
+
+# Words the dictionary reads another way than the lessons do.
+FIXES = [('日本人', 'にほんじん'), ('日本(?!語)', 'にほん'), ('暇', 'ひま'), ('辛(?=[いくか])', 'から'), ('描', 'か'), ('空(?=[きけか])', 'す'),
+         ('角を', 'かどを'), ('米から', 'こめから'), ('悪口', 'わるくち'), ('お帰り', 'おかえり'), ('降りそ', 'ふりそ'), ('^三本お', 'さんぼんお'),
+         ('の方を', 'のかたを'), ('一組', 'ひとくみ'), ('何(?=ですか|と言)', 'なん'), ('土日月', 'ど、にち、げつ'), ('（[１-９]）', '、')]
+ACCENTS = {('数多', 'あまた'): "ア'マタ", ('中', 'ちゅう'): "チュ'ウ", ('日', 'にち'): "ニ'チ", ('一月', 'ひとつき'): "ヒトツ'キ"}
+# Their reading changes inside the example, as in 一つ貸し.
+SHIFTING = {'貸し', '盛り', '玉', '本', '正', '年中', '祭', '今日', '音', '来る', '日', '言う'}
+
+ROWS = 'アカサタナハマヤラワガザダバパァャヮ', 'イキシチニヒミリギジヂビピィ', 'ウクスツヌフムユルグズヅブプゥュヴッ', 'エケセテネヘメレゲゼデベペェ', 'オコソトノホモヨロヲゴゾドボポォョ'
+VOWEL = {c: vowel for vowel, row in zip('アイウエオ', ROWS) for c in row}
+katakana = lambda text: ''.join(chr(ord(c) + 96) if 'ぁ' <= c <= 'ゖ' else c for c in text)
+
+
+def sound(kana: str) -> str:
+    """Two spellings of the same sound compare equal: せんせい and センセエ."""
+    out = ''
+    for c in re.sub('[^ァ-ヶー]', '', katakana(kana)).translate(str.maketrans('ヲヂヅ', 'オジズ')):
+        vowel = VOWEL.get(out[-1:], '')
+        out += vowel if c == 'ー' or (c, vowel) in (('ウ', 'オ'), ('イ', 'エ')) else c
+    return out.replace('ハ', 'ワ').replace('ヘ', 'エ')
+
+
+class Reader:
+    def __init__(self, dictionary: Path):
+        self.jtalk = OpenJtalk(str(dictionary))
+
+    def heard(self, text: str) -> str:
+        return ''.join(mora.text for phrase in self.jtalk.analyze(text) for mora in phrase.moras)
+
+    def spoken(self, line: dict) -> tuple[str, bool]:
+        """What to hand to VOICEVOX, and whether it reads the way the lesson says."""
+        text, kana = line['text'], re.sub('（[１-９]）', '', line.get('kana', ''))
+        fixed = text
+        for wrong, right in FIXES:
+            fixed = re.sub(wrong, right, fixed)
+        if kana:
+            for candidate in (text, fixed):
+                if sound(self.heard(candidate)) == sound(kana):
+                    return candidate, True
+            return (kana, True) if 'reading' in line else (fixed, False)
+        word, reading = line.get('word') or ('', '')
+        if reading and word not in SHIFTING:
+            word, reading = re.sub('する$|な$', '', word.strip('〜～')), re.sub('する$|な$', '', reading.strip('〜～'))
+            while word and reading and word[-1] == reading[-1]:
+                word, reading = word[:-1], reading[:-1]
+            if re.search('[一-龠]', word) and sound(reading) not in sound(self.heard(fixed)):
+                own = fixed.replace(word, reading)
+                if sound(self.heard(own)) != sound(self.heard(fixed)):
+                    fixed = own
+        return fixed, True
+
+
+def mp3(sound_file: bytes) -> bytes:
+    with wave.open(io.BytesIO(sound_file)) as source:
+        encoder = lameenc.Encoder()
+        encoder.silence()
+        encoder.set_bit_rate(48)
+        encoder.set_quality(2)
+        encoder.set_in_sample_rate(source.getframerate())
+        encoder.set_channels(source.getnchannels())
+        return bytes(encoder.encode(source.readframes(source.getnframes())) + encoder.flush())
+
+
+def main() -> None:
+    lines, voicevox, output = json.loads(Path(sys.argv[1]).read_text('utf-8')), Path(sys.argv[2]), Path(sys.argv[3])
+    chosen = sys.argv[4].split(',') if len(sys.argv) > 4 else list(VOICES)
+    part, parts = map(int, sys.argv[5].split('/')) if len(sys.argv) > 5 else (1, 1)
+    reader = Reader(next(voicevox.glob('open_jtalk_dic*')))
+    runtime = Onnxruntime.load_once(filename=str(next(voicevox.rglob('voicevox_onnxruntime.dll'))))
+    synthesizer = Synthesizer(runtime, reader.jtalk, acceleration_mode='CPU', cpu_num_threads=max(1, 8 // parts))
+    for file in {VOICES[voice][0] for voice in chosen}:
+        with VoiceModelFile.open(str(next(voicevox.rglob(f'{file}.vvm')))) as model:
+            synthesizer.load_voice_model(model)
+
+    for line in [line for line in lines if line['voice'] in chosen][part - 1::parts]:
+        target = output / line['voice'] / f"{line['name']}.mp3"
+        if target.exists():
+            continue
+        # A line keeps its voice, and the kana all share one.
+        styles = VOICES[line['voice']][1]
+        style = styles[0 if line.get('letter') else int(line['name'], 16) % len(styles)]
+        accent = ACCENTS.get((line['text'], line.get('reading')))
+        if line.get('letter'):
+            # On its own は would be read as the particle わ.
+            query = synthesizer.create_audio_query_from_kana(katakana(line['text']).replace('ヲ', 'オ') + "'", style)
+        elif accent:
+            query = synthesizer.create_audio_query_from_kana(accent, style)
+        else:
+            text, sure = reader.spoken(line)
+            if not sure:
+                print('check', line['text'], line['kana'], reader.heard(text), sep=' | ', flush=True)
+            query = synthesizer.create_audio_query(text, style)
+        query.speed_scale = SPEED
+        clip = mp3(synthesizer.synthesis(query, style))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        unfinished = target.with_suffix('.part')
+        unfinished.write_bytes(clip)
+        unfinished.replace(target)
+    if part == 1:
+        (output / 'voices.json').write_text(json.dumps([voice for voice in VOICES if (output / voice).is_dir()]), 'utf-8')
+
+
+if __name__ == '__main__':
+    main()

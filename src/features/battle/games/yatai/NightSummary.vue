@@ -2,6 +2,7 @@
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
 import { meaningOf, say } from '@/features/path/text'
 import { tr } from '@/shared/i18n'
+import { recordedVoices } from '@/shared/recordings'
 import { picture } from './art'
 import { plain } from './dishes'
 import { guests } from './guests'
@@ -21,9 +22,9 @@ defineProps<{ visits: Visit[] }>()
             <span class="who"><b>{{ say(guests[guest].title) }}</b><small :class="{ missed: misses }">{{ misses ? tr('Sai {0} lần', [misses]) : tr('Đúng ngay') }}</small></span>
             <span class="said"><RubyText :text="order.text" /><small>{{ meaningOf(order.meaning) }}</small></span>
           </summary>
-          <p><RubyText :text="guests[guest].name" /> · {{ say(guests[guest].tale) }}</p>
+          <p><RubyText :text="guests[guest].name" /> · {{ say(guests[guest].tale) }}<small v-if="recordedVoices.has(guest)">{{ tr('Giọng đọc') }} · <span lang="ja">{{ guests[guest].voice.name }}</span></small></p>
         </details>
-        <PronunciationButton :text="plain(order.text)" :label="tr('câu gọi món')" />
+        <PronunciationButton :text="plain(order.text)" :label="tr('câu gọi món')" :guest="guest" />
       </li>
     </ul>
     <p class="hint">{{ tr('Chạm vào từng khách để đọc chuyện kể.') }}</p>
@@ -43,6 +44,7 @@ img { width:52px; height:52px; object-fit:contain }
 small { display:block; font-size:13px; line-height:1.4; color:#694e50 }
 .who small { color:#126251; font-weight:700 }
 .who .missed { color:#a0522d }
+details p small { margin-top:6px }
 details p { margin:8px 0 2px; padding:10px 14px; border-radius:12px; background:#fff3e2; font-size:14px }
 .hint { font-size:13px; color:#694e50 }
 @media(max-width:480px) {

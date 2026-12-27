@@ -38,6 +38,7 @@ export default defineConfig(({ mode }) => ({
   },
   server: {
     port: 5173,
+    watch: { ignored: ['**/voice/*/*.mp3'] },
     proxy: {
       '/api': {
         target: 'https://localhost:7017',

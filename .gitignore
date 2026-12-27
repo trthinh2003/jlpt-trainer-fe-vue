@@ -8,6 +8,9 @@
 /test-results
 /playwright-report
 
+# Recordings made by scripts/voice, served at /voice
+/voice
+
 # Node
 /node_modules
 npm-debug.log

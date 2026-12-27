@@ -1,8 +1,10 @@
-import { onScopeDispose, ref, shallowRef } from 'vue'
+import { computed, onScopeDispose, ref, shallowRef } from 'vue'
 import { dashboardApi } from '@/features/dashboard/api/dashboard.api'
-import { japaneseVoices, sayInJapanese, speech } from '@/shared/speech'
+import { recordedVoices } from '@/shared/recordings'
+import { japaneseVoices, readAloud, watchVoices } from '@/shared/speech'
 import { newId } from '@/shared/uuid'
 import type { DishId } from './dishes'
+import type { GuestName } from './guests'
 import { createNight, type NightState } from './night'
 
 export function useNight() {
@@ -45,40 +47,22 @@ export function useNight() {
   }
 }
 
-export function useJapaneseVoice() {
-  const voice = shallowRef<SpeechSynthesisVoice>()
+/** Guests speak with their own recorded voice, or with a Japanese voice of the device. */
+export function useGuestVoice() {
+  const device = ref(false)
   const speaking = ref(false)
-  let current: SpeechSynthesisUtterance | undefined
+  let hush = () => {}
 
-  function find() {
-    const voices = japaneseVoices()
-    voice.value = voices.find(item => item.default) ?? voices[0]
+  onScopeDispose(watchVoices(() => { device.value = japaneseVoices().length > 0 }))
+  onScopeDispose(() => hush())
+  return {
+    voiced: computed(() => device.value || recordedVoices.value.size > 1),
+    speaking,
+    speak(guest: GuestName, text: string) {
+      hush()
+      speaking.value = true
+      hush = readAloud({ text, guest }, () => { speaking.value = false })
+    },
+    hush: () => hush(),
   }
-  function hush() {
-    if (!current) return
-    current = undefined
-    speaking.value = false
-    speech?.cancel()
-  }
-  function speak(text: string) {
-    if (!speech || !voice.value) return
-    hush()
-    const utterance = current = sayInJapanese(text, voice.value)
-    utterance.rate = .92
-    utterance.onend = utterance.onerror = () => {
-      if (current !== utterance) return
-      current = undefined
-      speaking.value = false
-    }
-    speaking.value = true
-    speech.speak(utterance)
-  }
-
-  find()
-  speech?.addEventListener('voiceschanged', find)
-  onScopeDispose(() => {
-    speech?.removeEventListener('voiceschanged', find)
-    hush()
-  })
-  return { voice, speaking, speak, hush }
 }

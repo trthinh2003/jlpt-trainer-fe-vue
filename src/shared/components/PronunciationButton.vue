@@ -1,24 +1,25 @@
 <script lang="ts">
 import { tr } from '@/shared/i18n'
-import { japaneseVoices, sayInJapanese, speech } from '@/shared/speech'
-let stopActiveSpeech: (() => void) | undefined
-let lastVoiceUri: string | undefined
+import { readAloud, type Problem } from '@/shared/speech'
 let hideActiveMessage: (() => void) | undefined
-const missingErrors = ['language-unavailable', 'voice-unavailable', 'synthesis-unavailable']
-const missingVoice = () => /Android/i.test(navigator.userAgent)
-  ? tr('Máy chưa có giọng tiếng Nhật. Vào Cài đặt, tìm “Chuyển văn bản thành giọng nói” rồi tải giọng Nhật.')
-  : tr('Chưa tìm thấy giọng tiếng Nhật. Hãy kiểm tra cài đặt giọng đọc rồi thử lại.')
+function explain(problem: Problem) {
+  if (problem === 'unsupported') return tr('Trình duyệt này chưa hỗ trợ phát âm.')
+  if (problem === 'failed') return tr('Chưa phát được âm thanh. Hãy thử lại.')
+  return /Android/i.test(navigator.userAgent)
+    ? tr('Máy chưa có giọng tiếng Nhật. Vào Cài đặt, tìm “Chuyển văn bản thành giọng nói” rồi tải giọng Nhật.')
+    : tr('Chưa tìm thấy giọng tiếng Nhật. Hãy kiểm tra cài đặt giọng đọc rồi thử lại.')
+}
 </script>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 
-const props = defineProps<{ text: string; reading?: string | null; label?: string }>()
-const spokenText = computed(() => props.reading?.trim() || props.text.trim())
+const props = defineProps<{ text: string; reading?: string | null; label?: string; guest?: string }>()
+const line = computed(() => ({ text: props.text.trim(), reading: props.reading?.trim() || undefined, guest: props.guest }))
 const label = computed(() => props.label ?? props.text)
 const isPlaying = ref(false)
 const feedback = ref('')
-let stopOwnSpeech: (() => void) | undefined
+let stop: (() => void) | undefined
 let hiding: ReturnType<typeof setTimeout> | undefined
 
 function hide(): void {
@@ -35,71 +36,27 @@ function show(message: string): void {
 
 function toggleSpeech(): void {
   hideActiveMessage?.()
-  if (stopOwnSpeech) {
-    stopOwnSpeech()
+  if (isPlaying.value) {
+    stop?.()
     return
   }
-  if (!speech || typeof SpeechSynthesisUtterance === 'undefined') {
-    show(tr('Trình duyệt này chưa hỗ trợ phát âm.'))
-    return
-  }
-
-  const voices = japaneseVoices()
-  const lastVoiceIndex = voices.findIndex(voice => voice.voiceURI === lastVoiceUri)
-  const voice = lastVoiceIndex < 0
-    ? voices.find(item => item.default) ?? voices[0]
-    : voices[(lastVoiceIndex + 1) % voices.length]
-  if (!voice && speech.getVoices().length) {
-    show(missingVoice())
-    return
-  }
-
-  stopActiveSpeech?.()
-  const utterance = sayInJapanese(spokenText.value, voice)
-  // An empty list may still be loading. Try anyway, and give up when nothing is heard.
-  const silence = voice ? undefined : setTimeout(() => {
-    stop()
-    show(missingVoice())
-  }, 4000)
-  utterance.onstart = () => clearTimeout(silence)
-  function clearPlayback(): void {
-    clearTimeout(silence)
-    stopActiveSpeech = undefined
-    stopOwnSpeech = undefined
-    isPlaying.value = false
-  }
-  function stop(): void {
-    clearPlayback()
-    speech?.cancel()
-  }
-  function finish(error?: SpeechSynthesisErrorEvent): void {
-    if (stopOwnSpeech !== stop) return
-    clearPlayback()
-    if (error && error.error !== 'canceled' && error.error !== 'interrupted') {
-      show(missingErrors.includes(error.error) ? missingVoice() : tr('Chưa phát được âm thanh. Hãy thử lại.'))
-    }
-  }
-  utterance.onend = () => finish()
-  utterance.onerror = finish
-  stopActiveSpeech = stop
-  stopOwnSpeech = stop
   isPlaying.value = true
-  lastVoiceUri = voice?.voiceURI
-  speech.speak(utterance)
+  stop = readAloud(line.value, problem => {
+    isPlaying.value = false
+    if (problem) show(explain(problem))
+  })
 }
 
-watch([spokenText, label], () => {
-  stopOwnSpeech?.()
+function quiet(): void {
+  if (isPlaying.value) stop?.()
   hide()
-})
-onBeforeUnmount(() => {
-  stopOwnSpeech?.()
-  hide()
-})
+}
+watch([() => line.value.text, () => line.value.reading, label], quiet)
+onBeforeUnmount(quiet)
 </script>
 
 <template>
-  <span v-if="spokenText" class="pronunciation">
+  <span v-if="line.text" class="pronunciation">
     <button
       class="pronunciation-button" type="button"
       :aria-label="isPlaying ? tr('Dừng đọc {0}', [label]) : props.label ? tr('Nghe {0}', [props.label]) : tr('Nghe phát âm {0}', [text])"

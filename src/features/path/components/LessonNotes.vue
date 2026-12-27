@@ -30,7 +30,7 @@ const picture = ({ card = [] }: Point) => art[[card].flat()[0]]
     <ul class="words">
       <li v-for="word in content.words" :key="word[0] + word[1]">
         <img v-if="art[word[0]]" :src="art[word[0]]" alt="" width="240" height="240" />
-        <PronunciationButton :text="word[1]" />
+        <PronunciationButton :text="word[0]" :reading="word[1]" />
         <div class="word">
           <b lang="ja">{{ content.kana ? word[1] : word[0] }}</b>
           <span v-if="word[0] !== word[1]" class="reading" lang="ja">{{ content.kana ? word[0] : word[1] }}</span>

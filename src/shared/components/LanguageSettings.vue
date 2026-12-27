@@ -1,28 +1,9 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { useTemplateRef } from 'vue'
 import { language, meaningLanguage, meaningPreference, tr } from '@/shared/i18n'
+import { useDropdown } from './useDropdown'
 
-const open = ref(false)
-const root = useTemplateRef('root')
-const button = useTemplateRef('button')
-
-function dismiss(event: Event) {
-  if (!root.value?.contains(event.target as Node)) open.value = false
-}
-function escape() {
-  open.value = false
-  button.value?.focus()
-}
-function cleanup() {
-  document.removeEventListener('pointerdown', dismiss)
-  document.removeEventListener('focusin', dismiss)
-}
-watch(open, visible => {
-  if (!visible) return cleanup()
-  document.addEventListener('pointerdown', dismiss)
-  document.addEventListener('focusin', dismiss)
-})
-onBeforeUnmount(cleanup)
+const { open, escape } = useDropdown(useTemplateRef<HTMLElement>('root'), useTemplateRef<HTMLElement>('button'))
 </script>
 
 <template>

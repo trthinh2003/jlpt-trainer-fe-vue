@@ -2,22 +2,23 @@
 import { tr } from '@/shared/i18n'
 import { computed } from 'vue'
 import { useSession } from '@/features/auth/store/session'
-import { lessons } from '@/features/beginner/lessons'
-import { loadProgress, nextLesson } from '@/features/beginner/progress'
 import KanaVowels from '@/features/onboarding/components/KanaVowels.vue'
 import { placementCatalogLocation, placementCatalogs } from '@/features/onboarding/studyCatalogs'
 import { readStudyPlan } from '@/features/onboarding/studyPlan'
 import type { StudyDestination } from '@/features/onboarding/types'
-import { JlptLevel } from '@/shared/types/api'
+import { lessonLinks } from '@/features/path/outline'
+import { currentLevel, isStarted, loadProgress, nextLesson } from '@/features/path/progress'
+import { say } from '@/features/path/text'
 import SuggestedStudyItems from './SuggestedStudyItems.vue'
 
 const { currentUser } = useSession()
 const plan = computed(() => currentUser.value ? readStudyPlan(currentUser.value.userId) : undefined)
-const path = computed(() => loadProgress(currentUser.value?.userId ?? ''))
-const next = computed(() => nextLesson(path.value))
-const count = computed(() => path.value.stages.filter(s => s.completed).length)
-const started = computed(() => path.value.stages.some(s => s.completed || s.step >= 0) || path.value.active !== 0)
-const offersPath = computed(() => started.value || !plan.value || plan.value.primary.level === JlptLevel.N5)
+const level = computed(() => currentLevel(currentUser.value?.userId ?? ''))
+const links = computed(() => lessonLinks(level.value))
+const path = computed(() => loadProgress(level.value, currentUser.value?.userId ?? ''))
+const next = computed(() => links.value.findIndex(({ id }) => id === nextLesson(level.value, path.value)))
+const count = computed(() => links.value.filter(({ id }) => path.value.lessons[id]?.completed).length)
+const started = computed(() => isStarted(path.value))
 
 function studyLabel({ route, level }: StudyDestination): string {
   return `${placementCatalogs[route].label} N${level}`
@@ -27,12 +28,12 @@ function studyLabel({ route, level }: StudyDestination): string {
 <template>
   <section class="vocab-card study-recommendation" aria-labelledby="study-recommendation-title">
     <h2 id="study-recommendation-title">{{ tr('Học gì tiếp theo?') }}</h2>
-    <RouterLink v-if="offersPath" class="path" :to="{ name: 'beginner', query: { resume: '1' } }">
+    <RouterLink class="path" :to="{ name: 'path', params: { level }, query: { resume: '1' } }">
       <span>
-        <b>{{ tr('Lộ trình N5') }}</b> · {{ tr('Đã xong {0} / {1} buổi', [count, lessons.length]) }}
-        <span v-if="next >= 0">{{ tr('Buổi {0}', [next+1]) }} · {{ tr(lessons[next].title) }}</span>
+        <b>{{ tr('Lộ trình {0}', [level.toUpperCase()]) }}</b> · {{ tr('Đã xong {0} / {1} buổi', [count, links.length]) }}
+        <span v-if="next >= 0">{{ tr('Buổi {0}', [next+1]) }} · {{ say(links[next].title) }}</span>
       </span>
-      <strong>{{ next < 0 ? tr('Xem lại lộ trình N5') : started ? tr('Tiếp tục học') : tr('Bắt đầu lộ trình N5') }} →</strong>
+      <strong>{{ next < 0 ? tr('Xem lại lộ trình {0}', [level.toUpperCase()]) : started ? tr('Tiếp tục học') : tr('Bắt đầu lộ trình {0}', [level.toUpperCase()]) }} →</strong>
     </RouterLink>
     <template v-if="plan">
       <p class="muted">{{ tr('Gợi ý từ quiz đầu vào gần nhất.') }}</p>

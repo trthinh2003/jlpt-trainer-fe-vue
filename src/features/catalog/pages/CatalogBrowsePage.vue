@@ -13,7 +13,6 @@ import PageSizeSelect from '@/shared/components/PageSizeSelect.vue'
 import { pageSize } from '@/shared/pageSize'
 import { catalogApi } from '../api/catalog.api'
 import CatalogImportPanel from '../components/CatalogImportPanel.vue'
-import CatalogNavigation from '../components/CatalogNavigation.vue'
 import CatalogReviewAction from '../components/CatalogReviewAction.vue'
 import CatalogReviewPanel from '../components/CatalogReviewPanel.vue'
 import { useCatalogLevel } from '../composables/useCatalogLevel'
@@ -118,7 +117,6 @@ watch([() => props.kind, level, search, page, pageSize], () => {
       <button v-if="canManageCatalog" class="primary-button" type="button" :aria-expanded="showImport"
         @click="showImport = !showImport">{{ showImport ? tr('Đóng nhập Excel') : tr('Nhập Excel') }}</button>
     </header>
-    <CatalogNavigation />
     <CatalogImportPanel v-if="canManageCatalog" v-show="showImport" :key="kind" :kind="kind"
       @imported="refreshAfterImport" @forbidden="handleForbidden" />
     <form v-if="canManageCatalog && editing" class="create-panel" @submit.prevent="save">

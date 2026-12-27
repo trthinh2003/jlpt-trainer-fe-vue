@@ -89,7 +89,7 @@ function openCatalog(name: PlacementCatalogRoute = 'vocabs', level?: JlptLevel):
         <div class="welcome-actions">
           <button type="button" class="primary-button" @click="startQuiz(JlptLevel.N5)">{{ tr('Mình mới bắt đầu') }}</button>
           <button type="button" class="secondary-button" @click="step = 'level'">{{ tr('Mình đã học tiếng Nhật') }}</button>
-          <RouterLink class="path-link" :to="{ name: 'beginner' }">{{ tr('Học theo lộ trình 7 buổi N5') }} →</RouterLink>
+          <RouterLink class="path-link" :to="{ name: 'path', params: { level: 'n5' } }">{{ tr('Học theo lộ trình {0}', ['N5']) }} →</RouterLink>
         </div>
       </section>
 
@@ -161,8 +161,8 @@ function openCatalog(name: PlacementCatalogRoute = 'vocabs', level?: JlptLevel):
           </button>
         </div>
         <div class="placement-actions result-actions">
-          <RouterLink v-if="quizLevel === JlptLevel.N5" class="path-link" :to="{ name: 'beginner' }">
-            {{ tr('Học theo lộ trình 7 buổi N5') }} →
+          <RouterLink class="path-link" :to="{ name: 'path', params: { level: `n${quizLevel}` } }">
+            {{ tr('Học theo lộ trình {0}', [`N${quizLevel}`]) }} →
           </RouterLink>
           <button type="button" class="text-button" @click="startQuiz(quizLevel)">{{ tr('Làm lại quiz') }}</button>
           <RouterLink class="text-button" :to="{ name: 'dashboard' }">{{ tr('Xem trên Tiến độ') }}</RouterLink>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
 import { computed, ref } from 'vue'
-import CatalogNavigation from '@/features/catalog/components/CatalogNavigation.vue'
 import { useCatalogPermission } from '@/features/catalog/composables/useCatalogPermission'
 import { hasStatus } from '@/shared/api/http'
 import { useRequest } from '@/shared/api/useRequest'
@@ -67,7 +66,6 @@ void load()
         {{ showEditor ? tr('Đóng form') : tr('Đăng bài nghe') }}
       </button>
     </header>
-    <CatalogNavigation />
     <AudioLessonEditor v-if="showEditor && canManageCatalog" @published="published" @forbidden="forbidden"
       @busy="uploading = $event" />
     <p v-if="removal.error" class="error" role="alert">{{ removal.error }}</p>

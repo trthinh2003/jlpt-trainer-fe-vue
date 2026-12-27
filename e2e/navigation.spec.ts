@@ -13,9 +13,18 @@ test('moves between sections and signs out from the shared header', async ({ pag
   await page.goto('/dashboard')
   await expect(page).toHaveTitle('Tiến độ học · JLPT Trainer')
   const navigation = page.getByRole('navigation', { name: 'Điều hướng chính' })
-  await navigation.getByRole('link', { name: 'Ôn tập' }).click()
+  await navigation.getByRole('link', { name: 'Luyện tập' }).click()
   await expect(page).toHaveTitle('Ôn tập · JLPT Trainer')
-  await expect(navigation.locator('.active')).toHaveText('Ôn tập')
+  await expect(navigation.locator('.active')).toHaveText('Luyện tập')
+  await page.getByRole('navigation', { name: 'Luyện tập' }).getByRole('link', { name: 'Bài luyện' }).click()
+  await expect(page).toHaveTitle('Bài luyện · JLPT Trainer')
+  await expect(navigation.locator('.active')).toHaveText('Luyện tập')
+  const account = page.getByRole('button', { name: 'Tài khoản Learner' })
+  await account.click()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: 'Đăng xuất' })).toHaveCount(0)
+  await expect(account).toBeFocused()
+  await account.click()
   await page.getByRole('button', { name: 'Đăng xuất' }).click()
   await expect(page).toHaveURL(/\/login$/)
   await expect(navigation).toHaveCount(0)
@@ -29,7 +38,7 @@ test('runs every page within the content security policy', async ({ page }) => {
   await signIn(page)
   await mockApi(page, {})
   for (const path of ['/vocabs?level=5', '/kanjis', '/grammar', '/audio-lessons', '/video-lessons', '/review', '/review/cards',
-    '/dashboard', '/mock-tests', '/onboarding', '/account/password', '/battle/friends', '/battle/climb', '/battle']) {
+    '/dashboard', '/n5', '/mock-tests', '/onboarding', '/account/password', '/battle/friends', '/battle/climb', '/battle']) {
     await page.goto(path)
     await expect(page.getByRole('main')).toBeVisible()
   }

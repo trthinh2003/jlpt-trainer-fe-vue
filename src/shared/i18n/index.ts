@@ -1,9 +1,9 @@
 import { computed, ref, watch } from 'vue'
 import { createI18n } from 'vue-i18n'
 import general from './en.json'
-import beginner from './beginner.en.json'
+import path from './path.en.json'
 
-const english = { ...general, ...beginner }
+const english = { ...general, ...path }
 
 export type Language = 'vi' | 'en'
 type MeaningPreference = 'auto' | Language | 'both'

@@ -3,7 +3,6 @@ import { gloss } from '@/shared/i18n/meanings'
 import { tr } from '@/shared/i18n'
 import { computed, nextTick, reactive, ref } from 'vue'
 import CatalogImportPanel from '@/features/catalog/components/CatalogImportPanel.vue'
-import CatalogNavigation from '@/features/catalog/components/CatalogNavigation.vue'
 import CatalogReviewAction from '@/features/catalog/components/CatalogReviewAction.vue'
 import CatalogReviewPanel from '@/features/catalog/components/CatalogReviewPanel.vue'
 import { useCatalogLevel } from '@/features/catalog/composables/useCatalogLevel'
@@ -161,7 +160,6 @@ async function deleteVocab(vocab: Vocab): Promise<void> {
           </button>
         </div>
       </div>
-      <CatalogNavigation />
       <CatalogImportPanel v-if="canManageCatalog" v-show="showImport" kind="vocab"
         @imported="refreshAfterImport" @forbidden="handleForbidden" />
 

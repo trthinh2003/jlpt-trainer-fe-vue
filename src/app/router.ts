@@ -1,12 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useSession } from '@/features/auth/store/session'
 import { hasSeenPlacement } from '@/features/onboarding/visit'
+import { pathLevels } from '@/features/path/outline'
+import { currentLevel } from '@/features/path/progress'
 
 declare module 'vue-router' {
   interface RouteMeta {
     title?: string
     /** Marks the page in the main navigation. Pages without a section hide the shared header. */
-    section?: 'catalog' | 'review' | 'quiz' | 'dashboard' | 'battle' | 'beginner'
+    section?: 'path' | 'catalog' | 'practice' | 'games' | 'dashboard'
     requiresAuth?: boolean
     guestOnly?: boolean
   }
@@ -62,10 +64,17 @@ export const router = createRouter({
       meta: { requiresAuth: true, title: 'Quiz đầu vào' },
     },
     {
-      path: '/n5',
-      name: 'beginner',
-      component: () => import('@/features/beginner/BeginnerPage.vue'),
-      meta: { requiresAuth: true, title: 'Lộ trình N5', section: 'beginner' },
+      path: '/path',
+      name: 'current-path',
+      redirect: () => ({ name: 'path', params: { level: currentLevel(currentUser.value?.userId ?? '') } }),
+    },
+    {
+      path: `/:level(${pathLevels.join('|')})`,
+      name: 'path',
+      component: () => import('@/features/path/PathPage.vue'),
+      // The key starts the page afresh for each level.
+      props: ({ params: { level } }) => ({ level, key: level }),
+      meta: { requiresAuth: true, title: 'Lộ trình học', section: 'path' },
     },
     {
       path: '/battle',
@@ -133,13 +142,13 @@ export const router = createRouter({
       path: '/review',
       name: 'review',
       component: () => import('@/features/review/pages/ReviewPage.vue'),
-      meta: { requiresAuth: true, title: 'Ôn tập', section: 'review' },
+      meta: { requiresAuth: true, title: 'Ôn tập', section: 'practice' },
     },
     {
       path: '/review/cards',
       name: 'study-cards',
       component: () => import('@/features/review/pages/StudyCardsPage.vue'),
-      meta: { requiresAuth: true, title: 'Bộ ôn cá nhân', section: 'review' },
+      meta: { requiresAuth: true, title: 'Bộ ôn cá nhân', section: 'practice' },
     },
     {
       path: '/account/password',
@@ -157,7 +166,7 @@ export const router = createRouter({
       path: '/mock-tests',
       name: 'mock-tests',
       component: () => import('@/features/mock-test/pages/MockTestsPage.vue'),
-      meta: { requiresAuth: true, title: 'Bài luyện', section: 'quiz' },
+      meta: { requiresAuth: true, title: 'Bài luyện', section: 'practice' },
     },
     {
       path: '/mock-tests/attempts/:id',
@@ -170,7 +179,7 @@ export const router = createRouter({
       path: '/mock-tests/results/:id',
       name: 'mock-test-result',
       component: () => import('@/features/mock-test/pages/MockTestResultPage.vue'),
-      meta: { requiresAuth: true, title: 'Kết quả bài luyện', section: 'quiz' },
+      meta: { requiresAuth: true, title: 'Kết quả bài luyện', section: 'practice' },
       props: true,
     },
     {

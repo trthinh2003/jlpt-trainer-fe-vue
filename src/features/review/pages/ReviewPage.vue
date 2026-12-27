@@ -133,7 +133,6 @@ onUnmounted(() => {
     <div class="content review-content">
       <div class="page-heading">
         <h1>{{ tr('Ôn tập') }}</h1>
-        <RouterLink class="text-button" :to="{ name: 'study-cards' }">{{ tr('Bộ ôn cá nhân') }}</RouterLink>
       </div>
 
       <form class="review-filters" :aria-label="tr('Lọc thẻ đến hạn')" @submit.prevent="applyFilters">

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { gloss } from '@/shared/i18n/meanings'
 import { tr } from '@/shared/i18n'
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import CatalogReviewAction from '@/features/catalog/components/CatalogReviewAction.vue'
 import { useCatalogReview } from '@/features/catalog/composables/useCatalogReview'
-import { getErrorMessage } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
 import { CardType } from '@/shared/types/api'
@@ -13,56 +13,33 @@ import type { AudioLesson, AudioLessonWord, AudioPlayback } from '../types'
 import AudioLyricPlayer from './AudioLyricPlayer.vue'
 
 const props = defineProps<{ lesson: AudioLesson }>()
-const controller = new AbortController()
 const title = ref<HTMLHeadingElement>()
 const playback = ref<AudioPlayback>()
-const playerError = ref('')
-const loading = ref(false)
+const media = useRequest()
 const finished = ref(false)
 const words = ref<AudioLessonWord[]>()
-const wordsLoading = ref(false)
-const wordsError = ref('')
+const vocabulary = useRequest()
 let resumeAtMs = 0
 const review = useCatalogReview({
   cardType: () => CardType.Vocab,
   visibleIds: () => words.value?.map(word => word.id) ?? [],
-  canSelectPage: () => !wordsLoading.value,
+  canSelectPage: () => !vocabulary.loading,
   onMissing: () => { void loadWords() },
 })
 const { error: reviewError } = review
 
-async function loadPlayback(): Promise<void> {
-  if (loading.value) return
-  loading.value = true
-  playerError.value = ''
+function loadPlayback(): Promise<void> {
   playback.value = undefined
-  try {
-    const result = await audioLessonsApi.playback(props.lesson.id, controller.signal)
-    if (!controller.signal.aborted) playback.value = result
-  } catch (cause) {
-    if (!controller.signal.aborted) playerError.value = getErrorMessage(cause)
-  } finally {
-    if (!controller.signal.aborted) loading.value = false
-  }
+  return media.run((signal) => audioLessonsApi.playback(props.lesson.id, signal), (found) => { playback.value = found })
 }
 
 function audioError(positionMs: number): void {
   resumeAtMs = positionMs
-  playerError.value = tr('Chưa phát được audio. Hãy tải lại để tiếp tục.')
+  media.error = 'Chưa phát được audio. Hãy tải lại để tiếp tục.'
 }
 
-async function loadWords(): Promise<void> {
-  if (wordsLoading.value) return
-  wordsLoading.value = true
-  wordsError.value = ''
-  try {
-    const result = await audioLessonsApi.words(props.lesson.id, controller.signal)
-    if (!controller.signal.aborted) words.value = result
-  } catch (cause) {
-    if (!controller.signal.aborted) wordsError.value = getErrorMessage(cause)
-  } finally {
-    if (!controller.signal.aborted) wordsLoading.value = false
-  }
+function loadWords(): Promise<void> {
+  return vocabulary.run((signal) => audioLessonsApi.words(props.lesson.id, signal), (found) => { words.value = found })
 }
 
 function audioEnded(): void {
@@ -72,16 +49,15 @@ function audioEnded(): void {
 }
 
 onMounted(() => title.value?.focus())
-onUnmounted(() => controller.abort())
 void loadPlayback()
 </script>
 
 <template>
   <section class="vocab-card audio-player" :aria-label="tr('Trình phát bài nghe')">
     <h2 ref="title" tabindex="-1">{{ lesson.title }}</h2>
-    <AppLoading v-if="loading" compact :label="tr('Đang tải bài nghe…')" />
-    <div v-if="playerError" role="status">
-      <p class="error">{{ playerError }}</p>
+    <AppLoading v-if="media.loading" compact :label="tr('Đang tải bài nghe…')" />
+    <div v-if="media.error" role="status">
+      <p class="error">{{ media.error }}</p>
       <button class="text-button" type="button" @click="loadPlayback">{{ tr('Tải lại audio') }}</button>
     </div>
     <AudioLyricPlayer v-if="playback" :title="lesson.title" :audio-url="playback.audioUrl"
@@ -89,9 +65,9 @@ void loadPlayback()
       @ended="audioEnded" @failed="audioError" />
     <section v-if="finished" class="word-section" aria-labelledby="audio-vocabulary">
       <h3 id="audio-vocabulary">{{ tr('Từ vựng trong bài') }}</h3>
-      <AppLoading v-if="wordsLoading" compact :label="tr('Đang tải từ vựng…')" />
-      <p v-else-if="wordsError" class="error">
-        {{ wordsError }}
+      <AppLoading v-if="vocabulary.loading" compact :label="tr('Đang tải từ vựng…')" />
+      <p v-else-if="vocabulary.error" class="error">
+        {{ vocabulary.error }}
         <button type="button" class="text-button" @click="loadWords">{{ tr('Tải lại từ vựng') }}</button>
       </p>
       <p v-else-if="!words?.length" class="muted">{{ tr('Các từ của bài nghe này đã được gỡ khỏi kho.') }}</p>

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
-import { onUnmounted, ref, useId } from 'vue'
-import { ApiError, getErrorMessage } from '@/shared/api/http'
+import { ref, useId } from 'vue'
+import { hasStatus } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import { vocabApi } from '../api/vocab.api'
 import type { Vocab } from '../types'
 import VocabImagePreview from './VocabImagePreview.vue'
@@ -11,46 +12,28 @@ const emit = defineEmits<{ updated: [hasImage: boolean]; forbidden: [] }>()
 const fieldId = useId()
 const fileInput = ref<HTMLInputElement | null>(null)
 const selectedFile = ref<File>()
-const saving = ref(false)
+const image = useRequest()
 const feedback = ref('')
-const error = ref('')
 const revision = ref(0)
 const maxBytes = 5 * 1024 * 1024
-let request: AbortController | undefined
-onUnmounted(() => request?.abort())
 
 function selectFile(event: Event): void {
   const file = (event.target as HTMLInputElement).files?.[0]
   feedback.value = ''
-  error.value = file && (file.size === 0 || file.size > maxBytes)
-    ? tr('Chọn ảnh có dung lượng từ 1 byte đến 5 MB.')
-    : ''
-  selectedFile.value = error.value ? undefined : file
+  image.error = file && (file.size === 0 || file.size > maxBytes) ? 'Chọn ảnh có dung lượng từ 1 byte đến 5 MB.' : ''
+  selectedFile.value = image.error ? undefined : file
 }
 
 async function changeImage(file: File | null): Promise<void> {
-  if (saving.value) return
-  const controller = new AbortController()
-  request = controller
-  saving.value = true
-  error.value = ''
+  if (image.loading) return
   feedback.value = ''
-  try {
-    if (file) await vocabApi.uploadImage(props.vocab.id, file, controller.signal)
-    else await vocabApi.removeImage(props.vocab.id, controller.signal)
-    if (controller.signal.aborted) return
+  await image.run((signal) => file ? vocabApi.uploadImage(props.vocab.id, file, signal) : vocabApi.removeImage(props.vocab.id, signal), () => {
     feedback.value = file ? tr('Đã lưu ảnh minh họa.') : tr('Đã gỡ ảnh minh họa.')
     selectedFile.value = undefined
     if (fileInput.value) fileInput.value.value = ''
     revision.value += 1
     emit('updated', file !== null)
-  } catch (cause) {
-    if (controller.signal.aborted) return
-    if (cause instanceof ApiError && cause.status === 403) emit('forbidden')
-    else error.value = getErrorMessage(cause)
-  } finally {
-    if (!controller.signal.aborted) saving.value = false
-  }
+  }, (cause) => { if (hasStatus(cause, 403)) emit('forbidden') })
 }
 </script>
 
@@ -61,18 +44,18 @@ async function changeImage(file: File | null): Promise<void> {
     <div class="field">
       <label :for="fieldId">{{ tr('Chọn ảnh JPEG, PNG hoặc WebP, tối đa 5 MB') }}</label>
       <input :id="fieldId" ref="fileInput" type="file" accept="image/jpeg,image/png,image/webp"
-        :disabled="saving" @change="selectFile" />
+        :disabled="image.loading" @change="selectFile" />
     </div>
     <div class="image-actions">
-      <button type="button" class="primary-button" :disabled="saving || !selectedFile"
+      <button type="button" class="primary-button" :disabled="image.loading || !selectedFile"
         @click="selectedFile && changeImage(selectedFile)">
-        {{ saving ? tr('Đang lưu…') : tr('Lưu ảnh') }}
+        {{ image.loading ? tr('Đang lưu…') : tr('Lưu ảnh') }}
       </button>
-      <button v-if="vocab.hasImage" type="button" class="text-button danger" :disabled="saving" @click="changeImage(null)">
+      <button v-if="vocab.hasImage" type="button" class="text-button danger" :disabled="image.loading" @click="changeImage(null)">
         {{ tr('Gỡ ảnh') }}
       </button>
     </div>
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
+    <p v-if="image.error" class="error" role="alert">{{ image.error }}</p>
     <p v-if="feedback" class="muted" role="status">{{ feedback }}</p>
   </section>
 </template>

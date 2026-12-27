@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
-import { computed, onUnmounted, ref, useId } from 'vue'
-import { ApiError, getErrorMessage } from '@/shared/api/http'
+import { computed, ref, useId } from 'vue'
+import { hasStatus } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import { downloadBlob } from '@/shared/download'
 import { catalogApi } from '../api/catalog.api'
@@ -11,13 +12,10 @@ const props = defineProps<{ kind: CatalogKind }>()
 const emit = defineEmits<{ imported: [CatalogImportResult]; forbidden: [] }>()
 const fileInputId = useId()
 const maxBytes = 5 * 1024 * 1024
-const controller = new AbortController()
+const download = useRequest()
+const upload = useRequest()
 const fileInput = ref<HTMLInputElement | null>(null)
 const file = ref<File | null>(null)
-const pending = ref<'preview' | 'import' | null>(null)
-const downloading = ref(false)
-const errorMessage = ref('')
-const downloadError = ref('')
 const preview = ref<CatalogImportPreview | null>(null)
 const result = ref<CatalogImportResult | null>(null)
 const summary = computed(() => result.value ?? preview.value)
@@ -28,11 +26,11 @@ function selectFile(event: Event): void {
   file.value = null
   preview.value = null
   result.value = null
-  errorMessage.value = ''
+  upload.error = ''
   if (!candidate) return
 
   if (!candidate.name.toLowerCase().endsWith('.xlsx') || candidate.size === 0 || candidate.size > maxBytes) {
-    errorMessage.value = tr('Chọn file .xlsx có dữ liệu và dung lượng tối đa 5 MB.')
+    upload.error = 'Chọn file .xlsx có dữ liệu và dung lượng tối đa 5 MB.'
     input.value = ''
     return
   }
@@ -40,85 +38,57 @@ function selectFile(event: Event): void {
 }
 
 async function downloadTemplate(): Promise<void> {
-  if (downloading.value) return
-  downloading.value = true
-  downloadError.value = ''
-  try {
-    const blob = await catalogApi.getTemplate(props.kind, controller.signal)
-    if (!controller.signal.aborted) downloadBlob(blob, catalog[props.kind].template)
-  } catch (error) {
-    if (!controller.signal.aborted) downloadError.value = getErrorMessage(error)
-  } finally {
-    downloading.value = false
-  }
+  if (download.loading) return
+  await download.run((signal) => catalogApi.getTemplate(props.kind, signal), (blob) => downloadBlob(blob, catalog[props.kind].template))
 }
 
 async function previewFile(): Promise<void> {
-  if (!file.value || pending.value) return
-  pending.value = 'preview'
+  const workbook = file.value
+  if (!workbook || upload.loading) return
   preview.value = null
   result.value = null
-  errorMessage.value = ''
-  try {
-    const response = await catalogApi.previewImport(props.kind, file.value, controller.signal)
-    if (!controller.signal.aborted) preview.value = response
-  } catch (error) {
-    showUploadError(error)
-  } finally {
-    pending.value = null
-  }
+  await upload.run((signal) => catalogApi.previewImport(props.kind, workbook, signal), (response) => { preview.value = response }, uploadFailed)
 }
 
 async function confirmImport(): Promise<void> {
-  if (!file.value || !preview.value?.readyCount || pending.value) return
-  pending.value = 'import'
-  errorMessage.value = ''
-  try {
-    const response = await catalogApi.import(props.kind, file.value, controller.signal)
-    if (controller.signal.aborted) return
+  const workbook = file.value
+  if (!workbook || !preview.value?.readyCount || upload.loading) return
+  await upload.run((signal) => catalogApi.import(props.kind, workbook, signal), (response) => {
     result.value = response
     preview.value = null
     file.value = null
     if (fileInput.value) fileInput.value.value = ''
     emit('imported', response)
-  } catch (error) {
-    showUploadError(error)
-  } finally {
-    pending.value = null
-  }
+  }, uploadFailed)
 }
 
-function showUploadError(error: unknown): void {
-  if (controller.signal.aborted) return
-  if (error instanceof ApiError && error.status === 403) emit('forbidden')
-  else if (error instanceof ApiError && error.status === 413) errorMessage.value = tr('File vượt giới hạn tải lên.')
-  else errorMessage.value = getErrorMessage(error)
+function uploadFailed(cause: unknown): void {
+  if (hasStatus(cause, 403)) emit('forbidden')
+  else if (hasStatus(cause, 413)) upload.error = 'File vượt giới hạn tải lên.'
 }
-
-onUnmounted(() => controller.abort())
 </script>
 
 <template>
   <section class="create-panel import-panel">
     <header>
       <h2>{{ tr('Nhập') }} {{ catalog[kind].label.toLowerCase() }} {{ tr('từ Excel') }}</h2>
-      <button class="text-button" type="button" :disabled="downloading" @click="downloadTemplate">
-        {{ downloading ? tr('Đang tải mẫu…') : tr('Tải file mẫu') }}
+      <button class="text-button" type="button" :disabled="download.loading" @click="downloadTemplate">
+        {{ download.loading ? tr('Đang tải mẫu…') : tr('Tải file mẫu') }}
       </button>
     </header>
-    <p v-if="downloadError" class="error" role="alert">{{ downloadError }}</p>
-    <form @submit.prevent="previewFile" :aria-busy="pending !== null">
+    <p v-if="download.error" class="error" role="alert">{{ download.error }}</p>
+    <form @submit.prevent="previewFile" :aria-busy="upload.loading">
       <div class="field">
         <label :for="fileInputId">{{ tr('File Excel (.xlsx, tối đa 5 MB)') }}</label>
-        <input :id="fileInputId" ref="fileInput" type="file" accept=".xlsx" :disabled="pending !== null" @change="selectFile" />
+        <input :id="fileInputId" ref="fileInput" type="file" accept=".xlsx" :disabled="upload.loading" @change="selectFile" />
         <p class="muted">{{ tr('Giữ tên cột ở dòng đầu và đặt dữ liệu trong trang tính đầu tiên.') }}</p>
       </div>
-      <button class="primary-button" type="submit" :disabled="pending !== null || !file">
+      <button class="primary-button" type="submit" :disabled="upload.loading || !file">
         {{ preview ? tr('Kiểm tra lại file') : tr('Xem trước') }}
       </button>
     </form>
-    <p v-if="errorMessage" class="error" role="alert">{{ errorMessage }}</p>
-    <AppLoading v-if="pending" compact :label="pending === 'preview' ? tr('Đang kiểm tra file…') : tr('Đang nhập học liệu…')" />
+    <p v-if="upload.error" class="error" role="alert">{{ upload.error }}</p>
+    <AppLoading v-if="upload.loading" compact :label="preview ? tr('Đang nhập học liệu…') : tr('Đang kiểm tra file…')" />
     <div class="import-summary" v-if="summary">
       <p role="status">
         <template v-if="result">{{ tr('Đã nhập') }} <strong>{{ result.successCount }}</strong> / {{ result.totalRows }} {{ tr('dòng') }}</template>
@@ -137,7 +107,7 @@ onUnmounted(() => controller.abort())
       </div>
       <div v-if="preview?.readyCount" class="import-confirmation">
         <p v-if="preview.skippedDuplicateCount || preview.errors.length" class="muted">{{ tr('Các dòng trùng và dòng lỗi sẽ được bỏ qua.') }}</p>
-        <button class="primary-button" type="button" :disabled="pending !== null" @click="confirmImport">{{ tr('Xác nhận nhập') }}</button>
+        <button class="primary-button" type="button" :disabled="upload.loading" @click="confirmImport">{{ tr('Xác nhận nhập') }}</button>
       </div>
     </div>
   </section>

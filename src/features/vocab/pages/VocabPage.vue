@@ -11,7 +11,8 @@ import { useCatalogList } from '@/features/catalog/composables/useCatalogList'
 import { useCatalogPermission } from '@/features/catalog/composables/useCatalogPermission'
 import { useCatalogReview } from '@/features/catalog/composables/useCatalogReview'
 import type { CatalogImportResult } from '@/features/catalog/types'
-import { ApiError, getErrorMessage } from '@/shared/api/http'
+import { hasStatus } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import JapaneseExample from '@/shared/components/JapaneseExample.vue'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
@@ -28,9 +29,8 @@ const { searchInput, search, page, result, loading: isLoading, listError, canSel
     pageNumber: filters.page,
     pageSize: 20,
   }, signal))
-const actionError = ref('')
 const { canManageCatalog, permissionError, loadCatalogPermission, refreshAfterForbidden } = useCatalogPermission()
-const isSaving = ref(false)
+const write = useRequest()
 const deletingId = ref<string | null>(null)
 const review = useCatalogReview({
   cardType: () => CardType.Vocab,
@@ -57,13 +57,12 @@ const contentForm = computed(() => editingVocab.value ? editForm : createForm)
 function handleForbidden(): void {
   closeEditor()
   showImport.value = false
-  actionError.value = tr('Bạn không có quyền thay đổi kho học liệu.')
+  write.error = 'Bạn không có quyền thay đổi kho học liệu.'
   refreshAfterForbidden()
 }
 
-function handleCatalogWriteError(error: unknown): void {
-  if (error instanceof ApiError && error.status === 403) handleForbidden()
-  else actionError.value = getErrorMessage(error)
+function writeFailed(cause: unknown): void {
+  if (hasStatus(cause, 403)) handleForbidden()
 }
 
 function refreshAfterImport(summary: CatalogImportResult): void {
@@ -73,7 +72,7 @@ function refreshAfterImport(summary: CatalogImportResult): void {
 function closeEditor(): void {
   showCreateForm.value = false
   editingVocab.value = null
-  actionError.value = ''
+  write.error = ''
 }
 
 function toggleCreateForm(): void {
@@ -104,7 +103,7 @@ function updateImageStatus(hasImage: boolean): void {
 }
 
 async function saveVocab(): Promise<void> {
-  if (!canManageCatalog.value || isSaving.value) return
+  if (!canManageCatalog.value || write.loading) return
   const vocab = editingVocab.value
   const draft = contentForm.value
   const content = {
@@ -115,46 +114,31 @@ async function saveVocab(): Promise<void> {
   const word = createForm.word.trim()
   const reading = createForm.reading.trim()
   if (!content.meaning || (!vocab && (!word || !reading))) {
-    actionError.value = vocab ? tr('Vui lòng nhập nghĩa.') : tr('Vui lòng nhập từ, cách đọc và nghĩa.')
+    write.error = vocab ? 'Vui lòng nhập nghĩa.' : 'Vui lòng nhập từ, cách đọc và nghĩa.'
     return
   }
-  isSaving.value = true
-  actionError.value = ''
-  try {
-    if (vocab) {
-      await vocabApi.updateContent(vocab.id, content)
-    } else {
-      await vocabApi.create({ word, reading, level: createForm.level, ...content })
-      Object.assign(createForm, emptyCreateForm)
-    }
+  await write.run(async () => vocab
+    ? vocabApi.updateContent(vocab.id, content)
+    : vocabApi.create({ word, reading, level: createForm.level, ...content }), () => {
+    if (!vocab) Object.assign(createForm, emptyCreateForm)
     closeEditor()
-    if (!vocab && page.value !== 1) page.value = 1
-    else await loadVocabs()
-  } catch (error) {
-    handleCatalogWriteError(error)
-  } finally {
-    isSaving.value = false
-  }
+    if (vocab || page.value === 1) return loadVocabs()
+    page.value = 1
+  }, writeFailed)
 }
 
 async function deleteVocab(vocab: Vocab): Promise<void> {
-  if (!canManageCatalog.value || deletingId.value || isSaving.value || adding.value.has(vocab.id) ||
+  if (!canManageCatalog.value || write.loading || adding.value.has(vocab.id) ||
       (addingBatch.value && selected.value.has(vocab.id))) return
   if (!window.confirm(tr('Xóa từ "{0}" khỏi kho chung? Người đang ôn từ này vẫn giữ thẻ của họ.', [vocab.word]))) return
   deletingId.value = vocab.id
-  actionError.value = ''
-  try {
-    await vocabApi.delete(vocab.id)
+  await write.run(() => vocabApi.delete(vocab.id), () => {
     added.value.delete(vocab.id)
     selected.value.delete(vocab.id)
-    await loadVocabs()
-  } catch (error) {
-    handleCatalogWriteError(error)
-  } finally {
-    deletingId.value = null
-  }
+    return loadVocabs()
+  }, writeFailed)
+  deletingId.value = null
 }
-
 </script>
 
 <template>
@@ -171,7 +155,7 @@ async function deleteVocab(vocab: Vocab): Promise<void> {
             {{ showImport ? tr('Đóng nhập Excel') : tr('Nhập Excel') }}
           </button>
           <button class="primary-button create-toggle" type="button" :aria-expanded="showCreateForm"
-            :disabled="isSaving || deletingId !== null" @click="toggleCreateForm">
+            :disabled="write.loading" @click="toggleCreateForm">
             {{ showCreateForm ? tr('Đóng form') : tr('+ Thêm từ') }}
           </button>
         </div>
@@ -196,10 +180,10 @@ async function deleteVocab(vocab: Vocab): Promise<void> {
           <div class="field"><label for="example">{{ tr('Ví dụ') }}</label><input id="example" v-model="contentForm.exampleSentence" /></div>
           <div class="field"><label for="example-meaning">{{ tr('Nghĩa ví dụ') }}</label><input id="example-meaning" v-model="contentForm.exampleSentenceMeaning" /></div>
         </div>
-        <p v-if="actionError" class="error" role="alert">{{ actionError }}</p>
+        <p v-if="write.error" class="error" role="alert">{{ write.error }}</p>
         <div class="editor-actions">
-          <button class="primary-button" type="submit" :disabled="isSaving">{{ isSaving ? tr('Đang lưu...') : tr('Lưu từ') }}</button>
-          <button class="text-button" type="button" :disabled="isSaving" @click="closeEditor">{{ tr('Hủy') }}</button>
+          <button class="primary-button" type="submit" :disabled="write.loading">{{ write.loading && !deletingId ? tr('Đang lưu...') : tr('Lưu từ') }}</button>
+          <button class="text-button" type="button" :disabled="write.loading" @click="closeEditor">{{ tr('Hủy') }}</button>
         </div>
       </form>
 
@@ -223,7 +207,7 @@ async function deleteVocab(vocab: Vocab): Promise<void> {
       </div>
       <CatalogReviewPanel kind="vocab" :review="review" />
 
-      <p v-if="actionError && !(showEditor && canManageCatalog)" class="error" role="alert">{{ actionError }}</p>
+      <p v-if="write.error && !(showEditor && canManageCatalog)" class="error" role="alert">{{ write.error }}</p>
       <p v-if="permissionError" class="muted" role="status">
         {{ tr('Chưa tải được quyền quản lý kho.') }}
         <button class="text-button" type="button" @click="loadCatalogPermission">{{ tr('Thử lại') }}</button>
@@ -251,12 +235,12 @@ async function deleteVocab(vocab: Vocab): Promise<void> {
             <div class="vocab-actions">
               <CatalogReviewAction :review="review" :item-id="vocab.id" :title="vocab.word" :disabled="deletingId === vocab.id" />
               <button v-if="canManageCatalog" class="text-button" type="button"
-                :disabled="isSaving || deletingId !== null || editingVocab?.id === vocab.id"
+                :disabled="write.loading || editingVocab?.id === vocab.id"
                 @click="openEditor(vocab)"
               >{{ tr('Sửa') }}</button>
               <button
                 v-if="canManageCatalog" class="text-button danger" type="button"
-                :disabled="deletingId !== null || isSaving || editingVocab?.id === vocab.id || adding.has(vocab.id) ||
+                :disabled="write.loading || editingVocab?.id === vocab.id || adding.has(vocab.id) ||
                   (addingBatch && selected.has(vocab.id))"
                 @click="deleteVocab(vocab)"
               >{{ deletingId === vocab.id ? tr('Đang xóa...') : tr('Xóa') }}</button>

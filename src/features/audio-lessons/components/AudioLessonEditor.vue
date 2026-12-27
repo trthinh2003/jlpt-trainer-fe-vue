@@ -3,7 +3,8 @@ import { tr } from '@/shared/i18n'
 import { nextTick, onUnmounted, ref, watch } from 'vue'
 import { vocabApi } from '@/features/vocab/api/vocab.api'
 import type { Vocab } from '@/features/vocab/types'
-import { ApiError, getErrorMessage } from '@/shared/api/http'
+import { hasStatus } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import { JlptLevel } from '@/shared/types/api'
 import { audioLessonsApi } from '../api/audio-lessons.api'
@@ -29,17 +30,12 @@ const results = ref<Vocab[]>([])
 const selected = ref<Vocab[]>([])
 const markWordId = ref('')
 const markError = ref('')
-const searching = ref(false)
-const searchError = ref('')
-const busy = ref(false)
-const error = ref('')
 const readingLyrics = ref(false)
 const lyricsError = ref('')
 const preview = ref<AudioPreview>()
-const previewLoading = ref(false)
-const previewError = ref('')
-const upload = new AbortController()
-let previewRequest: AbortController | undefined
+const search = useRequest()
+const check = useRequest()
+const upload = useRequest()
 let lyricReadVersion = 0
 const maxLyrics = 28_000
 const maxWords = 20
@@ -53,27 +49,14 @@ watch(() => selected.value.map(word => word.id), (ids) => {
   closePreview()
 }, { flush: 'sync' })
 
-watch(query, (value, _, onCleanup) => {
-  const controller = new AbortController()
-  const search = value.trim()
+watch(query, (value) => {
+  const text = value.trim()
   results.value = []
-  searchError.value = ''
-  searching.value = Boolean(search)
-  const timer = window.setTimeout(async () => {
-    if (!search) return
-    try {
-      const response = await vocabApi.getList({ search, pageSize: 8 }, controller.signal)
-      if (!controller.signal.aborted) results.value = response.items
-    } catch (cause) {
-      if (!controller.signal.aborted) searchError.value = getErrorMessage(cause)
-    } finally {
-      if (!controller.signal.aborted) searching.value = false
-    }
-  }, 250)
-  onCleanup(() => {
-    clearTimeout(timer)
-    controller.abort()
-  })
+  if (!text) return search.cancel()
+  void search.run(async (signal) => {
+    await new Promise((resolve) => setTimeout(resolve, 250))
+    return vocabApi.getList({ search: text, pageSize: 8 }, signal)
+  }, (found) => { results.value = found.items })
 })
 
 function fileFrom(event: Event): File | undefined {
@@ -152,10 +135,7 @@ async function importLyrics(event: Event): Promise<void> {
 }
 
 function closePreview(): void {
-  previewRequest?.abort()
-  previewRequest = undefined
-  previewLoading.value = false
-  previewError.value = ''
+  check.cancel()
   if (!preview.value) return
   URL.revokeObjectURL(preview.value.audioUrl)
   if (preview.value.coverUrl) URL.revokeObjectURL(preview.value.coverUrl)
@@ -169,44 +149,30 @@ function mediaTooLarge(audioFile: File, coverFile?: File): boolean {
 async function showPreview(): Promise<void> {
   const audioFile = audio.value
   const coverFile = cover.value
-  if (!audioFile || !lyrics.value.trim() || readingLyrics.value || previewLoading.value || busy.value) return
+  if (!audioFile || !lyrics.value.trim() || readingLyrics.value || check.loading || upload.loading) return
   closePreview()
   if (mediaTooLarge(audioFile, coverFile)) {
-    previewError.value = tr('Audio tối đa 25 MB và ảnh bìa tối đa 5 MB.')
+    check.error = 'Audio tối đa 25 MB và ảnh bìa tối đa 5 MB.'
     return
   }
 
-  const request = new AbortController()
-  previewRequest = request
-  previewLoading.value = true
-  try {
-    const timeline = await audioLessonsApi.previewLyrics(lyrics.value, selected.value.map(word => word.id), request.signal)
-    if (request.signal.aborted) return
+  await check.run((signal) => audioLessonsApi.previewLyrics(lyrics.value, selected.value.map(word => word.id), signal), (timeline) => {
     preview.value = {
       audioUrl: URL.createObjectURL(audioFile),
       coverUrl: coverFile ? URL.createObjectURL(coverFile) : undefined,
       lyrics: timeline,
     }
-  } catch (cause) {
-    if (request.signal.aborted) return
-    if (cause instanceof ApiError && cause.status === 403) emit('forbidden')
-    else previewError.value = getErrorMessage(cause)
-  } finally {
-    if (previewRequest === request) {
-      previewRequest = undefined
-      previewLoading.value = false
-    }
-  }
+  }, (cause) => { if (hasStatus(cause, 403)) emit('forbidden') })
 }
 
 async function publish(): Promise<void> {
-  if (busy.value || readingLyrics.value || !audio.value || !cover.value) return
+  if (upload.loading || readingLyrics.value || !audio.value || !cover.value) return
   if (mediaTooLarge(audio.value, cover.value)) {
-    error.value = tr('Audio tối đa 25 MB và ảnh bìa tối đa 5 MB.')
+    upload.error = 'Audio tối đa 25 MB và ảnh bìa tối đa 5 MB.'
     return
   }
   if (!selected.value.length) {
-    error.value = tr('Chọn ít nhất một mục từ để ôn sau khi nghe.')
+    upload.error = 'Chọn ít nhất một mục từ để ôn sau khi nghe.'
     return
   }
 
@@ -218,32 +184,26 @@ async function publish(): Promise<void> {
   body.set('audio', audio.value)
   body.set('cover', cover.value)
   selected.value.forEach(word => body.append('vocabIds', word.id))
-  busy.value = true
   emit('busy', true)
-  error.value = ''
-  try {
-    await audioLessonsApi.publish(body, upload.signal)
-    if (!upload.signal.aborted) emit('published', level.value)
-  } catch (cause) {
-    if (upload.signal.aborted) return
-    if (cause instanceof ApiError && cause.status === 403) emit('forbidden')
-    else error.value = getErrorMessage(cause)
-  } finally {
-    busy.value = false
+  await upload.run((signal) => audioLessonsApi.publish(body, signal), () => {
+    // The page closes this form next, and a closed form can no longer emit.
     emit('busy', false)
-  }
+    emit('published', level.value)
+  }, (cause) => {
+    emit('busy', false)
+    if (hasStatus(cause, 403)) emit('forbidden')
+  })
 }
 
 onUnmounted(() => {
   cancelLyricsRead()
   closePreview()
-  upload.abort()
 })
 </script>
 
 <template>
   <form class="create-panel" @submit.prevent="publish">
-    <fieldset :disabled="busy">
+    <fieldset :disabled="upload.loading">
       <div class="form-grid">
         <div class="field">
           <label for="audio-title">{{ tr('Tiêu đề') }}</label>
@@ -287,23 +247,23 @@ onUnmounted(() => {
         <div class="preview-actions">
           <button type="button" class="text-button" aria-controls="audio-lyrics-preview"
             :aria-expanded="Boolean(preview)"
-            :disabled="!audio || !lyrics.trim() || readingLyrics || previewLoading || (Boolean(preview) && !previewError)"
+            :disabled="!audio || !lyrics.trim() || readingLyrics || check.loading || (Boolean(preview) && !check.error)"
             @click="showPreview">{{ tr('Xem trước lời') }}</button>
           <button v-if="preview" type="button" class="text-button" @click="closePreview">{{ tr('Đóng xem trước') }}</button>
         </div>
         <div id="audio-lyrics-preview" class="lyrics-preview">
-          <AppLoading v-if="previewLoading" compact :label="tr('Đang kiểm tra mốc lời…')" />
-          <p v-if="previewError" class="error" role="alert">{{ previewError }}</p>
+          <AppLoading v-if="check.loading" compact :label="tr('Đang kiểm tra mốc lời…')" />
+          <p v-if="check.error" class="error" role="alert">{{ check.error }}</p>
           <AudioLyricPlayer v-if="preview" :title="title.trim() || tr('Bài nghe xem trước')"
             :audio-url="preview.audioUrl" :cover-url="preview.coverUrl" :lyrics="preview.lyrics"
-            @failed="previewError = tr('Không phát được file audio đã chọn. Hãy kiểm tra hoặc chọn file khác.')" />
+            @failed="check.error = 'Không phát được file audio đã chọn. Hãy kiểm tra hoặc chọn file khác.'" />
         </div>
       </div>
       <div class="field">
         <label for="audio-word-search">{{ tr('Tìm từ vựng để ôn sau khi nghe') }}</label>
         <input id="audio-word-search" v-model="query" type="search" maxlength="100" />
-        <p v-if="searchError" class="error" role="alert">{{ searchError }}</p>
-        <p v-else-if="searching" class="muted" role="status">{{ tr('Đang tìm…') }}</p>
+        <p v-if="search.error" class="error" role="alert">{{ search.error }}</p>
+        <p v-else-if="search.loading" class="muted" role="status">{{ tr('Đang tìm…') }}</p>
         <p v-else-if="query.trim() && !results.length" class="muted">{{ tr('Không tìm thấy từ.') }}</p>
         <ul v-if="results.length" class="word-picker">
           <li v-for="word in results" :key="word.id">
@@ -320,8 +280,8 @@ onUnmounted(() => {
         </ul>
       </div>
     </fieldset>
-    <p v-if="error" class="error" role="alert">{{ error }}</p>
-    <button type="submit" class="primary-button" :disabled="busy || readingLyrics">{{ busy ? tr('Đang tải lên…') : tr('Xuất bản') }}</button>
+    <p v-if="upload.error" class="error" role="alert">{{ upload.error }}</p>
+    <button type="submit" class="primary-button" :disabled="upload.loading || readingLyrics">{{ upload.loading ? tr('Đang tải lên…') : tr('Xuất bản') }}</button>
   </form>
 </template>
 

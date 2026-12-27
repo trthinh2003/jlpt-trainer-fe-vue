@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { gloss, promptLabel } from '@/shared/i18n/meanings'
 import { tr } from '@/shared/i18n'
-import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import KanjiDrawingPanel from '@/features/kanji-drawing/components/KanjiDrawingPanel.vue'
 import KanjiPracticePanel from '@/features/kanji-drawing/components/KanjiPracticePanel.vue'
-import { ApiError, getErrorMessage } from '@/shared/api/http'
+import { hasStatus } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import JapaneseExample from '@/shared/components/JapaneseExample.vue'
 import KanjiReadings from '@/shared/components/KanjiReadings.vue'
@@ -31,8 +32,7 @@ const showDrawing = ref(false)
 const practicingId = ref<string>()
 const editing = ref<CatalogBrowseItem | null>(null)
 const editorInput = ref<HTMLInputElement | null>(null)
-const editError = ref('')
-const saving = ref(false)
+const update = useRequest()
 const review = useCatalogReview({
   cardType: () => metadata.value.cardType,
   visibleIds: () => result.value?.items.map(item => item.id) ?? [],
@@ -40,7 +40,6 @@ const review = useCatalogReview({
   onMissing: () => { void load() },
 })
 const { canManageCatalog, permissionError, loadCatalogPermission, refreshAfterForbidden } = useCatalogPermission()
-let editRequest: AbortController | undefined
 let practiceTrigger: HTMLButtonElement | undefined
 
 function handleForbidden(): void {
@@ -52,37 +51,23 @@ function handleForbidden(): void {
 
 async function edit(item: CatalogBrowseItem): Promise<void> {
   editing.value = { ...item, content: { ...item.content } }
-  editError.value = ''
+  update.error = ''
   await nextTick()
   editorInput.value?.focus()
 }
 
 async function save(): Promise<void> {
   const item = editing.value
-  if (!item || !canManageCatalog.value || saving.value) return
+  if (!item || !canManageCatalog.value || update.loading) return
   const meaning = item.content.meaning.trim()
   if (!meaning) {
-    editError.value = tr('Nhập nghĩa của học liệu.')
+    update.error = 'Nhập nghĩa của học liệu.'
     return
   }
-  const request = new AbortController()
-  editRequest = request
-  saving.value = true
-  editError.value = ''
-
-  try {
-    await catalogApi.updateContent(item.id, { ...item.content, meaning }, request.signal)
-    if (!request.signal.aborted) {
-      editing.value = null
-      void load()
-    }
-  } catch (error) {
-    if (request.signal.aborted) return
-    if (error instanceof ApiError && error.status === 403) handleForbidden()
-    else editError.value = getErrorMessage(error)
-  } finally {
-    if (editRequest === request) saving.value = false
-  }
+  await update.run((signal) => catalogApi.updateContent(item.id, { ...item.content, meaning }, signal), () => {
+    editing.value = null
+    void load()
+  }, (cause) => { if (hasStatus(cause, 403)) handleForbidden() })
 }
 
 function chooseDrawnKanji(character: string): void {
@@ -115,15 +100,13 @@ watch(() => props.kind, () => {
   showImport.value = false
   showDrawing.value = false
   editing.value = null
-  editRequest?.abort()
-  saving.value = false
+  update.cancel()
   actionError.value = ''
 })
 watch([() => props.kind, level, search, page], () => {
   practicingId.value = undefined
   practiceTrigger = undefined
 })
-onUnmounted(() => editRequest?.abort())
 </script>
 
 <template>
@@ -141,33 +124,33 @@ onUnmounted(() => editRequest?.abort())
       <div class="form-grid">
         <div class="field">
           <label for="catalog-meaning">{{ tr('Nghĩa') }}</label>
-          <input id="catalog-meaning" ref="editorInput" v-model="editing.content.meaning" required maxlength="500" :disabled="saving" />
+          <input id="catalog-meaning" ref="editorInput" v-model="editing.content.meaning" required maxlength="500" :disabled="update.loading" />
         </div>
         <template v-if="editing.content.kind === 'kanji'">
           <div class="field">
             <label for="catalog-onyomi">{{ tr('Âm On') }}</label>
-            <input id="catalog-onyomi" v-model="editing.content.onYomi" lang="ja" maxlength="200" :disabled="saving" />
+            <input id="catalog-onyomi" v-model="editing.content.onYomi" lang="ja" maxlength="200" :disabled="update.loading" />
           </div>
           <div class="field">
             <label for="catalog-kunyomi">{{ tr('Âm Kun') }}</label>
-            <input id="catalog-kunyomi" v-model="editing.content.kunYomi" lang="ja" maxlength="200" :disabled="saving" />
+            <input id="catalog-kunyomi" v-model="editing.content.kunYomi" lang="ja" maxlength="200" :disabled="update.loading" />
           </div>
         </template>
         <template v-else>
           <div class="field">
             <label for="catalog-example">{{ tr('Ví dụ tiếng Nhật') }}</label>
-            <input id="catalog-example" v-model="editing.content.exampleSentence" lang="ja" :disabled="saving" />
+            <input id="catalog-example" v-model="editing.content.exampleSentence" lang="ja" :disabled="update.loading" />
           </div>
           <div class="field">
             <label for="catalog-example-meaning">{{ tr('Nghĩa ví dụ') }}</label>
-            <input id="catalog-example-meaning" v-model="editing.content.exampleSentenceMeaning" :disabled="saving" />
+            <input id="catalog-example-meaning" v-model="editing.content.exampleSentenceMeaning" :disabled="update.loading" />
           </div>
         </template>
       </div>
-      <p v-if="editError" class="error" role="alert">{{ editError }}</p>
+      <p v-if="update.error" class="error" role="alert">{{ update.error }}</p>
       <div class="catalog-actions">
-        <button class="primary-button" type="submit" :disabled="saving">{{ saving ? tr('Đang lưu…') : tr('Lưu') }}</button>
-        <button class="text-button" type="button" :disabled="saving" @click="editing = null">{{ tr('Hủy') }}</button>
+        <button class="primary-button" type="submit" :disabled="update.loading">{{ update.loading ? tr('Đang lưu…') : tr('Lưu') }}</button>
+        <button class="text-button" type="button" :disabled="update.loading" @click="editing = null">{{ tr('Hủy') }}</button>
       </div>
     </form>
     <div class="field search-field">
@@ -220,7 +203,7 @@ onUnmounted(() => editRequest?.abort())
               @click="togglePractice(item.id, $event)">{{ tr('Luyện viết') }}</button>
             <CatalogReviewAction :review="review" :item-id="item.id" :title="item.title" />
             <button v-if="canManageCatalog" class="text-button" type="button"
-              :aria-label="tr('Sửa {0}', [item.title])" :disabled="saving || editing?.id === item.id" @click="edit(item)">{{ tr('Sửa') }}</button>
+              :aria-label="tr('Sửa {0}', [item.title])" :disabled="update.loading || editing?.id === item.id" @click="edit(item)">{{ tr('Sửa') }}</button>
           </div>
         </div>
         <KanjiPracticePanel v-if="item.content.kind === 'kanji' && practicingId === item.id"

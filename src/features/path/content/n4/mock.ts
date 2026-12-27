@@ -1,0 +1,61 @@
+import { about, fill, hear, order, quick, reading, similar, usage, writing, type Content } from '../kit'
+
+export default {
+  n4Words: {
+    guide: ['Phần từ vựng của đề N4 thật dài 25 phút. Ngoài bốn dạng của N5 còn có câu hỏi về cách dùng từ. Đọc cả câu rồi mới chọn.',
+      'The vocabulary part of the real N4 lasts 25 minutes. Besides the four N5 types it asks about usage. Read the whole sentence before choosing.'],
+    drills: [
+      reading('兄は【工場】で働いています。', 'こうじょう|こうじゅう|こうじょ', 'Anh tôi làm ở nhà máy.', 'My older brother works in a factory.'),
+      reading('【夕方】から風が強くなりました。', 'ゆうがた|ゆうかた|せきほう', 'Từ chiều tối gió mạnh lên.', 'The wind got stronger from the evening.'),
+      reading('この道は車が多くて【不便】です。', 'ふべん|ふへん|ぶびん', 'Đường này đông xe, bất tiện.', 'This road has a lot of cars and is inconvenient.'),
+      reading('妹は音楽を【習って】います。', 'ならって|かよって|おわって', 'Em gái tôi đang học nhạc.', 'My younger sister is learning music.'),
+      writing('新しい仕事を【はじめました】。', '始めました|初めました|治めました', 'Tôi đã bắt đầu công việc mới.', 'I started a new job.'),
+      writing('友達に本を【かしました】。', '貸しました|借しました|化しました', 'Tôi cho bạn mượn sách.', 'I lent a book to my friend.'),
+      fill('電車が遅れましたが、会議に＿。', 'でんしゃがおくれましたが、かいぎに＿。', '間に合いました|見つかりました|届けました', 'Tàu trễ nhưng tôi vẫn kịp họp.', 'The train was late, but I made it to the meeting.'),
+      fill('旅行の前に、ホテルを＿しました。', 'りょこうのまえに、ホテルを＿しました。', '予約|予習|約束', 'Trước chuyến đi tôi đặt khách sạn.', 'I booked a hotel before the trip.'),
+      fill('コンサートの＿は駅の近くのホールです。', 'コンサートの＿はえきのちかくのホールです。', '会場|会議|会社', 'Buổi hòa nhạc tổ chức ở hội trường gần ga.', 'The concert venue is a hall near the station.'),
+      similar('この店は最近、客が増えました。', 'この店は最近、客が多くなりました。|この店は最近、客が少なくなりました。|この店は最近、客が来なくなりました。', 'Quán này gần đây đông khách hơn.', 'This shop has had more customers lately.'),
+      similar('先生に褒められました。', '先生は「よくできました」と言いました。|先生は「だめですよ」と言いました。|先生は「また明日」と言いました。', 'Tôi được thầy khen.', 'The teacher praised me.'),
+      usage('留守', '隣の家は今、留守です。|この席は今、留守です。|冷蔵庫の中が留守です。', 'Nhà hàng xóm đang đi vắng. 留守 chỉ dùng khi không có người ở nhà.', 'The neighbors are out. 留守 is only for no one being home.'),
+      usage('下ろす', '銀行でお金を下ろしました。|電車から下ろしました。|雨が下ろしました。', 'Tôi rút tiền ở ngân hàng. Xuống tàu là 降りる, mưa rơi là 降る.', 'I withdrew money at the bank. Getting off a train is 降りる, and rain falling is 降る.'),
+    ],
+  },
+  n4Grammar: {
+    guide: ['Phần ngữ pháp và đọc hiểu của đề N4 thật dài 55 phút. Bài đọc dài hơn N5, hãy đọc câu hỏi trước rồi tìm ý trong bài.',
+      'The grammar and reading part of the real N4 lasts 55 minutes. Texts are longer than at N5, so read the question first and then look for the answer.'],
+    passage: [
+      ['私が住んでいる町では、毎年秋に大きなお祭りがあります。', 'わたしがすんでいるまちでは、まいとしあきにおおきなおまつりがあります。', 'Thị trấn tôi sống mỗi năm có một lễ hội lớn vào mùa thu.', 'The town where I live has a big festival every autumn.'],
+      ['去年、隣の人に誘われて、初めて参加しました。', 'きょねん、となりのひとにさそわれて、はじめてさんかしました。', 'Năm ngoái tôi được hàng xóm rủ nên tham gia lần đầu.', 'Last year a neighbor invited me and I took part for the first time.'],
+      ['重いおみこしをみんなで運ぶのは大変でしたが、終わった後で飲んだお茶はとてもおいしかったです。', 'おもいおみこしをみんなではこぶのはたいへんでしたが、おわったあとでのんだおちゃはとてもおいしかったです。', 'Cùng nhau khiêng kiệu nặng rất vất vả, nhưng chén trà uống sau đó ngon tuyệt.', 'Carrying the heavy portable shrine together was hard, but the tea we drank afterwards tasted wonderful.'],
+      ['その日から、町の人とよく話すようになりました。', 'そのひから、まちのひととよくはなすようになりました。', 'Từ hôm ấy tôi hay trò chuyện với người trong thị trấn.', 'Since that day I have often talked with people in the town.'],
+      ['今年は国の友達も来たがっているので、一緒に参加するつもりです。', 'ことしはくにのともだちもきたがっているので、いっしょにさんかするつもりです。', 'Năm nay bạn tôi ở quê cũng muốn sang nên chúng tôi định cùng tham gia.', 'This year a friend from my country wants to come too, so we plan to take part together.'],
+    ],
+    drills: [
+      fill('この薬を飲め＿、すぐ治りますよ。', 'このくすりをのめ＿、すぐなおりますよ。', 'ば|と|たら', 'Uống thuốc này là khỏi ngay.', 'Take this medicine and you will get well soon.'),
+      fill('部屋に入ると、電気が＿ありました。', 'へやにはいると、でんきが＿ありました。', 'つけて|ついて|つけ', 'Vào phòng thì thấy đèn đã được bật sẵn.', 'When I entered the room, the light had been turned on.'),
+      fill('彼女は歌手＿歌が上手です。', 'かのじょはかしゅ＿うたがじょうずです。', 'のように|のために|のとおりに', 'Cô ấy hát hay như ca sĩ.', 'She sings as well as a professional.'),
+      fill('昨日は子供に＿、寝られませんでした。', 'きのうはこどもに＿、ねられませんでした。', '泣かれて|泣いて|泣かせて', 'Hôm qua con khóc nên tôi không ngủ được.', 'My child cried last night, so I could not sleep.'),
+      fill('先生、その荷物は私が＿。', 'せんせい、そのにもつはわたしが＿。', 'お持ちします|お持ちになります|持ってくださいます', 'Thưa thầy, hành lý đó để em xách.', 'Professor, let me carry that bag.'),
+      order('来週までに|この|本を|読んで|おか|なければ|なりません', 'Tôi phải đọc sẵn quyển này trước tuần sau.', 'I have to read this book by next week.'),
+      order('妹に|頼まれて|いた|雑誌|を|買うのを|忘れました', 'Tôi quên mua quyển tạp chí em gái nhờ.', 'I forgot to buy the magazine my younger sister had asked for.'),
+      about(['Vì sao năm ngoái người viết tham gia lễ hội?', 'Why did the writer join the festival last year?'], ['Được hàng xóm rủ', 'A neighbor invited them'], ['Được trường yêu cầu', 'The school asked them to'], ['Đi cùng bạn ở quê', 'They went with a friend from home']),
+      about(['Sau lễ hội có gì thay đổi?', 'What changed after the festival?'], ['Hay nói chuyện với người trong thị trấn', 'They often talk with the townspeople'], ['Bắt đầu học pha trà', 'They started learning to make tea'], ['Chuyển sang thị trấn khác', 'They moved to another town']),
+      about(['Năm nay người viết định làm gì?', 'What does the writer plan to do this year?'], ['Tham gia cùng bạn', 'Take part with a friend'], ['Chỉ đứng xem', 'Just watch'], ['Về quê', 'Go back home']),
+    ],
+  },
+  n4Listening: {
+    guide: ['Phần nghe của đề N4 thật dài 35 phút và chỉ phát một lần. Chú ý những chữ đổi hướng câu: でも, やっぱり, じゃあ.',
+      'The listening part of the real N4 lasts 35 minutes and plays once. Watch for words that change direction: でも, やっぱり, じゃあ.'],
+    drills: [
+      hear('二時に会う約束でしたが、一時間遅くしてもらいました。', ['Hẹn gặp lúc 3 giờ.', 'They will meet at three.'], ['Hẹn gặp lúc 2 giờ.', 'They will meet at two.'], ['Hẹn gặp lúc 1 giờ.', 'They will meet at one.']),
+      hear('熱は下がりましたが、まだせきが出るので、今日も休みます。', ['Đã hạ sốt nhưng còn ho.', 'The fever is gone, but the cough remains.'], ['Hết ho nhưng còn sốt.', 'The cough is gone, but the fever remains.'], ['Đã khỏi hẳn.', 'They have fully recovered.']),
+      hear('赤いのもいいけど、やっぱり青いのにします。', ['Chọn cái màu xanh.', 'They choose the blue one.'], ['Chọn cái màu đỏ.', 'They choose the red one.'], ['Mua cả hai.', 'They buy both.']),
+      hear('コピーは後でいいから、先に会議室の椅子を並べておいて。', ['Xếp ghế trước, photo sau.', 'Set out the chairs first, then copy.'], ['Photo trước, xếp ghế sau.', 'Copy first, then set out the chairs.'], ['Chỉ cần photo.', 'Only the copying is needed.']),
+      hear('彼は来ると言っていましたが、来られなくなったそうです。', ['Anh ấy không đến được nữa.', 'He can no longer come.'], ['Anh ấy chắc chắn đến.', 'He will certainly come.'], ['Anh ấy đã đến rồi.', 'He has already come.']),
+      quick('あれ、まだ帰らないんですか。', 'ええ、これを終わらせてから帰ります。|はい、もう帰りました。|いいえ、帰ってください。', 'Vâng, xong cái này tôi mới về.', 'No, I will go after I finish this.'),
+      quick('すみません、写真を撮っていただけませんか。', 'いいですよ。どこを押せばいいですか。|はい、撮ってもらいました。|ええ、いい写真ですね。', 'Được chứ. Bấm vào đâu ạ?', 'Sure. Which button should I press?'),
+      quick('田中さん、会社を辞めるらしいよ。', 'えっ、本当？知らなかった。|うん、辞めたことがあるよ。|じゃあ、辞めてください。', 'Ủa, thật à? Tớ không biết đấy.', 'Really? I did not know that.'),
+      quick('お茶をお入れしましょうか。', 'ありがとうございます。いただきます。|はい、お入れになります。|いいえ、お茶でございます。', 'Cảm ơn, tôi xin một chén.', 'Thank you, I would love some.'),
+    ],
+  },
+} satisfies Record<string, Content>

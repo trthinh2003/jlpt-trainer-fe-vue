@@ -6,6 +6,7 @@ import type { Vocab } from '@/features/vocab/types'
 import { hasStatus } from '@/shared/api/http'
 import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
+import UploadProgress from '@/shared/components/UploadProgress.vue'
 import { JlptLevel } from '@/shared/types/api'
 import { audioLessonsApi } from '../api/audio-lessons.api'
 import type { LyricLine } from '../types'
@@ -36,6 +37,7 @@ const preview = ref<AudioPreview>()
 const search = useRequest()
 const check = useRequest()
 const upload = useRequest()
+const sent = ref(0)
 let lyricReadVersion = 0
 const maxLyrics = 28_000
 const maxWords = 20
@@ -185,7 +187,8 @@ async function publish(): Promise<void> {
   body.set('cover', cover.value)
   selected.value.forEach(word => body.append('vocabIds', word.id))
   emit('busy', true)
-  await upload.run((signal) => audioLessonsApi.publish(body, signal), () => {
+  sent.value = 0
+  await upload.run((signal) => audioLessonsApi.publish(body, signal, (share) => { sent.value = share }), () => {
     // The page closes this form next, and a closed form can no longer emit.
     emit('busy', false)
     emit('published', level.value)
@@ -281,7 +284,8 @@ onUnmounted(() => {
       </div>
     </fieldset>
     <p v-if="upload.error" class="error" role="alert">{{ upload.error }}</p>
-    <button type="submit" class="primary-button" :disabled="upload.loading || readingLyrics">{{ upload.loading ? tr('Đang tải lên…') : tr('Xuất bản') }}</button>
+    <UploadProgress v-if="upload.loading" :share="sent" />
+    <button type="submit" class="primary-button" :disabled="upload.loading || readingLyrics">{{ tr('Xuất bản') }}</button>
   </form>
 </template>
 

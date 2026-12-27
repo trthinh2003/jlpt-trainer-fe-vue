@@ -24,8 +24,8 @@ export const audioLessonsApi = {
   words(id: string, signal: AbortSignal): Promise<AudioLessonWord[]> {
     return request(`${path(id)}/words`, { signal })
   },
-  publish(body: FormData, signal: AbortSignal): Promise<string> {
-    return request(base, { method: 'POST', body, signal, timeoutMs: 240_000 })
+  publish(body: FormData, signal: AbortSignal, onProgress: (share: number) => void): Promise<string> {
+    return request(base, { method: 'POST', body, signal, onProgress, timeoutMs: 240_000 })
   },
   unpublish(id: string, signal: AbortSignal): Promise<void> {
     return request(path(id), { method: 'DELETE', signal })

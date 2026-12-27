@@ -145,3 +145,49 @@ test('preserves the session on login failure and clears it on a protected 401', 
   assert.equal(session.getToken(), null)
   assert.equal(redirects, 1)
 })
+
+test('uploads with progress keep the token, messages, cancellation and timeout', { timeout: 10_000 }, async t => {
+  const uploads = []
+  globalThis.XMLHttpRequest = class {
+    upload = {}
+    headers = new Headers()
+    constructor() { uploads.push(this) }
+    open(...target) { this.target = target }
+    setRequestHeader(name, value) { this.headers.set(name, value) }
+    send(body) { this.body = body }
+    abort() { this.aborted = true; this.onabort() }
+  }
+  t.after(() => { delete globalThis.XMLHttpRequest })
+  t.mock.method(globalThis, 'fetch', () => assert.fail('sent without progress'))
+  signIn('upload-token')
+  const shares = []
+  const body = new FormData()
+  const send = options => http.request('/video-lessons', { method: 'POST', body, onProgress: share => shares.push(share), ...options })
+
+  const saved = send()
+  const [upload] = uploads
+  assert.deepEqual(upload.target, ['POST', '/api/video-lessons'])
+  assert.equal(upload.headers.get('Authorization'), 'Bearer upload-token')
+  assert.equal(upload.headers.has('Content-Type'), false)
+  assert.equal(upload.body, body)
+  upload.upload.onprogress({ loaded: 5, total: 20 })
+  upload.upload.onprogress({ loaded: 20, total: 20 })
+  Object.assign(upload, { status: 201, responseText: '"lesson-1"' }).onload()
+  assert.equal(await saved, 'lesson-1')
+  assert.deepEqual(shares, [0.25, 1])
+
+  const rejected = send()
+  Object.assign(uploads[1], { status: 409, responseText: '{"error":"Bài này đã có."}' }).onload()
+  await assert.rejects(rejected, { status: 409, message: 'Bài này đã có.' })
+
+  const lost = send()
+  uploads[2].onerror()
+  await assert.rejects(lost, { kind: 'network' })
+
+  const controller = new AbortController()
+  const cancelled = send({ signal: controller.signal })
+  controller.abort()
+  await assert.rejects(cancelled, { kind: 'aborted' })
+  await assert.rejects(send({ timeoutMs: 20 }), { kind: 'timeout' })
+  assert.deepEqual(uploads.map(item => Boolean(item.aborted)), [false, false, false, true, true])
+})

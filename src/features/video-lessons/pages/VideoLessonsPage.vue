@@ -6,6 +6,7 @@ import { useCatalogPermission } from '@/features/catalog/composables/useCatalogP
 import { hasStatus } from '@/shared/api/http'
 import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
+import UploadProgress from '@/shared/components/UploadProgress.vue'
 import { JlptLevel } from '@/shared/types/api'
 import { videoLessonsApi, type VideoLesson } from '../api/video-lessons.api'
 import VideoLessonPlayer from '../components/VideoLessonPlayer.vue'
@@ -18,6 +19,7 @@ const totalPages = computed(() => result.value ? Math.max(1, Math.ceil(result.va
 const selected = ref<VideoLesson>()
 const list = useRequest()
 const write = useRequest()
+const sent = ref<number>()
 const feedback = ref('')
 const showEditor = ref(false)
 const draft = reactive({ title: '', description: '', level: JlptLevel.N5 })
@@ -50,7 +52,8 @@ async function publish(): Promise<void> {
   const title = draft.title.trim()
   if (!upload || !title || write.loading) return
   feedback.value = ''
-  await write.run((signal) => videoLessonsApi.publish({ ...draft, title }, upload, signal), () => {
+  sent.value = 0
+  await write.run((signal) => videoLessonsApi.publish({ ...draft, title }, upload, signal, (share) => { sent.value = share }), () => {
     feedback.value = tr('Đã đăng bài học.')
     filter.value = draft.level
     showEditor.value = false
@@ -58,6 +61,7 @@ async function publish(): Promise<void> {
     Object.assign(draft, { title: '', description: '' })
     return load()
   }, writeFailed)
+  sent.value = undefined
 }
 
 async function unpublish(lesson: VideoLesson): Promise<void> {
@@ -106,9 +110,8 @@ void load()
           <small class="muted">{{ tr('Ưu tiên MP4 với video H.264 và âm thanh AAC.') }}</small>
         </div>
       </div>
-      <button class="primary-button" type="submit" :disabled="write.loading || !file || !draft.title.trim()">
-        {{ write.loading ? tr('Đang tải lên…') : tr('Xuất bản') }}
-      </button>
+      <UploadProgress v-if="sent !== undefined" :share="sent" />
+      <button class="primary-button" type="submit" :disabled="write.loading || !file || !draft.title.trim()">{{ tr('Xuất bản') }}</button>
     </form>
     <p v-if="write.error" class="error" role="alert">{{ write.error }}</p>
     <p v-if="feedback" class="muted" role="status">{{ feedback }}</p>

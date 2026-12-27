@@ -15,13 +15,15 @@ export const videoLessonsApi = {
   playback(id: string, signal: AbortSignal): Promise<VideoLessonPlayback> {
     return request(`${path}/${encodeURIComponent(id)}/playback`, { signal, cache: 'no-store' })
   },
-  publish(input: Omit<VideoLesson, 'id'>, file: File, signal: AbortSignal): Promise<string> {
+  publish(
+    input: Omit<VideoLesson, 'id'>, file: File, signal: AbortSignal, onProgress: (share: number) => void,
+  ): Promise<string> {
     const body = new FormData()
     body.set('title', input.title)
     body.set('description', input.description ?? '')
     body.set('level', String(input.level))
     body.set('file', file)
-    return request(path, { method: 'POST', body, signal, timeoutMs: 240_000 })
+    return request(path, { method: 'POST', body, signal, onProgress, timeoutMs: 240_000 })
   },
   unpublish(id: string, signal: AbortSignal): Promise<void> {
     return request(`${path}/${encodeURIComponent(id)}`, { method: 'DELETE', signal })

@@ -1,4 +1,5 @@
 import { tr } from '@/shared/i18n'
+import { fetchWithProgress } from './upload'
 export const baseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
 export const getSessionToken = () => session?.getToken() ?? ''
 const defaultTimeoutMs = 15_000
@@ -14,6 +15,8 @@ type ApiErrorKind = 'http' | 'network' | 'timeout' | 'aborted' | 'invalid-respon
 interface RequestOptions extends RequestInit {
   timeoutMs?: number
   handleUnauthorized?: boolean
+  /** How much of the body has been sent, 0 to 1. */
+  onProgress?: (share: number) => void
 }
 
 export class ApiError extends Error {
@@ -40,7 +43,7 @@ export async function request<T>(
   options: RequestOptions = {},
   readBody: (response: Response) => Promise<T> = (response) => response.json(),
 ): Promise<T> {
-  const { signal, timeoutMs = defaultTimeoutMs, handleUnauthorized = true, ...requestOptions } = options
+  const { signal, timeoutMs = defaultTimeoutMs, handleUnauthorized = true, onProgress, ...requestOptions } = options
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0 || timeoutMs > 2_147_483_647) {
     throw new RangeError(tr('timeoutMs nằm ngoài khoảng hỗ trợ.'))
   }
@@ -64,7 +67,9 @@ export async function request<T>(
 
   try {
     controller.signal.throwIfAborted()
-    const response = await fetch(`${baseUrl}${path}`, { ...requestOptions, headers, signal: controller.signal })
+    const url = `${baseUrl}${path}`
+    const init = { ...requestOptions, headers, signal: controller.signal }
+    const response = await (onProgress ? fetchWithProgress(url, init, onProgress) : fetch(url, init))
     controller.signal.throwIfAborted()
 
     if (!response.ok) {

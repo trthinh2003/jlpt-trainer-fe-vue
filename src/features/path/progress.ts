@@ -22,6 +22,9 @@ const inMemory = new Map<string, string>()
 const keyFor = (level: PathLevel, userId: string) => `jlpt.path.${level}.v1:${userId}`
 const whole = (value: unknown, min: number, max = 99): value is number => typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max
 
+const inOrder = (missed: number[]) => [...new Set(missed)].sort((a, b) => a - b)
+
+/** Keeps to the limits the server checks, so one odd entry cannot hold back the rest. */
 export function restoreProgress(level: PathLevel, raw: string | null): PathProgress {
   let saved: Partial<PathProgress> | null = null
   try { if (raw) saved = JSON.parse(raw) } catch { /* Start with an empty path. */ }
@@ -33,8 +36,8 @@ export function restoreProgress(level: PathLevel, raw: string | null): PathProgr
     const step = whole(state.step, -1) ? state.step : -1
     lessons[id] = {
       step,
-      missed: Array.isArray(state.missed) ? [...new Set(state.missed.filter(i => whole(i, 0) && i <= step))] : [],
-      round: whole(state.round, 0, Number.MAX_SAFE_INTEGER) ? state.round : 0,
+      missed: Array.isArray(state.missed) ? inOrder(state.missed.filter(i => whole(i, 0) && i <= step)) : [],
+      round: whole(state.round, 0, 9999) ? state.round : 0,
       recap: state.recap === true && state.completed === true,
       completed: state.completed === true,
     }
@@ -69,6 +72,10 @@ export function saveProgress(level: PathLevel, userId: string, progress: PathPro
   const { active, lessons } = progress
   const state = lessons[active] ?? newLesson()
   progress.lessons = { ...latest, [active]: { ...state, completed: state.completed || latest[active]?.completed === true } }
+  return store(key, progress)
+}
+
+function store(key: string, progress: PathProgress): boolean {
   const data = JSON.stringify(progress)
   try {
     localStorage.setItem(key, data)
@@ -78,6 +85,32 @@ export function saveProgress(level: PathLevel, userId: string, progress: PathPro
     inMemory.set(key, data)
     return false
   }
+}
+
+/** The copy that got further wins, so devices end up the same whichever arrives first. */
+export function mergeLesson(a: LessonState, b: LessonState | undefined): LessonState {
+  if (!b) return a
+  const lead = a.round - b.round || a.step - b.step
+  const { step, round, missed, recap } = lead < 0 ? b : a
+  return {
+    step,
+    missed: lead ? missed : inOrder([...a.missed, ...b.missed]),
+    round,
+    recap: lead ? recap : a.recap || b.recap,
+    completed: a.completed || b.completed,
+  }
+}
+
+/** Whether the account still lacks something that was studied here. */
+export const isAhead = (here: LessonState, there: LessonState | undefined) =>
+  !there || JSON.stringify(mergeLesson(there, here)) !== JSON.stringify(there)
+
+/** Adds what the account has to this device. The lesson being studied here stays open. */
+export function receiveProgress(level: PathLevel, userId: string, saved: PathProgress) {
+  const { active, lessons } = loadProgress(level, userId)
+  const open = lessons[active]
+  for (const [id, state] of Object.entries(saved.lessons)) lessons[id] = mergeLesson(state, lessons[id])
+  store(keyFor(level, userId), { active: open && isAhead(open, saved.lessons[active]) ? active : saved.active, lessons })
 }
 
 const levelKey = (userId: string) => `jlpt.path.level:${userId}`

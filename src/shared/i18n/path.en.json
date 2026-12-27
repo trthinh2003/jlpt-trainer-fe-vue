@@ -1,7 +1,8 @@
 {
   "Tiến độ lộ trình": "Learning path progress",
   "Đã xong {0} / {1} buổi": "{0} of {1} lessons complete",
-  "Tiến độ từng buổi được lưu trên trình duyệt này.": "Lesson progress is saved in this browser.",
+  "Tiến độ được lưu vào tài khoản. Đăng nhập ở máy khác vẫn học tiếp được.": "Progress is saved to your account. Sign in on another device to carry on.",
+  "Chưa đồng bộ được với tài khoản. Bài vẫn được lưu trên trình duyệt này, bạn cứ học tiếp.": "Could not sync with your account. Your work is still saved in this browser, so you can keep going.",
   "Không lưu được trên thiết bị. Tiến độ chỉ giữ trong phiên này.": "This browser could not save your progress. It will last only for this session.",
   "Chọn buổi học": "Choose a lesson",
   "Buổi {0}": "Lesson {0}",

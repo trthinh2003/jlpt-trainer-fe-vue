@@ -3,6 +3,7 @@ import { useSession } from '@/features/auth/store/session'
 import { hasSeenPlacement } from '@/features/onboarding/visit'
 import { pathLevels } from '@/features/path/outline'
 import { currentLevel } from '@/features/path/progress'
+import { firstSync } from '@/features/path/sync'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -15,6 +16,10 @@ declare module 'vue-router' {
 }
 
 const { currentUser, isAuthenticated } = useSession()
+const pathPage = () => import('@/features/path/PathPage.vue')
+async function bringProgress(): Promise<void> {
+  if (currentUser.value) await firstSync(currentUser.value.userId)
+}
 
 export const router = createRouter({
   history: createWebHistory(),
@@ -66,12 +71,17 @@ export const router = createRouter({
     {
       path: '/path',
       name: 'current-path',
-      redirect: () => ({ name: 'path', params: { level: currentLevel(currentUser.value?.userId ?? '') } }),
+      component: pathPage,
+      beforeEnter: async () => {
+        await bringProgress()
+        return { name: 'path', params: { level: currentLevel(currentUser.value?.userId ?? '') } }
+      },
     },
     {
       path: `/:level(${pathLevels.join('|')})`,
       name: 'path',
-      component: () => import('@/features/path/PathPage.vue'),
+      component: pathPage,
+      beforeEnter: bringProgress,
       // The key starts the page afresh for each level.
       props: ({ params: { level } }) => ({ level, key: level }),
       meta: { requiresAuth: true, title: 'Lộ trình học', section: 'path' },

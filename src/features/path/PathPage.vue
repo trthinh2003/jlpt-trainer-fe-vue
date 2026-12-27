@@ -19,6 +19,7 @@ import { lessonLinks, outlines, pathLevels, type PathLevel } from './outline'
 import { loadProgress, newLesson, nextLesson, recordAnswer, rememberLevel, saveProgress } from './progress'
 import { buildQuestions, type Question } from './questions'
 import { say } from './text'
+import { useProgressSync } from './useProgressSync'
 
 const { level } = defineProps<{ level: PathLevel }>()
 const { currentUser } = useSession()
@@ -34,6 +35,9 @@ const links = lessonLinks(level)
 const higher = pathLevels[pathLevels.indexOf(level) + 1] as PathLevel | undefined
 const progress = ref(loadProgress(level, userId))
 const localOnly = ref(false)
+let touched = false
+const sync = useProgressSync(userId, receive)
+const unsynced = sync.failed
 progress.value.lessons[progress.value.active] ??= newLesson()
 if (route.query.resume === '1') {
   select(nextLesson(level, progress.value) ?? progress.value.active)
@@ -65,11 +69,29 @@ function load() {
   content.value = undefined
   void lessonRequest.run(() => loadLesson(level, unit.value.id, active.value), lesson => {
     content.value = lesson
-    // The lesson may have been rewritten since it was saved.
-    const { step, recap, round, completed } = state.value
-    const total = questions.value.length
-    if (recap ? step !== total : step >= total) progress.value.lessons[active.value] = newLesson(round, completed)
+    fit()
   }, () => { lessonRequest.error = 'Chưa tải được bài học. Hãy thử lại.' })
+}
+/** The lesson may have been rewritten since it was saved. */
+function fit() {
+  const { step, recap, round, completed } = state.value
+  const total = questions.value.length
+  if (recap ? step !== total : step >= total) progress.value.lessons[active.value] = newLesson(round + 1, completed)
+}
+
+/** Shows what other devices did. Once the learner has done something here, their lesson stays open. */
+function receive() {
+  rememberLevel(level, userId)
+  const saved = loadProgress(level, userId)
+  const open = active.value
+  if (touched) {
+    const completed = state.value.completed || saved.lessons[open]?.completed === true
+    progress.value = { active: open, lessons: { ...saved.lessons, [open]: { ...state.value, completed } } }
+    return
+  }
+  saved.lessons[saved.active] ??= newLesson()
+  progress.value = saved
+  if (saved.active === open && content.value) fit()
 }
 
 const hasDue = ref(false)
@@ -77,7 +99,9 @@ const due = useRequest()
 void due.run(signal => reviewApi.getDue({}, signal), rows => { hasDue.value = rows.length > 0 })
 
 function save() {
+  touched = true
   localOnly.value = !saveProgress(level, userId, progress.value)
+  sync.queue()
 }
 function move() {
   solved.value = false
@@ -130,7 +154,7 @@ function rightAnswer({ options, answer, order, hint }: Question) {
         <progress :value="completed" :max="links.length" :aria-label="tr('Tiến độ lộ trình')" />
       </div>
     </header>
-    <p v-if="localOnly" class="error" role="alert">{{ tr('Không lưu được trên thiết bị. Tiến độ chỉ giữ trong phiên này.') }}</p>
+    <p v-if="localOnly && unsynced" class="error" role="alert">{{ tr('Không lưu được trên thiết bị. Tiến độ chỉ giữ trong phiên này.') }}</p>
     <RouterLink v-if="hasDue" class="due" :to="{ name: 'review' }">{{ tr('Có thẻ đến hạn · Ôn ngay') }} →</RouterLink>
 
     <div class="layout">
@@ -217,7 +241,12 @@ function rightAnswer({ options, answer, order, hint }: Question) {
         </template>
       </section>
     </div>
-    <footer>{{ tr('Tiến độ từng buổi được lưu trên trình duyệt này.') }}</footer>
+    <footer>
+      <span v-if="!(localOnly && unsynced)" role="status">{{ unsynced
+        ? tr('Chưa đồng bộ được với tài khoản. Bài vẫn được lưu trên trình duyệt này, bạn cứ học tiếp.')
+        : tr('Tiến độ được lưu vào tài khoản. Đăng nhập ở máy khác vẫn học tiếp được.') }}</span>
+      <button v-if="unsynced" type="button" class="link" @click="sync.retry">{{ tr('Thử lại') }}</button>
+    </footer>
   </main>
 </template>
 
@@ -262,7 +291,7 @@ h3 { margin: 22px 0 8px; font-size: 1.1rem; }
 @keyframes stamp { from { opacity: 0; transform: rotate(8deg) scale(2.2); } }
 .corrections p { display: grid; margin: 0; padding: 10px 0; border-bottom: 1px solid #ece3d3; }
 .corrections small { color: #5d594d; }
-footer { margin: 18px 2px; font-size: .9rem; color: #5d594d; }
+footer { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; margin: 18px 2px; font-size: .9rem; color: #5d594d; }
 :is(a, button, summary):focus-visible { outline: 3px solid #a63337; outline-offset: 3px; }
 @media (max-width: 800px) {
   .path { padding: 18px 14px 40px; }

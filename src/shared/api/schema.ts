@@ -244,6 +244,16 @@ export interface components {
             strokeCount: number;
             level: components["schemas"]["JlptLevel"];
         };
+        LessonProgress: {
+            id: string;
+            /** Format: int32 */
+            step: number;
+            missed: number[];
+            /** Format: int32 */
+            round: number;
+            recap: boolean;
+            completed: boolean;
+        };
         LinkExternalLoginCommand: {
             ticket: string;
             password: string;
@@ -398,6 +408,11 @@ export interface components {
             /** Format: int32 */
             readonly totalPages: number;
         };
+        PathProgressDto: {
+            level: components["schemas"]["JlptLevel"];
+            active: string;
+            lessons: components["schemas"]["LessonProgress"][];
+        };
         PreviewAudioLyrics: {
             lyrics: string;
             vocabIds?: string[] | null;
@@ -435,6 +450,10 @@ export interface components {
             available: boolean;
             /** Format: int32 */
             hour: number | null;
+        };
+        SavePathProgressRequest: {
+            active: string;
+            lessons: components["schemas"]["LessonProgress"][];
         };
         SetReviewReminder: {
             /** Format: int32 */
@@ -598,6 +617,7 @@ export type ForgotPasswordRequest = components['schemas']['ForgotPasswordRequest
 export type GrammarPointDto = components['schemas']['GrammarPointDto'];
 export type HeatmapEntryDto = components['schemas']['HeatmapEntryDto'];
 export type KanjiDto = components['schemas']['KanjiDto'];
+export type LessonProgress = components['schemas']['LessonProgress'];
 export type LinkExternalLoginCommand = components['schemas']['LinkExternalLoginCommand'];
 export type LoginCommand = components['schemas']['LoginCommand'];
 export type LookupWordResultDto = components['schemas']['LookupWordResultDto'];
@@ -615,6 +635,7 @@ export type PagedGrammarPointResult = components['schemas']['PagedGrammarPointRe
 export type PagedKanjiResult = components['schemas']['PagedKanjiResult'];
 export type PagedMockTestHistoryResult = components['schemas']['PagedMockTestHistoryResult'];
 export type PagedVocabResult = components['schemas']['PagedVocabResult'];
+export type PathProgressDto = components['schemas']['PathProgressDto'];
 export type PreviewAudioLyrics = components['schemas']['PreviewAudioLyrics'];
 export type ProgressStatsResult = components['schemas']['ProgressStatsResult'];
 export type QuestionDto = components['schemas']['QuestionDto'];
@@ -622,6 +643,7 @@ export type RegisterCommand = components['schemas']['RegisterCommand'];
 export type ResetPasswordCommand = components['schemas']['ResetPasswordCommand'];
 export type ReviewCardAddition = components['schemas']['ReviewCardAddition'];
 export type ReviewReminderDto = components['schemas']['ReviewReminderDto'];
+export type SavePathProgressRequest = components['schemas']['SavePathProgressRequest'];
 export type SetReviewReminder = components['schemas']['SetReviewReminder'];
 export type SignInMethodsResponse = components['schemas']['SignInMethodsResponse'];
 export type StartBattle = components['schemas']['StartBattle'];

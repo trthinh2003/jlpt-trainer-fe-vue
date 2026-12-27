@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Page, type Request } from '@playwright/test'
 import { mockApi, signIn } from './api'
 
 const due = { 'GET /reviewcards/due': () => ({ body: [] }) }
@@ -199,6 +199,57 @@ test('the N4 path opens beside N5 and keeps its own progress', async ({ page }) 
   await page.getByRole('link', { name: 'Lộ trình', exact: true }).click()
   await expect(page).toHaveURL(/\/n4$/)
   expect(unexpected.filter((call) => !call.includes('/dashboard'))).toEqual([])
+})
+
+test('a lesson started on one device is finished on another, and a lost connection keeps the work', async ({ page, browser }) => {
+  type Path = { level: number; active: string; lessons: { id: string; step: number }[] }
+  const saved: Path[] = []
+  let down = false
+  const account = {
+    ...due,
+    'GET /path-progress': () => down ? { status: 503 } : { body: saved },
+    'PUT /path-progress/5': (request: Request) => {
+      if (down) return { status: 503 }
+      const { active, lessons } = request.postDataJSON() as Path
+      const kept = saved[0]?.lessons.filter(({ id }) => !lessons.some((lesson) => lesson.id === id)) ?? []
+      saved[0] = { level: 5, active, lessons: [...kept, ...lessons] }
+      return { status: 204 }
+    },
+  }
+  const footer = (on: Page) => on.locator('footer')
+  await signIn(page)
+  const unexpected = await mockApi(page, account)
+  await page.goto('/n5')
+  await page.getByRole('button', { name: /Đã biết kana/ }).click()
+  await page.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+  await expect(page.getByText('Câu 1 /')).toBeVisible()
+  await expect(footer(page)).toContainText('Tiến độ được lưu vào tài khoản.')
+  await expect.poll(() => saved[0]?.lessons.find(({ id }) => id === saved[0]!.active)?.step).toBe(0)
+
+  const phone = await (await browser.newContext({ locale: 'vi-VN' })).newPage()
+  await signIn(phone)
+  unexpected.push(...await mockApi(phone, account))
+  await phone.goto('/path')
+  await expect(phone).toHaveURL(/\/n5$/)
+  await expect(phone.getByRole('heading', { name: 'Tự giới thiệu' })).toBeVisible()
+  await expect(phone.getByText('Câu 1 /')).toBeVisible()
+
+  down = true
+  await phone.getByRole('button', { name: /Bảng chữ/ }).click()
+  await phone.getByRole('button', { name: /Năm nguyên âm/ }).click()
+  await phone.getByRole('button', { name: 'Bắt đầu luyện tập' }).click()
+  await expect(footer(phone)).toContainText('Chưa đồng bộ được với tài khoản.')
+  await phone.reload()
+  await expect(phone.getByText('Câu 1 / 8')).toBeVisible()
+  down = false
+  await phone.getByRole('button', { name: 'Thử lại' }).click()
+  await expect(footer(phone)).toContainText('Tiến độ được lưu vào tài khoản.')
+  expect(saved[0]).toMatchObject({ active: 'vowels', lessons: expect.arrayContaining([expect.objectContaining({ id: 'vowels', step: 0 })]) })
+
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Năm nguyên âm' })).toBeVisible()
+  await phone.context().close()
+  expect(unexpected).toEqual([])
 })
 
 test('the N3 path names its stages by meaning and points checkpoints back to their lessons', async ({ page }) => {

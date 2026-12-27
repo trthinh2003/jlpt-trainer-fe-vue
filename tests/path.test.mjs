@@ -190,6 +190,54 @@ test('saving one lesson keeps what another tab did in the others', () => {
   })
 })
 
+test('devices agree on a lesson whichever copy arrives first', () => {
+  const lesson = (step, missed, round, completed = false, recap = false) => ({ step, missed, round, recap, completed })
+  const copies = [
+    lesson(-1, [], 0), lesson(3, [0], 0), lesson(3, [1, 2], 0), lesson(8, [2], 0, true, true),
+    lesson(-1, [], 1, true), lesson(3, [1], 1, true), lesson(3, [0], 1),
+  ]
+  const merge = path.mergeLesson
+  for (const a of copies) {
+    assert.deepEqual(merge(a, undefined), a)
+    assert.deepEqual(merge(a, a), a)
+    assert.equal(path.isAhead(a, undefined), true)
+    assert.equal(path.isAhead(a, a), false)
+    for (const b of copies) {
+      const both = merge(a, b)
+      assert.deepEqual(merge(b, a), both)
+      assert.equal(path.isAhead(a, both), false)
+      for (const c of copies) assert.deepEqual(merge(merge(a, b), c), merge(a, merge(b, c)))
+    }
+  }
+  assert.deepEqual(copies.reduce((a, b) => merge(a, b)), lesson(3, [0, 1], 1, true))
+})
+
+test('progress from the account opens where another device stopped, unless this one has more', () => {
+  const saved = new Map()
+  withStorage(() => ({ getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) }), () => {
+    const account = { active: 's', lessons: { k: path.newLesson(0, true), s: { ...path.newLesson(), step: 4 } } }
+    path.receiveProgress('n5', 'g', account)
+    assert.deepEqual(path.loadProgress('n5', 'g'), account)
+    const progress = path.loadProgress('n5', 'g')
+    progress.active = 't'
+    progress.lessons.t = { ...path.newLesson(), step: 1 }
+    path.saveProgress('n5', 'g', progress)
+    path.receiveProgress('n5', 'g', account)
+    assert.equal(path.loadProgress('n5', 'g').active, 't')
+    path.receiveProgress('n5', 'g', { active: 's', lessons: { ...account.lessons, t: progress.lessons.t } })
+    assert.equal(path.loadProgress('n5', 'g').active, 's')
+  })
+})
+
+test('the server accepts every lesson name and anything this device restores', () => {
+  for (const links of Object.keys(outlines).map(lessonLinks)) {
+    assert.ok(links.length <= 100)
+    for (const { id } of links) assert.match(id, /^[A-Za-z0-9]{1,40}$/)
+  }
+  const { lessons } = path.restoreProgress('n5', '{"lessons":{"k":{"step":100,"round":10000},"s":{"step":4,"missed":[3,1,3,5],"round":9999}}}')
+  assert.deepEqual(lessons, { k: path.newLesson(), s: { ...path.newLesson(9999), step: 4, missed: [1, 3] } })
+})
+
 test('progress stays separate by account even with unavailable storage', () => {
   withStorage(() => { throw new Error('blocked') }, () => {
     const progress = path.loadProgress('n5', 'a')

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useSession } from '@/features/auth/store/session'
 import KanaVowels from '@/features/onboarding/components/KanaVowels.vue'
 import { placementCatalogLocation, placementCatalogs } from '@/features/onboarding/studyCatalogs'
@@ -8,14 +8,21 @@ import { readStudyPlan } from '@/features/onboarding/studyPlan'
 import type { StudyDestination } from '@/features/onboarding/types'
 import { lessonLinks } from '@/features/path/outline'
 import { currentLevel, isStarted, loadProgress, nextLesson } from '@/features/path/progress'
+import { progressSync, syncProgress } from '@/features/path/sync'
 import { say } from '@/features/path/text'
 import SuggestedStudyItems from './SuggestedStudyItems.vue'
 
 const { currentUser } = useSession()
 const plan = computed(() => currentUser.value ? readStudyPlan(currentUser.value.userId) : undefined)
-const level = computed(() => currentLevel(currentUser.value?.userId ?? ''))
+const userId = currentUser.value?.userId ?? ''
+const level = ref(currentLevel(userId))
+const path = ref(loadProgress(level.value, userId))
+watch(progressSync.received, () => {
+  level.value = currentLevel(userId)
+  path.value = loadProgress(level.value, userId)
+})
+void syncProgress(userId, { pull: true })
 const links = computed(() => lessonLinks(level.value))
-const path = computed(() => loadProgress(level.value, currentUser.value?.userId ?? ''))
 const next = computed(() => links.value.findIndex(({ id }) => id === nextLesson(level.value, path.value)))
 const count = computed(() => links.value.filter(({ id }) => path.value.lessons[id]?.completed).length)
 const started = computed(() => isStarted(path.value))

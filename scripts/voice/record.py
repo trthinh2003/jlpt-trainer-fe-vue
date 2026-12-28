@@ -10,9 +10,12 @@ import json
 import re
 import sys
 import wave
+from collections.abc import Iterable
+from dataclasses import replace
 from pathlib import Path
 
 import lameenc
+from voicevox_core import AudioQuery
 from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
 
 # Voice of the app: voice file, styles, and the name to credit. Lessons mix two women and a man.
@@ -81,15 +84,32 @@ class Reader:
         return fixed, True
 
 
-def mp3(sound_file: bytes) -> bytes:
-    with wave.open(io.BytesIO(sound_file)) as source:
-        encoder = lameenc.Encoder()
-        encoder.silence()
-        encoder.set_bit_rate(48)
-        encoder.set_quality(2)
-        encoder.set_in_sample_rate(source.getframerate())
-        encoder.set_channels(source.getnchannels())
-        return bytes(encoder.encode(source.readframes(source.getnframes())) + encoder.flush())
+def pieces(query: AudioQuery) -> list[AudioQuery]:
+    """Cuts a long passage at its pauses. Read whole, it would take gigabytes of memory."""
+    cut, start, moras = [replace(query)], 0, 0
+    for at, phrase in enumerate(query.accent_phrases, 1):
+        moras += len(phrase.moras)
+        if moras >= 30 and phrase.pause_mora and at < len(query.accent_phrases):
+            rest = phrase.pause_mora['vowel_length'] / 2
+            cut[-1].accent_phrases = [*query.accent_phrases[start:at - 1], replace(phrase, pause_mora=None)]
+            cut[-1].post_phoneme_length = rest
+            cut.append(replace(query, accent_phrases=query.accent_phrases[at:], pre_phoneme_length=rest))
+            start, moras = at, 0
+    return cut
+
+
+def mp3(sound_files: Iterable[bytes]) -> bytes:
+    encoder = lameenc.Encoder()
+    encoder.silence()
+    encoder.set_bit_rate(48)
+    encoder.set_quality(2)
+    encoder.set_in_sample_rate(24000)
+    encoder.set_channels(1)
+    clip = b''
+    for sound_file in sound_files:
+        with wave.open(io.BytesIO(sound_file)) as source:
+            clip += encoder.encode(source.readframes(source.getnframes()))
+    return clip + encoder.flush()
 
 
 def main() -> None:
@@ -112,8 +132,9 @@ def main() -> None:
         style = styles[0 if line.get('letter') else int(line['name'], 16) % len(styles)]
         accent = ACCENTS.get((line['text'], line.get('reading')))
         if line.get('letter'):
-            # On its own は would be read as the particle わ.
-            query = synthesizer.create_audio_query_from_kana(katakana(line['text']).replace('ヲ', 'オ') + "'", style)
+            # On its own は would be read as the particle わ. The engine takes one spelling of each sound.
+            sound = katakana(line['text']).translate(str.maketrans('ヲヂヅ', 'オジズ'))
+            query = synthesizer.create_audio_query_from_kana(sound + "'", style)
         elif accent:
             query = synthesizer.create_audio_query_from_kana(accent, style)
         else:
@@ -122,7 +143,7 @@ def main() -> None:
                 print('check', line['text'], line['kana'], reader.heard(text), sep=' | ', flush=True)
             query = synthesizer.create_audio_query(text, style)
         query.speed_scale = SPEED
-        clip = mp3(synthesizer.synthesis(query, style))
+        clip = mp3(synthesizer.synthesis(piece, style) for piece in pieces(query))
         target.parent.mkdir(parents=True, exist_ok=True)
         unfinished = target.with_suffix('.part')
         unfinished.write_bytes(clip)

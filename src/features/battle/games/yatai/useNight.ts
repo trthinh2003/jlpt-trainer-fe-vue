@@ -1,10 +1,10 @@
 import { computed, onScopeDispose, ref, shallowRef } from 'vue'
 import { dashboardApi } from '@/features/dashboard/api/dashboard.api'
 import { recordedVoices } from '@/shared/recordings'
-import { japaneseVoices, readAloud, watchVoices } from '@/shared/speech'
+import { japaneseVoices, type Problem, readAloud, watchVoices } from '@/shared/speech'
 import { newId } from '@/shared/uuid'
 import type { DishId } from './dishes'
-import type { GuestName } from './guests'
+import { type GuestName, guestNames } from './guests'
 import { createNight, type NightState } from './night'
 
 export function useNight() {
@@ -52,16 +52,21 @@ export function useGuestVoice() {
   const device = ref(false)
   const speaking = ref(false)
   let hush = () => {}
+  const canSpeak = (guest: GuestName) => device.value || recordedVoices.value.has(guest)
 
   onScopeDispose(watchVoices(() => { device.value = japaneseVoices().length > 0 }))
   onScopeDispose(() => hush())
   return {
-    voiced: computed(() => device.value || recordedVoices.value.size > 1),
+    voiced: computed(() => guestNames.some(canSpeak)),
+    canSpeak,
     speaking,
-    speak(guest: GuestName, text: string) {
+    speak(guest: GuestName, text: string, failed?: (problem: Problem) => void) {
       hush()
       speaking.value = true
-      hush = readAloud({ text, guest }, () => { speaking.value = false })
+      hush = readAloud({ text, guest }, (problem) => {
+        speaking.value = false
+        if (problem) failed?.(problem)
+      })
     },
     hush: () => hush(),
   }

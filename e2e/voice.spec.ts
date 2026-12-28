@@ -10,19 +10,19 @@ const silence = (() => {
   return wave
 })()
 
-async function giveRecordings(page: Page, voices: string[], missing = () => false) {
+async function giveRecordings(page: Page, voices: string[], missing = () => false, device = true) {
   const clips: string[] = []
   await page.route('**/voice/voices.json', route => route.fulfill({ json: voices }))
   await page.route('**/voice/*/*.mp3', (route) => {
     clips.push(new URL(route.request().url()).pathname)
     return missing() ? route.fulfill({ status: 404 }) : route.fulfill({ body: silence, contentType: 'audio/wav' })
   })
-  await page.addInitScript(() => {
+  await page.addInitScript((device) => {
     const said: string[] = []
     Object.assign(window, { said })
     Object.defineProperty(window, 'speechSynthesis', {
       value: Object.assign(new EventTarget(), {
-        getVoices: () => [{ lang: 'ja-JP', name: 'Device', default: true }],
+        getVoices: () => [{ lang: device ? 'ja-JP' : 'vi-VN', name: 'Device', default: true }],
         cancel() {},
         speak(utterance: { text: string; onend?: () => void }) {
           said.push(utterance.text)
@@ -31,7 +31,7 @@ async function giveRecordings(page: Page, voices: string[], missing = () => fals
       }),
     })
     Object.assign(window, { SpeechSynthesisUtterance: class { constructor(public text: string) {} } })
-  })
+  }, device)
   return { clips, said: () => page.evaluate(() => (window as unknown as { said: string[] }).said) }
 }
 
@@ -57,10 +57,11 @@ test('plays the recording, and the device reads a line that has none', async ({ 
   expect(clips).toHaveLength(2)
 })
 
+const guests = ['kappa', 'kitsune', 'tanuki', 'nekomata', 'yukionna', 'karakasa', 'oni', 'zashiki']
+
 test('each guest of the stall speaks with their own voice', async ({ page }) => {
   await signIn(page)
   await mockApi(page, {})
-  const guests = ['kappa', 'kitsune', 'tanuki', 'nekomata', 'yukionna', 'karakasa', 'oni', 'zashiki']
   const { clips, said } = await giveRecordings(page, ['lesson', ...guests])
   await page.goto('/battle/yatai')
   await page.getByRole('button', { name: 'Mở quán' }).click()
@@ -68,6 +69,20 @@ test('each guest of the stall speaks with their own voice', async ({ page }) => 
   await expect.poll(() => clips.length).toBeGreaterThan(1)
   expect(new Set(clips.map(clip => clip.split('/')[2])).size).toBe(1)
   expect(guests).toContain(clips[0].split('/')[2])
+  expect(await said()).toEqual([])
+})
+
+test('an order that cannot be heard is written instead', async ({ page }) => {
+  await signIn(page)
+  await mockApi(page, {})
+  const { clips, said } = await giveRecordings(page, ['lesson', ...guests], () => true, false)
+  await page.goto('/battle/yatai')
+  await page.getByRole('button', { name: 'Mở quán' }).click()
+  await page.getByRole('button', { name: 'Đón khách' }).click()
+  await expect(page.locator('.quiz .said')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Nghe lại' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Cách đọc' })).toBeVisible()
+  expect(clips.length).toBeGreaterThan(0)
   expect(await said()).toEqual([])
 })
 

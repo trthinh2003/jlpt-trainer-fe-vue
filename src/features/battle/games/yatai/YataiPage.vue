@@ -23,13 +23,15 @@ import YataiStage from './YataiStage.vue'
 
 const { avatar, hero, look } = useAvatar()
 const { level, state, open, place, serve, next, leave } = useNight()
-const { voiced, speaking, speak, hush } = useGuestVoice()
+const { voiced, canSpeak, speaking, speak, hush } = useGuestVoice()
 const sound = useBattleSound()
 const { full } = useFullscreen()
 const reduced = ref(false)
 /** The menu is read before the first guest arrives. */
 const welcomed = ref(false)
 const spoken = ref(true)
+/** Settled when a guest arrives, so an order on screen does not disappear once the voices have loaded. */
+const aloud = ref(false)
 const named = ref(false)
 /** 0 hides the order, 1 shows it, 2 adds the readings. */
 const written = ref(0)
@@ -42,7 +44,7 @@ const outfit = computed(() => [hero.value, look.value.cut, look.value.fabric, lo
 const visit = computed(() => state.value?.visits[state.value.current])
 const guest = computed(() => visit.value && guests[visit.value.guest])
 const asking = computed(() => welcomed.value && state.value?.phase === 'asking')
-const shown = computed(() => Math.max(written.value, talking.value ? 0 : 1, Math.min(2, visit.value?.misses ?? 0)))
+const shown = computed(() => Math.max(written.value, aloud.value ? 0 : 1, Math.min(2, visit.value?.misses ?? 0)))
 const coins = computed(() => state.value?.visits.reduce((sum, { coins }) => sum + coins, 0) ?? 0)
 const flawless = computed(() => state.value?.visits.filter(({ misses }) => !misses) ?? [])
 const remembered = computed(() => [...new Set(flawless.value.flatMap(({ order }) => Object.keys(order.want) as DishId[]))].map(id => plain(dishes[id].name)))
@@ -70,7 +72,15 @@ watch(asking, waiting => {
   if (waiting) burning = setInterval(() => { lamp.value = Math.max(0, 1 - (performance.now() - lit) / patience.value) }, 250)
 })
 
-const order = (hello = '') => { if (talking.value && visit.value) speak(visit.value.guest, plain(hello + visit.value.order.text)) }
+function utter(text: string) {
+  if (!aloud.value || !visit.value) return
+  speak(visit.value.guest, plain(text), (problem) => {
+    written.value = Math.max(written.value, 1)
+    // A blocked sound can still play on the next tap. A missing voice cannot.
+    if (problem !== 'failed') aloud.value = false
+  })
+}
+const order = (hello = '') => utter(hello + visit.value!.order.text)
 function start() {
   enterOnTouch()
   welcomed.value = false
@@ -80,6 +90,7 @@ function start() {
 function greet() {
   welcomed.value = true
   written.value = 0
+  aloud.value = spoken.value && canSpeak(visit.value!.guest)
   light()
   order(guest.value!.hello)
 }
@@ -92,11 +103,11 @@ async function offer() {
   hush()
   if (done.reply) {
     sound.play('miss')
-    if (talking.value) speak(visit.value!.guest, plain(done.reply.text))
+    utter(done.reply.text)
     return
   }
   sound.play('hit')
-  if (talking.value) speak(visit.value!.guest, plain(guest.value!.thanks))
+  utter(guest.value!.thanks)
   await nextTick()
   onward.value?.focus({ preventScroll: true })
 }
@@ -157,7 +168,7 @@ onUnmounted(() => {
             <p v-if="visit.misses > 1" class="meaning">{{ meaningOf(visit.order.meaning) }}</p>
             <p v-if="state.reply && visit.misses > 1" class="reply">{{ meaningOf(state.reply.meaning) }}</p>
             <div class="aids">
-              <button v-if="talking" type="button" @click="order()">{{ tr('Nghe lại') }}</button>
+              <button v-if="aloud" type="button" @click="order()">{{ tr('Nghe lại') }}</button>
               <button v-if="shown < 2" type="button" @click="written = shown + 1">{{ shown ? tr('Cách đọc') : tr('Hiện chữ') }}</button>
               <button type="button" :aria-pressed="named" @click="named=!named">{{ tr('Tên món') }}</button>
             </div>

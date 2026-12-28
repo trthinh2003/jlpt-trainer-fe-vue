@@ -37,9 +37,15 @@ test('cuts a guest’s line into phrases without losing any of it', () => {
 test('a guest falls silent at once when nothing can read aloud', async () => {
   const { useGuestVoice } = await vite.ssrLoadModule('/src/features/battle/games/yatai/useNight.ts')
   const scope = effectScope()
-  const { voiced, speaking, speak } = scope.run(useGuestVoice)
-  speak('oni', 'こんばんは。')
+  const { voiced, canSpeak, speaking, speak } = scope.run(useGuestVoice)
+  const problems = []
+  speak('oni', 'こんばんは。', problem => problems.push(problem))
+  assert.deepEqual(problems, ['unsupported'])
   assert.equal(voiced.value, false)
   assert.equal(speaking.value, false)
+  recordings.recordedVoices.value = new Set(['lesson', 'kappa'])
+  assert.deepEqual([voiced.value, canSpeak('kappa'), canSpeak('oni')], [true, true, false])
+  recordings.recordedVoices.value = new Set(['lesson'])
+  assert.equal(voiced.value, false)
   scope.stop()
 })

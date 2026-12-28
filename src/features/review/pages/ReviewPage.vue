@@ -24,7 +24,7 @@ const selectedLevel = ref<JlptLevel | ''>('')
 const {
   appliedFilters, currentCard, totalCards, skippedCards, savedGrades, processedCards, content, contentAttempt,
   queueLoading, queueError, contentError, submitError, submitFeedback, isSubmitting, pendingGrade,
-  lastReview, isUndoing, loadDueCards, retryContent, skipCard, submitGrade, undoLastReview,
+  lastReview, isUndoing, canUndo, loadDueCards, retryContent, skipCard, submitGrade, undoLastReview,
 } = useReviewSession()
 const reviewScope = computed(() => {
   const { cardType, level } = appliedFilters.value
@@ -98,7 +98,7 @@ function handleKeydown(event: KeyboardEvent): void {
   if (target instanceof HTMLElement &&
       (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"]'))) return
 
-  if (event.code === 'KeyZ' && lastReview.value) {
+  if (event.code === 'KeyZ' && canUndo.value) {
     event.preventDefault()
     void undo()
     return
@@ -256,7 +256,7 @@ onUnmounted(() => {
         <div class="review-feedback">
           <p class="muted" role="status">{{ submitFeedback }}</p>
           <button v-if="lastReview" class="text-button" type="button" aria-keyshortcuts="Z"
-            :disabled="isUndoing || isSubmitting" @click="undo">
+            :disabled="!canUndo" @click="undo">
             {{ isUndoing ? tr('Đang hoàn tác…') : tr('Hoàn tác lượt chấm') }} <kbd aria-hidden="true">Z</kbd>
           </button>
         </div>

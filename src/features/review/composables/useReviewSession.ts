@@ -33,6 +33,9 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
   /** The last saved grade, kept so a slip can be taken back. */
   const lastReview = ref<{ card: DueCard; requestId: string } | null>(null)
   const isUndoing = ref(false)
+  /** A grade without an answer may be saved already, so its card has to stay until it is sent again. */
+  const canUndo = computed(() => lastReview.value !== null && pendingGrade.value === null
+    && !isSubmitting.value && !isUndoing.value && !queueLoading.value)
   const queueRequest = new AbortController()
   let requestedFilters: DueCardFilters = {}
   let upcoming: ContentLoad | undefined
@@ -145,7 +148,7 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
 
   async function undoLastReview(): Promise<void> {
     const last = lastReview.value
-    if (!last || isSubmitting.value || isUndoing.value || queueLoading.value) return
+    if (!last || !canUndo.value) return
     isUndoing.value = true
     try {
       await api.undo(last.card.reviewCardId, last.requestId)
@@ -169,6 +172,6 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
   return {
     appliedFilters, currentCard, totalCards, skippedCards, savedGrades, processedCards, content, contentAttempt,
     queueLoading, queueError, contentError, submitError, submitFeedback, isSubmitting, pendingGrade,
-    lastReview, isUndoing, loadDueCards, retryContent, skipCard, submitGrade, undoLastReview,
+    lastReview, isUndoing, canUndo, loadDueCards, retryContent, skipCard, submitGrade, undoLastReview,
   }
 }

@@ -3,8 +3,9 @@ import type { Hero, Look } from '../../characters/avatars'
 import { designs } from '../../characters/doll/designs'
 import { createDoll, type Puppet } from '../../characters/doll/doll'
 import type { Mood } from '../../characters/doll/face'
-import { blinking, cheer, idle, settle, type Pose } from '../../characters/doll/poses'
+import { blinking, cheer, idle, settle, triumph, type Pose } from '../../characters/doll/poses'
 import { createYokai } from '../../characters/yokai'
+import { order, sulk, thank, wait } from '../../characters/yokai/manners'
 import { createEffects, createShadow } from '../../engine/effects'
 import { clamp, pulse, smooth } from '../../engine/math'
 import { createView } from '../../engine/view'
@@ -142,19 +143,16 @@ export function createStallScene(canvas: HTMLCanvasElement, hero: Hero, look: Lo
       mood = item.mood === 'glad' ? 'joy' : 'smile'
       turn = heading * 1.2
     } else if (item.mood === 'glad') {
-      pose = { ...cheer(t + .12), spin: 0 }
+      pose = thank(item.name, t + .12)
       mood = 'joy'
     } else {
-      pose = idle(clock, 'shy')
+      pose = wait(item.name, t)
       mood = blinking(clock) ?? 'calm'
       if (speaking) {
-        pose.head = [.05 + .05 * Math.sin(clock * 11), .04 * Math.sin(clock * 3), .06 * Math.sin(clock * 4)]
-        pose.armR = [-.7 + .12 * Math.sin(clock * 5), 0, -.4]
-        pose.foreR = [-1.1 + .2 * Math.sin(clock * 6), 0, .2]
+        pose = order(item.name, clock)
         mood = Math.sin(clock * 15) > 0 ? 'smile' : 'calm'
       } else if (item.mood === 'upset' && t < 2.6) {
-        const k = pulse(t, .2, 2.6)
-        pose.head = [.06 * k, .34 * Math.sin(t * 9) * k, 0]
+        pose = sulk(item.name, t, pulse(t, .2, 2.6))
         mood = 'sad'
       }
     }
@@ -174,14 +172,20 @@ export function createStallScene(canvas: HTMLCanvasElement, hero: Hero, look: Lo
     let mood: Mood
     const upset = guest?.mood === 'upset' && guest.since < 1.8
     if (done || glad > 0 && !upset) {
-      pose = done ? { ...cheer(party), spin: 0 } : idle(clock, 'proud')
+      pose = done ? { ...(designs[hero].boy ? triumph(party) : cheer(party)), spin: 0 } : idle(clock, 'proud')
       mood = 'joy'
     } else {
       pose = idle(clock, designs[hero].stance)
       if (upset) pose.head = [.12, -.1, .14]
       mood = upset ? 'sad' : blinking(clock) ?? 'smile'
     }
-    if (!state) pose.armL = [-.25, 0, 2.2 + .22 * Math.sin(clock * 6)]
+    if (!state) {
+      // Waves with the near hand, so the hair does not hide it.
+      pose.armR = [-.28, .6, -1.2]
+      pose.foreR = [-.35, 0, -.82 + .24 * Math.sin(clock * 6)]
+      pose.armL = [-.05, -.1, .3]
+      pose.foreL = [-.4, 0, -.15]
+    }
     pose.viewer = 0
     // One hand rests on the counter while a guest is there.
     if (state && !done) {

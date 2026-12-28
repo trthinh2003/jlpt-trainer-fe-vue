@@ -191,9 +191,11 @@ export function hurt(kind: Attack | 'magic', p: number): Pose {
 
 export function cheer(t: number): Pose {
   const hop = Math.abs(Math.sin(t * 5))
+  const wave = .12 * Math.sin(t * 10)
   return {
     lift: .26 * hop, squash: -.07 * (1 - smooth(0, .3, hop)), spin: tau * smooth(.05, .75, t), torso: [-.06, 0, .08 * Math.sin(t * 5)], head: [-.1, 0, .14 * Math.sin(t * 5)],
-    armL: [-.25, 0, 2.5 + .25 * Math.sin(t * 10)], armR: [-.25, 0, -2.5 + .25 * Math.sin(t * 10)], foreL: [-.2, 0, .2], foreR: [-.2, 0, -.2], weapon: [1.6, 0, -1.1],
+    // Arms are shorter than the head is tall, so raised hands stay out to the side and in front of the hair.
+    armL: [-.45, -.6, 1.38 + wave], armR: [-.45, .6, -1.38 + wave], foreL: [-.55, 0, .62 + wave], foreR: [-.55, 0, -.62 + wave], weapon: [1.6, 0, -1.1],
     legL: [-.5 * hop, 0, .08], shinL: [1.05 * hop, 0, 0], legR: [.12 * hop, 0, -.08], shinR: [.75 * hop, 0, 0], skirt: [-.12 * hop, 0, 0], tailL: [0, 0, .4 * hop], tailR: [0, 0, -.4 * hop], mane: [.12 * hop, 0, 0],
     earL: [-.2 * hop, 0, 0], earR: [-.2 * hop, 0, 0], tail: [0, .5 * Math.sin(t * 9), 0], cape: [.6 * hop, 0, 0],
   }

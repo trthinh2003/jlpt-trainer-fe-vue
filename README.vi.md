@@ -4,9 +4,9 @@
 
 Frontend Vue 3 (Composition API), TypeScript và Vite cho JLPT Trainer. Ứng dụng kết nối với [backend ASP.NET Core](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.vi.md).
 
-| Kho từ vựng | Trận đấu 60 giây | Phòng thay đồ |
+| Kho từ vựng | Đấu từ vựng | Phòng thay đồ |
 | :---: | :---: | :---: |
-| [![Kho từ vựng](docs/screenshots/vi/vocabulary.jpg)](docs/screenshots/vi/vocabulary.jpg) | [![Trận đấu 60 giây](docs/screenshots/vi/battle.jpg)](docs/screenshots/vi/battle.jpg) | [![Phòng thay đồ](docs/screenshots/vi/wardrobe.jpg)](docs/screenshots/vi/wardrobe.jpg) |
+| [![Kho từ vựng](docs/screenshots/vi/vocabulary.jpg)](docs/screenshots/vi/vocabulary.jpg) | [![Đấu từ vựng](docs/screenshots/vi/battle.jpg)](docs/screenshots/vi/battle.jpg) | [![Phòng thay đồ](docs/screenshots/vi/wardrobe.jpg)](docs/screenshots/vi/wardrobe.jpg) |
 | **Khỉ leo cây** | **Lễ hội đèn lồng** | **Vườn từ vựng** |
 | [![Khỉ leo cây](docs/screenshots/vi/climb.jpg)](docs/screenshots/vi/climb.jpg) | [![Lễ hội đèn lồng](docs/screenshots/vi/lanterns.jpg)](docs/screenshots/vi/lanterns.jpg) | [![Vườn từ vựng](docs/screenshots/vi/garden.jpg)](docs/screenshots/vi/garden.jpg) |
 | **Quán đêm yêu quái** | **Lộ trình N5** | **Lộ trình N3** |
@@ -35,6 +35,7 @@ Danh sách buổi nằm ở [outline.ts](src/features/path/outline.ts), nội du
 - **Đấu đơn** — Vào `/battle`, chọn **Mẫu** để chơi thử hoặc chọn N5, N4, N3 để lấy từ trong kho. Cứ ba câu đúng liên tiếp sẽ có một đòn mạnh. Bạn có thể đấu bằng thẻ đến hạn và thêm từ sai vào bộ ôn sau trận.
 - **Đấu bạn bè** — Hai tài khoản vào `/battle/friends`, chia sẻ mã phòng sáu ký tự rồi cùng bấm **Sẵn sàng**. Mỗi người trả lời theo tốc độ riêng.
 - **Khỉ leo cây và Lễ hội đèn lồng** — Ở `/battle/climb`, mỗi câu đúng đưa Saru lên một cành. Ở `/battle/lanterns`, bạn chạy tới chiếc đèn mang nghĩa đúng.
+- **Thời gian** — Mặc định chơi tới khi có người ngã. Muốn đua với đồng hồ thì chọn 1, 2, 3 hoặc 5 phút ở mục **Thời gian** trước khi bắt đầu. Ở phòng đấu bạn bè, lựa chọn của chủ phòng áp dụng cho cả hai.
 - **Vườn từ vựng** — Vào `/battle/garden` để trồng sáu bông hoa, không tính giờ. Thẻ đến hạn ra trước, từ sai quay lại sau hai từ khác, chạm vào hoa để xem cách đọc, nghĩa và câu ví dụ. Lịch ôn giữ nguyên.
 - **Quán đêm yêu quái** — Ở `/battle/yatai`, tám vị khách trong truyện dân gian Nhật gọi món bằng tiếng Nhật. Bạn nghe rồi bày đúng món, đúng số lượng. Bày sai thì khách nói cần đổi gì, sai lần hai mới hiện cách đọc và nghĩa. Câu gọi món theo mẫu câu N5, N4 hoặc N3. Không có bản thu và máy cũng không có giọng đọc tiếng Nhật thì khách viết giấy.
 - **Ảnh kết quả** — Sau mỗi lượt, **Tạo ảnh kết quả** vẽ một ảnh có nhân vật, điểm và các từ vừa nhớ. Ảnh được tạo ngay trong trình duyệt, tải về hoặc chia sẻ được.

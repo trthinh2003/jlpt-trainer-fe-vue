@@ -4,9 +4,9 @@
 
 The JLPT Trainer learning interface, built with Vue 3, the Composition API, TypeScript, and Vite. The app uses the companion [ASP.NET Core backend](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.md).
 
-| Vocabulary catalog | A 60-second battle | Character wardrobe |
+| Vocabulary catalog | Vocabulary battle | Character wardrobe |
 | :---: | :---: | :---: |
-| [![Vocabulary catalog](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![A 60-second battle](docs/screenshots/battle.jpg)](docs/screenshots/battle.jpg) | [![Character wardrobe](docs/screenshots/wardrobe.jpg)](docs/screenshots/wardrobe.jpg) |
+| [![Vocabulary catalog](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![Vocabulary battle](docs/screenshots/battle.jpg)](docs/screenshots/battle.jpg) | [![Character wardrobe](docs/screenshots/wardrobe.jpg)](docs/screenshots/wardrobe.jpg) |
 | **Monkey climb** | **Lantern festival** | **Word garden** |
 | [![Monkey climb](docs/screenshots/climb.jpg)](docs/screenshots/climb.jpg) | [![Lantern festival](docs/screenshots/lanterns.jpg)](docs/screenshots/lanterns.jpg) | [![Word garden](docs/screenshots/garden.jpg)](docs/screenshots/garden.jpg) |
 | **Yokai night stall** | **N5 path** | **N3 path** |
@@ -35,6 +35,7 @@ Sign in and open **Games** in the header. The screenshots above use sample data.
 - **Solo** — Open `/battle` and choose **Sample** for a local practice round, or pick N5, N4 or N3 to play from the catalog. Three correct answers in a row trigger a stronger hit. You can practice due cards and add missed words to review after the round.
 - **Friends** — Open `/battle/friends` with two accounts. Share the six-character room code and both press **I’m ready**. Each player answers at their own pace.
 - **Monkey climb and lantern festival** — `/battle/climb` moves Saru up one branch per right answer. In `/battle/lanterns` you run to the lantern with the right meaning.
+- **Timer** — Rounds last until someone falls. To race the clock, pick 1, 2, 3 or 5 minutes under **Time** before you start. In a friend room, the host’s choice applies to both players.
 - **Word garden** — Open `/battle/garden` to grow six flowers at your own pace. Due cards come first, a missed word returns after two others, and touching a flower shows its reading, meaning and example. The review schedule stays unchanged.
 - **Yokai night stall** — In `/battle/yatai`, eight guests from Japanese folklore order aloud. Set out the right dishes in the right number. A guest who gets the wrong tray says in Japanese what to change, and the second mistake shows readings and a translation. Orders use N5, N4 or N3 grammar. Without recordings or a Japanese voice on the device, guests write their orders.
 - **Result picture** — After a round, **Create result image** draws a picture with your character, score and remembered words. It is made in the browser and is ready to download or share.

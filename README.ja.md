@@ -4,9 +4,9 @@
 
 Vue 3（Composition API）、TypeScript、Vite で構築した JLPT Trainer の学習画面です。別リポジトリの [ASP.NET Core バックエンド](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.ja.md)に接続します。
 
-| 語彙一覧 | 60秒の対戦 | 着せ替え |
+| 語彙一覧 | 語彙バトル | 着せ替え |
 | :---: | :---: | :---: |
-| [![語彙一覧](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![60秒の対戦](docs/screenshots/battle.jpg)](docs/screenshots/battle.jpg) | [![着せ替え](docs/screenshots/wardrobe.jpg)](docs/screenshots/wardrobe.jpg) |
+| [![語彙一覧](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![語彙バトル](docs/screenshots/battle.jpg)](docs/screenshots/battle.jpg) | [![着せ替え](docs/screenshots/wardrobe.jpg)](docs/screenshots/wardrobe.jpg) |
 | **さるの木登り** | **ランタン祭り** | **単語の庭** |
 | [![さるの木登り](docs/screenshots/climb.jpg)](docs/screenshots/climb.jpg) | [![ランタン祭り](docs/screenshots/lanterns.jpg)](docs/screenshots/lanterns.jpg) | [![単語の庭](docs/screenshots/garden.jpg)](docs/screenshots/garden.jpg) |
 | **あやかし屋台** | **N5 コース** | **N3 コース** |
@@ -33,6 +33,7 @@ Vue 3（Composition API）、TypeScript、Vite で構築した JLPT Trainer の�
 - **ひとりで練習** — `/battle` で **Sample** を選ぶとサンプルで遊べます。N5・N4・N3 の語彙や復習期限を迎えたカードでも練習できます。3問連続で正解するたびに攻撃が強くなり、終了後に間違えた単語を復習リストに追加できます。
 - **友達と対戦** — それぞれのアカウントで `/battle/friends` を開き、6文字のルームコードを共有します。二人とも **I’m ready** を押すと、自分のペースで回答できます。
 - **さるの木登りとランタン祭り** — `/battle/climb` では正解するたびに Saru が枝を 1 本登ります。`/battle/lanterns` では正しい意味のランタンまで走ります。
+- **制限時間** — 初期設定では、どちらかが倒れるまで続きます。時間を競いたいときは、開始前に **Time** で 1・2・3・5 分から選びます。友達との対戦では、ルームを作った人の設定が両方に適用されます。
 - **単語の庭** — `/battle/garden` では時間制限なしで 6 本の花を育てます。復習期限のカードが先に出て、間違えた単語は 2 語あとに再登場します。花に触れると読み方・意味・例文を確認できます。復習スケジュールは変わりません。
 - **あやかし屋台** — `/battle/yatai` では、日本の昔話に出てくる 8 人の客が日本語で注文します。聞き取った料理を正しい数だけ並べます。間違えると客が日本語で教えてくれ、2 回目の間違いで読み方と訳が出ます。注文には N5・N4・N3 の文型を使います。録音も端末の日本語音声もない場合は、注文が文字で表示されます。
 - **結果の画像** — 終了後に **Create result image** を押すと、キャラクター・得点・覚えた単語の入った画像をブラウザー内で作成し、保存や共有ができます。

@@ -190,6 +190,26 @@ test('saving one lesson keeps what another tab did in the others', () => {
   })
 })
 
+test('an old tab cannot take back what another tab did in the same lesson', () => {
+  const saved = new Map()
+  withStorage(() => ({ getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) }), () => {
+    const study = (tab, state) => {
+      tab.active = 'while'
+      tab.lessons.while = { ...path.newLesson(), ...state }
+      path.saveProgress('n3', 'h', tab)
+      return path.loadProgress('n3', 'h').lessons.while
+    }
+    const ahead = path.loadProgress('n3', 'h')
+    const old = path.loadProgress('n3', 'h')
+    study(ahead, { step: 5, missed: [2, 4] })
+    assert.deepEqual(study(old, { step: 1 }), { ...path.newLesson(), step: 5, missed: [2, 4] })
+    assert.equal(old.lessons.while.step, 1)
+    assert.deepEqual(study(old, { step: 5, missed: [1] }).missed, [1, 2, 4])
+    study(ahead, { round: 1, step: 0 })
+    assert.deepEqual(study(old, { step: 8, completed: true, recap: true }), { ...path.newLesson(1, true), step: 0 })
+  })
+})
+
 test('devices agree on a lesson whichever copy arrives first', () => {
   const lesson = (step, missed, round, completed = false, recap = false) => ({ step, missed, round, recap, completed })
   const copies = [

@@ -71,8 +71,10 @@ export function saveProgress(level: PathLevel, userId: string, progress: PathPro
   const latest = loadProgress(level, userId).lessons
   const { active, lessons } = progress
   const state = lessons[active] ?? newLesson()
-  progress.lessons = { ...latest, [active]: { ...state, completed: state.completed || latest[active]?.completed === true } }
-  return store(key, progress)
+  const open = { ...state, completed: state.completed || latest[active]?.completed === true }
+  progress.lessons = { ...latest, [active]: open }
+  // Another tab may be further in this lesson too. The screen stays where it is, the saved copy does not go back.
+  return store(key, { active, lessons: { ...latest, [active]: mergeLesson(open, latest[active]) } })
 }
 
 function store(key: string, progress: PathProgress): boolean {

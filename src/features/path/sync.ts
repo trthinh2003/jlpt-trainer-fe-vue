@@ -58,6 +58,8 @@ async function attempt({ userId, pull, quiet }: Attempt) {
   if (!isSignedIn(userId)) return
   const options = { handleUnauthorized: !quiet }
   if (pull || account?.userId !== userId) {
+    // When this load fails, the next attempt asks again instead of trusting the old copy.
+    account = undefined
     receive(userId, await progressApi.load(options))
     received.value++
   }

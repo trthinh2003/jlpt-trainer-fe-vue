@@ -106,6 +106,24 @@ test('a failed send keeps everything here and goes out with the next answer', as
   assert.equal(server.kicked, true)
 })
 
+test('trying again after a failed load asks the account, even with nothing to send', async () => {
+  newDevice(); signIn('g'); start()
+  const { failed } = sync.progressSync
+  await sync.syncProgress('g', pull)
+  server.reply = () => 503
+  await sync.syncProgress('g', pull)
+  await sync.syncProgress('g')
+  assert.equal(failed.value, true)
+  assert.equal(server.calls.length, 3)
+  server.reply = undefined
+  server.paths.n5 = { level: 5, active: 'k', lessons: [{ id: 'k', ...lesson(3) }] }
+  await sync.syncProgress('g')
+  assert.equal(failed.value, false)
+  assert.equal(path.loadProgress('n5', 'g').lessons.k.step, 3)
+  await sync.syncProgress('g')
+  assert.equal(server.calls.length, 4)
+})
+
 test('answers given while a request runs share the next one', async () => {
   newDevice(); signIn('d'); start()
   let release

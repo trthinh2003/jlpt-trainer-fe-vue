@@ -35,8 +35,8 @@ export const sections: Section[] = [
         use: ['Phần lớn câu ví dụ của từ vựng', 'Most example sentences of the vocabulary'] },
       { name: 'Jisho', by: 'Kim Ahlström, Miwa Ahlström, Andrew Plummer', url: 'https://jisho.org/about',
         use: ['Tra từ khi thêm từ mới', 'Looks up a word when one is added'] },
-      { name: 'KanjiVG', by: 'Ulrich Apel', url: 'https://kanjivg.tagaini.net/', license: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
-        use: ['Nét chữ mẫu khi luyện viết, đã lấy mẫu lại và thu nhỏ', 'Stroke shapes for the writing pad, resampled and scaled'] },
+      { name: 'KanjiVG', by: 'Ulrich Apel et al.', url: 'https://kanjivg.tagaini.net/', license: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
+        use: ['Nét chữ mẫu N5–N3 và chặng đầu N2, đã lấy mẫu lại và thu nhỏ', 'Stroke shapes for N5–N3 and the first N2 stage, resampled and scaled'] },
     ],
   },
   {

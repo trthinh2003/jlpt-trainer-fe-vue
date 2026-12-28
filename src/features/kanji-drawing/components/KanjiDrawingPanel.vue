@@ -65,7 +65,7 @@ watch([strokes, drawing], ([completed, active], _, onCleanup) => {
           </template>
           <p v-else class="muted">{{ tr('Chưa tìm thấy chữ gần giống. Thử dùng đúng số nét hoặc vẽ lại rõ hơn.') }}</p>
         </div>
-        <small class="muted drawing-credit">{{ tr('Mẫu nét N5–N3 từ') }}
+        <small class="muted drawing-credit">{{ tr('Mẫu nét từ') }}
           <a href="https://kanjivg.tagaini.net/" target="_blank" rel="noopener noreferrer">KanjiVG</a>
           · CC BY-SA 3.0</small>
       </div>

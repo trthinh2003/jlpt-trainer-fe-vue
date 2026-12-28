@@ -47,7 +47,7 @@ Keep the source of every workbook you import, and add it here.
 
 ## KanjiVG
 
-The handwriting templates in `src/features/kanji-drawing/data/templates.ts` adapt stroke paths from [KanjiVG r20260714](https://github.com/KanjiVG/kanjivg/tree/r20260714) by Ulrich Apel and contributors. The adapted geometry is distributed under [Creative Commons Attribution-ShareAlike 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each stroke was sampled at eight equally spaced points along the path. Coordinates were centered, scaled, quantized and encoded. Keep the credit, license and modification notice with redistributed templates.
+The handwriting templates in `src/features/kanji-drawing/data/templates.ts` adapt stroke paths from [KanjiVG r20260714](https://github.com/KanjiVG/kanjivg/tree/r20260714) by Ulrich Apel and contributors. The templates include the 18 characters in the first N2 stage. The adapted geometry is distributed under [Creative Commons Attribution-ShareAlike 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Each stroke was sampled at eight equally spaced points along the path. Coordinates were centered, scaled, quantized and encoded. Keep the credit, license and modification notice with redistributed templates.
 
 ## Typography
 

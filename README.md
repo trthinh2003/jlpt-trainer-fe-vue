@@ -20,9 +20,11 @@ The bundled glossary covers selected N5 and N4 vocabulary, kanji and grammar. Un
 
 When adding UI text, add its Vietnamese source and English translation to [en.json](src/shared/i18n/en.json) and call `tr` where the text is displayed. Keep the Japanese prompt, original meaning and English translation together in [glossary.json](src/shared/i18n/glossary.json). Run `npm test` and `npx playwright test e2e/language.spec.ts` to verify switching and scoring.
 
-## N5, N4 and N3 paths
+## Study paths from N5 to N2
 
-Open **Path** for N5 (`/n5`), N4 (`/n4`) or N3 (`/n3`). N5 has 52 lessons: the kana, seven stages that follow lessons 1–25 of Minna no Nihongo, and a mock test with JLPT-style questions. N4 has 44 lessons: eight stages that follow lessons 26–50, and a mock test. N3 has 59 lessons: nine stages that group the grammar by meaning, such as causes or suppositions, and a mock test. Each lesson has new words, kanji with a writing pad, grammar with examples, and about 10 to 20 exercises: choosing meanings, listening, filling in particles, ordering sentences and reading short texts. Together the paths cover every kanji and grammar point in the catalog and about 1,500 words. The example sentences are original.
+Open **Path** for N5 (`/n5`), N4 (`/n4`) or N3 (`/n3`). N5 has 52 lessons: the kana, seven stages that follow lessons 1–25 of Minna no Nihongo, and a mock test with JLPT-style questions. N4 has 44 lessons: eight stages that follow lessons 26–50, and a mock test. N3 has 59 lessons: nine stages that group the grammar by meaning, such as causes or suppositions, and a mock test. Each lesson has new words, kanji with a writing pad, grammar with examples, and about 10 to 20 exercises: choosing meanings, listening, filling in particles, ordering sentences and reading short texts. These three paths cover every N5–N3 kanji and grammar point in the catalog and about 1,500 words. The example sentences are original.
+
+N2 (`/n2`) opens with **The book swap**, six original lessons and a checkpoint with a new reading. Explanations are available in Vietnamese and English. The lessons work before catalog import. To save all new items as review cards, a catalog manager must import the three N2 workbooks. Audio falls back to the device’s Japanese voice when a recording is missing.
 
 Lessons can be taken in any order. A missed question can be retried and appears again at the end of the lesson. Progress is saved to your account, so another device opens at the same lesson. Without a connection you can keep going, and the browser sends your progress once it is back online. Cards join the review deck only when you add them, one by one or a whole lesson at once.
 
@@ -131,7 +133,7 @@ Open **Video lessons** in the library to browse by JLPT level and play or seek t
 
 Open **Audio lessons** to listen with synchronized Japanese lyrics. Click a line to seek. Vocabulary appears when playback ends, and each word can be added to the review queue.
 
-Open **Kanji → Draw kanji** and write one character with a mouse or touch. Suggestions appear when you pause. Select one to open it in the catalog. The browser matches strokes against 640 N5–N3 templates. [KanjiVG attribution](src/features/kanji-drawing/data/NOTICE.md)
+Open **Kanji → Draw kanji** and write one character with a mouse or touch. Suggestions appear when you pause. Select one to open it in the catalog. The browser matches strokes against 658 templates from N5–N3 and the first N2 stage. [KanjiVG attribution](src/features/kanji-drawing/data/NOTICE.md)
 
 Choose **Practice writing** on a kanji card. Start at the green dot and follow the highlighted stroke. The browser checks each stroke as you lift your pen. You can retry a stroke, go back one stroke, or start the character again.
 

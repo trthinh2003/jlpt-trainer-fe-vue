@@ -20,9 +20,11 @@ Từ điển đi kèm hỗ trợ một phần từ vựng, kanji và ngữ pháp
 
 Khi thêm nội dung giao diện, thêm khóa tiếng Việt và bản tiếng Anh vào [en.json](src/shared/i18n/en.json), gọi `tr` ở nơi hiển thị. Mỗi mục trong [glossary.json](src/shared/i18n/glossary.json) gồm chữ Nhật, nghĩa gốc và nghĩa tiếng Anh. Kiểm tra đổi ngôn ngữ và chấm điểm bằng `npm test` và `npx playwright test e2e/language.spec.ts`.
 
-## Lộ trình N5, N4 và N3
+## Lộ trình từ N5 đến N2
 
-Mở **Lộ trình** để học N5 (`/n5`), N4 (`/n4`) hoặc N3 (`/n3`). N5 có 52 buổi: bảng chữ, bảy chặng theo thứ tự bài 1–25 của Minna no Nihongo, rồi thi thử theo dạng câu của JLPT. N4 có 44 buổi: tám chặng theo bài 26–50, rồi thi thử. N3 có 59 buổi: chín chặng xếp mẫu ngữ pháp theo nhóm ý nghĩa như nguyên nhân, giả định, rồi thi thử. Mỗi buổi có từ mới, kanji kèm khung tập viết, ngữ pháp có ví dụ, và khoảng 10 đến 20 câu luyện: chọn nghĩa, nghe, điền trợ từ, sắp xếp câu, đọc đoạn văn. Ba lộ trình có đủ kanji và mẫu ngữ pháp trong kho, cùng khoảng 1.500 từ. Câu ví dụ do dự án tự viết.
+Mở **Lộ trình** để học N5 (`/n5`), N4 (`/n4`) hoặc N3 (`/n3`). N5 có 52 buổi: bảng chữ, bảy chặng theo thứ tự bài 1–25 của Minna no Nihongo, rồi thi thử theo dạng câu của JLPT. N4 có 44 buổi: tám chặng theo bài 26–50, rồi thi thử. N3 có 59 buổi: chín chặng xếp mẫu ngữ pháp theo nhóm ý nghĩa như nguyên nhân, giả định, rồi thi thử. Mỗi buổi có từ mới, kanji kèm khung tập viết, ngữ pháp có ví dụ, và khoảng 10 đến 20 câu luyện: chọn nghĩa, nghe, điền trợ từ, sắp xếp câu, đọc đoạn văn. Ba lộ trình có đủ kanji và mẫu ngữ pháp N5–N3 trong kho, cùng khoảng 1.500 từ. Câu ví dụ do dự án tự viết.
+
+N2 (`/n2`) mở đầu với chặng **Ngày hội đổi sách** gồm sáu buổi học và một buổi ôn có bài đọc riêng. Dự án tự soạn nội dung và giải thích bằng tiếng Việt và tiếng Anh. Người học có thể bắt đầu ngay. Để lưu đủ thẻ ôn mới, người quản lý kho cần nhập ba tệp Excel N2. Câu chưa có bản thu sẽ dùng giọng tiếng Nhật của thiết bị nếu có.
 
 Học buổi nào trước cũng được. Câu sai được thử lại và hiện lại ở cuối buổi. Tiến độ lưu vào tài khoản, nên đăng nhập ở máy khác sẽ mở đúng buổi đang học. Mất mạng vẫn học tiếp được, có mạng lại trình duyệt sẽ tự gửi tiến độ. Thẻ chỉ vào bộ ôn khi bạn bấm thêm từng thẻ hoặc thêm cả bài.
 
@@ -131,7 +133,7 @@ Mở **Bài học video** từ thanh điều hướng kho, chọn cấp JLPT và
 
 Mở **Học qua audio** để nghe, đọc lời Nhật theo thời gian phát hoặc bấm vào câu để tua. Khi nghe xong, các từ được chọn cho bài nghe hiện lần lượt và có thể thêm vào bộ ôn.
 
-Mở **Kanji → Vẽ Kanji** và viết một chữ bằng chuột hoặc cảm ứng. Gợi ý tự hiện khi bạn dừng vẽ. Chọn một chữ để mở học liệu trong kho. Trình duyệt so nét với 640 mẫu N5–N3. [Ghi công KanjiVG](src/features/kanji-drawing/data/NOTICE.md)
+Mở **Kanji → Vẽ Kanji** và viết một chữ bằng chuột hoặc cảm ứng. Gợi ý tự hiện khi bạn dừng vẽ. Chọn một chữ để mở học liệu trong kho. Trình duyệt so nét với 658 mẫu của N5–N3 và chặng đầu N2. [Ghi công KanjiVG](src/features/kanji-drawing/data/NOTICE.md)
 
 Chọn **Luyện viết** trên thẻ Kanji. Đặt bút ở chấm xanh và đi theo nét tô đậm. Trình duyệt kiểm tra sau mỗi lần nhấc bút. Bạn có thể thử lại nét hiện tại, lùi một nét hoặc viết lại cả chữ.
 

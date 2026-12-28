@@ -8,8 +8,11 @@ import BattleQuestion from './BattleQuestion.vue'
 import BattleSetup from './BattleSetup.vue'
 import BattleSummary from './BattleSummary.vue'
 import FullscreenButton from './FullscreenButton.vue'
-import { answerStats, remembered, type Phase } from './battle'
+import GameClock from './GameClock.vue'
+import LimitPicker from './LimitPicker.vue'
+import { answerStats, elapsed, remembered, type Phase } from './battle'
 import { useFullscreen } from './fullscreen'
+import { clock } from './limit'
 import type { useBattleGame } from './useBattleGame'
 import type { PosterScene } from '../poster/poster'
 import ResultPoster from '../poster/ResultPoster.vue'
@@ -27,7 +30,7 @@ const emit = defineEmits<{ start: [existing?: string] }>()
 const { state, level, dueOnly, battleId, busy, error, sound, answer, resync } = props.game
 const { full } = useFullscreen()
 const playing = computed(() => state.value.phase === 'playing')
-const stats = computed(() => [...answerStats(state.value.answers), { get label() { return tr('Thời gian') }, value: `${60 - state.value.seconds}s` }])
+const stats = computed(() => [...answerStats(state.value.answers), { get label() { return tr('Thời gian') }, value: clock(elapsed(state.value)) }])
 </script>
 
 <template>
@@ -48,7 +51,7 @@ const stats = computed(() => [...answerStats(state.value.answers), { get label()
     <div class="panel">
       <div class="hud">
         <slot name="hud" />
-        <b>{{ state.seconds }}s</b>
+        <GameClock :seconds="state.seconds" />
       </div>
       <slot name="stage" />
       <div class="quiz">
@@ -71,6 +74,7 @@ const stats = computed(() => [...answerStats(state.value.answers), { get label()
               :remembered="remembered(state.answers)" :stats="stats" />
           </template>
           <slot name="picker" />
+          <LimitPicker :busy="busy" :note="tr('Hết giờ thì dừng lượt chơi.')" />
           <BattleSetup v-model:level="level" v-model:due-only="dueOnly" :busy="busy"
             :label="state.phase==='ready' ? tr('Bắt đầu') : tr('Chơi lại')" @start="emit('start')" @change="error=''" />
           <BattleModes class="modes" />

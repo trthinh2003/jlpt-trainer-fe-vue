@@ -44,8 +44,7 @@ test('runs every page within the content security policy', async ({ page }) => {
   }
   await page.getByRole('button', { name: 'Mẫu' }).click()
   await page.getByRole('button', { name: 'Bắt đầu' }).click()
-  // Any time below a full minute shows the round is running. A slow machine can miss the first seconds.
-  await expect(page.getByText(/^[1-5]?\ds$/)).toBeVisible({ timeout: 15_000 })
+  await expect(page.getByRole('img', { name: 'Không tính giờ' })).toBeVisible({ timeout: 15_000 })
   expect(violations).toEqual([])
 
   const blocked = await page.evaluate(() => {

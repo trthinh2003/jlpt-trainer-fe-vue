@@ -3,6 +3,7 @@ import { getErrorMessage } from '@/shared/api/http'
 import { newId } from '@/shared/uuid'
 import { battleApi, type ServerBattle } from './battle.api'
 import { createBattle } from './battle'
+import { useLimit } from './limit'
 
 type LocalState = ReturnType<ReturnType<typeof createBattle>['tick']>
 type State = Omit<LocalState, 'question'> & {
@@ -13,6 +14,7 @@ export function useBattleSession() {
   const sample = createBattle()
   const state = shallowRef<State>(sample.tick())
   const level = ref(5)
+  const limit = useLimit()
   const dueOnly = ref(false)
   const battleId = ref('')
   const busy = ref(false)
@@ -32,8 +34,9 @@ export function useBattleSession() {
       battleId.value = row.id
       dueOnly.value = row.dueOnly
       level.value = row.level
-      deadline = performance.now() + row.remainingMs
-      state.value = { ...row, seconds: Math.ceil(row.remainingMs / 1000), last: row.answers.at(-1) ?? null }
+      const remainingMs = row.remainingMs ?? Infinity
+      deadline = performance.now() + remainingMs
+      state.value = { ...row, seconds: Math.ceil(remainingMs / 1000), last: row.answers.at(-1) ?? null }
       return true
     } catch (e) {
       if (!abort.signal.aborted) error.value = getErrorMessage(e)
@@ -45,11 +48,11 @@ export function useBattleSession() {
 
   function start(existing?: string) {
     if (existing) return sync(() => api.get(existing))
-    if (level.value) return sync(() => api.start(level.value, dueOnly.value))
+    if (level.value) return sync(() => api.start(level.value, dueOnly.value, limit.value))
     battleId.value = ''
     dueOnly.value = false
     error.value = ''
-    state.value = sample.start()
+    state.value = sample.start(limit.value)
     return true
   }
 

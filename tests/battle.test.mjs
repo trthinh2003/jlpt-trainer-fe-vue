@@ -3,7 +3,7 @@ import { after, before, test } from 'node:test'
 import { createServer } from 'vite'
 import { effectScope } from 'vue'
 
-let vite, createBattle, makeQuestions, createMotion, summarize, useBattleSession
+let vite, createBattle, makeQuestions, createMotion, summarize, useBattleSession, elapsed, clock
 before(async () => {
   vite = await createServer({
     server: { middlewareMode: true, ws: false, watch: null },
@@ -11,8 +11,10 @@ before(async () => {
   })
   const rules = await vite.ssrLoadModule('/src/features/battle/shared/battle.ts')
   createBattle = rules.createBattle
+  elapsed = rules.elapsed
   summarize = rules.summarize
   makeQuestions = rules.makeQuestions
+  clock = (await vite.ssrLoadModule('/src/features/battle/shared/limit.ts')).clock
   createMotion = (await vite.ssrLoadModule('/src/features/battle/games/versus/strikes.ts')).createMotion
   useBattleSession = (await vite.ssrLoadModule('/src/features/battle/shared/useBattleSession.ts')).useBattleSession
 })
@@ -85,6 +87,7 @@ test('duel snapshots reject stale or foreign updates and only reset time on phas
   assert.equal(deadline({ sequence: 4 }), 60000)
   assert.equal(deadline({ remainingMs: 57000 }), 59400)
   assert.equal(deadline({ phase: 'won', sequence: 5, remainingMs: 0 }), 2400)
+  assert.equal(duelDeadline({ ...state, phase: 'countdown' }, { ...state, remainingMs: null }, 60000, 2400), Infinity)
 })
 
 test('short due battle keeps its mode on resume and ends without grading a card', async t => {
@@ -97,7 +100,7 @@ test('short due battle keeps its mode on resume and ends without grading a card'
   game.level.value = 3
   game.dueOnly.value = true
   await game.start()
-  assert.deepEqual(JSON.parse(send.mock.calls[0].arguments[1].body), { level:3, dueOnly:true })
+  assert.deepEqual(JSON.parse(send.mock.calls[0].arguments[1].body), { level:3, dueOnly:true, limitSeconds:null })
   game.dueOnly.value = false
   await game.start('short')
   assert.equal(game.dueOnly.value, true)
@@ -119,7 +122,7 @@ test('PvE uses server answers, blocks double taps and recovers after a lost resp
   const send = t.mock.method(globalThis, 'fetch', async () => Response.json(initial))
   game.level.value = 4
   assert.equal(await game.start(), true)
-  assert.deepEqual(JSON.parse(send.mock.calls[0].arguments[1].body), { level:4, dueOnly:false })
+  assert.deepEqual(JSON.parse(send.mock.calls[0].arguments[1].body), { level:4, dueOnly:false, limitSeconds:null })
   send.mock.mockImplementationOnce(async () => { throw new Error('offline') })
   const pending = game.submit('q','Mèo')
   assert.equal(await game.submit('q','Cá'), false)
@@ -177,9 +180,43 @@ test('summary preserves wrong choices, response times and highest streak across 
 test('timeout without choices leaves an empty summary', () => {
   let time = 0
   const game = createBattle(() => time)
-  game.start()
+  game.start(60)
   time = 60000
+  assert.equal(game.tick().phase, 'timeout')
+  assert.equal(elapsed(game.tick()), 60)
   assert.deepEqual(summarize(game.tick().answers), { total:0, correct:0, best:0, mistakes:[] })
+})
+
+test('a round without a limit lasts until someone falls', () => {
+  let time = 0
+  const game = createBattle(() => time)
+  assert.equal(game.start().seconds, Infinity)
+  time = 86_400_000
+  assert.equal(game.tick().phase, 'playing')
+  while (game.tick().question) {
+    const { question } = game.tick()
+    time += 1000
+    game.submit(question.id, question.choices.find(text => text !== question.meaning))
+  }
+  assert.equal(game.tick().phase, 'lost')
+  assert.equal(elapsed(game.tick()), 86_405)
+})
+
+test('the clock grows from seconds to minutes and hours', () => {
+  assert.deepEqual([0, 59, 60, 125, 3600, 86_405].map(clock), ['0s', '59s', '1:00', '2:05', '1:00:00', '24:00:05'])
+})
+
+test('a server battle without a limit never asks for a timeout', async t => {
+  const scope = effectScope()
+  t.after(() => scope.stop())
+  const game = scope.run(useBattleSession)
+  const row = { id:'endless', level:5, dueOnly:false, phase:'playing', health:[100,100], limitSeconds:null, remainingMs:null,
+    combo:0, answers:[], question:{ id:'q', prompt:'猫', choices:['Chó','Mèo','Cá','Hoa'] } }
+  const send = t.mock.method(globalThis, 'fetch', async () => Response.json(row))
+  await game.start()
+  await game.tick()
+  assert.equal(game.state.value.seconds, Infinity)
+  assert.equal(send.mock.calls.length, 1)
 })
 
 function timeline() {
@@ -306,7 +343,7 @@ test('invalid, duplicate and previous game choices cannot score', () => {
 test('deadline is exclusive even after a suspended timer', () => {
   let now = 100
   const game = createBattle(() => now)
-  game.start()
+  game.start(60)
   now += 59999
   const { question } = answer(game)
   now++
@@ -315,7 +352,7 @@ test('deadline is exclusive even after a suspended timer', () => {
   assert.deepEqual(game.tick().health, [100,90])
   now += 5000
   assert.equal(game.tick().seconds, 0)
-  assert.equal(game.start().seconds, 60)
+  assert.equal(game.start(60).seconds, 60)
 })
 
 test('a climb follows the battle result: one rung per hit, two per combo, one heart per mistake', async () => {

@@ -44,7 +44,7 @@ async function play(existing?: string) {
 
 <template>
   <GameLayout v-model:reduced="reduced" :name="tr('Khỉ leo cây')" :game="game" :titles="titles" :hint="hint"
-    :rules="tr('Có 60 giây và {0} trái tim. Mỗi lần sai mất một tim.', [hearts])" :poster="poster" @start="play">
+    :rules="tr('Bạn có {0} trái tim. Mỗi lần sai mất một tim.', [hearts])" :poster="poster" @start="play">
     <template #hud>
       <div>{{ tr('Nấc') }} {{ rung }}/{{ topStep }}<div class="track"><div :style="{width:rung/topStep*100+'%'}"></div></div></div>
       <div role="img" :aria-label="tr('Còn {0} tim', [lives])" class="hearts">

@@ -27,6 +27,20 @@ test('climbs one branch per right answer, two on a combo, and loses a heart on a
   expect(errors).toEqual([])
 })
 
+test('plays without a timer until the player picks a limit, and remembers it', async ({ page }) => {
+  await startSample(page, '/battle/climb')
+  await expect(page.getByRole('img', { name: 'Không tính giờ' })).toBeVisible()
+  for (let i = 0; i < 5; i++) await answer(page, false)
+  const limit = page.getByLabel('Thời gian')
+  await expect(page.getByText('Chơi tới khi có người ngã.')).toBeVisible()
+  await limit.selectOption('2 phút')
+  await expect(page.getByText('Hết giờ thì dừng lượt chơi.')).toBeVisible()
+  await page.getByRole('button', { name: 'Chơi lại' }).click()
+  await expect(page.locator('.hud')).toContainText(/1:5\d|2:00/)
+  await page.goto('/battle/friends')
+  await expect(limit).toHaveValue('120')
+})
+
 test('drops the climber after five mistakes, with full animation', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))

@@ -58,6 +58,11 @@ export function answerStats(answers: readonly BattleAnswer[]): Stat[] {
   return [{ get label() { return tr('Đúng') }, value: `${correct}/${total}` }, { get label() { return tr('Chuỗi tốt nhất') }, value: String(best) }]
 }
 
+export function elapsed({ phase, limitSeconds, answers }: { phase: Phase; limitSeconds: number | null; answers: readonly BattleAnswer[] }) {
+  if (phase === 'timeout' && limitSeconds) return limitSeconds
+  return Math.round(answers.reduce((sum, answer) => sum + answer.responseMs, 0) / 1000)
+}
+
 export function makeQuestions(random = Math.random) {
   return shuffle(words, random).map(([prompt, meaning]) => {
     const others = words.map(w => w[1]).filter(text => text !== meaning)
@@ -73,26 +78,28 @@ export function createBattle(now = () => performance.now(), random = Math.random
   let phase: Phase = 'ready'
   let health = [100, 100]
   let combo = 0
-  let seconds = 60
+  let limitSeconds: number | null = null
+  let seconds = Infinity
   let answers: BattleAnswer[] = []
   let shownAt = 0
 
   function snapshot() {
     const question = phase === 'playing' ? { ...deck[0], id: serial } : null
-    return { phase, health: [...health], combo, seconds, last: answers.at(-1) ?? null, question,
+    return { phase, health: [...health], combo, seconds, limitSeconds, last: answers.at(-1) ?? null, question,
       answers: [...answers] }
   }
 
-  function start() {
+  function start(limit: number | null = null) {
     deck = makeQuestions(random)
     serial++
     phase = 'playing'
     health = [100, 100]
     combo = 0
     answers = []
-    seconds = 60
+    limitSeconds = limit
+    seconds = limit ?? Infinity
     shownAt = now()
-    deadline = shownAt + 60_000
+    deadline = shownAt + seconds * 1000
     return snapshot()
   }
 

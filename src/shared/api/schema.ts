@@ -72,7 +72,9 @@ export interface components {
             /** Format: date-time */
             startedAt: string;
             /** Format: int32 */
-            remainingMs: number;
+            limitSeconds: number | null;
+            /** Format: int32 */
+            remainingMs: number | null;
             health: number[];
             /** Format: int32 */
             combo: number;
@@ -171,6 +173,8 @@ export interface components {
             choiceId?: number | null;
             /** Format: uuid */
             requestId?: string | null;
+            /** Format: int32 */
+            limitSeconds?: number | null;
         };
         DuelView: {
             code: string;
@@ -179,7 +183,9 @@ export interface components {
             sequence: number;
             phase: string;
             /** Format: int32 */
-            remainingMs: number;
+            limitSeconds: number | null;
+            /** Format: int32 */
+            remainingMs: number | null;
             ready: boolean;
             opponentJoined: boolean;
             opponentReady: boolean;
@@ -471,6 +477,8 @@ export interface components {
         StartBattle: {
             level: components["schemas"]["JlptLevel"];
             dueOnly: boolean;
+            /** Format: int32 */
+            limitSeconds?: number | null;
         };
         StartMockTestAttemptCommand: {
             level: components["schemas"]["JlptLevel"];

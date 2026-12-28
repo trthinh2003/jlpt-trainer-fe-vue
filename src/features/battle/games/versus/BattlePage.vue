@@ -45,7 +45,7 @@ const hint = computed(() => {
 
 <template>
   <GameLayout v-model:reduced="reduced" name="Kotoba Battle" :game="game" :titles="titles" :hint="hint"
-    :rules="tr('Mỗi trận tối đa 60 giây. Mỗi lần sai, Yuki sẽ phản công.')" :poster="poster" @start="start">
+    :rules="tr('Đánh tới khi một bên hết HP. Mỗi lần sai, Yuki sẽ phản công.')" :poster="poster" @start="start">
     <template #controls>
       <button v-if="!broken" :aria-label="tr('Sân đấu 3D')" :aria-pressed="!flat" @click="flat=!flat">3D</button>
     </template>

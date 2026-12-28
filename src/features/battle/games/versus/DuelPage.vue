@@ -12,6 +12,9 @@ import BattleModes from '../../shared/BattleModes.vue'
 import BattleQuestion from '../../shared/BattleQuestion.vue'
 import BattleSummary from '../../shared/BattleSummary.vue'
 import FullscreenButton from '../../shared/FullscreenButton.vue'
+import GameClock from '../../shared/GameClock.vue'
+import LimitPicker from '../../shared/LimitPicker.vue'
+import { clock, useLimit } from '../../shared/limit'
 import { useDuel } from './useDuel'
 import { enterOnTouch, useFullscreen } from '../../shared/fullscreen'
 import { createMotion, type Strike } from './strikes'
@@ -22,6 +25,7 @@ const { room, busy, done, seconds, delayed, problem, act, reset } = useDuel()
 const { avatar, hero, look } = useAvatar()
 const { flat, broken } = useStage()
 const level = ref(5)
+const limit = useLimit()
 const code = ref('')
 const { full } = useFullscreen()
 const reduced = ref(false)
@@ -85,7 +89,8 @@ onUnmounted(() => {
           {{ i ? tr('Đối thủ') : tr('Bạn') }} · {{ hp }} HP
           <div class="track"><div :style="{width:hp+'%'}"></div></div>
         </div>
-        <b>{{ room ? seconds+'s' : 'VS' }}</b>
+        <GameClock v-if="room" :seconds="seconds" />
+        <b v-else>VS</b>
       </div>
       <BattleArena :hero="hero" :look="look" :phase="phase" :strike="strike" :forward="forward"
         :bloom="strike?.special ? strike.serial : 0" :combo="room?.combo" :reduced="reduced" />
@@ -95,11 +100,12 @@ onUnmounted(() => {
           <div class="caption">{{ tr('Thách đấu 1 đối 1') }}</div>
           <HeroPicker v-model="avatar" />
           <MoveStudio v-model="avatar" />
-          <p>{{ tr('Cùng bộ từ, mỗi người một nhịp. Trong 60 giây, ai còn nhiều HP hơn sẽ thắng.') }}</p>
+          <p>{{ tr('Cùng bộ từ, mỗi người một nhịp. Ai hết HP trước là thua.') }}</p>
           <div class="heroes">
             <button v-for="n in [5,4,3]" :key="n" :aria-pressed="level===n" @click="level=n">N{{ n }}</button>
           </div>
-          <button class="start" :disabled="busy" @click="act('create',{level})">{{ tr('Tạo phòng N') }}{{ level }}</button>
+          <LimitPicker :busy="busy" :note="tr('Hết giờ, ai còn nhiều HP hơn sẽ thắng.')" />
+          <button class="start" :disabled="busy" @click="act('create',{level,limitSeconds:limit})">{{ tr('Tạo phòng N') }}{{ level }}</button>
           <form @submit.prevent="act('join',{code:code.trim().toUpperCase()})">
             <label for="invite">{{ tr('Đã có mã mời?') }}</label>
             <input id="invite" v-model.trim="code" maxlength="6" placeholder="ABC234" autocomplete="off" />
@@ -115,6 +121,7 @@ onUnmounted(() => {
           <template v-if="room.phase==='waiting'">
             <p>{{ tr('Gửi mã này cho bạn cùng chơi · N') }}{{ room.level }}</p>
             <strong class="code">{{ room.code }}</strong>
+            <p>{{ room.limitSeconds ? tr('Mỗi trận tối đa {0}.', [clock(room.limitSeconds)]) : tr('Sinh tồn, không tính giờ') }}</p>
             <p>{{ !room.opponentJoined ? tr('Đang chờ bạn vào phòng…') : room.opponentReady ? tr('Đối thủ đã sẵn sàng!') : tr('Đối thủ đã vào phòng.') }}</p>
             <p class="rotate">{{ tr('Xoay ngang điện thoại để thấy sân rộng hơn.') }}</p>
             <button class="start" :disabled="busy || room.ready || !room.opponentJoined" @click="enterOnTouch(); act('ready')">

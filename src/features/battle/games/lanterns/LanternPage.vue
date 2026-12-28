@@ -30,7 +30,7 @@ const hint = computed(() => {
 
 <template>
   <GameLayout v-model:reduced="reduced" class="festival" :name="tr('Lễ hội đèn lồng')" :game="game" :titles="titles" :hint="hint"
-    :rules="tr('Thắp 10 đèn trong 60 giây. Đúng 3 câu liên tiếp được 2 đèn, sai mất 20 HP.')" :poster="poster" @start="start">
+    :rules="tr('Thắp đủ 10 đèn để thắng. Đúng 3 câu liên tiếp được 2 đèn, sai mất 20 HP.')" :poster="poster" @start="start">
     <template #hud>
       <div>{{ hero }} · {{ state.health[0] }} HP<div class="track"><div :style="{width:state.health[0]+'%'}"></div></div></div>
       <div>{{ tr('Đèn') }} {{ lit }}/{{ topStep }}<div class="track"><div :style="{width:lit/topStep*100+'%'}"></div></div></div>

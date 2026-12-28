@@ -12,10 +12,11 @@ test('lists the own answers after a duel and adds missed words to review', async
   await signIn(page)
   const answer = { meaning: 'Mèo', choice: 'Mèo', right: true, special: false, responseMs: 900, reviewVocabId: null }
   const added: unknown[] = []
+  let created: unknown
   await mockApi(page, {
     'POST /duels': request => request.postDataJSON().action === 'create'
-      ? { body: { ...room, phase: 'playing', remainingMs: 20_000, opponentJoined: true, turns: 1, lastRight: false, health: [80, 100],
-          question: { id: 'q2', prompt: '猫', choices: ['Mèo', 'Chó', 'Hoa', 'Mưa'] } } }
+      ? (created = request.postDataJSON(), { body: { ...room, phase: 'playing', limitSeconds: null, remainingMs: null, opponentJoined: true, turns: 1, lastRight: false, health: [80, 100],
+          question: { id: 'q2', prompt: '猫', choices: ['Mèo', 'Chó', 'Hoa', 'Mưa'] } } })
       : { body: { ...room, phase: 'won', sequence: 2, remainingMs: 0, opponentJoined: true, turns: 2, combo: 1, lastRight: true, health: [80, 0],
           answers: [{ ...answer, prompt: '犬', meaning: 'Chó', right: false, reviewVocabId: 'dog' }, { ...answer, prompt: '猫' }] } },
     'POST /reviewcards/batch': (request) => {
@@ -26,6 +27,8 @@ test('lists the own answers after a duel and adds missed words to review', async
   await page.goto('/battle/friends')
   await page.getByRole('button', { name: 'Tạo phòng N5' }).click()
   await expect(page.getByLabel('Kết quả trận đấu')).toHaveCount(0)
+  expect(created).toEqual({ action: 'create', level: 5, limitSeconds: null })
+  await expect(page.getByRole('img', { name: 'Không tính giờ' })).toBeVisible()
   await page.getByRole('button', { name: 'Mèo' }).click()
 
   const summary = page.getByLabel('Kết quả trận đấu')

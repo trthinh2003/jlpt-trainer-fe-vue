@@ -150,6 +150,7 @@ function rightAnswer({ options, answer, order, hint }: Question) {
         <h1>{{ tr('Lộ trình {0}', [level.toUpperCase()]) }}</h1>
       </div>
       <div class="track">
+        <b v-if="level === 'n2'" class="first-stage">{{ tr('Chặng mở đầu · Từ N3 lên N2') }}</b>
         <b>{{ tr('Đã xong {0} / {1} buổi', [completed, links.length]) }}</b>
         <progress :value="completed" :max="links.length" :aria-label="tr('Tiến độ lộ trình')" />
       </div>
@@ -195,7 +196,8 @@ function rightAnswer({ options, answer, order, hint }: Question) {
           <div class="result">
             <span v-if="sealed" class="stamp" lang="ja" aria-hidden="true">{{ unit.seal }}</span>
             <div role="status">
-              <b v-if="completed === links.length">{{ tr('Bạn đã đi hết lộ trình {0}!', [level.toUpperCase()]) }}</b>
+              <b v-if="level === 'n2' && completed === links.length">{{ tr('Bạn đã hoàn thành chặng mở đầu N2!') }}</b>
+              <b v-else-if="completed === links.length">{{ tr('Bạn đã đi hết lộ trình {0}!', [level.toUpperCase()]) }}</b>
               <b v-else-if="sealed">{{ tr('Bạn đã xong chặng {0}!', [say(unit.title)]) }}</b>
               <b v-else>{{ tr('Bạn đã hoàn thành buổi {0}!', [number(active)]) }}</b>
               <p>{{ tr('Đúng ngay lần đầu {0} / {1} câu.', [questions.length - missed.length, questions.length]) }}</p>
@@ -259,6 +261,7 @@ h1 { margin: 0; line-height: 1.2; font-size: clamp(1.6rem, 4vw, 2.2rem); }
 .levels { display: flex; padding: 4px; border-radius: 14px; background: #efe7d8; }
 .levels a { min-width: 58px; padding: 8px 14px; border-radius: 11px; color: #5d4f38; font-weight: 700; text-align: center; text-decoration: none; }
 .levels [aria-current] { background: #b7282e; color: #fff; }
+.first-stage { display: block; margin-bottom: 2px; }
 .track { width: min(100%, 240px); color: #135b51; font-size: .9rem; }
 progress { display: block; width: 100%; height: 12px; margin-top: 4px; accent-color: #135b51; }
 .steps { height: 8px; margin-top: 12px; }

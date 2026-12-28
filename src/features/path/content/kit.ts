@@ -12,7 +12,7 @@ export interface Point {
   /** Titles of the matching cards in the shared grammar catalog. */
   card?: string | string[]
   /** For a card kept at another level than the lesson's. */
-  cardLevel?: 4 | 5
+  cardLevel?: 3 | 4 | 5
   note: Pair
   table?: string[][]
   examples: Example[]

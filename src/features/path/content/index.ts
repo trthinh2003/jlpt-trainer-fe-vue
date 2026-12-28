@@ -38,6 +38,9 @@ const units: Record<PathLevel, Record<string, Loader>> = {
     society: () => import('./n3/society'),
     mock: () => import('./n3/mock'),
   },
+  n2: {
+    exchange: () => import('./n2/exchange'),
+  },
 }
 
 export async function loadLesson(level: PathLevel, unit: string, lesson: string): Promise<Content> {

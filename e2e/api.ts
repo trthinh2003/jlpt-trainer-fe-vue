@@ -11,6 +11,7 @@ const emptyPath: Record<string, Handler> = {
   'PUT /path-progress/5': () => ({ status: 204 }),
   'PUT /path-progress/4': () => ({ status: 204 }),
   'PUT /path-progress/3': () => ({ status: 204 }),
+  'PUT /path-progress/2': () => ({ status: 204 }),
 }
 
 export async function mockApi(page: Page, own: Record<string, Handler>): Promise<string[]> {

@@ -1,5 +1,5 @@
 export type Pair = [vi: string, en: string]
-export type PathLevel = 'n5' | 'n4' | 'n3'
+export type PathLevel = 'n5' | 'n4' | 'n3' | 'n2'
 /** One character on the seal. N5 and N4 also name the matching lessons in Minna no Nihongo and Genki. */
 export interface Unit {
   id: string
@@ -232,6 +232,17 @@ export const outlines: Record<PathLevel, Unit[]> = {
       link('n3Grammar', 'Ngữ pháp', 'Grammar'),
       link('n3Reading', 'Đọc hiểu', 'Reading'),
       link('n3Listening', 'Nghe hiểu', 'Listening'),
+    ] },
+  ],
+  n2: [
+    { id: 'exchange', seal: '換', title: ['Ngày hội đổi sách', 'The book swap'], lessons: [
+      link('bookChoice', 'Sách mới có chắc tốt hơn?', 'Are new books always better?'),
+      link('entryRules', 'Ai được tham gia?', 'Who can take part?'),
+      link('application', 'Đăng ký và xác nhận', 'Applying and confirming'),
+      link('risks', 'Cảnh báo rủi ro', 'Warnings and risks'),
+      link('eventDesk', 'Tại quầy tiếp đón', 'At the reception desk'),
+      link('eventNotice', 'Đọc thông báo đổi lịch', 'Reading a schedule change'),
+      link('eventReview', 'Ôn chặng', 'Checkpoint'),
     ] },
   ],
 }

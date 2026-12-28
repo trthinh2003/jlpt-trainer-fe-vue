@@ -78,6 +78,9 @@ test('a grade that lost its answer is sent again before anything is taken back',
   await tick()
   assert.deepEqual(undone, [])
   assert.equal(session.currentCard.value.reviewCardId, 'b')
+  await session.loadDueCards()
+  await tick()
+  assert.equal(session.currentCard.value.reviewCardId, 'b')
 
   await session.submitGrade(2)
   await tick()

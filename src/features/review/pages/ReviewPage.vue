@@ -150,7 +150,7 @@ onUnmounted(() => {
             <option v-for="level in reviewLevels" :key="level" :value="level">N{{ level }}</option>
           </select>
         </div>
-        <button class="primary-button" type="submit" :disabled="queueLoading || isSubmitting">{{ tr('Tải thẻ đến hạn') }}</button>
+        <button class="primary-button" type="submit" :disabled="queueLoading || isSubmitting || pendingGrade !== null">{{ tr('Tải thẻ đến hạn') }}</button>
       </form>
 
       <AppLoading v-if="queueLoading" :label="tr('Đang tải thẻ đến hạn…')" />

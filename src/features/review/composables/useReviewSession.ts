@@ -33,7 +33,7 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
   /** The last saved grade, kept so a slip can be taken back. */
   const lastReview = ref<{ card: DueCard; requestId: string } | null>(null)
   const isUndoing = ref(false)
-  /** A grade without an answer may be saved already, so its card has to stay until it is sent again. */
+  /** A grade without an answer may be saved already, so its card and the list have to stay until it is sent again. */
   const canUndo = computed(() => lastReview.value !== null && pendingGrade.value === null
     && !isSubmitting.value && !isUndoing.value && !queueLoading.value)
   const queueRequest = new AbortController()
@@ -41,7 +41,7 @@ export function useReviewSession(api: Pick<typeof reviewApi, 'getDue' | 'getCont
   let upcoming: ContentLoad | undefined
 
   async function loadDueCards(filters: DueCardFilters = requestedFilters): Promise<void> {
-    if (queueLoading.value || isSubmitting.value || isUndoing.value) return
+    if (queueLoading.value || isSubmitting.value || isUndoing.value || pendingGrade.value) return
     requestedFilters = filters
     queueLoading.value = true
     queueError.value = ''

@@ -210,6 +210,28 @@ test('an old tab cannot take back what another tab did in the same lesson', () =
   })
 })
 
+test('what a tab kept while storage was full joins what another tab saved', () => {
+  const saved = new Map()
+  let full = false
+  withStorage(() => ({ getItem: key => saved.get(key) ?? null, setItem: (key, value) => { if (full) throw new Error('full'); saved.set(key, value) } }), () => {
+    const study = (id, state) => {
+      const tab = path.loadProgress('n3', 'i')
+      tab.active = id
+      tab.lessons[id] = { ...path.newLesson(), ...state }
+      return path.saveProgress('n3', 'i', tab)
+    }
+    const elsewhere = lessons => saved.set('jlpt.path.n3.v1:i', JSON.stringify({ active: 'while', lessons }))
+    full = true
+    assert.equal(study('while', { step: 1 }), false)
+    assert.equal(study('instant', { step: 3, missed: [0] }), false)
+    elsewhere({ while: { ...path.newLesson(), step: 5, missed: [1, 3] }, instant: { ...path.newLesson(), step: 2 } })
+    full = false
+    assert.equal(study('while', { step: 2 }), true)
+    assert.deepEqual(JSON.parse(saved.get('jlpt.path.n3.v1:i')).lessons,
+      { while: { ...path.newLesson(), step: 5, missed: [1, 3] }, instant: { ...path.newLesson(), step: 3, missed: [0] } })
+  })
+})
+
 test('devices agree on a lesson whichever copy arrives first', () => {
   const lesson = (step, missed, round, completed = false, recap = false) => ({ step, missed, round, recap, completed })
   const copies = [

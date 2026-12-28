@@ -58,11 +58,16 @@ function fromSevenLessons(userId: string): PathProgress {
 export function loadProgress(level: PathLevel, userId: string): PathProgress {
   const key = keyFor(level, userId)
   const fallback = inMemory.get(key)
-  if (fallback) return restoreProgress(level, fallback)
+  let saved: PathProgress
   try {
     const raw = localStorage.getItem(key)
-    return raw === null && level === 'n5' ? fromSevenLessons(userId) : restoreProgress(level, raw)
-  } catch { return restoreProgress(level, null) }
+    saved = raw === null && level === 'n5' ? fromSevenLessons(userId) : restoreProgress(level, raw)
+  } catch { saved = restoreProgress(level, null) }
+  if (!fallback) return saved
+  // This tab could not write for a while. Another tab may have, so both copies count.
+  const { active, lessons } = restoreProgress(level, fallback)
+  for (const [id, state] of Object.entries(saved.lessons)) lessons[id] = mergeLesson(state, lessons[id])
+  return { active, lessons }
 }
 
 export function saveProgress(level: PathLevel, userId: string, progress: PathProgress): boolean {

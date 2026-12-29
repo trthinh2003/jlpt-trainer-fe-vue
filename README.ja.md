@@ -11,6 +11,8 @@ Vue 3（Composition API）、TypeScript、Vite で構築した JLPT Trainer の�
 | [![さるの木登り](docs/screenshots/climb.jpg)](docs/screenshots/climb.jpg) | [![ランタン祭り](docs/screenshots/lanterns.jpg)](docs/screenshots/lanterns.jpg) | [![単語の庭](docs/screenshots/garden.jpg)](docs/screenshots/garden.jpg) |
 | **あやかし屋台** | **N5 コース** | **N3 コース** |
 | [![あやかし屋台](docs/screenshots/yatai.jpg)](docs/screenshots/yatai.jpg) | [![N5 コース](docs/screenshots/path-n5.jpg)](docs/screenshots/path-n5.jpg) | [![N3 コース](docs/screenshots/path-n3.jpg)](docs/screenshots/path-n3.jpg) |
+| **単語レース** | | |
+| [![単語レース](docs/screenshots/race.jpg)](docs/screenshots/race.jpg) | | |
 
 ## 言語設定
 
@@ -36,9 +38,11 @@ N2（`/n2`）の最初のステージは「本の交換会」です。独自に�
 - **友達と対戦** — それぞれのアカウントで `/battle/friends` を開き、6文字のルームコードを共有します。二人とも **I’m ready** を押すと、自分のペースで回答できます。
 - **さるの木登りとランタン祭り** — `/battle/climb` では正解するたびに Saru が枝を 1 本登ります。`/battle/lanterns` では正しい意味のランタンまで走ります。
 - **制限時間** — 初期設定では、どちらかが倒れるまで続きます。時間を競いたいときは、開始前に **Time** で 1・2・3・5 分から選びます。友達との対戦では、ルームを作った人の設定が両方に適用されます。
+- **単語レース** — `/battle/race` では、4 本の車線に 4 つの意味が並びます。ゲートの手前で正しい車線に入ると加速し、間違えるとスリップします。車線を選ぶまではレース全体が待ってくれます。コースは 4 種類、ライバルは 3 人で、運転席からの視点にも切り替えられます。
 - **単語の庭** — `/battle/garden` では時間制限なしで 6 本の花を育てます。復習期限のカードが先に出て、間違えた単語は 2 語あとに再登場します。花に触れると読み方・意味・例文を確認できます。復習スケジュールは変わりません。
 - **あやかし屋台** — `/battle/yatai` では、日本の昔話に出てくる 8 人の客が日本語で注文します。聞き取った料理を正しい数だけ並べます。間違えると客が日本語で教えてくれ、2 回目の間違いで読み方と訳が出ます。注文には N5・N4・N3 の文型を使います。録音も端末の日本語音声もない場合は、注文が文字で表示されます。
 - **結果の画像** — 終了後に **Create result image** を押すと、キャラクター・得点・覚えた単語の入った画像をブラウザー内で作成し、保存や共有ができます。
+- **サウンド** — ゲームごとに専用の BGM と効果音があり、画面上部の 2 つのボタンで切り替えられます。曲はこのプロジェクトのために作ったもので、音はすべてブラウザー内で合成しています。リポジトリに音声ファイルは含まれません。曲は [tunes.ts](src/features/battle/audio/tunes.ts)、効果音は [cues.ts](src/features/battle/audio/cues.ts) にあります。
 - **全画面** — 右上のボタンでステージを拡大し、ブラウザーのバーを隠します。ゲームを切り替えても全画面のままです。iPhone ではブラウザーのバーが残ります。
 - **着せ替え** — 12人のキャラクターから選び、衣装や攻撃を試せます。Saru にも専用の衣装が 4 種類あります。設定はブラウザーに保存され、得点ルールは共通です。
 

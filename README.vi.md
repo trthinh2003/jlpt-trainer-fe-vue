@@ -11,6 +11,8 @@ Frontend Vue 3 (Composition API), TypeScript và Vite cho JLPT Trainer. Ứng d�
 | [![Khỉ leo cây](docs/screenshots/vi/climb.jpg)](docs/screenshots/vi/climb.jpg) | [![Lễ hội đèn lồng](docs/screenshots/vi/lanterns.jpg)](docs/screenshots/vi/lanterns.jpg) | [![Vườn từ vựng](docs/screenshots/vi/garden.jpg)](docs/screenshots/vi/garden.jpg) |
 | **Quán đêm yêu quái** | **Lộ trình N5** | **Lộ trình N3** |
 | [![Quán đêm yêu quái](docs/screenshots/vi/yatai.jpg)](docs/screenshots/vi/yatai.jpg) | [![Lộ trình N5](docs/screenshots/vi/path-n5.jpg)](docs/screenshots/vi/path-n5.jpg) | [![Lộ trình N3](docs/screenshots/vi/path-n3.jpg)](docs/screenshots/vi/path-n3.jpg) |
+| **Đua xe từ vựng** | | |
+| [![Đua xe từ vựng](docs/screenshots/vi/race.jpg)](docs/screenshots/vi/race.jpg) | | |
 
 ## Ngôn ngữ
 
@@ -38,9 +40,11 @@ Danh sách buổi nằm ở [outline.ts](src/features/path/outline.ts), nội du
 - **Đấu bạn bè** — Hai tài khoản vào `/battle/friends`, chia sẻ mã phòng sáu ký tự rồi cùng bấm **Sẵn sàng**. Mỗi người trả lời theo tốc độ riêng.
 - **Khỉ leo cây và Lễ hội đèn lồng** — Ở `/battle/climb`, mỗi câu đúng đưa Saru lên một cành. Ở `/battle/lanterns`, bạn chạy tới chiếc đèn mang nghĩa đúng.
 - **Thời gian** — Mặc định chơi tới khi có người ngã. Muốn đua với đồng hồ thì chọn 1, 2, 3 hoặc 5 phút ở mục **Thời gian** trước khi bắt đầu. Ở phòng đấu bạn bè, lựa chọn của chủ phòng áp dụng cho cả hai.
+- **Đua xe từ vựng** — Ở `/battle/race`, bốn làn đường mang bốn nghĩa. Lái vào làn đúng trước khi qua cổng để tăng tốc, sai làn thì xe trượt bánh. Chưa chọn làn thì cả đường đua chờ bạn. Có bốn đường đua, ba đối thủ và góc nhìn từ ghế lái.
 - **Vườn từ vựng** — Vào `/battle/garden` để trồng sáu bông hoa, không tính giờ. Thẻ đến hạn ra trước, từ sai quay lại sau hai từ khác, chạm vào hoa để xem cách đọc, nghĩa và câu ví dụ. Lịch ôn giữ nguyên.
 - **Quán đêm yêu quái** — Ở `/battle/yatai`, tám vị khách trong truyện dân gian Nhật gọi món bằng tiếng Nhật. Bạn nghe rồi bày đúng món, đúng số lượng. Bày sai thì khách nói cần đổi gì, sai lần hai mới hiện cách đọc và nghĩa. Câu gọi món theo mẫu câu N5, N4 hoặc N3. Không có bản thu và máy cũng không có giọng đọc tiếng Nhật thì khách viết giấy.
 - **Ảnh kết quả** — Sau mỗi lượt, **Tạo ảnh kết quả** vẽ một ảnh có nhân vật, điểm và các từ vừa nhớ. Ảnh được tạo ngay trong trình duyệt, tải về hoặc chia sẻ được.
+- **Âm thanh** — Mỗi trò chơi có nhạc nền và tiếng động riêng, bật tắt bằng hai nút ở góc trên. Nhạc do dự án tự soạn, mọi tiếng được tổng hợp trong trình duyệt nên không có file âm thanh nào trong repo. Bản nhạc nằm ở [tunes.ts](src/features/battle/audio/tunes.ts), tiếng động ở [cues.ts](src/features/battle/audio/cues.ts).
 - **Toàn màn hình** — Nút ở góc trên bên phải phóng to sân đấu và ẩn thanh trình duyệt. Chế độ này được giữ khi bạn chuyển giữa các trò chơi. Trên iPhone, thanh trình duyệt vẫn hiện.
 - **Tùy chỉnh** — Chọn một trong mười hai nhân vật, phối đồ và thử đòn. Saru có bốn bộ trang phục riêng. Trình duyệt lưu lựa chọn riêng cho từng nhân vật. Các kiểu đòn dùng chung luật tính điểm.
 

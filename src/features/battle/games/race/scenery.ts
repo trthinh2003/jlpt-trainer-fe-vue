@@ -96,9 +96,16 @@ export function createScenery({ sky, ground, tint, kinds, slots, backdrop }: Tra
   const dummy = new Object3D()
   /** The camera hangs behind the kart and still sees this far back at the edges. */
   const behind = 8
+  let reach = 146
+  let tiers = [30, 62]
 
   return {
     root,
+    /** For slow devices: no ink lines, fewer leaves and a nearer horizon. */
+    simplify() {
+      reach = 90
+      tiers = [-Infinity, 16]
+    },
     update(along: number, time: number) {
       far.rotation.y = heading(along)
       dome.material.uniforms.clock.value = time
@@ -107,16 +114,16 @@ export function createScenery({ sky, ground, tint, kinds, slots, backdrop }: Tra
         const counts = [0, 0, 0]
         slots.forEach(slot => {
           const ahead = ((slot.at - along + behind) % lap + lap) % lap - behind
-          if (ahead > 146) return
+          if (ahead > reach) return
           const { x, y, z, turn } = roadPoint(along, ahead, slot.side)
           dummy.position.set(x, y - .05, z)
           dummy.rotation.y = turn + slot.turn
           // Things grow out of the haze instead of popping up.
-          dummy.scale.setScalar(slot.scale * Math.max(.001, 1 - smooth(118, 146, ahead)))
+          dummy.scale.setScalar(slot.scale * Math.max(.001, 1 - smooth(reach - 28, reach, ahead)))
           dummy.updateMatrix()
-          const tier = ahead < 30 ? 0 : ahead < 62 ? 1 : 2
+          const tier = ahead < tiers[0] ? 0 : ahead < tiers[1] ? 1 : 2
           meshes[tier].setMatrixAt(counts[tier]++, dummy.matrix)
-          if (!size || ahead > 90) return
+          if (!size || ahead > reach * .62) return
           const { scale } = dummy
           scale.set(scale.x * size[0], 1, scale.z * size[1])
           dummy.position.y = y + .025

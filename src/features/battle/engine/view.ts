@@ -16,11 +16,15 @@ interface Options {
   update: (dt: number) => void
   /** Lets the page show through behind the model. */
   transparent?: boolean
+  /** Seconds one frame may cover. A game that moves on its own needs more, or it turns into slow motion on slow devices. */
+  stride?: number
+  /** Called once when the device still crawls at the lowest resolution. */
+  relieve?: () => void
   lost: () => void
 }
 
 /** Owns one WebGL context: sizing, pausing off screen and lowering resolution on slow devices. */
-export function createView(canvas: HTMLCanvasElement, { frame, update, transparent = false, lost }: Options): View {
+export function createView(canvas: HTMLCanvasElement, { frame, update, transparent = false, stride = .05, relieve, lost }: Options): View {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: transparent })
   // Reading shader logs blocks the first frame.
   renderer.debug.checkShaderErrors = import.meta.env.DEV
@@ -32,6 +36,7 @@ export function createView(canvas: HTMLCanvasElement, { frame, update, transpare
   let handle = 0
   let previous = 0
   let slow = 0
+  let crawling = 0
 
   function render(dt: number) {
     update(dt)
@@ -54,15 +59,25 @@ export function createView(canvas: HTMLCanvasElement, { frame, update, transpare
     handle = requestAnimationFrame(tick)
     const elapsed = (now - previous) / 1000
     previous = now
-    if (elapsed > 0 && elapsed < .2) {
-      slow = Math.max(0, slow + (elapsed > 1 / 38 ? 1 : -1.5))
-      if (slow > 45 && ratio > 1) {
+    if (elapsed > 0) {
+      // One long pause, such as compiling shaders, does not make a slow device.
+      const spent = Math.min(.2, elapsed)
+      slow = Math.max(0, slow + spent * (elapsed > 1 / 38 ? 1 : -1.5))
+      crawling = Math.max(0, crawling + spent * (elapsed > 1 / 18 ? 1 : -1.5))
+      if (slow > 1.2 && ratio > 1) {
         ratio = Math.max(1, ratio - .5)
-        slow = 0
+        slow = crawling = 0
+        resize()
+      } else if (crawling > 1.6 && relieve) {
+        ratio = .6
+        relieve()
+        relieve = undefined
         resize()
       }
     }
-    render(Math.min(.05, Math.max(0, elapsed)))
+    let left = Math.min(stride, Math.max(0, elapsed))
+    for (; left > .1; left -= .1) update(.1)
+    render(left)
   }
 
   function schedule() {

@@ -146,7 +146,7 @@ function createSkids() {
 }
 
 export function createRaceScene(canvas: HTMLCanvasElement, hero: Hero, look: Look, looks: Record<Hero, Look>, rivals: Hero[], trackName: TrackName, hooks: Hooks) {
-  const view = createView(canvas, { frame: { width: 9.6, height: 6.3, distance: 8.6 }, update, lost: hooks.lost })
+  const view = createView(canvas, { frame: { width: 9.6, height: 6.3, distance: 8.6 }, stride: .4, update, relieve, lost: hooks.lost })
   const { scene, camera } = view
   camera.near = .12
   camera.far = 420
@@ -198,6 +198,7 @@ export function createRaceScene(canvas: HTMLCanvasElement, hero: Hero, look: Loo
   let front = 1
   let disposed = false
   let still = false
+  let simple = false
   let beat = beats.length
   const eye = new Vector3()
   const aim = new Vector3()
@@ -210,6 +211,7 @@ export function createRaceScene(canvas: HTMLCanvasElement, hero: Hero, look: Loo
       await new Promise(done => window.setTimeout(done, 40))
       if (disposed) return
       const racer = createRacer(name, looks[name], .036)
+      if (simple) racer.simplify()
       const shade = createShadow(1)
       shade.mesh.geometry.dispose()
       shade.mesh.geometry = new PlaneGeometry(2.7, 4.2)
@@ -219,6 +221,13 @@ export function createRaceScene(canvas: HTMLCanvasElement, hero: Hero, look: Loo
     }
   }
   void enlist()
+
+  /** Everything in its light version, for devices that cannot keep up. */
+  function relieve() {
+    simple = true
+    scenery.simplify()
+    for (const racer of [me, ...others.map(other => other.racer)]) racer.simplify()
+  }
 
   function place(group: Group, at: number, side = 0) {
     const ahead = at - along
@@ -348,8 +357,8 @@ export function createRaceScene(canvas: HTMLCanvasElement, hero: Hero, look: Loo
     const facing = phase === 'ready' ? 1 : over ? smooth(won ? 1.1 : .3, won ? 2.6 : 1.6, phaseAge) : 1 - smooth(0, 1.15, phaseAge)
     front = now || still ? (phase === 'playing' ? 0 : 1) : facing
     me.showBody(!inside)
-    me.detail(inside || front > .3)
-    for (const { racer } of others) racer.detail(front > .3)
+    me.detail(!simple && (inside || front > .3))
+    for (const { racer } of others) racer.detail(!simple && front > .3)
     if (inside) {
       from.set(x + sideways * .08, 1.5, .34)
       // An upright screen would show the empty seat below the wheel.

@@ -95,6 +95,7 @@ export interface Racer {
   showBody: (visible: boolean) => void
   /** The light version is for everybody the camera only sees from a few meters behind. */
   detail: (full: boolean) => void
+  simplify: () => void
 }
 
 /** `grain` is the size of the smallest details in the light version. */
@@ -172,6 +173,7 @@ export function createRacer(hero: Hero, look: Look, grain = .02): Racer {
       })
     },
     detail: detail.show,
+    simplify: () => detail.simplify(grain * 2),
     showBody(visible) { for (const part of trunk) part.layers.set(visible ? 0 : 1) },
   }
 }

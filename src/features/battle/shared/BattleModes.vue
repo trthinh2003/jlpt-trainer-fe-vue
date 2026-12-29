@@ -4,6 +4,7 @@ const modes = [
   { name: 'battle', icon: '⚔️', get title() { return tr('Đấu từ vựng') }, get note() { return tr('Một mình đấu Yuki') } },
   { name: 'climb', icon: '🐒', get title() { return tr('Khỉ leo cây') }, get note() { return tr('Đúng một câu, lên một nấc') } },
   { name: 'lanterns', icon: '🏮', get title() { return tr('Lễ hội đèn lồng') }, get note() { return tr('Chạy đến nghĩa đúng') } },
+  { name: 'race', icon: '🏎️', get title() { return tr('Đua xe từ vựng') }, get note() { return tr('Lái vào làn có nghĩa đúng') } },
   { name: 'garden', icon: '🌷', get title() { return tr('Vườn từ vựng') }, get note() { return tr('Thong thả, không tính giờ') } },
   { name: 'yatai', icon: '🍡', get title() { return tr('Quán đêm yêu quái') }, get note() { return tr('Nghe khách gọi món') } },
   { name: 'duel', icon: '🤝', get title() { return tr('Đấu bạn bè') }, get note() { return tr('Tạo hoặc nhập mã phòng') } },
@@ -28,8 +29,9 @@ a:hover { background:#fff1d8 }
 span { font-size:24px; line-height:1.2 }
 b { font-size:15px }
 small { font-size:12px; color:#694e50 }
+@media(max-width:759px), (max-height:540px) { a:last-child { grid-column:1/-1 } }
 @media(max-width:460px) { b { font-size:13px } small { display:none } }
 @media(min-width:760px) and (min-height:541px) {
-  nav { grid-template-columns:repeat(6,minmax(0,1fr)); max-width:880px }
+  nav { grid-template-columns:repeat(7,minmax(0,1fr)); max-width:980px }
 }
 </style>

@@ -98,8 +98,11 @@ export class Sculpt {
       // Hair carries the profile of its strand above 1, which shapes the highlight.
       colors[i * 4 + 3] = finish + (shade && finish === surface.hair ? shade[i * 2 + 1] : 0)
     }
+    const hull = hullNormals(position, normal)
+    // The dark layer of loose leaves sits under them. Outside, it would cover them.
+    if (shape.userData.under) for (let i = 0; i < hull.length; i++) hull[i] *= -1
     const index = shape.index?.array ?? Uint32Array.from({ length: count }, (_, i) => i)
-    this.parts.push({ position, normal, hull: hullNormals(position, normal), color: colors, index })
+    this.parts.push({ position, normal, hull, color: colors, index })
     shape.dispose()
     return this
   }

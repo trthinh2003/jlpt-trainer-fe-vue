@@ -25,8 +25,12 @@ const vertexShader = /* glsl */`
   void main() {
     vPaint = color;
     vLocal = position;
-    vec4 world = modelMatrix * vec4(sway(position, color.a), 1.);
-    vNormal = normalize(mat3(modelMatrix) * normal);
+    mat4 place = modelMatrix;
+    #ifdef USE_INSTANCING
+      place *= instanceMatrix;
+    #endif
+    vec4 world = place * vec4(sway(position, color.a), 1.);
+    vNormal = normalize(mat3(place) * normal);
     vEye = cameraPosition - world.xyz;
     gl_Position = projectionMatrix * viewMatrix * world;
   }`
@@ -65,8 +69,12 @@ const outlineVertex = /* glsl */`
   varying vec3 vInk;
   void main() {
     vInk = color.rgb * vec3(.2, .09, .2) + vec3(.012, .004, .018);
-    vec4 view = modelViewMatrix * vec4(sway(position, color.a), 1.);
-    view.xyz += normalize(normalMatrix * hull) * thickness * clamp(-view.z * .16, .55, 1.6);
+    mat4 place = modelViewMatrix;
+    #ifdef USE_INSTANCING
+      place *= instanceMatrix;
+    #endif
+    vec4 view = place * vec4(sway(position, color.a), 1.);
+    view.xyz += normalize(mat3(place) * hull) * thickness * clamp(-view.z * .16, .55, 1.6);
     // Sit slightly behind the surface, so strands that almost touch do not show dotted lines.
     view.z -= .014;
     gl_Position = projectionMatrix * view;

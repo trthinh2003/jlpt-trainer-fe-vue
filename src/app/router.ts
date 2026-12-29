@@ -105,6 +105,12 @@ export const router = createRouter({
       meta: { requiresAuth: true, title: 'Lễ hội đèn lồng' },
     },
     {
+      path: '/battle/race',
+      name: 'race',
+      component: () => import('@/features/battle/games/race/RacePage.vue'),
+      meta: { requiresAuth: true, title: 'Đua xe từ vựng' },
+    },
+    {
       path: '/battle/garden',
       name: 'garden',
       component: () => import('@/features/battle/games/garden/GardenPage.vue'),

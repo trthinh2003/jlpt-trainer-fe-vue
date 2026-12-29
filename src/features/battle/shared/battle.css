@@ -8,8 +8,8 @@
 @media (max-width:760px) {
   .battle:not(.playing,.full) .controls { order:1; width:100%; justify-content:center }
 }
-.controls button { background:#fffdf7; color:#473148; border:1px solid #cebcb4; border-radius:12px; min-height:44px; padding:0 10px; font-size:14px }
-.controls [aria-pressed=true] { background:#d8f4ea; color:#105f54; border-color:#147269 }
+.controls :deep(button) { background:#fffdf7; color:#473148; border:1px solid #cebcb4; border-radius:12px; min-height:44px; padding:0 10px; font-size:14px }
+.controls :deep([aria-pressed=true]) { background:#d8f4ea; color:#105f54; border-color:#147269 }
 .battle :deep(:focus-visible) { outline:3px solid #137876; outline-offset:2px }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 .reduced :deep(*) { transition:none!important; animation:none!important }
@@ -18,7 +18,7 @@
 @media(max-width:540px) {
   header strong { display:none }
   header a { font-size:14px }
-  .controls button { font-size:13px; padding:0 7px }
+  .controls :deep(button) { font-size:13px; padding:0 7px }
 }
 header,.hud { display:flex; align-items:center; justify-content:space-between; padding:12px 4px }
 header a { color:#713844; padding:8px 0 }
@@ -104,7 +104,7 @@ p { margin:6px auto 12px; font-size:15px }
   :is(.full,.playing) header { position:absolute; right:env(safe-area-inset-right); z-index:1; padding:3px 8px }
   :is(.full,.playing) header :is(a,strong) { display:none }
   .battle:is(.full,.playing) .hud { padding:5px 260px 6px 10px; min-height:50px; font-size:12px }
-  .battle .controls button { font-size:13px; padding:0 7px }
+  .battle .controls :deep(button) { font-size:13px; padding:0 7px }
   :is(.full,.playing) .panel { grid-template-columns:minmax(0,1fr) clamp(252px,36%,410px) }
   .playing .quiz { padding:6px 10px }
   .playing .caption { font-size:15px }

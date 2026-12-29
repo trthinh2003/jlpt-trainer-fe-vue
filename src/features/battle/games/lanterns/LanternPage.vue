@@ -11,7 +11,7 @@ import LanternStage from './LanternStage.vue'
 
 const { avatar, hero, look } = useAvatar()
 const reduced = ref(false)
-const game = useBattleGame({ turn() {}, clear() {} })
+const game = useBattleGame({ world: 'lanterns', turn() {}, clear() {} })
 const { state, busy, error, start, answer } = game
 const poster = { scene: 'festival' as const, photograph: async (won: boolean) => (await import('../../poster/photograph')).photographHero(hero.value, look.value, won) }
 const lit = computed(() => stepOf(state.value.health))

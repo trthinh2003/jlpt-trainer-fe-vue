@@ -12,7 +12,7 @@ import ClimbStage from './ClimbStage.vue'
 
 const reduced = ref(false)
 const round = ref(0)
-const game = useBattleGame({ turn() {}, clear() {} })
+const game = useBattleGame({ world: 'climb', turn() {}, clear() {} })
 const { state, start } = game
 const { broken } = useStage()
 const outfit = ref(savedOutfit())

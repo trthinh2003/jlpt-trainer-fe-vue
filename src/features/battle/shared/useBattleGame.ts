@@ -1,17 +1,22 @@
 import { onUnmounted } from 'vue'
+import type { World } from '../audio/cues'
+import type { Voice } from '../audio/tunes'
+import { useGameSound } from '../audio/useGameSound'
 import type { BattleAnswer } from './battle'
 import { enterOnTouch } from './fullscreen'
-import { useBattleSound } from './sound'
 import { useBattleSession } from './useBattleSession'
 
 interface Hooks {
+  world: World
+  /** Instrument that plays the melody. */
+  solo?: () => Voice
   turn: (answer: BattleAnswer) => void
   clear: () => void
 }
 
-export function useBattleGame({ turn, clear }: Hooks) {
+export function useBattleGame({ world, solo, turn, clear }: Hooks) {
   const session = useBattleSession()
-  const sound = useBattleSound()
+  const sound = useGameSound(world)
   const { state, busy, error } = session
   let timer: number | undefined
 
@@ -21,10 +26,7 @@ export function useBattleGame({ turn, clear }: Hooks) {
     document.removeEventListener('visibilitychange', refresh)
     window.removeEventListener('keydown', keydown)
   }
-  onUnmounted(() => {
-    stop()
-    sound.dispose()
-  })
+  onUnmounted(stop)
 
   function keydown(event: KeyboardEvent) {
     const question = state.value.question
@@ -41,21 +43,21 @@ export function useBattleGame({ turn, clear }: Hooks) {
     if (pending) await pending
     if (state.value.phase !== 'playing') {
       stop()
+      sound.end()
       if (state.value.phase === 'timeout') sound.play('timeout')
     }
-    if (document.hidden) {
-      sound.silence()
-      clear()
-    }
+    if (document.hidden) clear()
   }
 
   async function start(existing?: string) {
     if (busy.value) return false
+    sound.wake()
     if (!existing) enterOnTouch()
     if (!await session.start(existing)) return false
     stop()
     if (state.value.phase !== 'playing') return true
     sound.play('start')
+    sound.begin(solo?.())
     window.addEventListener('keydown', keydown)
     timer = window.setInterval(refresh, 150)
     document.addEventListener('visibilitychange', refresh)
@@ -70,10 +72,10 @@ export function useBattleGame({ turn, clear }: Hooks) {
     if (next.phase === 'won' || next.phase === 'lost' || next.phase === 'completed') {
       window.clearInterval(timer)
       window.removeEventListener('keydown', keydown)
-      sound.play(next.phase === 'completed' ? 'combo' : next.phase)
-    } else {
-      sound.play(next.last?.special ? 'combo' : next.last?.right ? 'hit' : 'miss')
+      sound.end()
+      sound.play(next.phase === 'completed' ? 'won' : next.phase, .5)
     }
+    sound.play(next.last?.special ? 'combo' : next.last?.right ? 'hit' : 'miss')
     if (next.last) turn(next.last)
   }
 

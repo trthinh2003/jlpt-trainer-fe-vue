@@ -3,14 +3,16 @@ import LanguageSettings from '@/shared/components/LanguageSettings.vue'
 import { meaningOf, say } from '@/features/path/text'
 import { tr } from '@/shared/i18n'
 import { computed, nextTick, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import SoundButtons from '../../audio/SoundButtons.vue'
+import { useGameSound } from '../../audio/useGameSound'
 import { useAvatar } from '../../characters/avatars'
 import HeroPicker from '../../characters/HeroPicker.vue'
 import ResultPoster from '../../poster/ResultPoster.vue'
 import BattleModes from '../../shared/BattleModes.vue'
 import BattleSetup from '../../shared/BattleSetup.vue'
 import FullscreenButton from '../../shared/FullscreenButton.vue'
+import ToolButton from '../../shared/ToolButton.vue'
 import { enterOnTouch, useFullscreen } from '../../shared/fullscreen'
-import { useBattleSound } from '../../shared/sound'
 import { dishes, kana, plain, type DishId } from './dishes'
 import { guests } from './guests'
 import MenuBoard from './MenuBoard.vue'
@@ -24,7 +26,7 @@ import YataiStage from './YataiStage.vue'
 const { avatar, hero, look } = useAvatar()
 const { level, state, open, place, serve, next, leave } = useNight()
 const { voiced, canSpeak, speaking, speak, hush } = useGuestVoice()
-const sound = useBattleSound()
+const sound = useGameSound('yatai')
 const { full } = useFullscreen()
 const reduced = ref(false)
 /** The menu is read before the first guest arrives. */
@@ -58,6 +60,8 @@ const caption = computed(() => {
   return visit.value!.misses ? tr('{0} nói chưa đúng', [name]) : tr('{0} gọi món', [name])
 })
 
+watch(speaking, sound.hush)
+
 // The lamp burns while a guest waits. It only decides the tip.
 const lamp = ref(1)
 let lit = 0
@@ -83,19 +87,24 @@ function utter(text: string) {
 const order = (hello = '') => utter(hello + visit.value!.order.text)
 function start() {
   enterOnTouch()
+  sound.wake()
   welcomed.value = false
   open()
   sound.play('start')
+  sound.begin()
 }
 function greet() {
   welcomed.value = true
   written.value = 0
   aloud.value = spoken.value && canSpeak(visit.value!.guest)
   light()
+  sound.play('guest')
   order(guest.value!.hello)
 }
 function put(id: DishId, step: 1 | -1) {
-  if (asking.value) place(id, step)
+  if (!asking.value) return
+  place(id, step)
+  sound.play('tap')
 }
 async function offer() {
   const done = asking.value && serve(lamp.value > 0)
@@ -114,11 +123,14 @@ async function offer() {
 function proceed() {
   hush()
   const now = next()
-  if (now?.phase === 'done') sound.play('won')
-  else if (now) greet()
+  if (now?.phase === 'done') {
+    sound.end()
+    sound.play('won')
+  } else if (now) greet()
 }
 function close() {
   hush()
+  sound.end()
   leave()
 }
 /** Digits fill the tray and hand the focus to the serve button, so Enter serves. */
@@ -133,7 +145,6 @@ window.addEventListener('keydown', keydown)
 onUnmounted(() => {
   window.removeEventListener('keydown', keydown)
   clearInterval(burning)
-  sound.dispose()
 })
 </script>
 
@@ -143,8 +154,8 @@ onUnmounted(() => {
       <RouterLink :to="{ name:'vocabs' }">{{ tr('← Kho từ vựng') }}</RouterLink>
       <strong>{{ tr('Quán đêm yêu quái') }}</strong>
       <div class="controls">
-        <button :aria-label="tr('Âm thanh')" :aria-pressed="sound.enabled.value" @click="sound.toggle">{{ sound.enabled.value ? tr('Âm bật') : tr('Âm tắt') }}</button>
-        <button :aria-pressed="reduced" @click="reduced=!reduced">{{ tr('Giảm động') }}</button>
+        <SoundButtons :sound="sound" />
+        <ToolButton icon="calm" text :label="tr('Giảm động')" :pressed="reduced" @click="reduced=!reduced" />
         <FullscreenButton />
       </div>
       <LanguageSettings v-if="!playing && !full" />

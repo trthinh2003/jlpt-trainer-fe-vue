@@ -23,6 +23,7 @@ const motion = createMotion((hit, advance) => {
   if (advance && hit?.special) bloom.value = hit.serial
 })
 const game = useBattleGame({
+  world: 'versus',
   turn: last => motion.strike(last.right, last.special),
   clear() {
     motion.clear()

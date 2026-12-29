@@ -6,12 +6,15 @@ import { newId } from '@/shared/uuid'
 import BattleArena from './BattleArena.vue'
 import MoveStudio from './MoveStudio.vue'
 import HeroPicker from '../../characters/HeroPicker.vue'
+import SoundButtons from '../../audio/SoundButtons.vue'
+import { useGameSound } from '../../audio/useGameSound'
 import { useAvatar } from '../../characters/avatars'
 import ResultPoster from '../../poster/ResultPoster.vue'
 import BattleModes from '../../shared/BattleModes.vue'
 import BattleQuestion from '../../shared/BattleQuestion.vue'
 import BattleSummary from '../../shared/BattleSummary.vue'
 import FullscreenButton from '../../shared/FullscreenButton.vue'
+import ToolButton from '../../shared/ToolButton.vue'
 import GameClock from '../../shared/GameClock.vue'
 import LimitPicker from '../../shared/LimitPicker.vue'
 import { clock, useLimit } from '../../shared/limit'
@@ -31,6 +34,7 @@ const { full } = useFullscreen()
 const reduced = ref(false)
 const strike = shallowRef<Strike | null>(null)
 const forward = ref(false)
+const sound = useGameSound('versus')
 const motion = createMotion((hit, advance) => {
   strike.value = hit
   forward.value = advance
@@ -48,9 +52,20 @@ const titles = {
   get won() { return tr('Bạn thắng!') }, get lost() { return tr('Bạn thua rồi!') }, get draw() { return tr('Hòa!') }, get cancelled() { return tr('Phòng đã đóng') },
 }
 watch(room, (next, prev) => {
+  if (next?.phase === 'playing') {
+    if (prev?.phase !== 'playing') sound.play('start')
+    sound.begin()
+  } else sound.end()
   if (!next || !prev) return motion.clear()
-  if (next.health[1] < prev.health[1]) motion.strike(true, next.combo > 0 && next.combo % 3 === 0)
-  else if (next.health[0] < prev.health[0]) motion.strike(false, false)
+  if (prev.phase === 'playing' && (next.phase === 'won' || next.phase === 'lost')) sound.play(next.phase, .5)
+  if (next.health[1] < prev.health[1]) {
+    const special = next.combo > 0 && next.combo % 3 === 0
+    motion.strike(true, special)
+    sound.play(special ? 'combo' : 'hit')
+  } else if (next.health[0] < prev.health[0]) {
+    motion.strike(false, false)
+    sound.play('miss')
+  }
 })
 
 function answer(id: number | string, choice: string) {
@@ -76,8 +91,9 @@ onUnmounted(() => {
     <header>
       <RouterLink :to="{ name: 'battle' }">{{ tr('← Đấu đơn') }}</RouterLink>
       <strong>{{ tr('Đấu bạn bè') }}</strong>
-      <div class="controls">
-        <button :aria-pressed="reduced" @click="reduced=!reduced">{{ tr('Giảm động') }}</button>
+      <div class="controls" @pointerdown="sound.wake">
+        <SoundButtons :sound="sound" />
+        <ToolButton icon="calm" text :label="tr('Giảm động')" :pressed="reduced" @click="reduced=!reduced" />
         <button v-if="!broken" :aria-label="tr('Sân đấu 3D')" :aria-pressed="!flat" @click="flat=!flat">3D</button>
         <FullscreenButton />
       </div>
@@ -105,8 +121,8 @@ onUnmounted(() => {
             <button v-for="n in [5,4,3]" :key="n" :aria-pressed="level===n" @click="level=n">N{{ n }}</button>
           </div>
           <LimitPicker :busy="busy" :note="tr('Hết giờ, ai còn nhiều HP hơn sẽ thắng.')" />
-          <button class="start" :disabled="busy" @click="act('create',{level,limitSeconds:limit})">{{ tr('Tạo phòng N') }}{{ level }}</button>
-          <form @submit.prevent="act('join',{code:code.trim().toUpperCase()})">
+          <button class="start" :disabled="busy" @click="sound.wake(); act('create',{level,limitSeconds:limit})">{{ tr('Tạo phòng N') }}{{ level }}</button>
+          <form @submit.prevent="sound.wake(); act('join',{code:code.trim().toUpperCase()})">
             <label for="invite">{{ tr('Đã có mã mời?') }}</label>
             <input id="invite" v-model.trim="code" maxlength="6" placeholder="ABC234" autocomplete="off" />
             <button :disabled="busy || !/^[a-z2-9]{6}$/i.test(code)">{{ tr('Vào phòng') }}</button>

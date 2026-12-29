@@ -48,7 +48,7 @@ import { documents, lessonVoice, sections } from './credits'
 
     <section>
       <h2>{{ tr('Hình ảnh và âm thanh') }}</h2>
-      <p>{{ tr('Nhân vật, sàn đấu 3D và âm thanh trong game được làm riêng cho JLPT Trainer. Tranh món ăn, tranh trong lộ trình và quiz đầu vào được tạo bằng công cụ sinh ảnh của OpenAI.') }}</p>
+      <p>{{ tr('Nhân vật và cảnh 3D trong game được làm riêng cho JLPT Trainer. Nhạc nền do dự án tự soạn, tiếng động và nhạc cụ được tổng hợp ngay trong trình duyệt, không dùng file thu sẵn của bên khác. Tranh món ăn, tranh trong lộ trình và quiz đầu vào được tạo bằng công cụ sinh ảnh của OpenAI.') }}</p>
     </section>
 
     <section>

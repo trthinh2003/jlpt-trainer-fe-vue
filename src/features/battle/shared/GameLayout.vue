@@ -2,6 +2,7 @@
 import LanguageSettings from '@/shared/components/LanguageSettings.vue'
 import { tr } from '@/shared/i18n'
 import { computed } from 'vue'
+import SoundButtons from '../audio/SoundButtons.vue'
 import BattleHistory from './BattleHistory.vue'
 import BattleModes from './BattleModes.vue'
 import BattleQuestion from './BattleQuestion.vue'
@@ -9,6 +10,7 @@ import BattleSetup from './BattleSetup.vue'
 import BattleSummary from './BattleSummary.vue'
 import FullscreenButton from './FullscreenButton.vue'
 import GameClock from './GameClock.vue'
+import ToolButton from './ToolButton.vue'
 import LimitPicker from './LimitPicker.vue'
 import { answerStats, elapsed, remembered, type Phase } from './battle'
 import { useFullscreen } from './fullscreen'
@@ -23,6 +25,7 @@ const props = defineProps<{
   titles: Record<Phase, string>
   hint: string
   rules: string
+  chosen?: number | null
   poster: { scene: PosterScene; photograph: (won: boolean) => Promise<CanvasImageSource> }
 }>()
 const reduced = defineModel<boolean>('reduced', { required: true })
@@ -39,10 +42,8 @@ const stats = computed(() => [...answerStats(state.value.answers), { get label()
       <RouterLink :to="{ name:'vocabs' }">{{ tr('← Kho từ vựng') }}</RouterLink>
       <strong>{{ name }}</strong>
       <div class="controls">
-        <button :aria-label="tr('Âm thanh')" :aria-pressed="sound.enabled.value" @click="sound.toggle">
-          {{ sound.enabled.value ? tr('Âm bật') : tr('Âm tắt') }}
-        </button>
-        <button :aria-pressed="reduced" @click="reduced=!reduced">{{ tr('Giảm động') }}</button>
+        <SoundButtons :sound="sound" />
+        <ToolButton icon="calm" text :label="tr('Giảm động')" :pressed="reduced" @click="reduced=!reduced" />
         <slot name="controls" />
         <FullscreenButton />
       </div>
@@ -65,7 +66,7 @@ const stats = computed(() => [...answerStats(state.value.answers), { get label()
           {{ error }}
           <button v-if="state.question" @click="resync">{{ tr('Đồng bộ lại') }}</button>
         </div>
-        <BattleQuestion v-if="state.question" :disabled="busy || !!error" :question="state.question" @answer="answer" />
+        <BattleQuestion v-if="state.question" :disabled="busy || !!error" :question="state.question" :chosen="chosen" @answer="answer" />
         <template v-else>
           <p v-if="state.phase==='ready'">{{ rules }}</p>
           <template v-else>

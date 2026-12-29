@@ -60,7 +60,7 @@ The browser requests these fonts from Google Fonts. All use the [SIL Open Font L
 
 ## Pictures and sound
 
-- The 3D characters, stages, attack effects and game sounds are the project’s own code.
+- The 3D characters, stages, race tracks, attack effects and game sounds are the project’s own code. The background music was written for this project. All of it is synthesized in the browser, without samples or recordings from others.
 - The dishes, the pictures of the paths and the two pictures of the placement quiz were generated with OpenAI’s image tool. The portraits of the stall’s guests are rendered from the project’s 3D models.
 - The Google “G” is a trademark of Google LLC, and the Invertocat is a trademark of GitHub, Inc. They only mark the sign-in buttons. Neither company sponsors or endorses JLPT Trainer.
 

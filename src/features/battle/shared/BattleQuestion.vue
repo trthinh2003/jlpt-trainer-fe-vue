@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import { choiceLabels } from '@/shared/i18n/meanings'
-defineProps<{ question: { id: number | string; prompt: string; choices: string[] }; disabled: boolean }>()
+defineProps<{
+  question: { id: number | string; prompt: string; choices: string[] }
+  disabled: boolean
+  /** Set by games where a choice can still change before it counts. */
+  chosen?: number | null
+}>()
 const emit = defineEmits<{ answer: [id: number | string, choice: string] }>()
 </script>
 
@@ -8,6 +13,7 @@ const emit = defineEmits<{ answer: [id: number | string, choice: string] }>()
   <h1 lang="ja">{{ question.prompt }}</h1>
   <div class="options">
     <button v-for="(choice, index) in choiceLabels(question.choices)" :key="index" type="button" :disabled="disabled" :aria-keyshortcuts="String(index + 1)"
+      :aria-pressed="chosen === undefined ? undefined : chosen === index"
       @click="emit('answer', question.id, question.choices[index])">
       <kbd aria-hidden="true">{{ index + 1 }}</kbd>{{ choice }}
     </button>

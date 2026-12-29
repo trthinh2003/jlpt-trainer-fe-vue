@@ -3,14 +3,16 @@ import LanguageSettings from '@/shared/components/LanguageSettings.vue'
 import { tr } from '@/shared/i18n'
 import { computed, nextTick, onUnmounted, ref, useTemplateRef } from 'vue'
 import HeroPicker from '../../characters/HeroPicker.vue'
+import SoundButtons from '../../audio/SoundButtons.vue'
+import { useGameSound } from '../../audio/useGameSound'
 import { useAvatar } from '../../characters/avatars'
 import BattleModes from '../../shared/BattleModes.vue'
 import BattleQuestion from '../../shared/BattleQuestion.vue'
 import BattleSetup from '../../shared/BattleSetup.vue'
 import ResultPoster from '../../poster/ResultPoster.vue'
 import FullscreenButton from '../../shared/FullscreenButton.vue'
+import ToolButton from '../../shared/ToolButton.vue'
 import { enterOnTouch, useFullscreen } from '../../shared/fullscreen'
-import { useBattleSound } from '../../shared/sound'
 import { bedSize } from './garden'
 import GardenStage from './GardenStage.vue'
 import GardenSummary from './GardenSummary.vue'
@@ -19,7 +21,7 @@ import WordCard from './WordCard.vue'
 
 const { avatar, hero, look } = useAvatar()
 const { level, state, busy, error, sow, answer, next, leave } = useGarden()
-const sound = useBattleSound()
+const sound = useGameSound('garden')
 const { full } = useFullscreen()
 const reduced = ref(false)
 const onward = useTemplateRef('onward')
@@ -41,7 +43,10 @@ const caption = computed(() => {
 
 async function start() {
   enterOnTouch()
-  if (await sow()) sound.play('start')
+  sound.wake()
+  if (!await sow()) return
+  sound.play('start')
+  sound.begin()
 }
 async function choose(_: unknown, choice: string) {
   if (!answer(choice)) return
@@ -50,7 +55,9 @@ async function choose(_: unknown, choice: string) {
   onward.value?.focus({ preventScroll: true })
 }
 function proceed() {
-  if (next() && state.value?.phase === 'done') sound.play('won')
+  if (!next() || state.value?.phase !== 'done') return
+  sound.end()
+  sound.play('won')
 }
 function keydown(event: KeyboardEvent) {
   if (!question.value || event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey || !/^[1-4]$/.test(event.key)) return
@@ -60,7 +67,6 @@ function keydown(event: KeyboardEvent) {
 window.addEventListener('keydown', keydown)
 onUnmounted(() => {
   window.removeEventListener('keydown', keydown)
-  sound.dispose()
 })
 </script>
 
@@ -70,8 +76,8 @@ onUnmounted(() => {
       <RouterLink :to="{ name:'vocabs' }">{{ tr('← Kho từ vựng') }}</RouterLink>
       <strong>{{ tr('Vườn từ vựng') }}</strong>
       <div class="controls">
-        <button :aria-label="tr('Âm thanh')" :aria-pressed="sound.enabled.value" @click="sound.toggle">{{ sound.enabled.value ? tr('Âm bật') : tr('Âm tắt') }}</button>
-        <button :aria-pressed="reduced" @click="reduced=!reduced">{{ tr('Giảm động') }}</button>
+        <SoundButtons :sound="sound" />
+        <ToolButton icon="calm" text :label="tr('Giảm động')" :pressed="reduced" @click="reduced=!reduced" />
         <FullscreenButton />
       </div>
       <LanguageSettings v-if="!playing && !full" />
@@ -81,7 +87,7 @@ onUnmounted(() => {
         <b>{{ state ? tr('Hoa nở {0}/{1}', [bloomed, state.bed.length]) : tr('Mỗi luống {0} từ', [bedSize]) }}</b>
         <span v-if="state" class="beds" aria-hidden="true"><i v-for="(plant, i) in state.bed" :key="i" :class="{ on: plant.bloomed, now: playing && i === state.current }"></i></span>
       </div>
-      <GardenStage :key="outfit" :hero="hero" :look="look" :state="state" :reduced="reduced" />
+      <GardenStage :key="outfit" :hero="hero" :look="look" :state="state" :reduced="reduced" @poke="sound.play('tap')" />
       <div class="quiz">
         <div class="caption" role="status">{{ caption }}</div>
         <div v-if="error" role="alert">{{ error }}</div>

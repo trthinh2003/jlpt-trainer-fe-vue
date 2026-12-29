@@ -7,6 +7,7 @@ import type { createGardenScene } from './gardenScene'
 import WordCard from './WordCard.vue'
 
 const props = defineProps<{ hero: Hero; look: Look; state: GardenState | null; reduced: boolean }>()
+const emit = defineEmits<{ poke: [] }>()
 const emojis = ['🌺', '🌻', '🌷', '🪻', '🌸', '💠']
 const canvas = useTemplateRef('canvas')
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -18,6 +19,7 @@ let scene: ReturnType<typeof createGardenScene> | undefined
 const applyMotion = () => scene?.setStill(props.reduced || calm.matches)
 function toggle(index: number) {
   open.value = open.value === index ? -1 : index
+  emit('poke')
   if (!props.reduced && !calm.matches) scene?.poke(index)
 }
 function close() {

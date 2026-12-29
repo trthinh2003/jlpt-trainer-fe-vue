@@ -16,7 +16,7 @@
   "Bài học và thẻ từ": "Lessons and cards",
   "Giọng thu sẵn được tạo bằng phần mềm này. Không dùng các bản thu để huấn luyện máy học. Câu chưa có bản thu được đọc bằng giọng có sẵn trên máy bạn.": "The recorded voices were made with this software. Do not use the recordings to train machine learning models. Lines without a recording are read by a voice on your device.",
   "Hình ảnh và âm thanh": "Pictures and sound",
-  "Nhân vật, sàn đấu 3D và âm thanh trong game được làm riêng cho JLPT Trainer. Tranh món ăn, tranh trong lộ trình và quiz đầu vào được tạo bằng công cụ sinh ảnh của OpenAI.": "The 3D characters, stages and game sounds were made for JLPT Trainer. The pictures of dishes, the path and the placement quiz were generated with OpenAI’s image tool.",
+  "Nhân vật và cảnh 3D trong game được làm riêng cho JLPT Trainer. Nhạc nền do dự án tự soạn, tiếng động và nhạc cụ được tổng hợp ngay trong trình duyệt, không dùng file thu sẵn của bên khác. Tranh món ăn, tranh trong lộ trình và quiz đầu vào được tạo bằng công cụ sinh ảnh của OpenAI.": "The 3D characters and scenes were made for JLPT Trainer. The background music was written for this project, and all effects and instruments are synthesized in your browser without any recordings from others. The pictures of dishes, the path and the placement quiz were generated with OpenAI’s image tool.",
   "Kỳ thi và giáo trình": "The test and textbooks",
   "JLPT do Quỹ Giao lưu Quốc tế Nhật Bản (Japan Foundation) và Japan Educational Exchanges and Services tổ chức. Lộ trình N5 và N4 theo thứ tự bài của Minna no Nihongo, sách của 3A Corporation. Câu ví dụ và bài tập trong lộ trình là tự soạn. JLPT Trainer là dự án độc lập, không liên kết với các đơn vị này.": "The JLPT is run by the Japan Foundation and Japan Educational Exchanges and Services. The N5 and N4 paths follow the lesson order of Minna no Nihongo, published by 3A Corporation. The example sentences and exercises of the paths are original. JLPT Trainer is an independent project and is not affiliated with these organizations.",
   "Tài liệu chi tiết": "Full documents",
@@ -227,8 +227,6 @@
   "Chưa đúng, xem lại nhé": "Not quite. Try it again later.",
   "← Kho từ vựng": "← Vocabulary",
   "Âm thanh": "Sound",
-  "Âm bật": "Sound on",
-  "Âm tắt": "Sound off",
   "Giảm động": "Reduce motion",
   "Hoa nở {0}/{1}": "Flowers {0}/{1}",
   "Mỗi luống {0} từ": "{0} words per bed",
@@ -917,5 +915,6 @@
   "Khách nói": "Speaking",
   "Khách viết giấy": "Writing a note",
   "Câu gọi món khó dần theo mẫu câu N{0}. Mỗi đêm mở quán được tính là một ngày học.": "Orders get harder and use N{0} grammar. A night at the stall counts as a study day.",
-  "Máy này chưa có giọng đọc tiếng Nhật nên khách sẽ viết giấy.": "This device has no Japanese voice, so guests will write their orders."
+  "Máy này chưa có giọng đọc tiếng Nhật nên khách sẽ viết giấy.": "This device has no Japanese voice, so guests will write their orders.",
+  "Nhạc nền": "Music"
 }

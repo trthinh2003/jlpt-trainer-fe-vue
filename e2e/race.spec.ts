@@ -2,19 +2,21 @@ import { expect, test, type Page } from '@playwright/test'
 import { answer, startSample, words } from './play'
 
 const status = (page: Page) => page.locator('.quiz p[aria-live]')
-const steps = (page: Page, count: number) => expect(page.getByText(`Chặng ${count}/10`)).toBeVisible({ timeout: 30_000 })
+// Without a GPU the track can take most of a minute to load, and the kart only moves after that.
+const steps = (page: Page, count: number) => expect(page.getByText(`Chặng ${count}/10`)).toBeVisible({ timeout: 90_000 })
 async function indexOf(page: Page, right: boolean) {
   const prompt = (await page.getByRole('heading', { level: 1 }).textContent())!
   const choices = await page.locator('.options button').evaluateAll(buttons => buttons.map(button => button.lastChild!.textContent!.trim()))
   return choices.findIndex(choice => (choice === words[prompt]) === right)
 }
 
-/** Presses keys inside the page, where no slow round trip lets the kart reach the gate in between. */
+/** Presses all keys before the next frame. Without a GPU one frame can carry the kart from its stop through the gate. */
 const drive = (page: Page, lanes: number[]) => page.evaluate(async lanes => {
   const seen = []
   for (const lane of lanes) {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: String(lane + 1), cancelable: true }))
-    await new Promise(done => setTimeout(done))
+    // Vue updates the buttons in a microtask, and no frame is drawn before those are done.
+    await Promise.resolve()
     seen.push([...document.querySelectorAll('.options button')].findIndex(button => button.ariaPressed === 'true'))
   }
   return { seen, stage: document.querySelector('.hud')!.textContent }
@@ -29,11 +31,9 @@ test('steers into a lane first and scores at the gate', async ({ page }) => {
   const wrong = await indexOf(page, false)
   const right = await indexOf(page, true)
   // Changing the lane before the gate costs nothing.
-  await expect(async () => {
-    const { seen, stage } = await drive(page, [wrong, right])
-    expect(seen).toEqual([wrong, right])
-    expect(stage).toContain('Chặng 0/10')
-  }).toPass({ timeout: 20_000 })
+  const { seen, stage } = await drive(page, [wrong, right])
+  expect(seen).toEqual([wrong, right])
+  expect(stage).toContain('Chặng 0/10')
   await steps(page, 1)
   await expect(status(page)).toContainText('Tăng tốc!')
   await expect(page.getByLabel('Còn 5 tim')).toBeVisible()

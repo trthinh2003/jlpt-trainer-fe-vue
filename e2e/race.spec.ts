@@ -21,6 +21,8 @@ const drive = (page: Page, lanes: number[]) => page.evaluate(async lanes => {
 }, lanes)
 
 test('steers into a lane first and scores at the gate', async ({ page }) => {
+  // Loading the track takes most of a minute without a GPU.
+  test.slow()
   await startSample(page, '/battle/race')
   await expect(page.locator('.stage canvas')).toBeVisible({ timeout: 15_000 })
   await steps(page, 0)
@@ -40,6 +42,7 @@ test('steers into a lane first and scores at the gate', async ({ page }) => {
 })
 
 test('keeps a lane that was picked while the road was loading', async ({ page }) => {
+  test.slow()
   let arrive = () => {}
   const loaded = new Promise<void>(done => { arrive = done })
   await page.route('**/raceScene-*.js', async route => {

@@ -63,12 +63,12 @@ export function createView(canvas: HTMLCanvasElement, { frame, update, transpare
       // One long pause, such as compiling shaders, does not make a slow device.
       const spent = Math.min(.2, elapsed)
       slow = Math.max(0, slow + spent * (elapsed > 1 / 38 ? 1 : -1.5))
-      crawling = Math.max(0, crawling + spent * (elapsed > 1 / 18 ? 1 : -1.5))
+      crawling = Math.max(0, crawling + (elapsed > 1 / 18 ? Math.min(.5, elapsed) : -1.5 * elapsed))
       if (slow > 1.2 && ratio > 1) {
         ratio = Math.max(1, ratio - .5)
         slow = crawling = 0
         resize()
-      } else if (crawling > 1.6 && relieve) {
+      } else if (crawling > 2 && relieve) {
         ratio = .6
         relieve()
         relieve = undefined

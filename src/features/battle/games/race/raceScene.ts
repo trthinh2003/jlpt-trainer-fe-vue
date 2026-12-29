@@ -146,7 +146,7 @@ function createSkids() {
 }
 
 export function createRaceScene(canvas: HTMLCanvasElement, hero: Hero, look: Look, looks: Record<Hero, Look>, rivals: Hero[], trackName: TrackName, hooks: Hooks) {
-  const view = createView(canvas, { frame: { width: 9.6, height: 6.3, distance: 8.6 }, stride: .4, update, relieve, lost: hooks.lost })
+  const view = createView(canvas, { frame: { width: 9.6, height: 6.3, distance: 8.6 }, stride: 1, update, relieve, lost: hooks.lost })
   const { scene, camera } = view
   camera.near = .12
   camera.far = 420

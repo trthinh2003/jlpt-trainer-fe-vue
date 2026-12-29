@@ -33,6 +33,8 @@ const calm = window.matchMedia('(prefers-reduced-motion: reduce)')
 const fallback = ref(false)
 let scene: ReturnType<typeof createRaceScene> | undefined
 let shown = -1
+/** A lane picked before the road has loaded. */
+let early: number | null = null
 const still = () => props.reduced || calm.matches
 const enabled = computed(() => !!props.question && !props.disabled)
 const label = computed(() => props.phase === 'won' ? tr('Đường đua · Về đích') : tr('Đường đua'))
@@ -44,8 +46,12 @@ function pass(lane: number) {
 /** Without animation there is no road to drive, so picking a lane answers at once. */
 function steer(lane: number) {
   if (!enabled.value) return
-  if (scene && !still()) scene.steer(lane)
-  else pass(lane)
+  if (still() || fallback.value) pass(lane)
+  else if (scene) scene.steer(lane)
+  else {
+    early = lane
+    emit('lane', lane)
+  }
 }
 defineExpose({ steer })
 
@@ -96,6 +102,8 @@ function close() {
 }
 function lost() {
   fallback.value = true
+  early = null
+  emit('lane', null)
   close()
 }
 onMounted(async () => {
@@ -113,6 +121,7 @@ onMounted(async () => {
     scene.standings(props.steps, props.others)
     if (props.question) scene.question(choiceLabels(props.question.choices))
     scene.enable(enabled.value)
+    if (early !== null) steer(early)
   } catch {
     lost()
   }
@@ -120,6 +129,7 @@ onMounted(async () => {
 watch(() => props.reduced, applyMotion)
 watch(() => props.seat, seat => scene?.setSeat(seat))
 watch([() => props.question, () => props.phase, enabled], ([question, phase, active], [previous, before]) => {
+  if (question?.id !== previous?.id) early = null
   if (previous && props.last && question?.id !== previous.id && phase !== 'timeout') scene?.result(props.last.right, props.last.special)
   scene?.standings(props.steps, props.others)
   scene?.setPhase(phase)

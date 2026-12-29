@@ -9,27 +9,51 @@ async function indexOf(page: Page, right: boolean) {
   return choices.findIndex(choice => (choice === words[prompt]) === right)
 }
 
+/** Presses keys inside the page, where no slow round trip lets the kart reach the gate in between. */
+const drive = (page: Page, lanes: number[]) => page.evaluate(async lanes => {
+  const seen = []
+  for (const lane of lanes) {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: String(lane + 1), cancelable: true }))
+    await new Promise(done => setTimeout(done))
+    seen.push([...document.querySelectorAll('.options button')].findIndex(button => button.ariaPressed === 'true'))
+  }
+  return { seen, stage: document.querySelector('.hud')!.textContent }
+}, lanes)
+
 test('steers into a lane first and scores at the gate', async ({ page }) => {
   await startSample(page, '/battle/race')
   await expect(page.locator('.stage canvas')).toBeVisible({ timeout: 15_000 })
   await steps(page, 0)
-  const lanes = page.locator('.options button')
   const wrong = await indexOf(page, false)
   const right = await indexOf(page, true)
   // Changing the lane before the gate costs nothing.
   await expect(async () => {
-    await page.keyboard.press(String(wrong + 1))
-    await expect(lanes.nth(wrong)).toHaveAttribute('aria-pressed', 'true', { timeout: 500 })
+    const { seen, stage } = await drive(page, [wrong, right])
+    expect(seen).toEqual([wrong, right])
+    expect(stage).toContain('Chặng 0/10')
   }).toPass({ timeout: 20_000 })
-  await page.keyboard.press(String(right + 1))
-  await expect(lanes.nth(right)).toHaveAttribute('aria-pressed', 'true')
-  await expect(lanes.nth(wrong)).toHaveAttribute('aria-pressed', 'false')
-  await expect(page.getByText('Chặng 0/10')).toBeVisible()
   await steps(page, 1)
   await expect(status(page)).toContainText('Tăng tốc!')
   await expect(page.getByLabel('Còn 5 tim')).toBeVisible()
   // The next gate starts without a lane.
   await expect(page.locator('.options [aria-pressed=true]')).toHaveCount(0)
+})
+
+test('keeps a lane that was picked while the road was loading', async ({ page }) => {
+  let arrive = () => {}
+  const loaded = new Promise<void>(done => { arrive = done })
+  await page.route('**/raceScene-*.js', async route => {
+    await loaded
+    await route.continue()
+  })
+  await startSample(page, '/battle/race')
+  const right = await indexOf(page, true)
+  await page.keyboard.press(String(right + 1))
+  await expect(page.locator('.options button').nth(right)).toHaveAttribute('aria-pressed', 'true')
+  await steps(page, 0)
+  arrive()
+  await steps(page, 1)
+  await expect(page.getByLabel('Còn 5 tim')).toBeVisible()
 })
 
 test.describe('without animation', () => {

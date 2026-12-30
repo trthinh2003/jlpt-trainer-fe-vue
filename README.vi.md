@@ -4,15 +4,13 @@
 
 Frontend Vue 3 (Composition API), TypeScript và Vite cho JLPT Trainer. Ứng dụng kết nối với [backend ASP.NET Core](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.vi.md).
 
-| Kho từ vựng | Đấu từ vựng | Phòng thay đồ |
+| Kho từ vựng | Kho ngữ pháp | Lộ trình N5 |
 | :---: | :---: | :---: |
-| [![Kho từ vựng](docs/screenshots/vi/vocabulary.jpg)](docs/screenshots/vi/vocabulary.jpg) | [![Đấu từ vựng](docs/screenshots/vi/battle.jpg)](docs/screenshots/vi/battle.jpg) | [![Phòng thay đồ](docs/screenshots/vi/wardrobe.jpg)](docs/screenshots/vi/wardrobe.jpg) |
-| **Khỉ leo cây** | **Lễ hội đèn lồng** | **Vườn từ vựng** |
-| [![Khỉ leo cây](docs/screenshots/vi/climb.jpg)](docs/screenshots/vi/climb.jpg) | [![Lễ hội đèn lồng](docs/screenshots/vi/lanterns.jpg)](docs/screenshots/vi/lanterns.jpg) | [![Vườn từ vựng](docs/screenshots/vi/garden.jpg)](docs/screenshots/vi/garden.jpg) |
-| **Quán đêm yêu quái** | **Lộ trình N5** | **Lộ trình N3** |
-| [![Quán đêm yêu quái](docs/screenshots/vi/yatai.jpg)](docs/screenshots/vi/yatai.jpg) | [![Lộ trình N5](docs/screenshots/vi/path-n5.jpg)](docs/screenshots/vi/path-n5.jpg) | [![Lộ trình N3](docs/screenshots/vi/path-n3.jpg)](docs/screenshots/vi/path-n3.jpg) |
-| **Đua xe từ vựng** | | |
-| [![Đua xe từ vựng](docs/screenshots/vi/race.jpg)](docs/screenshots/vi/race.jpg) | | |
+| [![Kho từ vựng](docs/screenshots/vi/vocabulary.jpg)](docs/screenshots/vi/vocabulary.jpg) | [![Kho ngữ pháp](docs/screenshots/vi/grammar.jpg)](docs/screenshots/vi/grammar.jpg) | [![Lộ trình N5](docs/screenshots/vi/path-n5.jpg)](docs/screenshots/vi/path-n5.jpg) |
+| **Ngữ pháp trong bài N4** | **Lộ trình N3** | **Lộ trình N2** |
+| [![Ngữ pháp trong bài N4](docs/screenshots/vi/path-n4.jpg)](docs/screenshots/vi/path-n4.jpg) | [![Lộ trình N3](docs/screenshots/vi/path-n3.jpg)](docs/screenshots/vi/path-n3.jpg) | [![Lộ trình N2](docs/screenshots/vi/path-n2.jpg)](docs/screenshots/vi/path-n2.jpg) |
+
+Ảnh dùng dữ liệu mẫu. Chọn ảnh để xem kích thước đầy đủ.
 
 ## Ngôn ngữ
 
@@ -34,7 +32,7 @@ Danh sách buổi nằm ở [outline.ts](src/features/path/outline.ts), nội du
 
 ## Kotoba Battle
 
-Đăng nhập rồi chọn **Trò chơi** trên thanh menu. Ảnh trên dùng dữ liệu mẫu. Chọn ảnh để xem kích thước đầy đủ.
+Đăng nhập rồi chọn **Trò chơi** trên thanh menu.
 
 - **Đấu đơn** — Vào `/battle`, chọn **Mẫu** để chơi thử hoặc chọn N5, N4, N3 để lấy từ trong kho. Cứ ba câu đúng liên tiếp sẽ có một đòn mạnh. Bạn có thể đấu bằng thẻ đến hạn và thêm từ sai vào bộ ôn sau trận.
 - **Đấu bạn bè** — Hai tài khoản vào `/battle/friends`, chia sẻ mã phòng sáu ký tự rồi cùng bấm **Sẵn sàng**. Mỗi người trả lời theo tốc độ riêng.

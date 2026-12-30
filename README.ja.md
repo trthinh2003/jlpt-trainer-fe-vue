@@ -4,15 +4,13 @@
 
 Vue 3（Composition API）、TypeScript、Vite で構築した JLPT Trainer の学習画面です。別リポジトリの [ASP.NET Core バックエンド](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.ja.md)に接続します。
 
-| 語彙一覧 | 語彙バトル | 着せ替え |
+| 語彙一覧 | 文法一覧 | N5 コース |
 | :---: | :---: | :---: |
-| [![語彙一覧](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![語彙バトル](docs/screenshots/battle.jpg)](docs/screenshots/battle.jpg) | [![着せ替え](docs/screenshots/wardrobe.jpg)](docs/screenshots/wardrobe.jpg) |
-| **さるの木登り** | **ランタン祭り** | **単語の庭** |
-| [![さるの木登り](docs/screenshots/climb.jpg)](docs/screenshots/climb.jpg) | [![ランタン祭り](docs/screenshots/lanterns.jpg)](docs/screenshots/lanterns.jpg) | [![単語の庭](docs/screenshots/garden.jpg)](docs/screenshots/garden.jpg) |
-| **あやかし屋台** | **N5 コース** | **N3 コース** |
-| [![あやかし屋台](docs/screenshots/yatai.jpg)](docs/screenshots/yatai.jpg) | [![N5 コース](docs/screenshots/path-n5.jpg)](docs/screenshots/path-n5.jpg) | [![N3 コース](docs/screenshots/path-n3.jpg)](docs/screenshots/path-n3.jpg) |
-| **単語レース** | | |
-| [![単語レース](docs/screenshots/race.jpg)](docs/screenshots/race.jpg) | | |
+| [![語彙一覧](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![文法一覧](docs/screenshots/grammar.jpg)](docs/screenshots/grammar.jpg) | [![N5 コース](docs/screenshots/path-n5.jpg)](docs/screenshots/path-n5.jpg) |
+| **N4 レッスンの文法** | **N3 コース** | **N2 コース** |
+| [![N4 レッスンの文法](docs/screenshots/path-n4.jpg)](docs/screenshots/path-n4.jpg) | [![N3 コース](docs/screenshots/path-n3.jpg)](docs/screenshots/path-n3.jpg) | [![N2 コース](docs/screenshots/path-n2.jpg)](docs/screenshots/path-n2.jpg) |
+
+画像はサンプルデータを使った画面です。クリックすると拡大できます。
 
 ## 言語設定
 
@@ -32,7 +30,7 @@ N2（`/n2`）の最初のステージは「本の交換会」です。独自に�
 
 ## Kotoba Battle
 
-ログインして画面上部の **Games**（ゲーム）を開きます。上の画像はサンプルデータを使った画面です。クリックすると拡大できます。
+ログインして画面上部の **Games**（ゲーム）を開きます。
 
 - **ひとりで練習** — `/battle` で **Sample** を選ぶとサンプルで遊べます。N5・N4・N3 の語彙や復習期限を迎えたカードでも練習できます。3問連続で正解するたびに攻撃が強くなり、終了後に間違えた単語を復習リストに追加できます。
 - **友達と対戦** — それぞれのアカウントで `/battle/friends` を開き、6文字のルームコードを共有します。二人とも **I’m ready** を押すと、自分のペースで回答できます。

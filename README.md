@@ -4,15 +4,13 @@
 
 The JLPT Trainer learning interface, built with Vue 3, the Composition API, TypeScript, and Vite. The app uses the companion [ASP.NET Core backend](https://github.com/trthinh2003/jlpt-trainer-api/blob/main/README.md).
 
-| Vocabulary catalog | Vocabulary battle | Character wardrobe |
+| Vocabulary catalog | Grammar catalog | N5 path |
 | :---: | :---: | :---: |
-| [![Vocabulary catalog](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![Vocabulary battle](docs/screenshots/battle.jpg)](docs/screenshots/battle.jpg) | [![Character wardrobe](docs/screenshots/wardrobe.jpg)](docs/screenshots/wardrobe.jpg) |
-| **Monkey climb** | **Lantern festival** | **Word garden** |
-| [![Monkey climb](docs/screenshots/climb.jpg)](docs/screenshots/climb.jpg) | [![Lantern festival](docs/screenshots/lanterns.jpg)](docs/screenshots/lanterns.jpg) | [![Word garden](docs/screenshots/garden.jpg)](docs/screenshots/garden.jpg) |
-| **Yokai night stall** | **N5 path** | **N3 path** |
-| [![Yokai night stall](docs/screenshots/yatai.jpg)](docs/screenshots/yatai.jpg) | [![N5 path](docs/screenshots/path-n5.jpg)](docs/screenshots/path-n5.jpg) | [![N3 path](docs/screenshots/path-n3.jpg)](docs/screenshots/path-n3.jpg) |
-| **Word race** | | |
-| [![Word race](docs/screenshots/race.jpg)](docs/screenshots/race.jpg) | | |
+| [![Vocabulary catalog](docs/screenshots/vocabulary.jpg)](docs/screenshots/vocabulary.jpg) | [![Grammar catalog](docs/screenshots/grammar.jpg)](docs/screenshots/grammar.jpg) | [![N5 path](docs/screenshots/path-n5.jpg)](docs/screenshots/path-n5.jpg) |
+| **Grammar in an N4 lesson** | **N3 path** | **N2 path** |
+| [![Grammar in an N4 lesson](docs/screenshots/path-n4.jpg)](docs/screenshots/path-n4.jpg) | [![N3 path](docs/screenshots/path-n3.jpg)](docs/screenshots/path-n3.jpg) | [![N2 path](docs/screenshots/path-n2.jpg)](docs/screenshots/path-n2.jpg) |
+
+The screenshots use sample data. Select an image to enlarge it.
 
 ## Language settings
 
@@ -34,7 +32,7 @@ The list of lessons is in [outline.ts](src/features/path/outline.ts), the biling
 
 ## Kotoba Battle
 
-Sign in and open **Games** in the header. The screenshots above use sample data. Select an image to enlarge it.
+Sign in and open **Games** in the header.
 
 - **Solo** — Open `/battle` and choose **Sample** for a local practice round, or pick N5, N4 or N3 to play from the catalog. Three correct answers in a row trigger a stronger hit. You can practice due cards and add missed words to review after the round.
 - **Friends** — Open `/battle/friends` with two accounts. Share the six-character room code and both press **I’m ready**. Each player answers at their own pace.

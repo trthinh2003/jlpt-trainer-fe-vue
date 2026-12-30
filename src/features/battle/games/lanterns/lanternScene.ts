@@ -178,6 +178,8 @@ export function createLanternScene(canvas: HTMLCanvasElement, hero: Hero, look: 
       pose.shinL = [Math.max(0, swing) * .86, 0, 0]
       pose.shinR = [Math.max(0, -swing) * .86, 0, 0]
       pose.armL = [-swing * .65, 0, .35]
+      pose.handL = undefined
+      pose.fingersL = 'relax'
       pose.armR = [swing * .65, 0, -.35]
       pose.lift = Math.abs(swing) * .12
       const hit = places.findIndex(([x, z], i) => (goal < 0 || i === goal) && Math.hypot(position.x - x, position.z - z) < .62)

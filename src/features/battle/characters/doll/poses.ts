@@ -1,11 +1,14 @@
-import { Vector3 } from 'three'
+import { Quaternion, Vector3 } from 'three'
 import type { Attack } from '../avatars'
 import { jointNames, type Joint, type Puppet } from './doll'
+import { handShapes, type HandShape, type HandShapeName } from './hands'
 import type { Mood } from './face'
 import type { P3 } from '../../engine/sculpt'
 import { clamp, pulse, smooth } from '../../engine/math'
 
 export type Pose = Partial<Record<Joint, P3>> & { lift?: number; forward?: number; squash?: number; spin?: number; lean?: number
+  /** Without them the fingers go back to rest. */
+  fingersL?: HandShapeName | HandShape; fingersR?: HandShapeName | HandShape
   /** Expression that belongs to this pose. */
   mood?: Mood
   /** Where the eyes point, in head units. Without it they stay on the viewer. */
@@ -19,39 +22,39 @@ export type Stance = 'calm' | 'wave' | 'dream' | 'shy' | 'proud' | 'ready' | 'pa
 
 /** Resting body language, one line per personality. Toes, hips and head all lean into the same idea. */
 const stances: Record<Stance, (t: number) => Pose> = {
-  calm: () => ({ armL: [-.42, 0, .16], foreL: [-1.5, 0, -.62], torso: [-.02, -.06, -.05], head: [.06, .04, .13] }),
+  calm: () => ({ fingersL: 'soft', handL: [.2, .5, .1], armL: [-.42, 0, .16], foreL: [-1.5, 0, -.62], torso: [-.02, -.06, -.05], head: [.06, .04, .13] }),
   wave: t => ({
-    armL: [-.24, -.56, 1.15], foreL: [-.43, 0, .82 + .24 * Math.sin(t * 5.4) * smooth(-.3, .3, Math.sin(t * .9))],
+    fingersL: 'open', handL: [0, 2.5, -.34], armL: [-.3, -.58, 1.1], foreL: [-.45, 0, .52 + .22 * Math.sin(t * 5.4) * smooth(-.3, .3, Math.sin(t * .9))],
     armR: [-.19, -.28, -.55], foreR: [-.6, 0, .32], weapon: [-.14, -.61, 0],
     torso: [-.03, -.06, -.08], head: [.025, .04, -.105], hips: [0, .05, .07], legL: [0, .12, .06], legR: [-.19, -.22, -.3], shinR: [.5, 0, 0],
   }),
-  dream: t => ({ armL: [.18, 0, .3], foreL: [-.25, 0, -.35], torso: [-.03, .05, .05], head: [-.09 + .02 * Math.sin(t * .8), .05, -.13], legL: [.05, .1, -.03], legR: [-.2, -.05, .06], shinR: [.34, 0, 0] }),
+  dream: t => ({ fingersL: 'soft', armL: [.18, 0, .3], foreL: [-.25, 0, -.35], torso: [-.03, .05, .05], head: [-.09 + .02 * Math.sin(t * .8), .05, -.13], legL: [.05, .1, -.03], legR: [-.2, -.05, .06], shinR: [.34, 0, 0] }),
   shy: () => ({
-    armL: [-.82, 0, .06], foreL: [-1.95, 0, -.42],
+    fingersL: 'soft', handL: [.35, .5, 0], armL: [-.82, 0, .06], foreL: [-1.95, 0, -.42],
     torso: [.05, .06, .04], head: [.09, .08, .19], legL: [.02, -.26, .03], legR: [-.1, .3, .05], shinR: [.24, 0, 0],
   }),
-  proud: () => ({ armL: [.42, 0, .95], foreL: [-.35, 0, -1.78], torso: [-.08, .12, -.13], head: [-.09, -.08, .14], hips: [0, .04, .13], legR: [-.14, -.24, -.16], shinR: [.22, 0, 0] }),
-  ready: () => ({ armL: [-.62, 0, .3], foreL: [-1.75, 0, -.25], torso: [.06, .14, -.07], head: [-.05, -.12, .08], legL: [-.2, .12, .12], shinL: [.26, 0, 0], legR: [.2, -.2, -.18], shinR: [.14, 0, 0] }),
+  proud: () => ({ fingersL: 'relax', armL: [.42, 0, .95], foreL: [-.35, 0, -1.78], torso: [-.08, .12, -.13], head: [-.09, -.08, .14], hips: [0, .04, .13], legR: [-.14, -.24, -.16], shinR: [.22, 0, 0] }),
+  ready: () => ({ fingersL: 'fist', handL: [0, .7, 0], armL: [-.62, 0, .3], foreL: [-1.75, 0, -.25], torso: [.06, .14, -.07], head: [-.05, -.12, .08], legL: [-.2, .12, .12], shinL: [.26, 0, 0], legR: [.2, -.2, -.18], shinR: [.14, 0, 0] }),
   paw: t => ({
-    armL: [-1.2, 0, .46], foreL: [-1.85 + .16 * Math.sin(t * 3.2), 0, -.1], torso: [.05, -.02, .07], head: [.01, .05, -.2],
+    fingersL: 'fist', handL: [.75, 0, 0], armL: [-1.2, 0, .46], foreL: [-1.85 + .16 * Math.sin(t * 3.2), 0, -.1], torso: [.05, -.02, .07], head: [.01, .05, -.2],
     hips: [0, .02, -.06], legL: [-.24, .1, .05], shinL: [.46, 0, 0], legR: [.02, -.08, -.02], shinR: [.02, 0, 0],
   }),
-  lazy: () => ({ armL: [-.3, 0, .1], foreL: [-.12, 0, 0], torso: [.17, 0, -.07], head: [-.14, .06, .16], legL: [0, .2, .02], legR: [-.04, -.2, -.02], shinR: [.06, 0, 0] }),
-  tease: () => ({ armL: [-.72, 0, .2], foreL: [-1.92, 0, -.5], torso: [-.05, .1, -.1], head: [.05, .02, .18], hips: [0, .05, .11], legR: [-.16, -.1, -.16], shinR: [.3, 0, 0] }),
+  lazy: () => ({ handL: [.1, 1.1, .25], armL: [-.36, 0, .52], foreL: [-.2, 0, -.12], torso: [.17, 0, -.07], head: [-.14, .06, .16], legL: [0, .2, .02], legR: [-.04, -.2, -.02], shinR: [.06, 0, 0] }),
+  tease: () => ({ fingersL: 'point', handL: [.1, .5, 0], armL: [-.72, 0, .2], foreL: [-1.92, 0, -.5], torso: [-.05, .1, -.1], head: [.05, .02, .18], hips: [0, .05, .11], legR: [-.16, -.1, -.16], shinR: [.3, 0, 0] }),
   blaze: t => ({
-    armL: [-.55, 0, .42], foreL: [-1.95, 0, -.3 + .05 * Math.sin(t * 6)], armR: [-.5, 0, -.42], foreR: [-1.35, 0, .1], torso: [.1, .12, -.09], head: [-.08, -.08, .1],
+    fingersL: 'fist', handL: [0, .8, 0], armL: [-.55, 0, .42], foreL: [-1.95, 0, -.3 + .05 * Math.sin(t * 6)], armR: [-.5, 0, -.42], foreR: [-1.35, 0, .1], torso: [.1, .12, -.09], head: [-.08, -.08, .1],
     hips: [0, .06, .03], legL: [-.26, .16, .17], shinL: [.36, 0, 0], legR: [.2, -.24, -.24], shinR: [.2, 0, 0], tail: [.1 * Math.sin(t * 2.4), .4 * Math.sin(t * 1.9), 0],
   }),
   aloof: () => ({
-    armL: [.12, 0, .2], foreL: [-.42, 0, -.12], armR: [-.1, 0, -.36], foreR: [-.45, 0, -.05], torso: [-.05, -.12, -.05], head: [.08, .06, .07],
+    armL: [.06, 0, .36], foreL: [-.42, 0, -.2], armR: [-.1, 0, -.36], foreR: [-.45, 0, -.05], torso: [-.05, -.12, -.05], head: [.08, .06, .07],
     hips: [0, .06, .07], legL: [.04, .1, .02], legR: [-.16, -.2, -.14], shinR: [.18, 0, 0],
   }),
   seal: t => ({
-    armL: [-1.02, 0, -.06], foreL: [-1.62, 0, -.42], torso: [.12, .1, .04], head: [-.08, -.06, -.1 + .02 * Math.sin(t * 2)],
+    fingersL: 'peace', handL: [-.1, .2, .1], armL: [-.78, 0, .02], foreL: [-1.72, 0, -.34], torso: [.12, .1, .04], head: [-.08, -.06, -.1 + .02 * Math.sin(t * 2)],
     hips: [0, .04, -.04], legL: [-.42, .14, .14], shinL: [.62, 0, 0], legR: [.18, -.22, -.18], shinR: [.4, 0, 0], lift: -.035,
   }),
   gent: () => ({
-    armL: [-.34, 0, .14], foreL: [-1.72, 0, -.86], armR: [-.3, 0, -.34], foreR: [-.62, 0, 0], torso: [-.07, .08, -.06], head: [-.02, -.04, .13],
+    fingersL: 'soft', handL: [.2, .6, 0], armL: [-.34, 0, .14], foreL: [-1.72, 0, -.86], armR: [-.3, 0, -.34], foreR: [-.62, 0, 0], torso: [-.07, .08, -.06], head: [-.02, -.04, .13],
     hips: [0, .04, .1], legL: [.02, .06, -.02], legR: [-.1, -.3, .1], shinR: [.2, 0, 0],
   }),
 }
@@ -59,7 +62,7 @@ const stances: Record<Stance, (t: number) => Pose> = {
 /** Now and then each character does something of their own. `k` rises to 1 and back, `t` runs through the gesture. */
 const gestures: Record<Stance, (k: number, t: number) => Pose> = {
   calm: k => ({ mood: 'joy', head: [.1 * k, 0, .1 * k], torso: [.05 * k, 0, 0], foreL: [-.35 * k, 0, 0] }),
-  wave: (k, t) => ({ mood: 'wink', lift: .1 * Math.abs(Math.sin(t * 7)) * k, head: [0, 0, -.08 * k], foreL: [0, 0, .3 * Math.sin(t * 14) * k], shinR: [.7 * k, 0, 0] }),
+  wave: (k, t) => ({ mood: 'wink', fingersL: 'peace', lift: .1 * Math.abs(Math.sin(t * 7)) * k, head: [0, 0, -.08 * k], foreL: [0, 0, .3 * Math.sin(t * 14) * k], shinR: [.7 * k, 0, 0] }),
   dream: k => ({ mood: 'joy', head: [-.12 * k, 0, .24 * k], torso: [-.04 * k, .12 * k, 0], armL: [-.3 * k, 0, .55 * k] }),
   shy: (k, t) => ({ mood: 'joy', lift: .035 * Math.abs(Math.sin(t * 8)) * k, torso: [.04 * k, .22 * Math.sin(t * 6) * k, 0], head: [.05 * k, 0, .06 * k], armL: [-.15 * k, 0, -.08 * k] }),
   proud: (k, t) => ({ mood: 'wink', head: [-.06 * k, 0, .08 * k], torso: [-.05 * k, 0, 0], tail: [0, .5 * Math.sin(t * 9) * k, 0] }),
@@ -76,13 +79,25 @@ const gestures: Record<Stance, (k: number, t: number) => Pose> = {
   gent: k => ({ mood: 'wink', armL: [-1.5 * k, 0, .42 * k], foreL: [-.35 * k, 0, .5 * k], torso: [.16 * k, 0, 0], head: [.1 * k, 0, .06 * k] }),
 }
 
-const every = 7.4
+/** Loose fingers are never quite still. A slow ripple runs from the index to the little finger. */
+function stir(shape: HandShapeName, t: number): HandShape {
+  return handShapes[shape].map(([knuckle, middle, tip, side], i) => {
+    const wave = Math.sin(t * 1.15 - i * .6) + .35 * Math.sin(t * 2.6 + i)
+    return [knuckle + .06 * wave, middle + .075 * wave, tip, side]
+  }) as HandShape
+}
+
+// Sample a time slot once by its number. Sampling the same instant at any frame rate gives the same pose.
+const variation = (slot: number) => Math.abs(Math.sin(slot * 127.1 + 19.3) * 43758.5) % 1
+const personalities = Object.keys(stances) as Stance[]
 const lasts = 1.7
 
 /** Weight rests on one leg, the other knee stays loose, and breathing never quite repeats. */
-export function idle(t: number, stance: Stance = 'calm'): Pose {
-  const breath = Math.sin(t * 2.1)
-  const drift = Math.sin(t * .75) + .4 * Math.sin(t * 1.31 + 1)
+export function idle(t: number, stance: Stance = 'calm', focus?: [number, number]): Pose {
+  const seed = personalities.indexOf(stance)
+  const beat = t * (1 + .055 * Math.sin(seed * 5))
+  const breath = Math.sin(beat * 2.1 + .25 * Math.sin(beat * 1.1))
+  const drift = Math.sin(beat * .75) + .4 * Math.sin(beat * 1.31 + 1)
   const pose: Pose = {
     lift: 0, squash: .01 * breath, hips: [0, .05, .07],
     torso: [.02, -.05, -.075], head: [.02, .02, .06],
@@ -100,39 +115,58 @@ export function idle(t: number, stance: Stance = 'calm'): Pose {
   add('legL', 0, 0, -tilt)
   add('legR', 0, 0, -tilt)
   add('torso', .018 * breath, .03 * drift, -.018 * drift)
-  add('head', .022 * Math.sin(t * 1.3), .07 * Math.sin(t * .62), .035 * drift)
+  add('head', .022 * Math.sin(beat * 1.3), .035 * Math.sin(beat * .62), .028 * drift)
   add('armL', -.02 * breath, 0, .035 * breath)
   add('armR', -.02 * breath, 0, -.03 * breath)
+  const relax = smooth(0, .4, t)
+  add('foreL', .026 * Math.sin(beat * 2.1 - .45) * relax, 0, .016 * drift * relax)
+  add('foreR', .021 * Math.sin(beat * 2.1 - .65) * relax, 0, -.013 * drift * relax)
   // An occasional ear twitch.
-  const twitch = pulse(t % 5.3, .06, .2) * (t % 5.3 < .2 ? 1 : 0)
+  const twitch = pulse(beat % 5.3, .06, .2)
   add('earL', -.1 * twitch, 0, -.32 * twitch)
   add('earR', -.05 * twitch, 0, .1 * twitch)
 
-  const since = t % every - (every - lasts)
-  if (since > 0) {
+  const since = beat % 8 - (3.1 + 2.9 * variation(Math.floor(beat / 8) + seed * 17))
+  if (since > 0 && since < lasts) {
     const extra = gestures[stance](smooth(0, .25, since) * (1 - smooth(lasts - .35, lasts, since)), since)
     for (const joint of jointNames) if (extra[joint]) add(joint, ...extra[joint])
     pose.lift = (pose.lift ?? 0) + (extra.lift ?? 0)
-    if (since > .12 && since < lasts - .2) pose.mood = extra.mood
+    if (since > .12 && since < lasts - .2) {
+      pose.mood = extra.mood
+      pose.fingersL = extra.fingersL ?? pose.fingersL
+    }
   }
-  pose.eyes = glance(t)
+  const hand = pose.fingersL ?? 'relax'
+  if (hand === 'relax' || hand === 'soft' || hand === 'open') pose.fingersL = stir(hand, beat)
+  // Look first, then turn the chin and shoulders. As the head catches up the eyes ease back.
+  const slot = Math.floor(beat / 3.4) + 31 * seed
+  const age = beat % 3.4 - (.5 + .72 * variation(slot))
+  const hold = 1.05 + .5 * variation(slot + 5)
+  const glance = smooth(0, .065, age) * (1 - smooth(hold, hold + .1, age))
+  const turn = smooth(.12, .5, age) * (1 - smooth(hold + .1, hold + .58, age))
+  if (focus) pose.eyes = focus
+  if (glance || turn) {
+    // In a duel the resting target is the opponent. Occasionally check back toward the player.
+    const x = focus ? -Math.sign(focus[0]) : variation(slot + 7) < .5 ? -1 : 1
+    const y = stance === 'shy' ? -1 : stance === 'dream' ? 1 : variation(slot + 11) * 2 - 1
+    const follow = turn * (1 + .12 * pulse(age - .3, .18, .45))
+    add('head', -.076 * y * follow, .145 * x * follow, -.035 * x * follow)
+    add('torso', 0, .035 * x * turn, -.012 * x * turn)
+    pose.eyes = [
+      (focus?.[0] ?? 0) * (1 - glance) + x * (.036 * glance - .012 * turn),
+      (focus?.[1] ?? 0) * (1 - glance) + y * (.017 * glance - .006 * turn),
+    ]
+  }
   return pose
-}
-
-/** Eyes mostly rest on the player, then dart ahead or aside for a moment. */
-function glance(t: number): Pose['eyes'] {
-  const roll = Math.abs(Math.sin(Math.floor(t / 1.7) * 127.1)) * 43758.5 % 1
-  return roll < .6 ? undefined : [(roll - .8) * .09, roll * 7 % 1 * .01 - .003]
 }
 
 /** Eyelids for a clock that keeps running: half closed on the way down and up. */
 export function blinking(t: number): Mood | null {
-  const phase = t % 4.3
-  const late = phase - 4.1
-  // Every third blink is a quick double.
-  const early = t % 12.9 < 4.3 ? phase - 3.78 : -1
-  for (const p of [late, early]) if (p > 0 && p < .17) return p < .04 || p > .125 ? 'half' : 'blink'
-  return null
+  const slot = Math.floor(t / 4)
+  let age = t % 4 - (1.1 + 2.2 * variation(slot + 13))
+  if (age > .29 && variation(slot + 41) < .18) age -= .29
+  if (age <= 0 || age >= .175) return null
+  return age < .036 || age > .106 ? 'half' : 'blink'
 }
 
 /** `p` runs from 0 to 1. Contact happens at 0.36 for every attack. */
@@ -148,10 +182,12 @@ export function attack(kind: Attack, p: number, tilt: number, stance?: Stance): 
     ...flow, lift: .2 * Math.sin(Math.PI * smooth(.1, .5, p)), squash: -.06 * wind + .05 * hit,
     torso: [-.12 * wind + .28 * hit, .75 * wind - .55 * hit, 0], head: [.05 * wind - .16 * hit, -.4 * wind + .3 * hit, 0],
     armR: [-2.6 * wind - 1.35 * hit, 0, -.45 * wind + .35 * hit], foreR: [-.9 * wind - .1 * hit, 0, 0], weapon: [1.05 * hit, 0, 0],
-    armL: [.7 * hit - .3 * wind, 0, .5 + .5 * hit], foreL: [-.6, 0, 0], legL: [-.85 * hit - .3 * wind, 0, 0], shinL: [.5 * hit + .5 * wind, 0, 0], legR: [.6 * hit, 0, 0], shinR: [.45 * hit + .3 * wind, 0, 0],
+    fingersL: 'fist', armL: [.7 * hit - .3 * wind, 0, .5 + .5 * hit], foreL: [-.6, 0, 0], legL: [-.85 * hit - .3 * wind, 0, 0], shinL: [.5 * hit + .5 * wind, 0, 0], legR: [.6 * hit, 0, 0], shinR: [.45 * hit + .3 * wind, 0, 0],
   }
   if (kind === 'palm') return {
     ...flow, squash: -.09 * wind, torso: [-.1 * wind + .24 * hit, 0, 0], head: [-.12 * hit, 0, 0],
+    // The heels of both hands lead, with the fingers bent back.
+    fingersL: 'open', fingersR: 'open', handL: [-1.15 * hit, .25 * hit, 0], handR: [-1.15 * hit, -.25 * hit, 0],
     armL: [-.4 * wind - 1.5 * hit, 0, .2 * wind - .22 * hit], armR: [-.4 * wind - 1.5 * hit, 0, -.2 * wind + .22 * hit],
     foreL: [-1.9 * wind, 0, 0], foreR: [-1.9 * wind, 0, 0], legL: [-.6 * hit - .25 * wind, 0, .05], shinL: [.4 * hit + .5 * wind, 0, 0], legR: [.4 * hit - .25 * wind, 0, 0], shinR: [.2 * hit + .5 * wind, 0, 0],
   }
@@ -165,12 +201,12 @@ export function attack(kind: Attack, p: number, tilt: number, stance?: Stance): 
       : { armR: [-1, 0, .35], foreR: [-1.7, 0, 0] }
     return {
       ...flow, ...grip, lift: .05 * Math.abs(Math.sin(p * tau * 1.5)), torso: [.12 * hit - .08 * wind, .2 * Math.sin(p * tau), 0], head: [-.18 * hit, 0, .16 * Math.sin(p * tau * 1.5)],
-      armL: [-1.4 * hit, 0, .9 * hit + .3], foreL: [-.2, 0, 0], legL: [-.4 * hit, 0, 0], shinL: [.45 * hit, 0, 0], legR: [.1, 0, -.05],
+      fingersL: 'open', armL: [-1.4 * hit, 0, .9 * hit + .3], foreL: [-.2, 0, 0], legL: [-.4 * hit, 0, 0], shinL: [.45 * hit, 0, 0], legR: [.1, 0, -.05],
     }
   }
   return {
     ...flow, lift: .1 * hit, torso: [-.16 * wind + .12 * hit, .35 * wind - .2 * hit, 0], head: [-.12 * hit, .1, 0],
-    armR: [-2.9 * wind - 1.55 * hit, 0, -.2], foreR: [-.35 * wind, 0, 0], weapon: [1.15 * hit, 0, 0], armL: [.35 * hit, 0, .6 + .5 * hit], foreL: [-.4, 0, 0], legL: [-.45 * hit, 0, 0], shinL: [.3 * hit, 0, 0], legR: [.35 * hit, 0, 0], shinR: [.4 * hit, 0, 0],
+    armR: [-2.9 * wind - 1.55 * hit, 0, -.2], foreR: [-.35 * wind, 0, 0], weapon: [1.15 * hit, 0, 0], fingersL: 'open', armL: [.35 * hit, 0, .6 + .5 * hit], foreL: [-.4, 0, 0], legL: [-.45 * hit, 0, 0], shinL: [.3 * hit, 0, 0], legR: [.35 * hit, 0, 0], shinR: [.4 * hit, 0, 0],
   }
 }
 
@@ -179,7 +215,7 @@ export function hurt(kind: Attack | 'magic', p: number): Pose {
   const k = pulse(p, .22, 1)
   const wobble = Math.sin(p * tau * 3) * k
   const base: Pose = {
-    head: [-.32 * k, .1 * wobble, .16 * wobble], armL: [-.5 * k, 0, .3 + 1.2 * k], armR: [-.5 * k, 0, -.3 - 1.2 * k], foreL: [-.4, 0, 0], foreR: [-.4, 0, 0],
+    fingersL: 'open', head: [-.32 * k, .1 * wobble, .16 * wobble], armL: [-.5 * k, 0, .3 + 1.2 * k], armR: [-.5 * k, 0, -.3 - 1.2 * k], foreL: [-.4, 0, 0], foreR: [-.4, 0, 0],
     earL: [-.7 * k, 0, 0], earR: [-.7 * k, 0, 0], tailL: [.4 * k, 0, .5 * k], tailR: [.4 * k, 0, -.5 * k], mane: [.3 * k, 0, 0], skirt: [.15 * k, 0, 0], legL: [-.45 * k, 0, .05 * k], shinL: [.6 * k, 0, 0], legR: [.05 * k, 0, -.08 * k], shinR: [.4 * k, 0, 0],
   }
   if (kind === 'palm') return { ...base, torso: [-.35 * k, 0, 0], forward: -.42 * k }
@@ -196,6 +232,7 @@ export function cheer(t: number): Pose {
     lift: .26 * hop, squash: -.07 * (1 - smooth(0, .3, hop)), spin: tau * smooth(.05, .75, t), torso: [-.06, 0, .08 * Math.sin(t * 5)], head: [-.1, 0, .14 * Math.sin(t * 5)],
     // Arms are shorter than the head is tall, so raised hands stay out to the side and in front of the hair.
     armL: [-.45, -.6, 1.38 + wave], armR: [-.45, .6, -1.38 + wave], foreL: [-.55, 0, .62 + wave], foreR: [-.55, 0, -.62 + wave], weapon: [1.6, 0, -1.1],
+    fingersL: 'open',
     legL: [-.5 * hop, 0, .08], shinL: [1.05 * hop, 0, 0], legR: [.12 * hop, 0, -.08], shinR: [.75 * hop, 0, 0], skirt: [-.12 * hop, 0, 0], tailL: [0, 0, .4 * hop], tailR: [0, 0, -.4 * hop], mane: [.12 * hop, 0, 0],
     earL: [-.2 * hop, 0, 0], earR: [-.2 * hop, 0, 0], tail: [0, .5 * Math.sin(t * 9), 0], cape: [.6 * hop, 0, 0],
   }
@@ -209,6 +246,7 @@ export function triumph(t: number): Pose {
   return {
     lift: .5 * air, squash: -.1 * pulse(t, .06, .14) - .07 * pulse(t - .6, .06, .2), spin: tau * smooth(.12, .6, t),
     hips: [0, .05 * held, .08 * held], torso: [-.1 * held, .14 * held, -.08 * held + .015 * beat], head: [-.1 * held, -.1 * held, .14 * held],
+    fingersL: 'fist',
     // The fist goes up and well out to the side, clear of the face and of a wide hat.
     armR: [-.35 * held - .8 * air, 0, -1.95 * held - .2], foreR: [-.25, 0, -.35 * held], weapon: [1.5 * held + .8 * (1 - held), 0, -.95 * held], armL: [.45 * held - .6 * air, 0, .95 * held + .4 * air], foreL: [-.4 * air, 0, -1.75 * held],
     legL: [-.7 * air + .02, .1, .12 * held], shinL: [1.1 * air, 0, 0], legR: [-.15 * air - .12 * held, -.22 * held, -.2 * held], shinR: [.8 * air + .2 * held, 0, 0],
@@ -235,12 +273,69 @@ const axes = ['x', 'y', 'z'] as const
 const springy = new Set<Joint>(['mane', 'cape', 'skirt', 'tail', 'earL', 'earR', 'tailL', 'tailR'])
 
 /** Eyes hold on to the viewer, who stands at yaw 0, as far as they can turn. */
-const eyeReach = { x: .021, y: .012 }
+const eyeReach = { x: .038, y: .018 }
+const neutral: P3 = [0, 0, 0]
 
-interface Follow { speed: Map<Joint, Vector3>; at: Vector3; velocity: Vector3; bend: Vector3; head: Vector3 }
+// Exact damped motion over one frame, even when the software renderer takes a whole second.
+function spring(dt: number, stiffness: number, drag: number) {
+  const half = drag / 2
+  const frequency = Math.sqrt(stiffness - half * half)
+  const decay = Math.exp(-half * dt)
+  const c = decay * Math.cos(frequency * dt)
+  const s = decay * Math.sin(frequency * dt) / frequency
+  return { position: c + half * s, velocity: c - half * s, travel: s, force: stiffness * s }
+}
+
+interface Follow { speed: Map<Joint, Vector3>; fore: Record<'L' | 'R', Vector3>; at: Vector3; velocity: Vector3; bend: Vector3; head: Vector3 }
 const follows = new WeakMap<Puppet, Follow>()
 const here = new Vector3()
 const turned = new Vector3()
+
+const down = new Vector3()
+const palm = new Vector3()
+const reach = new Quaternion()
+/** How far a forearm turns: from the back of the hand in front to the palm in front. */
+const [least, most] = [-.2, 3]
+
+/** Turns the palm to the thigh when the arm hangs, half down when it points ahead, and forward when it is raised. */
+function palmTurn(arm: Quaternion, fore: Quaternion, side: number, now?: number) {
+  reach.copy(arm).multiply(fore)
+  down.set(0, -1, 0).applyQuaternion(reach)
+  const raised = smooth(-.1, .7, down.y)
+  const ahead = Math.max(0, down.z)
+  palm.set(-side * (1 - .7 * raised), -.7 * ahead, 1.1 * raised - .3 * (1 - raised) * (1 - ahead)).applyQuaternion(reach.invert())
+  const turn = Math.atan2(-palm.x, -palm.z) * side
+  if (turn >= least && turn <= most) return side * turn
+  // Out of reach on both sides. Stay at the nearer end instead of swinging all the way round.
+  return side * ((now === undefined ? turn > -Math.PI / 2 && turn < 0 : now * side < (least + most) / 2) ? least : most)
+}
+
+/** The hand trails behind the forearm and swings past when it stops. */
+function moveHand(puppet: Puppet, side: 'L' | 'R', pose: Pose, last: Vector3, dt: number, speed: number) {
+  const { joints, hands } = puppet
+  const hand = hands?.[side]
+  const arm = joints[`arm${side}`], fore = joints[`fore${side}`]
+  const { rotation } = joints[`hand${side}`]
+  const x = arm.rotation.x + fore.rotation.x, z = arm.rotation.z + fore.rotation.z
+  const sign = side === 'L' ? 1 : -1
+  const grips = hand?.holds && !pose[`fingers${side}`]
+  let [flex, twist, lean] = pose[`hand${side}`] ?? (!hand || grips ? neutral : [.1, palmTurn(arm.quaternion, fore.quaternion, sign, dt > 0 ? rotation.y + (hand.holds ? sign * Math.PI / 2 : 0) : undefined), 0])
+  // A hand made to hold things sits a quarter turn around the wrist.
+  if (hand?.holds && !grips) [flex, twist, lean] = [sign * lean, twist - sign * Math.PI / 2, -sign * flex]
+  let bend = flex, tilt = lean
+  if (dt > 0) {
+    const drag = hand?.holds ? .03 : .075
+    const dx = clamp(drag * (last.x - x) / dt, -.32, .32), dz = clamp(drag * (last.z - z) / dt, -.32, .32)
+    bend += dx * Math.cos(twist) - dz * Math.sin(twist)
+    tilt += dx * Math.sin(twist) + dz * Math.cos(twist)
+  }
+  last.set(x, 0, z)
+  const k = dt > 0 ? 1 - Math.exp(-speed * .7 * dt) : 1
+  rotation.set(rotation.x + (bend - rotation.x) * k, rotation.y + (twist - rotation.y) * k, rotation.z + (tilt - rotation.z) * k)
+  if (!hand) return
+  const shape = pose[`fingers${side}`] ?? hand.rest
+  hand.reach(typeof shape === 'string' ? handShapes[shape] : shape, dt, speed)
+}
 
 const farthest = .4
 const neck = .6
@@ -257,9 +352,13 @@ function faceBack(angle: number) {
 export function settle(puppet: Puppet, pose: Pose, dt: number, speed: number) {
   const { root, joints, ink } = puppet
   let follow = follows.get(puppet)
-  if (!follow) follows.set(puppet, follow = { speed: new Map(), at: new Vector3(), velocity: new Vector3(), bend: new Vector3(), head: new Vector3() })
+  if (!follow) follows.set(puppet, follow = { speed: new Map(), fore: { L: new Vector3(), R: new Vector3() }, at: new Vector3(), velocity: new Vector3(), bend: new Vector3(), head: new Vector3() })
   const still = dt <= 0
   const k = still ? 1 : 1 - Math.exp(-speed * dt)
+  const hips = still ? 1 : 1 - Math.exp(-speed * 1.3 * dt)
+  const neckTurn = still ? 1 : 1 - Math.exp(-speed * .82 * dt)
+  const elbow = still ? 1 : 1 - Math.exp(-speed * .78 * dt)
+  const loose = spring(Math.max(0, dt), 130, 11)
   const lean = (joint: Joint) => joints[joint].rotation
   turned.set(lean('torso').x + lean('head').x, lean('torso').y + lean('head').y, lean('torso').z + lean('head').z)
 
@@ -267,24 +366,39 @@ export function settle(puppet: Puppet, pose: Pose, dt: number, speed: number) {
   const back = pose.viewer === undefined ? 0 : faceBack(root.rotation.y + turn('hips') + turn('torso') + turn('head') - pose.viewer)
 
   for (const name of jointNames) {
-    const target = [...pose[name] ?? [0, 0, 0]]
-    if (name === 'head') target[1] += back
+    if (name === 'handL' || name === 'handR') continue
+    const [x, y, z] = pose[name] ?? neutral
     const { rotation } = joints[name]
+    if (!springy.has(name)) {
+      const blend = name === 'hips' ? hips : name === 'head' ? neckTurn
+        : name === 'foreL' || name === 'foreR' ? elbow : k
+      const yaw = name === 'head' ? y + back : y
+      rotation.set(rotation.x + (x - rotation.x) * blend, rotation.y + (yaw - rotation.y) * blend,
+        rotation.z + (z - rotation.z) * blend)
+      continue
+    }
     let swing = follow.speed.get(name)
     if (!swing) follow.speed.set(name, swing = new Vector3())
-    axes.forEach((axis, i) => {
-      if (still || !springy.has(name)) {
-        rotation[axis] += (target[i] - rotation[axis]) * k
-        swing[axis] = 0
-      } else {
-        swing[axis] += ((target[i] - rotation[axis]) * 130 - swing[axis] * 11) * dt
-        rotation[axis] += swing[axis] * dt
-      }
-    })
+    if (still) {
+      swing.set(0, 0, 0)
+      rotation.set(x, y, z)
+      continue
+    }
+    const dx = rotation.x - x, dy = rotation.y - y, dz = rotation.z - z
+    rotation.set(
+      x + dx * loose.position + swing.x * loose.travel,
+      y + dy * loose.position + swing.y * loose.travel,
+      z + dz * loose.position + swing.z * loose.travel,
+    )
+    swing.set(swing.x * loose.velocity - dx * loose.force, swing.y * loose.velocity - dy * loose.force,
+      swing.z * loose.velocity - dz * loose.force)
   }
 
+  moveHand(puppet, 'L', pose, follow.fore.L, dt, speed)
+  moveHand(puppet, 'R', pose, follow.fore.R, dt, speed)
+
   const [ax, ay] = pose.eyes ?? [-.05 * (root.rotation.y + lean('hips').y + turned.y - (pose.viewer ?? 0)), .04 * turned.x]
-  const jump = still ? 1 : 1 - Math.exp(-28 * dt)
+  const jump = still ? 1 : 1 - Math.exp(-42 * dt)
   puppet.gaze.x += (clamp(ax, -eyeReach.x, eyeReach.x) - puppet.gaze.x) * jump
   puppet.gaze.y += (clamp(ay, -eyeReach.y, eyeReach.y) - puppet.gaze.y) * jump
 
@@ -303,9 +417,12 @@ export function settle(puppet: Puppet, pose: Pose, dt: number, speed: number) {
       Math.min(0, .16 * -(here.y - at.y) / dt) + .1 * Math.max(0, -(here.y - at.y) / dt),
       -.2 * (vz * Math.cos(angle) - vx * Math.sin(angle)) + .1 * (turned.x - head.x) / dt,
     ]
+    const cloth = spring(dt, 70, 8)
     axes.forEach((axis, i) => {
-      velocity[axis] += ((clamp(goal[i], -.55, .55) - bend[axis]) * 70 - velocity[axis] * 8) * dt
-      bend[axis] += velocity[axis] * dt
+      const target = clamp(goal[i], -.55, .55)
+      const delta = bend[axis] - target
+      bend[axis] = target + delta * cloth.position + velocity[axis] * cloth.travel
+      velocity[axis] = velocity[axis] * cloth.velocity - delta * cloth.force
     })
     ink.breeze.value += dt
   }

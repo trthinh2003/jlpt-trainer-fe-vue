@@ -3,6 +3,7 @@ import { fabrics, isBoy, presets, type Hero, type Look } from '../../characters/
 import { createDoll, type Puppet } from '../../characters/doll/doll'
 import { blinking, type Pose } from '../../characters/doll/poses'
 import { createDetail } from '../../engine/coarse'
+import { clamp, smooth } from '../../engine/math'
 import { createInk, inked } from '../../engine/toon'
 import { ball, fade, heart, lock, plate, Sculpt, star, surface, turned } from '../../engine/sculpt'
 
@@ -64,21 +65,34 @@ function body(dark: string, light: string, accent: string) {
   return art
 }
 
-/** Hands follow the wheel, hips and head lean into the bend. */
-export function drive(hero: Hero, time: number, steer: number, speed: number): Pose {
+/** Hands follow the `wheel`, hips and head lean into the bend. */
+export function drive(hero: Hero, time: number, steer: number, speed: number, wheel = steer): Pose {
+  steer = clamp(steer, -1, 1)
+  wheel = clamp(wheel, -1, 1)
   const hum = .012 * Math.sin(time * 21) * Math.min(1, speed / 20)
   const wind = Math.min(1, speed / 40)
+  // Check the neighbouring karts on the grid, then look into each turn ahead of the wheel.
+  const phase = time % 3.6
+  const glance = smooth(.6, .72, phase) * (1 - smooth(1.65, 1.78, phase))
+    * (Math.floor(time / 3.6) % 2 ? -1 : 1) * (1 - smooth(0, 6, speed))
   // The girls have narrow shoulders and need to reach further for the wheel.
   const [reach, spread] = isBoy(hero) ? [-1.36, .06] : [-1.52, .2]
   return {
     torso: [.06 - .1 * wind, -.12 * steer, -.1 * steer + hum], head: [.02 + .05 * Math.sin(time * 1.6), -.3 * steer, -.13 * steer + .03 * Math.sin(time * 1.1)],
-    armL: [reach - .3 * steer, 0, spread], foreL: [-.3 + .1 * steer, 0, -.04],
-    armR: [reach + .3 * steer, 0, -spread], foreR: [-.3 - .1 * steer, 0, .04],
+    armL: [reach, 0, spread], foreL: [Math.min(0, -.3 - .42 * wheel), 0, -.04],
+    armR: [reach, 0, -spread], foreR: [Math.min(0, -.3 + .42 * wheel), 0, .04],
     legL: [-1.34, .06, .06], shinL: [.42, 0, 0], legR: [-1.34, -.06, -.06], shinR: [.42 + .08 * wind, 0, 0],
     skirt: [-.3, 0, 0], cape: [.35 + .5 * wind, 0, 0], mane: [.1 * wind, 0, -.12 * steer], tail: [.5, .3 * Math.sin(time * 5), 0],
     tailL: [.35 * wind, 0, .1 * wind - .2 * steer], tailR: [.35 * wind, 0, -.1 * wind - .2 * steer], earL: [-.25 * wind, 0, 0], earR: [-.25 * wind, 0, 0],
-    eyes: [0, 0], mood: blinking(time) ?? undefined,
+    eyes: [.032 * glance - .035 * steer, -.006 * Math.abs(glance) + .007 * wind], mood: blinking(time) ?? undefined,
   }
+}
+
+/** One hand waves, the other punches the air a moment later. */
+export function cheer(pose: Pose, time: number, age: number): Pose {
+  const wave = Math.sin(time * 7.5), punch = Math.max(0, Math.sin(time * 5.2))
+  const next: Pose = { ...pose, fingersL: 'open', armL: [-.5, -.6, 1.5 + .05 * wave], foreL: [-.5, 0, .5 + .26 * wave], head: [-.1, .06 * Math.sin(time * 1.3), .1 * Math.sin(time * 3.7)] }
+  return age < .13 ? next : { ...next, fingersR: 'fist', armR: [-.55, .55, -1.42 - .16 * punch], foreR: [-.75 + .3 * punch, 0, -.6] }
 }
 
 const seat = -.05
@@ -88,19 +102,20 @@ export interface Racer {
   /** Doll and kart as one body. Its origin is on the road, facing +z. */
   puppet: Puppet
   roll: (angle: number) => void
-  /** Turns the front wheels and the steering wheel. */
-  steer: (amount: number) => void
+  /** Turns the front wheels and the steering wheel, as fast as the arms follow. */
+  steer: (amount: number, dt?: number) => void
   flame: (power: number, special: boolean, time: number) => void
   /** From the seat only the arms are in sight. */
   showBody: (visible: boolean) => void
-  /** The light version is for everybody the camera only sees from a few meters behind. */
-  detail: (full: boolean) => void
+  /** The light version is for everybody the camera only sees from a few meters behind. Its hands always hold the wheel. */
+  detail: (full: boolean, hands?: boolean) => void
   simplify: () => void
 }
 
 /** `grain` is the size of the smallest details in the light version. */
 export function createRacer(hero: Hero, look: Look, grain = .02): Racer {
   const doll = createDoll(hero, { ...look, attack: 'palm' })
+  for (const hand of Object.values(doll.hands!)) hand.hold()
   const [, dark, light] = fabrics[look.fabric]
   const accent = presets[hero].color
   const root = new Group()
@@ -139,7 +154,7 @@ export function createRacer(hero: Hero, look: Look, grain = .02): Racer {
   fire.body.uniforms.shade.value.set('#ffffff')
   doll.root.position.set(0, seat, -.2)
   root.add(doll.root)
-  const detail = createDetail(root, grain)
+  const detail = createDetail(root, grain, [{ hand: doll.joints.handL, arm: doll.joints.foreL }, { hand: doll.joints.handR, arm: doll.joints.foreR }])
   const trunk: Object3D[] = []
   const { armL, armR } = doll.joints
   doll.root.traverse(part => {
@@ -157,12 +172,15 @@ export function createRacer(hero: Hero, look: Look, grain = .02): Racer {
       for (const material of [ink.body, ink.outline, fire.body]) material?.dispose()
     },
   }
+  let turned = 0
   return {
     hero, color: accent, puppet,
     roll(angle) { for (const { wheel } of wheels) wheel.rotation.x = angle },
-    steer(amount) {
-      for (const { pivot } of wheels.slice(0, 2)) pivot.rotation.y = -amount * .42
-      handle.rotation.z = amount * .9
+    steer(amount, dt = 0) {
+      turned += (clamp(amount, -1, 1) - turned) * (dt > 0 ? 1 - Math.exp(-12 * dt) : 1)
+      for (const { pivot } of wheels.slice(0, 2)) pivot.rotation.y = -turned * .42
+      // The short arms cannot follow a bigger turn.
+      handle.rotation.z = turned * .24
     },
     flame(power, special, time) {
       fire.body.uniforms.flash.value.set(special ? '#7df3ff' : '#ff8a3c')

@@ -32,7 +32,8 @@ const faceFragment = /* glsl */`
   void main() {
     vec4 white = pick(mood, vAt, areas[1], places[1]);
     vec4 iris = pick(eyes, vAt - gaze, areas[2], places[2]) * white.a;
-    vec4 shine = pick(eyes, vAt - gaze * .65, areas[3], places[3]) * white.a;
+    // Keep the reflections on the iris when the character looks sideways or blinks.
+    vec4 shine = pick(eyes, vAt - gaze * .76, areas[3], places[3]) * iris.a;
     gl_FragColor = over(shine, over(pick(mood, vAt, areas[0], places[0]), over(iris, white)));
     if (gl_FragColor.a < .004) discard;
   }`

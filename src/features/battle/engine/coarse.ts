@@ -1,4 +1,5 @@
-import { BackSide, BufferAttribute, BufferGeometry, Mesh, type Material, type Object3D } from 'three'
+import { BackSide, BufferAttribute, BufferGeometry, Matrix3, Mesh, type Material, type Matrix4, type Object3D } from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 
 /** A lighter copy for things seen from afar. Points in the same small cube become one, for painted surfaces only if they face the same way. */
 export function coarsen(geometry: BufferGeometry, size: number, painted = true) {
@@ -42,23 +43,45 @@ export function coarsen(geometry: BufferGeometry, size: number, painted = true) 
   return light.setIndex(faces)
 }
 
-/** Lets a whole figure switch between its full and its light meshes. */
-export function createDetail(root: Object3D, size: number) {
-  const parts: { mesh: Mesh; full: BufferGeometry; light: BufferGeometry; line: boolean }[] = []
+function join(base: BufferGeometry, extra: BufferGeometry, place: Matrix4) {
+  const moved = extra.clone().applyMatrix4(place)
+  ;(moved.attributes.hull as BufferAttribute).applyNormalMatrix(new Matrix3().getNormalMatrix(place))
+  return mergeGeometries([base, moved])
+}
+
+const meshesOf = (root: Object3D) => {
+  const found: Mesh[] = []
+  root.traverse(node => { if (node instanceof Mesh) found.push(node) })
+  return found
+}
+
+/** Lets a whole figure switch between its full and its light meshes. In the light version each `held` hand is one piece with its arm, in the pose it has now. Such an arm is a single shape. */
+export function createDetail(root: Object3D, size: number, held: { hand: Object3D; arm: Object3D }[] = []) {
+  const parts: { mesh: Mesh; full: BufferGeometry; light: BufferGeometry; line: boolean; holds: boolean }[] = []
   const lighten = (full: BufferGeometry, line: boolean) => coarsen(full, line ? size * 1.3 : size, !line)
-  root.traverse(mesh => {
-    if (!(mesh instanceof Mesh)) return
-    const full: BufferGeometry = mesh.geometry
-    if (!full.index || !full.attributes.normal || full.groups.length || full.index.count < 600) return
-    const line = (mesh.material as Material).side === BackSide
-    parts.push({ mesh, full, line, light: lighten(full, line) })
+  root.updateMatrixWorld(true)
+  const grips = held.map(({ hand, arm }) => {
+    const own = meshesOf(hand)
+    return { own, arm: meshesOf(arm).filter(mesh => !own.includes(mesh)), place: arm.matrixWorld.clone().invert().multiply(own[0].matrixWorld) }
   })
+  for (const mesh of meshesOf(root)) {
+    const full: BufferGeometry = mesh.geometry
+    if (!full.index || !full.attributes.normal || full.groups.length || grips.some(grip => grip.own.includes(mesh))) continue
+    const grip = grips.find(({ arm }) => arm.includes(mesh))
+    if (!grip && full.index.count < 600) continue
+    const line = (mesh.material as Material).side === BackSide
+    parts.push({ mesh, full, line, light: lighten(grip ? join(full, grip.own[0].geometry, grip.place) : full, line), holds: !!grip })
+  }
   return {
-    show(everything: boolean) { for (const { mesh, full, light } of parts) mesh.geometry = everything ? full : light },
+    show(everything: boolean, hands = everything) {
+      for (const { mesh, full, light, holds } of parts) mesh.geometry = (holds ? hands : everything) ? full : light
+      for (const { hand } of held) hand.visible = hands
+    },
     /** For slow devices: a rougher light version. */
     simplify(grain: number) {
       size = grain
       for (const part of parts) {
+        if (part.holds) continue
         const old = part.light
         part.light = lighten(part.full, part.line)
         if (part.mesh.geometry === old) part.mesh.geometry = part.light

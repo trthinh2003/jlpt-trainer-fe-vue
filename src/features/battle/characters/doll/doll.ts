@@ -7,6 +7,7 @@ import { designs, type Design, type DollName } from './designs'
 import type { FaceStyle, Mood } from './face'
 import { createFace } from './faceMesh'
 import { polish } from './finish'
+import { createHand, handShapes, type Hand, type HandShape } from './hands'
 import { buildEarlobes, buildEars, buildHair, buildTail, type Haircut } from './hairstyles'
 import { chibiHead, complexion } from './head'
 import { buildHeadwear } from './headwear'
@@ -15,13 +16,17 @@ import { buildWeapon } from './weapons'
 
 export const jointNames = [
   'hips', 'torso', 'head', 'skirt', 'mane', 'cape', 'tail', 'earL', 'earR', 'tailL', 'tailR',
-  'armL', 'armR', 'foreL', 'foreR', 'legL', 'legR', 'shinL', 'shinR', 'weapon',
+  'armL', 'armR', 'foreL', 'foreR', 'handL', 'handR', 'legL', 'legR', 'shinL', 'shinR', 'weapon',
 ] as const
 export type Joint = typeof jointNames[number]
+
+/** `rest` is the shape between gestures. A hand that holds something keeps its palm to the body. */
+export interface Grasp extends Hand { rest: HandShape; holds: boolean; hold: (shape?: HandShape) => void }
 
 export interface Puppet {
   root: Group
   joints: Record<Joint, Group>
+  hands?: Record<'L' | 'R', Grasp>
   ink: Ink
   /** Where the eyes point, in head units. Positive x is the character's left. */
   gaze: Vector2
@@ -40,6 +45,8 @@ export function createPuppet(style: FaceStyle, parents: Record<Joint, [Joint | n
     joints[name].position.set(...at)
     ;(parent ? joints[parent] : root).add(joints[name])
   }
+  // The arm turns the palm first, then the wrist bends the way the palm faces.
+  joints.handL.rotation.order = joints.handR.rotation.order = 'YXZ'
   const head = new Group()
   head.position.set(...headAt)
   joints.head.add(head)
@@ -66,9 +73,26 @@ const rig: Record<Joint, [Joint | null, P3]> = {
   foreL: ['armL', [0, -.19, 0]], foreR: ['armR', [0, -.19, 0]],
   legL: ['hips', [.088, -.02, 0]], legR: ['hips', [-.088, -.02, 0]],
   shinL: ['legL', [0, -.33, 0]], shinR: ['legR', [0, -.33, 0]],
-  weapon: ['foreR', [0, -.23, .02]],
+  handL: ['foreL', [0, -.155, 0]], handR: ['foreR', [0, -.155, 0]],
+  weapon: ['handR', [.026, -.082, 0]],
 }
 const headAt: P3 = [0, .5, 0]
+
+function attachHand(joint: Group, side: 1 | -1, skin: string, size: number, ink: Ink): Grasp {
+  const hand = createHand(side, skin)
+  const mesh = inked(hand.geometry, ink)
+  mesh.scale.setScalar(size)
+  joint.add(mesh)
+  return {
+    ...hand, rest: handShapes.relax, holds: false,
+    hold(shape = handShapes.grip) {
+      this.rest = shape
+      this.holds = true
+      mesh.rotation.y = side * Math.PI / 2
+      hand.reach(shape)
+    },
+  }
+}
 
 export function createDoll(name: DollName, look: Look): Puppet {
   return assembleDoll(name, designs[name], look)
@@ -114,5 +138,8 @@ export function assembleDoll(haircut: Haircut, design: Design, look: Look,
     const geometry = parts[joint].build()
     if (geometry) joints[joint].add(inked(geometry, puppet.ink))
   }
+  const size = design.boy ? 1.07 : 1
+  const hands = puppet.hands = { L: attachHand(joints.handL, 1, skin, size, puppet.ink), R: attachHand(joints.handR, -1, skin, size, puppet.ink) }
+  if (weapon !== 'palm') hands.R.hold(weapon === 'flame' ? handShapes.fist : undefined)
   return puppet
 }

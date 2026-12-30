@@ -138,7 +138,7 @@ export function createStallScene(canvas: HTMLCanvasElement, hero: Hero, look: Lo
       pose = {
         ...idle(clock), hips: [0, 0, 0], torso: [.06, 0, .04 * swing], head: [0, 0, -.03 * swing], lift: Math.abs(swing) * .07,
         legL: [swing * .6, 0, 0], legR: [-swing * .6, 0, 0], shinL: [Math.max(0, -swing) * .8, 0, 0], shinR: [Math.max(0, swing) * .8, 0, 0],
-        armL: [-swing * .5, 0, .28], armR: [swing * .5, 0, -.28], foreL: [-.4, 0, 0], foreR: [-.4, 0, 0],
+        handL: undefined, armL: [-swing * .5, 0, .28], armR: [swing * .5, 0, -.28], foreL: [-.4, 0, 0], foreR: [-.4, 0, 0],
       }
       mood = item.mood === 'glad' ? 'joy' : 'smile'
       turn = heading * 1.2
@@ -146,14 +146,16 @@ export function createStallScene(canvas: HTMLCanvasElement, hero: Hero, look: Lo
       pose = thank(item.name, t + .12)
       mood = 'joy'
     } else {
-      pose = wait(item.name, t)
-      mood = blinking(clock) ?? 'calm'
+      const blink = blinking(t + .8)
       if (speaking) {
-        pose = order(item.name, clock)
-        mood = Math.sin(clock * 15) > 0 ? 'smile' : 'calm'
+        pose = order(item.name, t)
+        mood = blink ?? (Math.sin(clock * 15) > 0 ? 'smile' : 'calm')
       } else if (item.mood === 'upset' && t < 2.6) {
         pose = sulk(item.name, t, pulse(t, .2, 2.6))
         mood = 'sad'
+      } else {
+        pose = wait(item.name, t)
+        mood = blink ?? 'calm'
       }
     }
     const { rotation } = puppet.root
@@ -175,15 +177,19 @@ export function createStallScene(canvas: HTMLCanvasElement, hero: Hero, look: Lo
       pose = done ? { ...(designs[hero].boy ? triumph(party) : cheer(party)), spin: 0 } : idle(clock, 'proud')
       mood = 'joy'
     } else {
-      pose = idle(clock, designs[hero].stance)
+      pose = idle(clock, designs[hero].stance, guest ? [.024, 0] : undefined)
+      if (speaking && guest) pose.eyes = [.032, .002]
       if (upset) pose.head = [.12, -.1, .14]
       mood = upset ? 'sad' : blinking(clock) ?? 'smile'
     }
     if (!state) {
       // Waves with the near hand, so the hair does not hide it.
+      pose.fingersR = 'open'
       pose.armR = [-.28, .6, -1.2]
       pose.foreR = [-.35, 0, -.82 + .24 * Math.sin(clock * 6)]
       pose.armL = [-.05, -.1, .3]
+      pose.handL = undefined
+      pose.fingersL = 'relax'
       pose.foreL = [-.4, 0, -.15]
     }
     pose.viewer = 0

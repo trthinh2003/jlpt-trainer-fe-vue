@@ -63,6 +63,7 @@ export function createGardenScene(canvas: HTMLCanvasElement, hero: Hero, look: L
   const doll = createDoll(hero, { ...look, attack: 'palm' })
   const can = inked(wateringCan().build()!, ink)
   doll.joints.weapon.add(can)
+  doll.hands?.R.hold()
   const shadow = createShadow(1.35)
   const effects = createEffects(scene)
   const position = doll.root.position
@@ -246,6 +247,8 @@ export function createGardenScene(canvas: HTMLCanvasElement, hero: Hero, look: L
       pose.shinL = [Math.max(0, -swing) * .8, 0, 0]
       pose.shinR = [Math.max(0, swing) * .8, 0, 0]
       pose.armL = [-swing * .5, 0, .28]
+      pose.handL = undefined
+      pose.fingersL = 'relax'
       pose.foreL = [-.4, 0, 0]
       pose.hips = [0, 0, 0]
       pose.torso = [.06, 0, .03 * swing]

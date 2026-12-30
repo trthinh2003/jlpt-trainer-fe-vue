@@ -17,7 +17,8 @@ const rig: Record<Joint, [Joint | null, P3]> = {
   skirt: ['hips', [0, 0, 0]], cape: ['torso', [0, .32, -.08]], tail: ['hips', [0, .02, -.15]], mane: ['head', [0, .43, 0]],
   earL: ['head', [.48, .5, -.04]], earR: ['head', [-.48, .5, -.04]], tailL: ['head', [0, 0, 0]], tailR: ['head', [0, 0, 0]],
   armL: ['torso', [.17, .28, 0]], armR: ['torso', [-.17, .28, 0]], foreL: ['armL', [0, -.2, 0]], foreR: ['armR', [0, -.2, 0]],
-  legL: ['hips', [.1, -.02, .02]], legR: ['hips', [-.1, -.02, .02]], shinL: ['legL', [0, -.2, 0]], shinR: ['legR', [0, -.2, 0]], weapon: ['foreR', [0, -.23, .02]],
+  legL: ['hips', [.1, -.02, .02]], legR: ['hips', [-.1, -.02, .02]], shinL: ['legL', [0, -.2, 0]], shinR: ['legR', [0, -.2, 0]],
+  handL: ['foreL', [0, -.17, 0]], handR: ['foreR', [0, -.17, 0]], weapon: ['handR', [0, -.06, .02]],
 }
 const fur = '#a9683f'
 const dark = '#7f4a2f'
@@ -62,8 +63,9 @@ export function createMonkey(outfit: Outfit = 'forest'): Puppet {
     const s = side === 'L' ? 1 : -1
     const limb = (length: number, r: number) => turned([[0, .04], [r, .015], [r, -length * .5], [r * .9, -length], [0, -length - .03]], { smooth: 12, segments: 14, square: 2.5 })
     parts[`arm${side}`].add(limb(.2, .062), fur)
-    parts[`fore${side}`].add(limb(.17, .056), fur).add(ball(.075, .075, .066, 2.4, 16), cream, { at: [0, -.215, .005] })
-      .add(ball(.026, .045, .026, 2.2, 10), cream, { at: [s * -.062, -.19, .03], turn: [0, 0, s * -.5] })
+    parts[`fore${side}`].add(limb(.17, .056), fur)
+    parts[`hand${side}`].add(ball(.075, .075, .066, 2.4, 16), cream, { at: [0, -.045, .005] })
+      .add(ball(.026, .045, .026, 2.2, 10), cream, { at: [s * -.062, -.02, .03], turn: [0, 0, s * -.5] })
     parts[`leg${side}`].add(limb(.2, .075), fur).add(ball(.095, .06, .15, 2.5, 18), cream, { at: [0, -.265, .055] })
   }
   for (const joint of jointNames) {

@@ -9,7 +9,7 @@ import { leaf, petal, plate, star } from '../../engine/sculpt'
 import { createView } from '../../engine/view'
 import { topStep, type Phase } from '../../shared/battle'
 import { createArch, createGate } from './gate'
-import { createRacer, drive, type Racer } from './kart'
+import { cheer, createRacer, drive, type Racer } from './kart'
 import { laneAt, laneCount, laneWidth, speedFor, type Pace } from './race'
 import { createRoad, curveAt, roadPoint } from './road'
 import { createScenery } from './scenery'
@@ -195,7 +195,7 @@ export function createRaceScene(canvas: HTMLCanvasElement, hero: Hero, look: Loo
   let steps = 0
   let targets = [2.7, 2.1, 1.4]
   let surge = 0
-  let front = 1
+  let opening = .5
   let disposed = false
   let still = false
   let simple = false
@@ -272,9 +272,10 @@ export function createRaceScene(canvas: HTMLCanvasElement, hero: Hero, look: Loo
       rival.shadow.follow(point.x, point.y + .02, point.z, 0)
       if (!root.visible) return
       racer.roll(wheel)
-      racer.steer(slide + curveAt(along) * 40)
+      const turn = slide + curveAt(along) * 40
+      racer.steer(turn, now ? -1 : dt)
       racer.flame(racing && rival.ahead < goal - 1.2 ? .55 : 0, false, clock)
-      const pose = drive(racer.hero, clock + i * 1.7, slide, speed)
+      const pose = drive(racer.hero, clock + i * 1.7, slide, speed, turn)
       if (!racing) pose.head = [.02, (rival.x < x ? -.35 : .35), 0]
       settle(racer.puppet, pose, now ? -1 : dt, 14)
       racer.puppet.express(phase === 'lost' ? 'smile' : pose.mood ?? (surge > 1.5 ? 'bold' : 'calm'))
@@ -329,6 +330,9 @@ export function createRaceScene(canvas: HTMLCanvasElement, hero: Hero, look: Loo
     scenery.update(along, clock)
 
     const { root } = me.puppet
+    // Behind the kart while racing, in front of it before the start and after the finish.
+    const facing = phase === 'ready' ? 1 : over ? smooth(won ? 1.1 : .3, won ? 2.6 : 1.6, phaseAge) : 1 - smooth(0, 1.15, phaseAge)
+    const front = now || still ? (phase === 'playing' ? 0 : 1) : facing
     const inside = seat === 'cockpit' && phase === 'playing' && front < .02
     // The view from the seat shakes instead of spinning around.
     const spin = slip > 0 && !inside ? Math.PI * 2 * smooth(0, 1, 1 - slip / 1.25) : 0
@@ -337,7 +341,8 @@ export function createRaceScene(canvas: HTMLCanvasElement, hero: Hero, look: Loo
     root.rotation.set(-.05 * nitro, Math.PI - sideways * .42 - bend * 9 + spin, sideways * .06 + bend * 4)
     shadow.follow(x, .02, 0, bump)
     me.roll(wheel)
-    me.steer(clamp(sideways * 1.2 + bend * 60, -1, 1))
+    const turn = sideways * 1.2 + bend * 60
+    me.steer(turn, now ? -1 : dt)
     me.flame(nitro, special, clock)
     if (nitro > .1 && dt && Math.random() < dt * 22) effects.burst(special ? 'star' : 'flame', to.set(x + (Math.random() - .5) * .6, .55, 1.9), special ? ['#8ff2ff', '#ffb0e4', '#fff3a8'] : ['#ffb347', '#ff7a4d'], 2, 1.2)
     if (slip > .15 && dt) skids.lay(along - .9, x, slip * 5)
@@ -345,19 +350,16 @@ export function createRaceScene(canvas: HTMLCanvasElement, hero: Hero, look: Loo
     if (speed > 20 && dt && Math.random() < dt * 9) effects.burst('bubble', to.set(x + (Math.random() < .5 ? -.8 : .8), .2, 1.5), ['#ffffff'], 1, .7)
     if (slip > .2 && dt && Math.random() < dt * 16) effects.burst('bubble', to.set(x + Math.random() - .5, .4, .8), ['#ffffff', '#e4dcf2'], 2, 1.4)
 
-    let pose: Pose = drive(hero, clock, sideways + bend * 22, speed)
-    if (phase === 'ready') pose = { ...pose, armL: [-.4, -.56, 1.25], foreL: [-.45, 0, .8 + .28 * Math.sin(clock * 5.4)], head: [-.02, .1, .1 * Math.sin(clock * 1.4)] }
-    if (won) pose = { ...pose, armL: [-.5, -.6, 1.5 + .14 * Math.sin(clock * 9)], armR: [-.5, .6, -1.5 - .14 * Math.sin(clock * 9)], foreL: [-.5, 0, .66], foreR: [-.5, 0, -.66], head: [-.1, 0, .12 * Math.sin(clock * 6)] }
+    let pose: Pose = drive(hero, clock, sideways + bend * 22, speed, turn)
+    if (phase === 'ready') pose = { ...pose, fingersL: 'open', armL: [-.4, -.56, 1.25], foreL: [-.45, 0, .8 + .28 * Math.sin(clock * 5.4)], head: [-.02, .1, .1 * Math.sin(clock * 1.4)] }
+    if (won) pose = cheer(pose, clock, now || still ? 1 : phaseAge)
     if (slip > 0) pose = { ...pose, head: [-.2, .2 * Math.sin(clock * 17), .16 * Math.sin(clock * 15)] }
     settle(me.puppet, pose, now ? -1 : dt, slip > 0 ? 30 : 16)
-    me.puppet.express(won ? 'joy' : phase === 'lost' || phase === 'timeout' ? 'sad' : slip > 0 ? slip > .5 ? 'ouch' : 'dizzy' : boost > 0 ? 'joy' : blinking(clock) ?? 'smile')
+    me.puppet.express(won ? phaseAge % 3.6 < 2.2 ? 'joy' : blinking(clock) ?? 'smile' : phase === 'lost' || phase === 'timeout' ? 'sad' : slip > 0 ? slip > .5 ? 'ouch' : 'dizzy' : boost > 0 ? 'joy' : blinking(clock) ?? 'smile')
     moveRivals(dt, now)
 
-    // Behind the kart while racing, in front of it before the start and after the finish.
-    const facing = phase === 'ready' ? 1 : over ? smooth(won ? 1.1 : .3, won ? 2.6 : 1.6, phaseAge) : 1 - smooth(0, 1.15, phaseAge)
-    front = now || still ? (phase === 'playing' ? 0 : 1) : facing
     me.showBody(!inside)
-    me.detail(!simple && (inside || front > .3))
+    me.detail(!simple && (inside || front > .3), inside || won || front > 0)
     for (const { racer } of others) racer.detail(!simple && front > .3)
     if (inside) {
       from.set(x + sideways * .08, 1.5, .34)
@@ -368,7 +370,8 @@ export function createRaceScene(canvas: HTMLCanvasElement, hero: Hero, look: Loo
       from.set(x * .62, 4.05 * wide, 9 * wide)
       to.set(x * .74 + bend * 60, 1.2, -8)
       if (front > 0) {
-        const angle = (phase === 'ready' ? .5 + .22 * Math.sin(clock * .32) : -.52) + (1 - front) * 2.6
+        if (phase === 'ready') opening = .5 + .22 * Math.sin(clock * .32)
+        const angle = (over ? -.52 : opening) + (1 - front) * 2.6
         const radius = 6.1 + (1 - front) * 2.2
         eye.set(x + Math.sin(angle) * radius, 1.75 + (1 - front) * 2, -Math.cos(angle) * radius)
         aim.set(x + (phase === 'ready' ? .1 : 0), 1.12, 0)

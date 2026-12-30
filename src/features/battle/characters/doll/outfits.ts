@@ -5,7 +5,7 @@ import {
 } from '../../engine/sculpt'
 import type { Design, Outfit } from './designs'
 import type { Joint } from './doll'
-import { bow, buildHand, drape, fingers, gold } from './parts'
+import { bow, drape, gold } from './parts'
 
 const both = [-1, 1] as const
 const silk = '#fff9f4'
@@ -395,10 +395,8 @@ export function buildOutfit(design: Design, look: Look, parts: Record<Joint, Scu
     const s = name === 'L' ? 1 : -1
     const arm = parts[`arm${name}`], fore = parts[`fore${name}`]
     arm.add(turned([[0, .04], [.049, .012], [.045, -.186], [0, -.224]], { smooth: 12, segments: 16 }), skin, {}, surface.skin)
-    fore.add(turned([[0, .03], [.045, .012], [.041, -.08], [.035, -.12], [.032, -.206]], { smooth: 10, segments: 14 }), skin, {}, surface.skin)
+    fore.add(turned([[0, .03], [.045, .012], [.042, -.07], [.032, -.125], [.0268, -.156], [0, -.174]], { smooth: 14, segments: 16 }), skin, {}, surface.skin)
     sleeves[sailor ? 'detached' : sleeve](arm, fore, wear, s)
-    if (name === 'R' && look.attack !== 'palm') buildHand(fore, s, true, skin)
-    else fingers(fore, s, skin)
     const leg = parts[`leg${name}`], shin = parts[`shin${name}`]
     leg.add(turned([[0, .03], [.082, 0], [.081, -.138], [.068, -.255], [0, -.3]], { smooth: 14, segments: 16 }), fade('#c17c88', skin, -.1, -.244), {}, surface.skin)
     legwear[legs](leg, shin, wear, design.socks)

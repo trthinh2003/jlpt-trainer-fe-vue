@@ -1,7 +1,7 @@
 import { fabrics, type Look } from '../avatars'
 import type { Design } from './designs'
 import type { Joint } from './doll'
-import { buildHand, drape, fingers, flower, gold } from './parts'
+import { drape, flower, gold } from './parts'
 import {
   ball, fade, heart, leaf, lock, mirror, plate, Sculpt, star, surface, turned, type P3, type Paint,
 } from '../../engine/sculpt'
@@ -45,13 +45,12 @@ function buildLegs(design: Design, parts: Record<Joint, Sculpt>, trousers: Paint
   }
 }
 
-function buildArms(look: Look, parts: Record<Joint, Sculpt>, sleeve: Paint | null, cuff: string, skin: string) {
+function buildArms(parts: Record<Joint, Sculpt>, sleeve: Paint | null, cuff: string, skin: string) {
   for (const side of ['L', 'R'] as const) {
-    const s = side === 'L' ? 1 : -1
     const arm = parts[`arm${side}`]
     const fore = parts[`fore${side}`]
     arm.add(turned([[0, .04], [.054, .02], [.057, -.08], [.048, -.19], [0, -.225]], { smooth: 12, segments: 14, square: 2.4 }), skin, {}, surface.skin)
-    fore.add(turned([[0, .03], [.047, .015], [.047, -.08], [.037, -.18], [0, -.2]], { smooth: 12, segments: 14, square: 2.4 }), skin, {}, surface.skin)
+    fore.add(turned([[0, .03], [.047, .015], [.046, -.07], [.036, -.125], [.0295, -.158], [0, -.176]], { smooth: 14, segments: 16, square: 2.2 }), skin, {}, surface.skin)
     if (sleeve) {
       arm.add(turned([[0, .062], [.064, .046], [.078, -.02], [.072, -.19], [.045, -.215]], { smooth: 12, segments: 16, square: 2.4 }), sleeve)
       fore.add(turned([[.045, .05], [.067, .03], [.07, -.1], [.073, -.155], [.05, -.15]], { segments: 16, square: 2.4 }), sleeve)
@@ -60,8 +59,6 @@ function buildArms(look: Look, parts: Record<Joint, Sculpt>, sleeve: Paint | nul
       // Bare arms with wrapped wrists.
       for (let i = 0; i < 4; i++) fore.add(turned([[.044, .02], [.056, .012], [.055, -.016], [.042, -.022]], { segments: 14, square: 2.4 }), cuff, { at: [0, -.05 - i * .031, 0], turn: [0, 0, i % 2 ? .14 : -.14] })
     }
-    if (side === 'R' && look.attack !== 'palm') buildHand(fore, s, true, skin)
-    else fingers(fore, s, skin)
   }
 }
 
@@ -100,7 +97,7 @@ export function buildBoyBody(design: Design, look: Look, parts: Record<Joint, Sc
     torso.add(turned([[.176, .035], [.196, .02], [.197, -.035], [.178, -.05]], { square: 2.6, depth: .78 }), '#ffb23c')
     skirt.add(lock([[.13, -.05, .13], [.17, -.18, .17], [.15, -.34, .19]], [.04, .055, .06], { flat: .22, around: [0, -.2, -1] }), '#ffb23c', {}, surface.cloth)
       .add(lock([[.11, -.05, .14], [.1, -.15, .18], [.05, -.27, .19]], [.035, .05, .05], { flat: .22, around: [0, -.2, -1] }), '#ff9a2c', {}, surface.cloth)
-    buildArms(look, parts, null, '#fff1de', skin)
+    buildArms(parts, null, '#fff1de', skin)
   } else if (wears === 'coat') {
     chest(ink)
     const tails: [number, number][] = [[.205, .05], [.23, -.08], [.29, -.28], [.35, -.5]]
@@ -122,7 +119,7 @@ export function buildBoyBody(design: Design, look: Look, parts: Record<Joint, Sc
       .add(ball(.055, .02, .04, 3, 12), '#dfe6fb', { at: [.255, .185, -.17], turn: [0, 0, -.57] }, surface.gem)
       .add(lock([[.26, .19, -.17], [.35, .33, -.16]], [.02, .02], { flat: 1 }), '#8fb7ea')
       .add(ball(.03), '#dfe6fb', { at: [.36, .345, -.16] }, surface.gem)
-    buildArms(look, parts, cloth, design.accent, skin)
+    buildArms(parts, cloth, design.accent, skin)
   } else if (wears === 'ninja') {
     chest(fade(bright, dark, .5, .2))
     torso.add(drape([[.112, .41], [.2, .375], [.236, .32], [.228, .24]], 1, .02), design.accent)
@@ -137,7 +134,7 @@ export function buildBoyBody(design: Design, look: Look, parts: Record<Joint, Sc
     cape.add(turned([[0, .26], [.075, .255], [.075, -.255], [0, -.26]], { segments: 18 }), '#fff1d2', { at: [0, -.1, -.13], turn: [0, 0, 1.15] })
       .add(turned([[.078, .035], [.088, .03], [.088, -.03], [.078, -.035]], { segments: 18 }), design.accent, { at: [0, -.1, -.13], turn: [0, 0, 1.15] })
     for (const y of [.235, -.235]) cape.add(turned([[0, .03], [.09, .028], [.09, -.028], [0, -.03]], { segments: 18 }), '#c2423a', { at: [Math.sin(1.15) * -y, -.1 + Math.cos(1.15) * y, -.13], turn: [0, 0, 1.15] })
-    buildArms(look, parts, null, '#fff3e2', skin)
+    buildArms(parts, null, '#fff3e2', skin)
     for (const side of ['L', 'R'] as const) parts[`arm${side}`].add(turned([[0, .064], [.07, .046], [.084, -.02], [.09, -.115], [.06, -.11]], { smooth: 12, segments: 16, square: 2.4 }), fade(bright, dark, .06, -.06))
       .add(turned([[.082, -.09], [.095, -.096], [.095, -.122], [.08, -.126]], { segments: 16, square: 2.4 }), design.accent)
   } else if (wears === 'suit') {
@@ -153,7 +150,7 @@ export function buildBoyBody(design: Design, look: Look, parts: Record<Joint, Sc
     flower(torso, [.145, .27, .178], [0, .3, 0], .036, design.accent)
     belt(own ? ink : dark)
     hem(-.12, .262)
-    buildArms(look, parts, cloth, own ? design.accent : '#fffaf2', skin)
+    buildArms(parts, cloth, own ? design.accent : '#fffaf2', skin)
     if (own) {
       // A coat resting on the shoulders shows its red lining when it swings.
       const mantle: [number, number][] = [[.14, .075], [.285, .02], [.32, -.2], [.4, -.52], [.47, -.8]]
@@ -173,7 +170,7 @@ export function buildBoyBody(design: Design, look: Look, parts: Record<Joint, Sc
     for (const y of [.31, .22, .13, .04, -.05]) torso.add(ball(.017, .017, .012, 2, 10), gold, { at: [0, y, y > .28 ? .147 : y < 0 ? .158 : .152] }, surface.gem)
     torso.add(plate(star(.03), .012, .004), gold, { at: [.085, .43, .075], turn: [0, .8, 0] }, surface.gem)
     hem(-.095, .208)
-    buildArms(look, parts, cloth, gold, skin)
+    buildArms(parts, cloth, gold, skin)
   }
 
   if (look.cut === 'cape') {

@@ -115,6 +115,7 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
       if (action.hit.actor === index) {
         const kind = action.kind === 'magic' ? 'staff' : action.kind
         const pose = attack(kind, p, index ? enemyLook.tilt : style.tilt, designs[fighter.name].stance)
+        pose.eyes = [-fighter.side * .032, .006 * (1 - smooth(.1, contact, p))]
         pose.lift = (pose.lift ?? 0) * (1 + (index ? 0 : style.jump / 12))
         const dash = action.kind === 'classic' ? 1.55 * smooth(.1, .33, p) * (1 - smooth(.55, .96, p)) : 0
         const mood = p < contact ? 'bold' : action.hit.special ? 'wink' : 'smile'
@@ -130,10 +131,10 @@ export function createBattleScene(canvas: HTMLCanvasElement, hero: Hero, look: S
       return wins ? { pose: designs[fighter.name].boy ? triumph(endingAge) : cheer(endingAge), mood: 'joy', travel: 0, speed: 16 } : { pose: sit(endingAge), mood: 'dizzy', travel: 0, speed: 9 }
     }
     const time = clock + index * 3.1
-    const pose = idle(time, designs[fighter.name].stance)
+    const pose = idle(time, designs[fighter.name].stance, [-fighter.side * .024, .002 * Math.sin(time * 2)])
     if (!index) pose.weapon = nearGrip
-    // Look toward the opponent between glances at the player.
-    pose.eyes ??= [-fighter.side * .013, .002 * Math.sin(time * 2)]
+    // A wind-up catches the defender's attention even in the middle of a glance.
+    if (action) pose.eyes = [-fighter.side * .034, .005]
     if (combo >= 3 && !index) pose.squash = (pose.squash ?? 0) + .022 * Math.sin(clock * 7)
     const feeling: Mood | false = index ? combo >= 6 && 'sad' : combo >= 3 && (combo < 6 ? 'smile' : 'bold')
     return { pose, mood: (!feeling && pose.mood) || (blinking(time) ?? (feeling || 'calm')), travel: 0, speed: 11 }

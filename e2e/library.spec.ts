@@ -75,11 +75,17 @@ test('publishes an audio lesson after checking its lyrics and words', async ({ p
   await expect(alert).toHaveCount(0)
 
   const search = page.getByLabel('Tìm từ vựng để ôn sau khi nghe')
+  // Time stands still, so a busy machine cannot type too slowly.
+  await page.clock.install()
+  await page.clock.pauseAt(Date.now() + 60_000)
   await search.pressSequentially('いぬ')
   await expect(page.getByText('Đang tìm…')).toBeVisible()
+  await page.clock.runFor(300)
   await expect(alert).toHaveText('Kho đang bận.')
   await search.pressSequentially('が')
   await search.press('Backspace')
+  await page.clock.runFor(300)
+  await page.clock.resume()
   await page.getByRole('button', { name: 'Chọn 犬' }).click()
   expect(searches).toEqual(['いぬ', 'いぬ'])
   await search.fill('')

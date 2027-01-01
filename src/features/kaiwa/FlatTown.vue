@@ -2,23 +2,25 @@
 import { say } from '@/features/path/text'
 import RubyText from '@/shared/components/RubyText.vue'
 import { tr } from '@/shared/i18n'
+import { cast, type PersonId } from './cast'
 import { picture } from './pictures'
-import { personIds, talks, type PersonId } from './talks'
+import type { PlaceId } from './places'
+import type { Talk } from './talks'
 
-defineProps<{ talking: PersonId | null; met: PersonId[] }>()
+defineProps<{ place: PlaceId; talks: Talk[]; talking: PersonId | null; met: PersonId[] }>()
 defineEmits<{ reach: [id: PersonId] }>()
 </script>
 
 <template>
   <div class="flat" :class="{ talking }">
-    <img class="street" :src="picture('road')" alt="">
+    <img class="street" :src="picture(`${place}-road`)" alt="">
     <img v-if="talking" class="partner" :src="picture(talking)" width="384" height="384" alt="">
     <ul v-else :aria-label="tr('Người trong phố')">
-      <li v-for="id in personIds" :key="id">
-        <button type="button" :class="{ met: met.includes(id) }" @click="$emit('reach', id)">
-          <img :src="picture(id)" width="384" height="384" alt="">
-          <b><RubyText :text="talks[id].name" /></b>
-          <span>{{ met.includes(id) ? tr('Đã nói chuyện') : say(talks[id].task) }}</span>
+      <li v-for="{ who, task } in talks" :key="who">
+        <button type="button" :class="{ met: met.includes(who) }" @click="$emit('reach', who)">
+          <img :src="picture(who)" width="384" height="384" alt="">
+          <b><RubyText :text="cast[who].name" /></b>
+          <span>{{ met.includes(who) ? tr('Đã nói chuyện') : say(task) }}</span>
         </button>
       </li>
     </ul>

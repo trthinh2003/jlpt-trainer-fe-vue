@@ -6,17 +6,19 @@ import { guestId } from '@/shared/guest'
 import { newId } from '@/shared/uuid'
 import { talksApi } from './api/talks.api'
 import { takeGuestTalks, talksKey } from './guest'
-import { personIds, type PersonId } from './talks'
+import { talks } from './talks'
 
-/** Fewest slips in a finished conversation, and whether the letter was posted. */
-export interface Progress { slips: Partial<Record<PersonId, number>>; posted: boolean }
+const talkIds = talks.map(({ id }) => id)
+
+/** Fewest slips in each finished conversation, and whether the letter was posted. */
+export interface Progress { slips: Partial<Record<string, number>>; posted: boolean }
 
 /** Keeps to the limits the server checks, so one odd entry cannot hold back the rest. */
 export function readProgress(raw: string | null): Progress {
   let saved
   try { saved = JSON.parse(raw ?? 'null') } catch { saved = null }
   const slips: Progress['slips'] = {}
-  for (const id of personIds) {
+  for (const id of talkIds) {
     const value = saved?.slips?.[id]
     if (Number.isInteger(value) && value >= 0 && value < 100) slips[id] = value
   }
@@ -26,7 +28,7 @@ export function readProgress(raw: string | null): Progress {
 /** The best of two copies. The server merges by the same rule. */
 export function mergeProgress(a: Progress, b: Progress): Progress {
   const slips = { ...a.slips }
-  for (const id of personIds) {
+  for (const id of talkIds) {
     const other = b.slips[id]
     if (other !== undefined) slips[id] = Math.min(other, slips[id] ?? other)
   }
@@ -36,8 +38,8 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
 /** The account keeps one list. The posted letter is in it as a talk without slips. */
 const letter = 'postbox'
 export function toResults({ slips, posted }: Progress): TalkResult[] {
-  const talks = personIds.flatMap(id => slips[id] === undefined ? [] : { id: id as string, slips: slips[id] })
-  return posted ? [...talks, { id: letter, slips: 0 }] : talks
+  const results = talkIds.flatMap(id => slips[id] === undefined ? [] : { id, slips: slips[id] })
+  return posted ? [...results, { id: letter, slips: 0 }] : results
 }
 export function fromResults(results: TalkResult[]): Progress {
   return readProgress(JSON.stringify({
@@ -129,7 +131,7 @@ export function useProgress(userId: string) {
 
   return {
     progress, unsaved, retry: () => sync(true),
-    finish(id: PersonId, slips: number) {
+    finish(id: string, slips: number) {
       keep({ slips: { [id]: slips }, posted: false })
       if (userId !== guestId) count((talks) => { talks[newId()] = Date.now() })
       void sync()

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { talks } from '../src/features/kaiwa/talks'
+import { findTalk } from '../src/features/kaiwa/talks'
 import { account, mockApi } from './api'
 
 const word = { id: 'w1', word: '花', reading: 'はな', meaning: 'hoa', exampleSentence: null, exampleSentenceMeaning: null, level: 5, hasImage: false }
@@ -86,7 +86,7 @@ test('a guest has one conversation, and its result follows into the account', as
   const panel = page.getByRole('region', { name: 'Hội thoại' })
   const bare = (ja: string) => ja.replace(/\[([^|\]]+)\|[^\]]+\]/g, '$1')
   await expect(panel.locator('.choices button')).toHaveCount(3)
-  for (const { choices } of talks.clerk.turns) {
+  for (const { choices } of findTalk('clerk')!.turns) {
     const natural = bare(choices.find(({ fit }) => fit === 2)!.ja)
     const shown = await panel.locator('.choices button').evaluateAll(buttons => buttons.map((button) => {
       const copy = button.cloneNode(true) as HTMLElement

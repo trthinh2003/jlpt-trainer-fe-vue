@@ -50,17 +50,19 @@ Sign in and open **Games** in the header.
 
 ## Conversations
 
-Open **Practice**, then **Conversations** (`/kaiwa`). The store clerk talks to everyone, the other five after signing in. You walk your character along a street in front of a station and talk to six people: a store clerk, a florist, a classmate, an old lady, a police officer and a station attendant. Each conversation has a task, such as buying two rice balls or asking for directions.
+Open **Practice**, then **Conversations** (`/kaiwa`). The store clerk talks to everyone, the others after signing in. You walk your character through a place and talk to the people there. Each conversation has a task, such as buying two rice balls or asking for directions.
 
+- **Places** — **Station street** by day has a store clerk, a florist, a classmate, an old lady, a police officer and a station attendant. **Festival night** has a dango seller, a mask seller, a ramen cook, a friend in yukata and an officer on duty.
+- **Level** — Everybody has one conversation for N5 and one for N4. Choose a level or **Mixed**. At first it follows the level of your learning path.
 - **Moving** — `W` `A` `S` `D` or the arrow keys walk, and moving the mouse turns the camera. Press `E` near somebody to talk. On a phone, use the joystick and swipe to look around.
 - **Answering** — Listen first, then pick the most natural of three replies with the mouse or `1` to `3`. A reply that is rude or slightly off still gets a friendly reaction, and a short note explains why.
-- **2D version** — **Lighter 2D version** has the same conversations without walking. Devices that cannot draw the 3D street switch to it by themselves. Finished conversations are saved to your account, count as a study day, and their words can go straight into your review queue.
+- **2D version** — **Lighter 2D version** has the same conversations without walking. Devices that cannot draw the 3D scene switch to it by themselves. Finished conversations are saved to your account, count as a study day, and their words can go straight into your review queue.
 
-The conversations are in [talks.ts](src/features/kaiwa/talks.ts). Each turn needs one natural answer, and `npm test` checks that and the readings.
+The conversations are in [talks](src/features/kaiwa/talks), one file for each place. Each turn needs one natural answer, and `npm test` checks that and the readings.
 
 ## Voices
 
-The speaker buttons, the guests of the stall and the people in the street play recordings made with [VOICEVOX](https://voicevox.hiroshiba.jp/). Lessons mix two female voices and a male voice of VOICEVOX Nemo, and each character has a voice of their own. In conversations, your replies are read by a girl or a boy to match the character you picked. A line without a recording is read by a Japanese voice on the device.
+The speaker buttons, the guests of the stall and the people you talk to play recordings made with [VOICEVOX](https://voicevox.hiroshiba.jp/). Lessons mix two female voices and a male voice of VOICEVOX Nemo, and each character has a voice of their own. In conversations, your replies are read by a girl or a boy to match the character you picked. A line without a recording is read by a Japanese voice on the device.
 
 The recordings are not in this repository. They belong in the `voice/` folder, which Vite serves during development. On a server, publish that folder at `/voice`. To make them:
 

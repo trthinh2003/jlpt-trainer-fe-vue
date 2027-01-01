@@ -1,6 +1,9 @@
-import type { Manner, PersonId } from '../talks'
+import type { PersonId } from '../cast'
+import type { Manner } from '../talks'
+import type { Ink } from '@/shared/engine/toon'
+import type { Walker } from './people'
 
-/** The street runs along z: the station is at the far end, the walk starts near z = 10. */
+/** A street runs along z, and the walk starts near z = 10. */
 export interface Spot {
   x: number
   z: number
@@ -10,29 +13,28 @@ export interface Spot {
   side: 1 | -1
   waits: Manner
 }
-const fromLeft = Math.PI / 2, fromRight = -Math.PI / 2
-
-export const people: Record<PersonId, Spot> = {
-  clerk: { x: -3.05, z: 4.1, facing: fromLeft, side: 1, waits: 'hello' },
-  florist: { x: 2.9, z: 6.7, facing: fromRight, side: -1, waits: 'serve' },
-  student: { x: -2.9, z: -8.9, facing: fromLeft, side: 1, waits: 'rest' },
-  granny: { x: 2.9, z: -3.3, facing: fromRight, side: -1, waits: 'rest' },
-  officer: { x: 2.75, z: -11.3, facing: fromRight, side: -1, waits: 'rest' },
-  attendant: { x: 1.55, z: -22.6, facing: 0, side: 1, waits: 'serve' },
-}
-export const postboxAt = { x: 4.2, z: 8.75 }
-
-export const start = { x: .2, z: 10.6, yaw: Math.PI }
-export const bounds = { x: 3.95, near: 14.5, far: -23.3 }
-/** Passers-by go back and forth between two points. */
-export const strolls = [{ who: 'worker', x: 1.25, from: -4.6, to: 13 }, { who: 'neighbor', x: -1.35, from: -11, to: 13.4 }] as const
-
-export const poles: [x: number, z: number][] = [[3.75, 11], [-3.75, -2.6], [3.75, -7.9]]
-export const trees: [x: number, z: number][] = [[-4.5, -11.4], [5.6, -20.6], [-5.8, -20.8]]
-
 export interface Point { x: number; z: number }
 export type Solid = [left: number, right: number, back: number, front: number]
 export const gap = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.z - b.z)
+/** How far a walker gets: to both sides of the middle, towards the start, and away from it. */
+export interface Bounds { x: number; near: number; far: number }
+/** Everything in a place that the walk needs to know. */
+export interface Plan {
+  people: Partial<Record<PersonId, Spot>>
+  start: Point & { yaw: number }
+  bounds: Bounds
+  /** Passers-by go back and forth between two points. */
+  strolls: readonly { who: Walker; x: number; from: number; to: number }[]
+  /** Where the errand of this place ends. */
+  errandAt?: Point
+}
+export interface Stage {
+  solids: Solid[]
+  /** What moves by itself, such as petals or smoke. */
+  drift: (t: number) => void
+  /** How the light of this place falls on people. */
+  light?: (ink: Ink) => void
+}
 
 /** Where the player stands to talk: beside this person, so the camera sees both faces. */
 export function seat({ x, z, facing, side }: Spot): Point {
@@ -42,7 +44,7 @@ export function seat({ x, z, facing, side }: Spot): Point {
 
 const body = .36, elbow = .85
 /** Moves a walker out of walls, things and other people. */
-export function pushOut(at: Point, solids: readonly Solid[], others: readonly Point[]) {
+export function pushOut(at: Point, bounds: Bounds, solids: readonly Solid[], others: readonly Point[]) {
   at.x = Math.min(bounds.x, Math.max(-bounds.x, at.x))
   at.z = Math.min(bounds.near, Math.max(bounds.far, at.z))
   for (const [left, right, back, front] of solids) {

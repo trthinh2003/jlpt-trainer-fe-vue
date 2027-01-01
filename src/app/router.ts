@@ -1,6 +1,7 @@
-import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalized, type RouteRecordRaw } from 'vue-router'
 import { useSession } from '@/features/auth/store/session'
 import { isGuestTalk } from '@/features/kaiwa/guest'
+import { placeIds, places } from '@/features/kaiwa/places'
 import { hasSeenPlacement } from '@/features/onboarding/visit'
 import { pathLevels } from '@/features/path/outline'
 import { currentLevel } from '@/features/path/progress'
@@ -22,8 +23,7 @@ declare module 'vue-router' {
 const { currentUser, isAuthenticated } = useSession()
 const pathPage = () => import('@/features/path/PathPage.vue')
 /** The street needs an account, apart from one conversation anybody can try. */
-const needsAccount = ({ meta, name, query }: Pick<RouteLocationNormalized, 'meta' | 'query'> & { name?: unknown }) =>
-  meta.requiresAuth === true && !(name === 'kaiwa-station' && isGuestTalk(query))
+const needsAccount = (to: Pick<RouteLocationNormalized, 'meta' | 'query'> & { name?: unknown }) => to.meta.requiresAuth === true && !isGuestTalk(to)
 export const isLocked = (to: Parameters<typeof router.resolve>[0]) => !isAuthenticated.value && needsAccount(router.resolve(to))
 
 async function bringProgress(): Promise<void> {
@@ -210,12 +210,13 @@ export const router = createRouter({
       component: () => import('@/features/kaiwa/KaiwaPage.vue'),
       meta: { savesProgress: true, title: 'Hội thoại', section: 'practice' },
     },
-    {
-      path: '/kaiwa/station',
-      name: 'kaiwa-station',
+    ...placeIds.map((place): RouteRecordRaw => ({
+      path: `/kaiwa/${place}`,
+      name: `kaiwa-${place}`,
       component: () => import('@/features/kaiwa/TownPage.vue'),
-      meta: { requiresAuth: true, savesProgress: true, title: 'Phố trước ga' },
-    },
+      props: { place },
+      meta: { requiresAuth: true, savesProgress: true, title: places[place].title },
+    })),
     {
       path: '/mock-tests',
       name: 'mock-tests',

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { guestTalk } from '@/features/kaiwa/guest'
+import { guestTalkRoute } from '@/features/kaiwa/guest'
 import KanaVowels from '@/features/onboarding/components/KanaVowels.vue'
 import { tr } from '@/shared/i18n'
 
@@ -8,7 +8,7 @@ const open = [
   { to: { name: 'kanjis' }, mark: '字', get title() { return tr('Kho kanji') }, get detail() { return tr('Tra bằng cách vẽ, luyện viết từng nét.') } },
   { to: { name: 'grammar' }, mark: '文', get title() { return tr('Kho ngữ pháp') }, get detail() { return tr('Mẫu câu theo cấp, kèm câu ví dụ.') } },
   { to: { name: 'current-path' }, mark: '道', get title() { return tr('Học thử lộ trình') }, get detail() { return tr('Buổi đầu của từng cấp, kèm luyện tập.') } },
-  { to: { name: 'kaiwa-station', query: { view: 'flat', with: guestTalk } }, mark: '話', get title() { return tr('Nói chuyện thử') }, get detail() { return tr('Mua hai nắm cơm ở cửa hàng tiện lợi.') } },
+  { to: guestTalkRoute, mark: '話', get title() { return tr('Nói chuyện thử') }, get detail() { return tr('Mua hai nắm cơm ở cửa hàng tiện lợi.') } },
 ]
 const more = () => [
   tr('Trọn lộ trình, đổi máy vẫn học tiếp đúng chỗ'),

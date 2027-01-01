@@ -23,12 +23,17 @@ The Japanese recordings served at `/voice` were made with [VOICEVOX](https://voi
 | Elderly lady | VOICEVOX:九州そら | [Terms](https://zunko.jp/con_ongen_kiyaku.html) |
 | Police officer | VOICEVOX:雀松朱司 | [Terms](https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
 | Station attendant | VOICEVOX:東北ずん子 | [Terms](https://zunko.jp/con_ongen_kiyaku.html) |
+| Dango seller | VOICEVOX:春日部つむぎ | [Terms](https://tsumugi-official.studio.site/rule) |
+| Mask seller | VOICEVOX:剣崎雌雄 | [Terms](https://frontier.creatia.cc/fanclubs/413/posts/4507) |
+| Ramen cook | VOICEVOX:青山龍星 | [Terms](https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
+| Schoolmate at the festival | VOICEVOX:波音リツ | [Terms](https://www.canon-voice.com/terms) |
+| Police officer on festival duty | VOICEVOX:黒沢冴白 | [Terms](https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
 | The learner, as a girl character | VOICEVOX:小夜/SAYO | [Terms](https://316soramegu.wixsite.com/sayo-official/guideline) |
 | The learner, as a boy character | VOICEVOX:白上虎太郎 | [Terms](https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
 
 - The recordings are not in this repository. Anyone who copies or reuses them must keep these credits, follow the terms of each voice, and pass on the same conditions, as the [voice model terms](https://github.com/VOICEVOX/voicevox_vvm/blob/main/TERMS.txt) require.
 - Do not use the recordings to train machine learning models. VOICEVOX Nemo, WhiteCUL and the voices of VirVox Project forbid it, and this project applies the rule to every voice.
-- The pictures and 3D models of the guests and the people in the street are the project’s own. They do not depict the VOICEVOX characters.
+- The pictures and 3D models of the guests and the people in the conversations are the project’s own. They do not depict the VOICEVOX characters.
 - Example sentences under a share-alike license are not recorded. A voice on the device reads them.
 
 [record.py](../scripts/voice/record.py) makes the recordings with these tools. None of them is distributed with the app.

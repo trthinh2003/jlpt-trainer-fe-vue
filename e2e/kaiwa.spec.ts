@@ -1,11 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
-import { talks, type PersonId } from '../src/features/kaiwa/talks'
+import { findTalk } from '../src/features/kaiwa/talks'
 import { mockApi, signIn } from './api'
 
 test.use({ reducedMotion: 'reduce', viewport: { width: 844, height: 390 } })
 
 /** The natural answer comes first, followed by the others. */
-const answers = (id: PersonId, turn: number) => [...talks[id].turns[turn]!.choices].sort((a, b) => b.fit - a.fit)
+const answers = (id: string, turn: number) => [...findTalk(id)!.turns[turn]!.choices].sort((a, b) => b.fit - a.fit)
 const bare = (ja: string) => ja.replace(/\[([^|\]]+)\|[^\]]+\]/g, '$1')
 const panel = (page: Page) => page.getByRole('region', { name: 'Hội thoại' })
 async function answer(page: Page, ja: string) {
@@ -25,7 +25,7 @@ test('a walk through the street leads to a conversation by mouse and keyboard', 
   await signIn(page)
   await mockApi(page, {})
   await page.goto('/kaiwa')
-  await page.getByRole('link', { name: 'Ra phố' }).click()
+  await page.getByRole('link', { name: 'Đi dạo', exact: true }).click()
   const florist = page.locator('[data-id=florist]')
   await expect(florist).toBeVisible({ timeout: 30_000 })
 
@@ -70,14 +70,14 @@ test('the 2D version plays a whole conversation and keeps it in the account', as
       sent.push('study day')
       return { status: 204 }
     },
-    'GET /vocabs': () => ({ body: { items: [{ id: 'bridge', word: '橋', reading: 'はし' }], totalPages: 1 } }),
+    'GET /vocabs': () => ({ body: { items: [{ id: 'station', word: '駅', reading: 'えき' }], totalPages: 1 } }),
     'GET /grammarpoints': () => ({ body: { items: [], totalPages: 1 } }),
-    'POST /reviewcards/batch': () => ({ body: { addedIds: ['bridge'], alreadyAddedIds: [], missingIds: [] } }),
+    'POST /reviewcards/batch': () => ({ body: { addedIds: ['station'], alreadyAddedIds: [], missingIds: [] } }),
   })
   await page.goto('/kaiwa')
   await page.getByRole('link', { name: 'Chỉ đường cho bà cụ' }).click()
-  for (const turn of talks.granny.turns.keys()) {
-    await answer(page, answers('granny', turn)[0]!.ja)
+  for (const turn of findTalk('granny5')!.turns.keys()) {
+    await answer(page, answers('granny5', turn)[0]!.ja)
     await page.keyboard.press('Enter')
   }
   await expect(panel(page)).toContainText('Bạn trả lời tự nhiên ngay từ đầu')
@@ -92,9 +92,41 @@ test('the 2D version plays a whole conversation and keeps it in the account', as
   online = true
   await page.getByRole('button', { name: 'Thử lại' }).click()
   await expect(page.getByRole('alert')).toHaveCount(0)
-  await expect.poll(() => sent).toEqual([{ results: [{ id: 'granny', slips: 0 }] }, 'study day'])
+  await expect.poll(() => sent).toEqual([{ results: [{ id: 'granny5', slips: 0 }] }, 'study day'])
   expect(secondsAgo).toMatch(/^\d{1,2}$/)
   expect(unexpected).toEqual([])
+})
+
+test('the learner picks a place and a level, and both stay', async ({ page }) => {
+  await signIn(page)
+  const unexpected = await mockApi(page, { 'GET /talk-results': () => ({ body: [{ id: 'dango4', slips: 0 }, { id: 'masks4', slips: 0 }] }) })
+  await page.goto('/kaiwa')
+  await expect(page.getByRole('radio', { name: 'N5' })).toBeChecked()
+  await page.getByRole('button', { name: 'Đêm lễ hội' }).click()
+  await expect(page.getByRole('link', { name: 'Mua ba xiên dango' })).toBeVisible()
+  await page.getByText('N4', { exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Ăn thử rồi mua dango' })).toContainText('Đã xong')
+  await page.reload()
+  await expect(page.getByRole('radio', { name: 'N4' })).toBeChecked()
+
+  // A mixed visit starts with what is left.
+  await page.getByText('Trộn', { exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Mua ba xiên dango' })).toContainText('N5')
+  await page.getByRole('link', { name: 'Bản 2D nhẹ máy' }).click()
+  await page.getByRole('button', { name: 'Mua ba xiên dango' }).click()
+  for (const turn of findTalk('dango5')!.turns.keys()) {
+    await answer(page, answers('dango5', turn)[0]!.ja)
+    await page.keyboard.press('Enter')
+  }
+  await page.getByRole('button', { name: 'Chào tạm biệt' }).click()
+  await page.getByRole('link', { name: 'Về trang Hội thoại' }).click()
+  await expect(page.getByRole('button', { name: 'Đêm lễ hội' })).toHaveAttribute('aria-pressed', 'true')
+
+  // On a new device the results of the account arrive after the page has opened.
+  await page.evaluate(() => localStorage.removeItem('jlpt.kaiwa.v1.user-1'))
+  await page.goto('/kaiwa/festival?view=flat')
+  await expect(page.getByRole('button', { name: 'Mua mặt nạ cáo' })).toBeVisible()
+  expect(unexpected.filter(call => !call.includes('talk'))).toEqual([])
 })
 
 test('a device without WebGL goes on in 2D', async ({ page }) => {

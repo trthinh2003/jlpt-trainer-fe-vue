@@ -15,7 +15,8 @@ const { complain, matches } = await load('features/battle/games/yatai/orders.ts'
 const { guests, guestNames } = await load('features/battle/games/yatai/guests.ts')
 const dishes = await load('features/battle/games/yatai/dishes.ts')
 const { kana, plain } = await load('shared/ruby.ts')
-const { personIds, players, talks } = await load('features/kaiwa/talks.ts')
+const { players } = await load('features/kaiwa/cast.ts')
+const { talks } = await load('features/kaiwa/talks/index.ts')
 const lines = new Map
 // `kana` is what the line should sound like, when the content says so.
 function add(voice, text, { reading, kana = reading, from, letter, word } = {}) {
@@ -49,8 +50,8 @@ if (library) {
 }
 for (const [vowel] of ['あ', 'い', 'う', 'え', 'お']) lesson(vowel, { from: 'quiz', letter: true })
 for (const id of dishes.dishIds) lesson(plain(dishes.dishes[id].name), { kana: kana(dishes.dishes[id].name), from: 'stall' })
-for (const id of personIds) for (const line of [...talks[id].turns.map(turn => turn.say), talks[id].end]) if (line) add(id, plain(line.ja), { kana: kana(line.ja), from: 'street' })
-for (const id of Object.keys(players)) for (const { turns } of Object.values(talks)) for (const { ja } of turns.flatMap(turn => turn.choices)) add(id, plain(ja), { kana: kana(ja), from: 'street' })
+for (const { who, turns, end } of talks) for (const line of [...turns.map(turn => turn.say), end]) if (line) add(who, plain(line.ja), { kana: kana(line.ja), from: 'street' })
+for (const id of Object.keys(players)) for (const { turns } of talks) for (const { ja } of turns.flatMap(turn => turn.choices)) add(id, plain(ja), { kana: kana(ja), from: 'street' })
 // The night summary reads whole orders. They fall back to the phrases, so only phrases are recorded.
 const say = (guest, ruby) => { const text = phrases(plain(ruby)), sounds = phrases(kana(ruby)); text.forEach((part, i) => add(guest, part, { kana: sounds[i], from: 'stall' })) }
 for (const guest of guestNames) { say(guest, guests[guest].hello); say(guest, guests[guest].thanks) }

@@ -6,16 +6,17 @@ import { petal, plate, Sculpt } from '@/shared/engine/sculpt'
 import { inked } from '@/shared/engine/toon'
 import { ground, type Lot } from './ground'
 import { cherry, sceneInk, stand } from './kit'
-import { poles, postboxAt, trees, type Solid } from './plan'
+import type { Solid, Stage } from './plan'
 import { bicycle, cone, easel, flowerPot, mirrorPost, pole, postbox, signal, vending, wire } from './props'
 import { block, koban, konbini, station, windowGlass, type Block } from './shops'
 import { board, fonts, lettering, projecting } from './signs'
 import { skyline } from './skyline'
+import { poles, postboxAt, trees } from './stationPlan'
 
 /** Distance from the middle of the road to the shop fronts. */
 const front = 4.7
 
-export function createStreet(scene: Scene) {
+export function createStreet(scene: Scene): Stage {
   const lots: Lot[] = []
   const solids: Solid[] = []
   scene.background = gradient([[0, '#5fb4f2'], [.45, '#a5d8fb'], [.72, '#dff1fd'], [1, '#fdeede']])

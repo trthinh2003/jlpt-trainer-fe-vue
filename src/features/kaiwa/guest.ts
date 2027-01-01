@@ -1,10 +1,11 @@
-import type { LocationQuery } from 'vue-router'
+import type { RouteLocationNormalized } from 'vue-router'
 import { guestId } from '@/shared/guest'
-import type { PersonId } from './talks'
 
 /** The one conversation that opens without an account. */
-export const guestTalk: PersonId = 'clerk'
-export const isGuestTalk = ({ view, with: person }: LocationQuery) => view === 'flat' && person === guestTalk
+export const guestTalk = 'clerk'
+export const guestTalkRoute = { name: 'kaiwa-station', query: { view: 'flat', with: guestTalk } }
+export const isGuestTalk = ({ name, query }: Pick<RouteLocationNormalized, 'query'> & { name?: unknown }) =>
+  name === guestTalkRoute.name && query.view === 'flat' && query.with === guestTalk
 
 export const talksKey = (userId: string) => `jlpt.kaiwa.v1.${userId}`
 const triedKey = (userId: string) => `${talksKey(guestId)}.${userId}`

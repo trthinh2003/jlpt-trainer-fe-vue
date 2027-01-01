@@ -10,27 +10,33 @@ import ToolButton from '@/shared/components/ToolButton.vue'
 import { useFullscreen } from '@/shared/fullscreen'
 import { guestId } from '@/shared/guest'
 import { tr } from '@/shared/i18n'
-import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, onUnmounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import FlatTown from './FlatTown.vue'
+import { useTalkLevel } from './level'
+import { places, type PlaceId } from './places'
 import { useProgress } from './progress'
 import type { Cover, Target } from './scene/townScene'
 import TalkPanel from './TalkPanel.vue'
-import { personIds, talks } from './talks'
+import { choose, findTalk, talks, type Talk } from './talks'
 import TownStage from './TownStage.vue'
 import { useTalking } from './useTalking'
 
+const props = defineProps<{ place: PlaceId }>()
+const { people, title } = places[props.place]
 const route = useRoute()
 const router = useRouter()
 const { currentUser } = useSession()
 const { hero, look } = useAvatar()
-const { progress, finish, post } = useProgress(currentUser.value?.userId ?? guestId)
+const userId = currentUser.value?.userId ?? guestId
+const { progress, finish, post } = useProgress(userId)
 const sound = useGameSound('kaiwa')
 useFullscreen()
 
 const flat = ref(route.query.view === 'flat')
 /** Opened from the card of one person, so the page closes with that conversation. */
-const single = flat.value ? personIds.find(id => id === route.query.with) : undefined
+const asked = flat.value ? findTalk(route.query.with) : undefined
+const single = asked && people.includes(asked.who) ? asked : undefined
 const failed = ref(false)
 const ready = ref(flat.value)
 const calm = ref(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -40,11 +46,20 @@ const cover = ref<Cover>({ below: 0, right: 0 })
 const stage = useTemplateRef('stage')
 const sheet = useTemplateRef('sheet')
 
-const met = computed(() => personIds.filter(id => progress.value.slips[id] !== undefined))
-const errand = computed(() => !flat.value && progress.value.slips.officer !== undefined && !progress.value.posted)
+const isDone = ({ id }: Talk) => progress.value.slips[id] !== undefined
+const level = useTalkLevel(userId)
+const pick = () => choose(people, level.value, id => progress.value.slips[id] !== undefined)
+/** Who talks about what stays the same from the first conversation on. Until then the account may add results. */
+const visit = shallowRef(pick())
+let settled = false
+watch(progress, () => { if (!settled) visit.value = pick() })
+const met = computed(() => visit.value.filter(isDone).map(({ who }) => who))
+const sender = talks.find(({ who, errand }) => errand && people.includes(who))
+const sent = computed(() => !flat.value && sender && isDone(sender) ? sender.errand : undefined)
+const errand = computed(() => progress.value.posted ? undefined : sent.value)
 const tasks = computed(() => [
-  ...personIds.map(id => ({ id: id as Target, label: say(talks[id].task), done: met.value.includes(id) })),
-  ...(progress.value.slips.officer === undefined || flat.value ? [] : [{ id: 'postbox' as Target, label: say(talks.officer.errand!.task), done: progress.value.posted }]),
+  ...visit.value.map(talk => ({ id: talk.who as Target, label: say(talk.task), done: isDone(talk) })),
+  ...(sent.value ? [{ id: 'errand' as Target, label: say(sent.value.task), done: progress.value.posted }] : []),
 ])
 const done = computed(() => tasks.value.filter(task => task.done).length)
 
@@ -52,26 +67,30 @@ const talking = useTalking({
   player: () => isBoy(hero.value) ? 'boy' : 'girl',
   act: (manner, answering) => stage.value?.act(manner, answering),
   judged: natural => sound.play(natural ? 'hit' : 'miss'),
-  finish(id, slips) {
+  finish({ id }, slips) {
     finish(id, slips)
     sound.play('won')
   },
 })
-const { id: partner, speaking, open, close } = talking
+const { partner, speaking, open, close } = talking
 watch(speaking, sound.hush)
 
 function reach(target: Target) {
-  if (target !== 'postbox') {
+  const talk = visit.value.find(({ who }) => who === target)
+  if (talk) {
+    settled = true
     sound.play('tap')
-    return open(target)
+    return open(talk)
   }
   post()
   posted.value = true
   sound.play('won')
 }
+const lobby = { name: 'kaiwa', query: { place: props.place } }
 function leaveTalk() {
-  close()
-  if (single) void router.push({ name: 'kaiwa' })
+  // The talk stays on screen until the page changes, so nobody else can be reached from here.
+  if (single) void router.push(lobby)
+  else close()
 }
 function fall() {
   close()
@@ -117,15 +136,15 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main class="street">
-    <h1 class="sr">{{ tr('Phố trước ga') }}</h1>
-    <FlatTown v-if="flat" :talking="partner" :met="met" @reach="reach" />
-    <TownStage v-else ref="stage" :hero="hero" :look="look" :talking="partner" :met="met" :errand="errand" :calm="calm" :cover="cover"
+  <main class="street" :class="place">
+    <h1 class="sr">{{ tr(title) }}</h1>
+    <FlatTown v-if="flat" :place="place" :talks="visit" :talking="partner" :met="met" @reach="reach" />
+    <TownStage v-else ref="stage" :place="place" :talks="visit" :hero="hero" :look="look" :talking="partner" :met="met" :errand="errand" :calm="calm" :cover="cover"
       @ready="ready = true" @reach="reach" @step="sound.play('step')" @lost="fall" />
-    <div v-if="!ready" class="wait"><AppLoading :label="tr('Đang dựng phố…')" /></div>
+    <div v-if="!ready" class="wait"><AppLoading :label="tr('Đang dựng cảnh…')" /></div>
 
     <div class="bar">
-      <RouterLink :to="{ name: 'kaiwa' }">{{ tr('← Về trang Hội thoại') }}</RouterLink>
+      <RouterLink :to="lobby">{{ tr('← Về trang Hội thoại') }}</RouterLink>
       <div class="controls">
         <SoundButtons :sound="sound" />
         <ToolButton v-if="!flat" icon="calm" :label="tr('Giảm động')" :pressed="calm" @click="calm = !calm" />
@@ -134,10 +153,10 @@ onUnmounted(() => {
     </div>
 
     <details v-if="ready && !flat && !partner" class="tasks" :open="listed" @toggle="listed = ($event.target as HTMLDetailsElement).open">
-      <summary>{{ tr('Việc trong phố') }} <b>{{ done }}/{{ tasks.length }}</b></summary>
+      <summary>{{ tr('Việc ở đây') }} <b>{{ done }}/{{ tasks.length }}</b></summary>
       <ul>
         <li v-for="task in tasks" :key="task.id">
-          <button v-if="task.id !== 'postbox'" type="button" :class="{ done: task.done }" @click="stage?.approach(task.id)">{{ task.label }}</button>
+          <button v-if="task.id !== 'errand'" type="button" :class="{ done: task.done }" @click="stage?.approach(task.id)">{{ task.label }}</button>
           <span v-else :class="{ done: task.done }">{{ task.label }}</span>
         </li>
       </ul>
@@ -145,7 +164,7 @@ onUnmounted(() => {
 
     <div v-if="partner" ref="sheet" class="sheet"><TalkPanel :key="partner" :talking="talking" @leave="leaveTalk" /></div>
     <p class="note" role="status">
-      <span v-if="posted">{{ say(talks.officer.errand!.done) }}</span>
+      <span v-if="posted">{{ sender?.errand && say(sender.errand.done) }}</span>
       <span v-else-if="failed">{{ tr('Máy này chưa vẽ được cảnh 3D, nên bạn đang ở bản 2D.') }}</span>
     </p>
   </main>
@@ -153,6 +172,8 @@ onUnmounted(() => {
 
 <style scoped>
 .street { position:fixed; inset:0; overflow:hidden; background:#bfe2f8 }
+.festival { background:#33204f }
+.festival .wait :deep(.app-loading) { color:#fff4db }
 .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 .wait { position:absolute; inset:0; display:grid; place-items:center }
 .bar { position:absolute; inset:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left)); pointer-events:none }

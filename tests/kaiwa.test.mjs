@@ -2,23 +2,24 @@ import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
 import { createServer } from 'vite'
 
-let vite, talks, conversation, plan, keys, progress, guest, ruby
+let vite, talks, findTalk, choose, cast, places, conversation, plan, stages, keys, progress, guest, ruby
 before(async () => {
   vite = await createServer({
     server: { middlewareMode: true, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true, include: [] },
   })
   const load = path => vite.ssrLoadModule(`/src/${path}`)
-  ;[{ talks }, conversation, plan, keys, progress, guest, ruby] = await Promise.all([
-    load('features/kaiwa/talks.ts'), load('features/kaiwa/conversation.ts'), load('features/kaiwa/scene/plan.ts'), load('features/kaiwa/keys.ts'), load('features/kaiwa/progress.ts'), load('features/kaiwa/guest.ts'), load('shared/ruby.ts')])
+  ;[{ talks, findTalk, choose }, { cast }, { places }, conversation, plan, { stages }, keys, progress, guest, ruby] = await Promise.all([
+    load('features/kaiwa/talks/index.ts'), load('features/kaiwa/cast.ts'), load('features/kaiwa/places.ts'), load('features/kaiwa/conversation.ts'), load('features/kaiwa/scene/plan.ts'), load('features/kaiwa/scene/stages.ts'), load('features/kaiwa/keys.ts'), load('features/kaiwa/progress.ts'), load('features/kaiwa/guest.ts'), load('shared/ruby.ts')])
 })
 after(() => vite.close())
 
 test('each turn has one natural answer among three, in both languages', () => {
-  for (const [id, talk] of Object.entries(talks)) {
+  for (const talk of talks) {
+    const { id } = talk
     for (const { say, ask, choices } of talk.turns) {
       assert.equal(choices.length, 3, id)
-      assert.equal(new Set(choices.map(({ ja }) => ja)).size, 3, id)
+      assert.equal(new Set(choices.map(({ ja }) => ruby.plain(ja))).size, 3, id)
       assert.equal(choices.filter(({ fit }) => fit === 2).length, 1, `${id}: ${choices[0].ja}`)
       for (const pair of [ask, say?.meaning, ...choices.flatMap(({ meaning, why }) => [meaning, why])]) if (pair) assert.ok(pair.length === 2 && pair.every(Boolean), id)
     }
@@ -32,23 +33,43 @@ test('each turn has one natural answer among three, in both languages', () => {
 })
 
 test('every kanji in a conversation has a reading', () => {
-  for (const talk of Object.values(talks)) {
-    const lines = [talk.name, talk.end.ja, ...talk.keep.map(([ja]) => ja), ...talk.turns.flatMap(({ say, choices }) => [say?.ja ?? '', ...choices.map(({ ja }) => ja)])]
+  for (const talk of talks) {
+    const lines = [cast[talk.who].name, talk.end.ja, ...talk.keep.map(([ja]) => ja), ...talk.turns.flatMap(({ say, choices }) => [say?.ja ?? '', ...choices.map(({ ja }) => ja)])]
     for (const line of lines) for (const { base, reading } of ruby.pieces(line)) assert.ok(reading || !/\p{Script=Han}/u.test(base), line)
   }
 })
 
+test('everybody has one conversation for each level', () => {
+  assert.equal(new Set(talks.map(({ id }) => id)).size, talks.length)
+  for (const { people } of Object.values(places)) for (const level of [5, 4]) {
+    const visit = choose(people, level, () => false)
+    assert.deepEqual(visit.map(({ who }) => who), people)
+    assert.ok(visit.every(talk => talk.level === level))
+  }
+})
+
+test('a mixed visit has both levels and starts with what is left', () => {
+  const { people } = places.station
+  const mixed = choose(people, 'mix', () => false)
+  assert.deepEqual(mixed.map(({ who }) => who), people)
+  assert.equal(new Set(mixed.map(({ level }) => level)).size, 2)
+  const done = new Set(mixed.map(({ id }) => id))
+  assert.ok(choose(people, 'mix', id => done.has(id)).every(({ id }) => !done.has(id)))
+  assert.equal(choose(people, 'mix', () => true).length, people.length)
+})
+
 test('a conversation repeats a question until the answer sounds natural', () => {
-  const talk = conversation.createConversation(talks.clerk, () => 0)
+  const clerk = findTalk('clerk')
+  const talk = conversation.createConversation(clerk, () => 0)
   const natural = () => talk.snapshot().choices.find(({ fit }) => fit === 2)
   const clumsy = talk.snapshot().choices.find(({ fit }) => fit < 2)
   assert.equal(talk.next(), null)
   assert.equal(talk.pick(clumsy).phase, 'judged')
   assert.equal(talk.pick(natural()), null)
   const again = talk.next()
-  assert.deepEqual([again.phase, again.turn, again.slips, again.tried], ['asking', talks.clerk.turns[0], 1, [clumsy]])
+  assert.deepEqual([again.phase, again.turn, again.slips, again.tried], ['asking', clerk.turns[0], 1, [clumsy]])
   assert.equal(talk.pick(clumsy), null)
-  for (const turn of talks.clerk.turns) {
+  for (const turn of clerk.turns) {
     assert.equal(talk.snapshot().turn, turn)
     talk.pick(natural())
     talk.next()
@@ -58,26 +79,30 @@ test('a conversation repeats a question until the answer sounds natural', () => 
 })
 
 test('walkers stay out of walls and out of each other', () => {
-  const wall = [1, 2, -1, 1]
+  const wall = [1, 2, -1, 1], { bounds } = stages.station.plan
   const beside = { x: .9, z: 0 }
-  plan.pushOut(beside, [wall], [])
+  plan.pushOut(beside, bounds, [wall], [])
   assert.ok(beside.x < .65 && beside.z === 0)
   const inside = { x: 1.9, z: 0 }
-  plan.pushOut(inside, [wall], [])
+  plan.pushOut(inside, bounds, [wall], [])
   assert.ok(inside.x > 2.3)
   const crowded = { x: 0, z: .1 }
-  plan.pushOut(crowded, [], [{ x: 0, z: 0 }])
+  plan.pushOut(crowded, bounds, [], [{ x: 0, z: 0 }])
   assert.ok(Math.abs(plan.gap(crowded, { x: 0, z: 0 }) - .85) < 1e-9)
   const lost = { x: 99, z: -99 }
-  plan.pushOut(lost, [], [])
-  assert.deepEqual(lost, { x: plan.bounds.x, z: plan.bounds.far })
+  plan.pushOut(lost, bounds, [], [])
+  assert.deepEqual(lost, { x: bounds.x, z: bounds.far })
 })
 
 test('there is room to talk to everybody', () => {
-  for (const [id, spot] of Object.entries(plan.people)) {
-    const seat = plan.seat(spot), moved = { ...seat }
-    plan.pushOut(moved, [], Object.values(plan.people))
-    assert.deepEqual(moved, seat, id)
+  for (const [place, { people }] of Object.entries(places)) {
+    const { bounds, people: spots } = stages[place].plan
+    assert.deepEqual(Object.keys(spots), people)
+    for (const [id, spot] of Object.entries(spots)) {
+      const seat = plan.seat(spot), moved = { ...seat }
+      plan.pushOut(moved, bounds, [], Object.values(spots))
+      assert.deepEqual(moved, seat, id)
+    }
   }
 })
 

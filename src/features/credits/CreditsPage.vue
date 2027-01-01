@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { picture } from '@/features/battle/games/yatai/art'
 import { guestNames, guests } from '@/features/battle/games/yatai/guests'
+import { cast, personIds, players } from '@/features/kaiwa/cast'
 import { picture as portrait } from '@/features/kaiwa/pictures'
-import { personIds, players, talks } from '@/features/kaiwa/talks'
 import { say } from '@/features/path/text'
 import LanguageSettings from '@/shared/components/LanguageSettings.vue'
 import { tr } from '@/shared/i18n'
@@ -35,7 +35,7 @@ import { documents, lessonVoice, sections } from './credits'
         </li>
         <li v-for="id in personIds" :key="id">
           <img :src="portrait(id)" alt="" width="384" height="384" loading="lazy">
-          <span>{{ say(talks[id].role) }}<a lang="ja" :href="talks[id].voice.terms" target="_blank" rel="noopener">{{ talks[id].voice.name }}</a></span>
+          <span>{{ say(cast[id].role) }}<a lang="ja" :href="cast[id].voice.terms" target="_blank" rel="noopener">{{ cast[id].voice.name }}</a></span>
         </li>
         <li v-for="{ title, mark, voice } in players" :key="mark">
           <span class="stamp" lang="ja" aria-hidden="true">{{ mark }}</span>

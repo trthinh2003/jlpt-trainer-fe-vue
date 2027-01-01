@@ -4,11 +4,17 @@ import { say } from '@/features/path/text'
 import RubyText from '@/shared/components/RubyText.vue'
 import { tr } from '@/shared/i18n'
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { cast, type PersonId } from './cast'
 import { codeOf, createWalkingKeys } from './keys'
+import { places, type PlaceId } from './places'
 import type { Cover, Tag, Target, TownScene } from './scene/townScene'
-import { personIds, talks, type Manner, type PersonId } from './talks'
+import type { Manner, Talk } from './talks'
 
-const props = defineProps<{ hero: Hero; look: Look; talking: PersonId | null; met: PersonId[]; errand: boolean; calm: boolean; cover: Cover }>()
+const props = defineProps<{
+  place: PlaceId; talks: Talk[]; hero: Hero; look: Look; talking: PersonId | null; met: PersonId[]; calm: boolean; cover: Cover
+  /** What is left to do in the street, if anything. */
+  errand?: Talk['errand']
+}>()
 const emit = defineEmits<{ reach: [target: Target]; step: []; ready: []; lost: [] }>()
 const canvas = useTemplateRef('canvas')
 const ring = useTemplateRef('ring')
@@ -125,13 +131,13 @@ onMounted(async () => {
   try {
     const { createTownScene } = await import('./scene/townScene')
     if (closed) return
-    const built = await createTownScene(canvas.value!, props.hero, props.look, {
+    const built = await createTownScene(canvas.value!, props.place, props.hero, props.look, {
       tag, near: target => { near.value = target }, arrive: target => emit('reach', target), step: () => emit('step'), lost: () => emit('lost'),
     })
     if (closed) return built.dispose()
     scene = built
     scene.setCalm(props.calm)
-    scene.setErrand(props.errand)
+    scene.setErrand(!!props.errand)
     scene.setMouse(grabbed.value || loose.value)
     ready.value = true
     move()
@@ -160,27 +166,27 @@ watch(() => props.talking, (id) => {
   else grab()
 }, { flush: 'post' })
 watch(() => props.calm, on => scene?.setCalm(on))
-watch(() => props.errand, on => scene?.setErrand(on))
+watch(() => props.errand, errand => scene?.setErrand(!!errand))
 watch(() => props.cover, cover => scene?.setCover(cover))
 defineExpose({ approach, act: (manner: Manner, answering: boolean) => scene?.act(manner, answering) })
 </script>
 
 <template>
   <div class="town">
-    <canvas ref="canvas" role="img" :aria-label="tr('Con phố trước ga Hibari')" @mousemove="pan"
+    <canvas ref="canvas" role="img" :aria-label="tr(places[place].title)" @mousemove="pan"
       @pointerdown="press" @pointermove="pull" @pointerup="drop" @pointercancel="drop"></canvas>
     <div v-show="ready && !talking" class="tags">
-      <button v-for="id in personIds" :key="id" ref="tags" type="button" :data-id="id" :class="{ met: met.includes(id), near: near === id }" @click="approach(id)">
-        <b><RubyText :text="talks[id].name" /></b>
-        <span v-if="met.includes(id)">{{ tr('Đã nói chuyện') }}</span>
-        <span v-else-if="!far.includes(id)">{{ say(talks[id].task) }}</span>
+      <button v-for="{ who, task } in talks" :key="who" ref="tags" type="button" :data-id="who" :class="{ met: met.includes(who), near: near === who }" @click="approach(who)">
+        <b><RubyText :text="cast[who].name" /></b>
+        <span v-if="met.includes(who)">{{ tr('Đã nói chuyện') }}</span>
+        <span v-else-if="!far.includes(who)">{{ say(task) }}</span>
       </button>
     </div>
     <template v-if="ready && !talking">
       <button v-if="near" type="button" class="prompt" @click="approach(near)">
         <kbd>E</kbd>
-        <template v-if="near === 'postbox'">{{ say(talks.officer.errand!.action) }}</template>
-        <template v-else>{{ tr('Nói chuyện với') }} <RubyText :text="talks[near].name" :kana="false" /></template>
+        <template v-if="near === 'errand'">{{ errand && say(errand.action) }}</template>
+        <template v-else>{{ tr('Nói chuyện với') }} <RubyText :text="cast[near].name" :kana="false" /></template>
       </button>
       <p v-if="fine" class="help">
         <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> {{ tr('đi') }}</span>

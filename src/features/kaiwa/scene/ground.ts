@@ -1,6 +1,6 @@
 import { Mesh, MeshBasicMaterial, PlaneGeometry } from 'three'
 import { scatter } from '@/shared/engine/scenery'
-import { poles, trees } from './plan'
+import { poles, trees } from './stationPlan'
 import { fonts, painted } from './signs'
 
 /** Ground floor and height of a building, for the shadow it casts. */

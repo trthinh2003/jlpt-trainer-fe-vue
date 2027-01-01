@@ -50,17 +50,19 @@ Danh sách buổi nằm ở [outline.ts](src/features/path/outline.ts), nội du
 
 ## Hội thoại
 
-Mở **Luyện tập** rồi chọn **Hội thoại** (`/kaiwa`). Ai cũng nói thử được với nhân viên cửa hàng, năm người còn lại cần đăng nhập. Bạn đưa nhân vật của mình đi dọc con phố trước nhà ga và nói chuyện với sáu người: nhân viên cửa hàng, chủ tiệm hoa, bạn cùng lớp, bà cụ, cảnh sát khu phố và nhân viên nhà ga. Mỗi cuộc nói chuyện có một việc cần làm, như mua hai nắm cơm hay hỏi đường.
+Mở **Luyện tập** rồi chọn **Hội thoại** (`/kaiwa`). Ai cũng nói thử được với nhân viên cửa hàng, những người còn lại cần đăng nhập. Bạn đưa nhân vật của mình đi dạo trong một cảnh và nói chuyện với người ở đó. Mỗi cuộc nói chuyện có một việc cần làm, như mua hai nắm cơm hay hỏi đường.
 
+- **Cảnh** — **Phố trước ga** vào ban ngày có nhân viên cửa hàng, chủ tiệm hoa, bạn cùng lớp, bà cụ, cảnh sát khu phố và nhân viên nhà ga. **Đêm lễ hội** có cô bán dango, anh bán mặt nạ, chủ quán ramen, cô bạn mặc yukata và cảnh sát trực lễ hội.
+- **Cấp độ** — Mỗi người có một cuộc nói chuyện N5 và một cuộc N4. Bạn chọn cấp hoặc **Trộn**. Lúc đầu, cấp đi theo lộ trình bạn đang học.
 - **Di chuyển** — `W` `A` `S` `D` hoặc phím mũi tên để đi, di chuột để xoay góc nhìn. Lại gần ai thì bấm `E` để nói chuyện. Trên điện thoại, dùng cần điều khiển và vuốt màn hình để nhìn quanh.
 - **Trả lời** — Nghe trước, rồi chọn câu tự nhiên nhất trong ba câu bằng chuột hoặc phím `1` đến `3`. Câu hơi thô hay lệch ý vẫn được đáp lại vui vẻ, kèm lời giải thích ngắn.
-- **Bản 2D** — **Bản 2D nhẹ máy** có đủ các cuộc nói chuyện mà không cần đi lại. Máy không vẽ được phố 3D sẽ tự chuyển sang bản này. Cuộc nói chuyện đã xong lưu vào tài khoản, được tính là ngày học, và thêm được từ trong đó vào bộ ôn.
+- **Bản 2D** — **Bản 2D nhẹ máy** có đủ các cuộc nói chuyện mà không cần đi lại. Máy không vẽ được cảnh 3D sẽ tự chuyển sang bản này. Cuộc nói chuyện đã xong lưu vào tài khoản, được tính là ngày học, và thêm được từ trong đó vào bộ ôn.
 
-Nội dung nằm ở [talks.ts](src/features/kaiwa/talks.ts). Mỗi lượt có đúng một câu tự nhiên, `npm test` kiểm tra điều này và cách đọc.
+Nội dung nằm ở thư mục [talks](src/features/kaiwa/talks), mỗi cảnh một file. Mỗi lượt có đúng một câu tự nhiên, `npm test` kiểm tra điều này và cách đọc.
 
 ## Giọng đọc
 
-Nút loa, các vị khách ở quán đêm và người trong phố phát bản thu làm bằng [VOICEVOX](https://voicevox.hiroshiba.jp/). Bài học xen kẽ hai giọng nữ và một giọng nam của VOICEVOX Nemo, mỗi nhân vật có một giọng riêng. Trong hội thoại, câu đáp của bạn được đọc bằng giọng nữ hoặc nam theo nhân vật bạn chọn. Câu chưa có bản thu được đọc bằng giọng tiếng Nhật trên máy.
+Nút loa, các vị khách ở quán đêm và người bạn gặp trong Hội thoại phát bản thu làm bằng [VOICEVOX](https://voicevox.hiroshiba.jp/). Bài học xen kẽ hai giọng nữ và một giọng nam của VOICEVOX Nemo, mỗi nhân vật có một giọng riêng. Trong hội thoại, câu đáp của bạn được đọc bằng giọng nữ hoặc nam theo nhân vật bạn chọn. Câu chưa có bản thu được đọc bằng giọng tiếng Nhật trên máy.
 
 Bản thu không nằm trong repo này. Chúng ở thư mục `voice/`, khi chạy local Vite tự phục vụ thư mục đó. Trên máy chủ, đưa thư mục này ra địa chỉ `/voice`. Cách thu:
 

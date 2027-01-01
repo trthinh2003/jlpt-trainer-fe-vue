@@ -7,16 +7,19 @@ import { createDetail } from '@/shared/engine/coarse'
 import { createShadow } from '@/shared/engine/effects'
 import { clamp } from '@/shared/engine/math'
 import { createView } from '@/shared/engine/view'
-import { personIds, type Manner, type PersonId } from '../talks'
+import type { PersonId } from '../cast'
+import type { PlaceId } from '../places'
+import type { Manner } from '../talks'
 import { keyLight, lightActor } from './kit'
-import { manners } from './manners'
+import { manners, residentPose } from './manners'
 import { createPerson, type Person } from './people'
-import { bounds, gap, people, postboxAt, pushOut, seat, start, strolls, type Point, type Spot } from './plan'
+import { gap, pushOut, seat, type Point, type Spot } from './plan'
 import { loadLetters } from './signs'
-import { createStreet } from './street'
+import { stages } from './stages'
 import { createBody } from './walk'
 
-export type Target = PersonId | 'postbox'
+/** Somebody to talk to, or the place where an errand ends. */
+export type Target = PersonId | 'errand'
 export interface Tag { x: number; y: number; size: number; depth: number; far: boolean }
 /** The part of the stage that the dialogue hides, from 0 to 1. */
 export interface Cover { below: number; right: number }
@@ -43,8 +46,9 @@ interface Actor extends Point { detail?: ReturnType<typeof createDetail>; body: 
 interface Resident extends Actor { id: PersonId; spot: Spot; manner: Manner; since: number }
 interface Passer extends Actor { from: number; to: number; way: number }
 
-export async function createTownScene(canvas: HTMLCanvasElement, hero: Hero, look: Look, hooks: Hooks) {
-  await loadLetters()
+export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId, hero: Hero, look: Look, hooks: Hooks) {
+  const { plan: { people, start, bounds, strolls, errandAt }, load } = stages[place]
+  const [build] = await Promise.all([load(), loadLetters()])
   let ready = false
   const view = createView(canvas, { frame: { width: 4.6, height: 4.1, distance: 5.4 }, stride: 1, update: dt => { if (ready) update(dt) }, relieve, lost: hooks.lost })
   const { scene, camera } = view
@@ -52,10 +56,11 @@ export async function createTownScene(canvas: HTMLCanvasElement, hero: Hero, loo
   camera.near = .25
   camera.far = 170
   camera.updateProjectionMatrix()
-  const street = createStreet(scene)
+  const street = build(scene)
 
   function actor({ doll, stance, gait, carries }: Omit<ReturnType<typeof createPerson>, 'carries'> & { carries?: boolean }, at: Point & { yaw: number }): Actor {
     lightActor(doll.ink)
+    street.light?.(doll.ink)
     const shadow = createShadow(1.25)
     scene.add(doll.root, shadow.mesh)
     return { body: createBody(doll, stance, gait, carries), shadow, x: at.x, z: at.z, yaw: at.yaw, speed: 0, clock: Math.random() * 9 }
@@ -68,8 +73,7 @@ export async function createTownScene(canvas: HTMLCanvasElement, hero: Hero, loo
   }
   const me = actor({ doll: createDoll(hero, { ...look, attack: 'palm' }), stance: designs[hero].stance, gait: {} }, start)
   const residents: Resident[] = []
-  for (const id of personIds) {
-    const spot = people[id]
+  for (const [id, spot] of Object.entries(people) as [PersonId, Spot][]) {
     residents.push({ ...await person(id, { ...spot, yaw: spot.facing }), id, spot, manner: spot.waits, since: 0 })
   }
   const passers: Passer[] = []
@@ -132,7 +136,7 @@ export async function createTownScene(canvas: HTMLCanvasElement, hero: Hero, loo
         me.z += vz / push * me.speed * dt
       }
     }
-    pushOut(me, street.solids, crowd)
+    pushOut(me, bounds, street.solids, crowd)
     // Feet slow down against a wall.
     if (dt > 0) me.speed = Math.min(me.speed, gap(before, me) / dt + .25)
     if (me.speed < .06) me.speed = 0
@@ -142,13 +146,13 @@ export async function createTownScene(canvas: HTMLCanvasElement, hero: Hero, loo
     else if (stuck > 1.2) goal = undefined
   }
 
-  function place(one: Actor, dt: number, rest?: Pose, extra?: Partial<Pose>) {
+  function pose(one: Actor, dt: number, rest?: Pose, extra?: Partial<Pose>) {
     const { doll } = one.body
     doll.root.position.x = one.x
     doll.root.position.z = one.z
     doll.root.rotation.y = one.yaw
-    const pose = one.body.step(one.clock, dt, one.speed, rest, extra)
-    doll.express(blinking(one.clock) ?? pose.mood ?? 'calm')
+    const { mood } = one.body.step(one.clock, dt, one.speed, rest, extra)
+    doll.express(blinking(one.clock) ?? mood ?? 'calm')
     one.shadow.follow(one.x, 0, one.z, 0)
   }
   /** Eyes that turn to somebody before the head does. */
@@ -172,7 +176,7 @@ export async function createTownScene(canvas: HTMLCanvasElement, hero: Hero, loo
       partner.yaw = toward(partner.yaw, toward(across, viewer!, .395), ease(7, dt))
       me.yaw = toward(me.yaw, toward(across + Math.PI, viewer!, .395), ease(7, dt))
     }
-    place(me, dt, partner && manners[speaking ? 'talk' : 'rest'](me.clock), partner && { viewer, eyes: glance(me, partner) })
+    pose(me, dt, partner && manners[speaking ? 'talk' : 'rest'](me.clock), partner && { viewer, eyes: glance(me, partner) })
     if (me.body.steps !== steps) {
       steps = me.body.steps
       if (me.speed > .5) hooks.step()
@@ -180,7 +184,7 @@ export async function createTownScene(canvas: HTMLCanvasElement, hero: Hero, loo
     for (const one of residents) {
       const close = gap(one, me) < 4.2
       const shy = one !== partner && one.manner === 'hello' && !close
-      place(one, dt, manners[shy ? 'serve' : one.manner](one.clock - one.since), one === partner ? { viewer, eyes: glance(one, me) } : close ? { eyes: glance(one, me) } : undefined)
+      pose(one, dt, residentPose(one.spot.waits, shy ? 'serve' : one.manner, one.clock - one.since, one === partner), one === partner ? { viewer, eyes: glance(one, me) } : close ? { eyes: glance(one, me) } : undefined)
       if (one === partner) continue
       const home = one.spot.facing
       one.yaw = toward(one.yaw, close ? toward(home, Math.atan2(me.x - one.x, me.z - one.z), .45) : home, ease(3, dt))
@@ -196,7 +200,7 @@ export async function createTownScene(canvas: HTMLCanvasElement, hero: Hero, loo
       const [low, high] = one.from < one.to ? [one.from, one.to] : [one.to, one.from]
       if (one.z > high) one.way = -1
       else if (one.z < low) one.way = 1
-      place(one, dt)
+      pose(one, dt)
     }
     film(dt)
     for (const one of crowd) {
@@ -263,7 +267,7 @@ export async function createTownScene(canvas: HTMLCanvasElement, hero: Hero, loo
         const away = gap(one, me)
         if (away < least) { least = away; closest = one.id }
       }
-      if (errand && gap(postboxAt, me) < Math.min(least, 2)) closest = 'postbox'
+      if (errand && errandAt && gap(errandAt, me) < Math.min(least, 2)) closest = 'errand'
     }
     if (closest !== nearby) hooks.near(nearby = closest)
     const shown: [x: number, y: number][] = []
@@ -304,7 +308,8 @@ export async function createTownScene(canvas: HTMLCanvasElement, hero: Hero, loo
     setErrand(on: boolean) { errand = on },
     goTo(target: Target) {
       stuck = 0
-      goal = { ...(target === 'postbox' ? { x: postboxAt.x - .72, z: postboxAt.z } : seat(people[target])), target }
+      const to = target === 'errand' ? errandAt && { x: errandAt.x - Math.sign(errandAt.x) * .72, z: errandAt.z } : people[target] && seat(people[target])
+      if (to) goal = { ...to, target }
     },
     setCover(next: Cover) { cover = next },
     /** Starts a conversation, or ends it. */

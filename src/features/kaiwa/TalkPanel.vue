@@ -7,6 +7,7 @@ import RubyText from '@/shared/components/RubyText.vue'
 import { tr } from '@/shared/i18n'
 import { CardType } from '@/shared/types/api'
 import { computed, nextTick, onUnmounted, useTemplateRef, watch } from 'vue'
+import { cast } from './cast'
 import { codeOf } from './keys'
 import type { Talking } from './useTalking'
 
@@ -55,8 +56,8 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
 <template>
   <section v-if="talk && state" ref="panel" class="talk" tabindex="-1" :aria-label="tr('Hội thoại')">
     <header>
-      <b><RubyText :text="talk.name" /></b>
-      <span class="role">{{ say(talk.role) }}</span>
+      <b><RubyText :text="cast[talk.who].name" /></b>
+      <span class="role">{{ say(cast[talk.who].role) }}</span>
       <span class="level">N{{ talk.level }}</span>
       <button type="button" class="leave" @click="emit('leave')">{{ tr('Rời đi') }}</button>
     </header>

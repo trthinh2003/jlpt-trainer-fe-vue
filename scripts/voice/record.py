@@ -29,13 +29,21 @@ VOICES = {
     'karakasa': ('14', (70,), 'VOICEVOX:満別花丸'),
     'oni': ('12', (51,), 'VOICEVOX:†聖騎士 紅桜†'),
     'zashiki': ('21', (108,), 'VOICEVOX:東北きりたん'),
+    'clerk': ('4', (11,), 'VOICEVOX:玄野武宏'),
+    'florist': ('1', (14,), 'VOICEVOX:冥鳴ひまり'),
+    'student': ('0', (10,), 'VOICEVOX:雨晴はう'),
+    'granny': ('2', (16,), 'VOICEVOX:九州そら'),
+    'officer': ('12', (52,), 'VOICEVOX:雀松朱司'),
+    'attendant': ('21', (107,), 'VOICEVOX:東北ずん子'),
 }
 SPEED = .92
+# No voice is that of an elderly woman, so hers is lower and slower.
+TUNING = {'granny': {'pitch_scale': -.07, 'speed_scale': .86, 'volume_scale': 1.25}}
 
 # Words the dictionary reads another way than the lessons do.
 FIXES = [('日本人', 'にほんじん'), ('日本(?!語)', 'にほん'), ('暇', 'ひま'), ('辛(?=[いくか])', 'から'), ('描', 'か'), ('席が空', '席があ'), ('空(?=[きけか])', 'す'),
          ('角を', 'かどを'), ('米から', 'こめから'), ('悪口', 'わるくち'), ('お帰り', 'おかえり'), ('降りそ', 'ふりそ'), ('^三本お', 'さんぼんお'),
-         ('の方を', 'のかたを'), ('お持ちの方', 'お持ちのかた'), ('(?<=する|った)方は', 'かたは'), ('(?<=[ただの])上で', 'うえで'), ('まで開いて', 'まであいて'), ('一組', 'ひとくみ'), ('何(?=ですか|と言)', 'なん'), ('土日月', 'ど、にち、げつ'), ('（[１-９]）', '、')]
+         ('の方を', 'のかたを'), ('お持ちの方', 'お持ちのかた'), ('(?<=する|った)方は', 'かたは'), ('(?<=[ただの])上で', 'うえで'), ('まで開いて', 'まであいて'), ('一組', 'ひとくみ'), ('何色', 'なにいろ'), ('何(?=ですか|と言)', 'なん'), ('土日月', 'ど、にち、げつ'), ('（[１-９]）', '、')]
 ACCENTS = {('数多', 'あまた'): "ア'マタ", ('中', 'ちゅう'): "チュ'ウ", ('日', 'にち'): "ニ'チ", ('一月', 'ひとつき'): "ヒトツ'キ"}
 # Their reading changes inside the example, as in 一つ貸し.
 SHIFTING = {'貸し', '盛り', '玉', '本', '正', '年中', '祭', '今日', '音', '来る', '日', '言う'}
@@ -143,6 +151,8 @@ def main() -> None:
                 print('check', line['text'], line['kana'], reader.heard(text), sep=' | ', flush=True)
             query = synthesizer.create_audio_query(text, style)
         query.speed_scale = SPEED
+        for setting, value in TUNING.get(line['voice'], {}).items():
+            setattr(query, setting, value)
         clip = mp3(synthesizer.synthesis(piece, style) for piece in pieces(query))
         target.parent.mkdir(parents=True, exist_ok=True)
         unfinished = target.with_suffix('.part')

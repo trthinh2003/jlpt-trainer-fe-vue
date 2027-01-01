@@ -1,5 +1,6 @@
 import { ref, shallowRef } from 'vue'
 import { dashboardApi } from '@/features/dashboard/api/dashboard.api'
+import { phrases } from '@/shared/recordings'
 import { usePersonVoice } from '@/shared/usePersonVoice'
 import { newId } from '@/shared/uuid'
 import type { DishId } from './dishes'
@@ -46,4 +47,5 @@ export function useNight() {
   }
 }
 
-export const useGuestVoice = () => usePersonVoice(guestNames)
+/** Orders are put together from the same phrases, so each phrase is a clip. */
+export const useGuestVoice = () => usePersonVoice(guestNames, { cut: phrases })

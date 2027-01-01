@@ -17,10 +17,16 @@ The Japanese recordings served at `/voice` were made with [VOICEVOX](https://voi
 | Umbrella ghost | VOICEVOX:満別花丸 | [Terms](https://100hanamaru.wixsite.com/manbetsu-hanamaru/rule) |
 | Oni | VOICEVOX:†聖騎士 紅桜† | [Terms](https://commons.nicovideo.jp/material/nc296132) |
 | House child | VOICEVOX:東北きりたん | [Terms](https://zunko.jp/con_ongen_kiyaku.html) |
+| Convenience store clerk | VOICEVOX:玄野武宏 | [Terms](https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
+| Florist | VOICEVOX:冥鳴ひまり | [Terms](https://www.meimeihimari.com/terms-of-use) |
+| Classmate | VOICEVOX:雨晴はう | [Terms](https://amehau.com/?page_id=225) |
+| Elderly lady | VOICEVOX:九州そら | [Terms](https://zunko.jp/con_ongen_kiyaku.html) |
+| Police officer | VOICEVOX:雀松朱司 | [Terms](https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
+| Station attendant | VOICEVOX:東北ずん子 | [Terms](https://zunko.jp/con_ongen_kiyaku.html) |
 
 - The recordings are not in this repository. Anyone who copies or reuses them must keep these credits, follow the terms of each voice, and pass on the same conditions, as the [voice model terms](https://github.com/VOICEVOX/voicevox_vvm/blob/main/TERMS.txt) require.
-- Do not use the recordings to train machine learning models. VOICEVOX Nemo and WhiteCUL forbid it, and this project applies the rule to every voice.
-- The pictures and 3D models of the guests are the project’s own. They do not depict the VOICEVOX characters.
+- Do not use the recordings to train machine learning models. VOICEVOX Nemo, WhiteCUL and the voices of VirVox Project forbid it, and this project applies the rule to every voice.
+- The pictures and 3D models of the guests and the people in the street are the project’s own. They do not depict the VOICEVOX characters.
 - Example sentences under a share-alike license are not recorded. A voice on the device reads them.
 
 [record.py](../scripts/voice/record.py) makes the recordings with these tools. None of them is distributed with the app.

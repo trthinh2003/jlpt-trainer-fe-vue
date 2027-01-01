@@ -1,4 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
+import { talks } from '../src/features/kaiwa/talks'
+import { clipUrl } from '../src/shared/recordings'
+import { plain } from '../src/shared/ruby'
 import { mockApi, signIn } from './api'
 
 /** A tenth of a second of silence. */
@@ -86,12 +89,22 @@ test('an order that cannot be heard is written instead', async ({ page }) => {
   expect(await said()).toEqual([])
 })
 
+test('people in the street say a whole line in their own voice', async ({ page }) => {
+  await signIn(page)
+  await mockApi(page, {})
+  const { clips, said } = await giveRecordings(page, ['lesson', 'florist'])
+  await page.goto('/kaiwa/station?view=flat&with=florist')
+  const [first] = talks.florist.turns
+  await expect.poll(() => clips).toEqual([clipUrl('florist', plain(first!.say!.ja))])
+  expect(await said()).toEqual([])
+})
+
 test('anyone can read the credits, on a small phone too', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/login')
   await page.getByRole('link', { name: 'Ghi công' }).click()
   await expect(page).toHaveTitle('Ghi công · JLPT Trainer')
-  for (const name of ['VOICEVOX Nemo', 'VOICEVOX:ずんだもん', 'OpenJLPT', 'Tatoeba', 'KanjiVG', 'Vue']) {
+  for (const name of ['VOICEVOX Nemo', 'VOICEVOX:ずんだもん', 'VOICEVOX:玄野武宏', 'OpenJLPT', 'Tatoeba', 'KanjiVG', 'Vue']) {
     await expect(page.getByRole('link', { name, exact: true })).toHaveAttribute('href', /^https:/)
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)

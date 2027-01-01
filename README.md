@@ -58,7 +58,7 @@ The conversations are in [talks.ts](src/features/kaiwa/talks.ts). Each turn need
 
 ## Voices
 
-The speaker buttons and the guests of the stall play recordings made with [VOICEVOX](https://voicevox.hiroshiba.jp/). Lessons mix two female voices and a male voice of VOICEVOX Nemo, and each guest has a voice of their own. A line without a recording is read by a Japanese voice on the device.
+The speaker buttons, the guests of the stall and the people in the street play recordings made with [VOICEVOX](https://voicevox.hiroshiba.jp/). Lessons mix two female voices and a male voice of VOICEVOX Nemo, and each character has a voice of their own. A line without a recording is read by a Japanese voice on the device.
 
 The recordings are not in this repository. They belong in the `voice/` folder, which Vite serves during development. On a server, publish that folder at `/voice`. To make them:
 

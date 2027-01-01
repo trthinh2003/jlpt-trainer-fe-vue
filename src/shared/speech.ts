@@ -1,4 +1,4 @@
-import { clipUrl, findRecordings, lessonVoice, phrases, recordedVoices } from './recordings'
+import { clipUrl, findRecordings, lessonVoice, recordedVoices } from './recordings'
 
 const speech = typeof window === 'undefined' ? undefined : window.speechSynthesis
 // Some browsers only start loading the list once it is asked for.
@@ -9,8 +9,10 @@ interface Line {
   text: string
   /** Kana for a single word, so a word with two readings is read the right way. */
   reading?: string
-  /** Somebody with an own voice. Their lines are recorded phrase by phrase. */
+  /** Somebody with an own voice. */
   guest?: string
+  /** The line cut into the clips it was recorded in. Without it, the line is one clip. */
+  parts?: string[]
   /** Only for a voice of the device. */
   pitch?: number
 }
@@ -30,7 +32,7 @@ const lost = new Set<string>()
 let stopActive: (() => void) | undefined
 
 /** Reads a line with a recording, or with a voice of the device. Returns a way to stop. */
-export function readAloud({ text, reading, guest, pitch = 1 }: Line, finish: (problem?: Problem) => void): () => void {
+export function readAloud({ text, reading, guest, parts = [text], pitch = 1 }: Line, finish: (problem?: Problem) => void): () => void {
   stopActive?.()
   let silence: ReturnType<typeof setTimeout> | undefined
   let over = false
@@ -75,7 +77,6 @@ export function readAloud({ text, reading, guest, pitch = 1 }: Line, finish: (pr
   }
 
   function byRecording(voice: string) {
-    const parts = guest ? phrases(text) : [text]
     const clips = parts.map(part => clipUrl(voice, part, reading))
     if (clips.some(clip => lost.has(clip))) return byDevice(reading || text)
     const audio = player ??= new Audio()

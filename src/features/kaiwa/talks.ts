@@ -13,6 +13,8 @@ export interface Turn { say?: Line; manner?: Manner; ask: Pair; choices: Choice[
 export interface Talk {
   name: Ruby
   role: Pair
+  /** Who spoke the recordings, as their terms ask to be named. */
+  voice: { name: string; terms: string }
   level: 5 | 4
   task: Pair
   turns: Turn[]
@@ -26,6 +28,7 @@ export interface Talk {
 export const talks: Record<PersonId, Talk> = {
   clerk: {
     name: '[店員|てんいん]さん', role: ['Nhân viên cửa hàng tiện lợi', 'Convenience store clerk'], level: 5,
+    voice: { name: 'VOICEVOX:玄野武宏', terms: 'https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84' },
     task: ['Mua hai nắm cơm cá hồi', 'Buy two salmon rice balls'],
     turns: [
       {
@@ -61,6 +64,7 @@ export const talks: Record<PersonId, Talk> = {
   },
   florist: {
     name: '[花屋|はなや]さん', role: ['Chủ tiệm hoa', 'Florist'], level: 5,
+    voice: { name: 'VOICEVOX:冥鳴ひまり', terms: 'https://www.meimeihimari.com/terms-of-use' },
     task: ['Mua hoa tặng mẹ', 'Buy flowers for your mother'],
     turns: [
       {
@@ -96,6 +100,7 @@ export const talks: Record<PersonId, Talk> = {
   },
   student: {
     name: 'ゆいちゃん', role: ['Bạn cùng lớp', 'Classmate'], level: 4,
+    voice: { name: 'VOICEVOX:雨晴はう', terms: 'https://amehau.com/?page_id=225' },
     task: ['Hẹn Yui đi xem phim', 'Plan a movie with Yui'],
     turns: [
       {
@@ -131,6 +136,7 @@ export const talks: Record<PersonId, Talk> = {
   },
   granny: {
     name: 'おばあさん', role: ['Bà cụ đang tìm nhà ga', 'An elderly lady looking for the station'], level: 4,
+    voice: { name: 'VOICEVOX:九州そら', terms: 'https://zunko.jp/con_ongen_kiyaku.html' },
     task: ['Chỉ đường cho bà cụ', 'Give an elderly lady directions'],
     turns: [
       {
@@ -157,6 +163,7 @@ export const talks: Record<PersonId, Talk> = {
   },
   officer: {
     name: 'お[巡|まわ]りさん', role: ['Cảnh sát khu phố', 'Neighborhood police officer'], level: 4,
+    voice: { name: 'VOICEVOX:雀松朱司', terms: 'https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84' },
     task: ['Hỏi chỗ gửi thư', 'Ask where to post a letter'],
     turns: [
       {
@@ -187,6 +194,7 @@ export const talks: Record<PersonId, Talk> = {
   },
   attendant: {
     name: '[駅員|えきいん]さん', role: ['Nhân viên nhà ga', 'Station attendant'], level: 4,
+    voice: { name: 'VOICEVOX:東北ずん子', terms: 'https://zunko.jp/con_ongen_kiyaku.html' },
     task: ['Hỏi tàu đi ga Midori', 'Ask about the train to Midori'],
     turns: [
       {

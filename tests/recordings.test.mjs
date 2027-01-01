@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { after, before, test } from 'node:test'
 import { createServer } from 'vite'
 import { effectScope } from 'vue'
@@ -31,6 +32,17 @@ test('cuts a guest’s line into phrases without losing any of it', () => {
     const { hello, thanks, voice } = yatai.guests[name]
     for (const line of [hello, thanks].map(ruby.plain)) assert.equal(recordings.phrases(line).join(''), line)
     assert.match(voice.name, /^VOICEVOX:./)
+  }
+})
+
+test('everybody is credited with the voice they were recorded in', async () => {
+  const { talks } = await vite.ssrLoadModule('/src/features/kaiwa/talks.ts')
+  const recorder = readFileSync('scripts/voice/record.py', 'utf8'), notices = readFileSync('public/THIRD-PARTY-NOTICES.md', 'utf8')
+  const people = Object.entries({ ...yatai.guests, ...talks })
+  assert.equal(new Set(people.map(([, { voice }]) => voice.name)).size, people.length)
+  for (const [id, { voice }] of people) {
+    assert.equal(recorder.match(new RegExp(`'${id}': \\(.*'(VOICEVOX:.+)'\\)`))?.[1], voice.name)
+    assert.ok(notices.includes(`| ${voice.name} | [Terms](${voice.terms}) |`), id)
   }
 })
 

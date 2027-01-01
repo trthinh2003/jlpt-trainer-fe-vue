@@ -1,4 +1,5 @@
 import { computed, nextTick, ref, shallowRef } from 'vue'
+import { findRecordings } from '@/shared/recordings'
 import { plain } from '@/shared/ruby'
 import { usePersonVoice } from '@/shared/usePersonVoice'
 import { createConversation, type Conversation } from './conversation'
@@ -15,7 +16,7 @@ interface Hooks {
 
 /** The conversation on screen: what is said aloud, what is shown and what comes next. */
 export function useTalking({ act, judged, finish }: Hooks) {
-  const { canSpeak, speaking, speak, hush } = usePersonVoice([...personIds, 'player'], pitch)
+  const { canSpeak, speaking, speak, hush } = usePersonVoice([...personIds, 'player'], { pitch })
   const id = ref<PersonId | null>(null)
   const state = shallowRef<Conversation | null>(null)
   const written = ref(false)
@@ -45,12 +46,16 @@ export function useTalking({ act, judged, finish }: Hooks) {
 
   return {
     id, talk, state, line, written, shown, explained, aloud, speaking, say,
-    open(next: PersonId) {
+    async open(next: PersonId) {
       id.value = next
-      conversation = createConversation(talks[next])
+      const opened = conversation = createConversation(talks[next])
       state.value = conversation.snapshot()
+      aloud.value = true
+      // A page opened at a conversation does not know the recordings yet.
+      await findRecordings()
       // The stage first turns to this person.
-      void nextTick(ask)
+      await nextTick()
+      if (conversation === opened && state.value?.phase === 'asking') ask()
     },
     pick(choice: Choice) {
       const judgement = conversation?.pick(choice)

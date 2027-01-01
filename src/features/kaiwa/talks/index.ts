@@ -3,9 +3,10 @@ import { festivalTalks } from './festival'
 import type { Talk, TalkLevel } from './kit'
 import { platformTalks } from './platform'
 import { stationTalks } from './station'
+import { templeTalks } from './temple'
 
 export * from './kit'
-export const talks: readonly Talk[] = [...stationTalks, ...festivalTalks, ...platformTalks]
+export const talks: readonly Talk[] = [...stationTalks, ...festivalTalks, ...platformTalks, ...templeTalks]
 export const findTalk = (id: unknown) => talks.find(talk => talk.id === id)
 
 /** One conversation for each person: of this level, or of any level when mixed. What is not done yet comes first. */

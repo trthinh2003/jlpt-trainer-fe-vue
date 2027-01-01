@@ -45,15 +45,20 @@ VOICES = {
     'guard': ('12', (53,), 'VOICEVOX:麒ヶ島宗麟'),
     'kiosk': ('13', (55,), 'VOICEVOX:猫使アル'),
     'grandpa': ('10', (42,), 'VOICEVOX:ちび式じい'),
+    'keeper': ('n0', (10002,), 'VOICEVOX Nemo 男声3'),
+    'tea': ('n0', (10005,), 'VOICEVOX Nemo 女声1'),
+    'kid': ('13', (54,), 'VOICEVOX:春歌ナナ'),
+    'camera': ('n0', (10003,), 'VOICEVOX Nemo 女声4'),
+    'monk': ('n0', (10000,), 'VOICEVOX Nemo 男声2'),
     'girl': ('15', (46,), 'VOICEVOX:小夜/SAYO'),
     'boy': ('9', (12,), 'VOICEVOX:白上虎太郎'),
 }
 SPEED = .92
-# No voice is that of an elderly woman, so hers is lower and slower.
-TUNING = {'granny': {'pitch_scale': -.07, 'speed_scale': .86, 'volume_scale': 1.25}}
+# No voice is that of an elderly woman, so hers is lower and slower. So is that of the old gardener.
+TUNING = {'granny': {'pitch_scale': -.07, 'speed_scale': .86, 'volume_scale': 1.25}, 'keeper': {'pitch_scale': -.05, 'speed_scale': .84}}
 
 # Words the dictionary reads another way than the lessons do.
-FIXES = [('日本人', 'にほんじん'), ('日本(?!語)', 'にほん'), ('暇', 'ひま'), ('辛(?=[いくか])', 'から'), ('描', 'か'), ('席が空', '席があ'), ('電車が空', '電車がす'), ('空(?=[きけか])', 'す'),
+FIXES = [('日本人', 'にほんじん'), ('日本(?!語)', 'にほん'), ('暇', 'ひま'), ('辛(?=[いくか])', 'から'), ('描', 'か'), ('席が空', '席があ'), ('電車が空', '電車がす'), ('何の色', 'なんの色'), ('、撮って', '、とって'), ('空(?=[きけか])', 'す'),
          ('角を', 'かどを'), ('米から', 'こめから'), ('悪口', 'わるくち'), ('お帰り', 'おかえり'), ('降りそ', 'ふりそ'), ('^三本お', 'さんぼんお'),
          ('の方を', 'のかたを'), ('お持ちの方', 'お持ちのかた'), ('(?<=する|った)方は', 'かたは'), ('(?<=[ただの])上で', 'うえで'), ('まで開いて', 'まであいて'), ('一組', 'ひとくみ'), ('十分(?=ぐらい)', 'じゅっぷん'), ('(?<=ないで)作', 'つく'), ('何色', 'なにいろ'), ('何(?=ですか|と言)', 'なん'), ('土日月', 'ど、にち、げつ'), ('（[１-９]）', '、')]
 ACCENTS = {('数多', 'あまた'): "ア'マタ", ('中', 'ちゅう'): "チュ'ウ", ('日', 'にち'): "ニ'チ", ('一月', 'ひとつき'): "ヒトツ'キ"}

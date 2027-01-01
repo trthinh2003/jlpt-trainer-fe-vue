@@ -131,6 +131,24 @@ test('a tap on anybody leads there, whoever the player talked to before', async 
   delete globalThis.document
 })
 
+test('the signs fetch every letter they paint', async () => {
+  const { letters } = await vite.ssrLoadModule('/src/features/kaiwa/scene/signs.ts'), missing = {}
+  for (const [place, { load }] of Object.entries(stages)) {
+    let font = ''
+    const fillText = text => {
+      if (/Yuji Syuku|Dela Gothic/.test(font)) for (const letter of text.replace(/\s/g, '')) if (!letters.includes(letter)) missing[place] = (missing[place] ?? '') + letter
+    }
+    const pen = new Proxy(() => pen, {
+      get: (_, key) => key === Symbol.toPrimitive ? () => 1 : key === 'fillText' ? fillText : pen,
+      set: (_, key, value) => { if (key === 'font') font = value; return true },
+    })
+    globalThis.document = { createElement: () => ({ getContext: () => pen }) }
+    ;(await load())(new Scene())
+  }
+  delete globalThis.document
+  assert.deepEqual(missing, {})
+})
+
 test('walking keys work with a Vietnamese typing tool', () => {
   const walking = keys.createWalkingKeys()
   // Unikey replaces W with ư and sends it without a key code.

@@ -6,6 +6,7 @@ import { ball, fade, lock, surface, turned } from '@/shared/engine/sculpt'
 import type { PersonId } from '../cast'
 import { festivalRoles } from './festivalPeople'
 import { platformRoles } from './platformPeople'
+import { templeRoles } from './templePeople'
 import { black, brown, silver, eyes, cap, glasses, apron, clear, noPonytail, trousers, shortSleeves, longKimono, girl, bare, boy, type Role } from './outfits'
 
 export type Walker = 'worker' | 'neighbor' | 'yukataGirl' | 'yukataBoy'
@@ -14,6 +15,7 @@ export type Person = PersonId | Walker
 const roles: Record<Person, Role> = {
   ...festivalRoles,
   ...platformRoles,
+  ...templeRoles,
   clerk: {
     haircut: 'crop', fabric: 'lagoon',
     design: { ...girl, ...bare, stance: 'calm', socks: '#2f2b3d', accent: '#ff8a4c', fabricColors: ['#1fa8a0', '#7fdcd2'], hair: brown,

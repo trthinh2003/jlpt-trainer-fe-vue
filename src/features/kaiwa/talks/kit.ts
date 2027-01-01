@@ -3,7 +3,7 @@ import type { Pair } from '@/features/path/outline'
 import type { Ruby } from '@/shared/ruby'
 import type { PersonId } from '../cast'
 
-export type Manner = 'rest' | 'serve' | 'talk' | 'guide' | 'agree' | 'puzzled' | 'hello' | 'grill' | 'stir' | 'fan' | 'watch' | 'phone' | 'check' | 'luggage'
+export type Manner = 'rest' | 'serve' | 'talk' | 'guide' | 'agree' | 'puzzled' | 'hello' | 'grill' | 'stir' | 'fan' | 'watch' | 'phone' | 'check' | 'luggage' | 'tray' | 'photo' | 'search' | 'sweep' | 'fold'
 export const talkLevels = [5, 4] as const
 export type TalkLevel = typeof talkLevels[number]
 

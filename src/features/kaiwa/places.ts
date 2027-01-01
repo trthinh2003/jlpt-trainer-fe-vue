@@ -1,6 +1,6 @@
 import type { PersonId } from './cast'
 
-export const placeIds = ['station', 'festival', 'platform'] as const
+export const placeIds = ['station', 'festival', 'platform', 'temple'] as const
 export type PlaceId = typeof placeIds[number]
 export const places: Record<PlaceId, { title: string; note: string; people: readonly PersonId[] }> = {
   station: {
@@ -14,5 +14,9 @@ export const places: Record<PlaceId, { title: string; note: string; people: read
   platform: {
     title: 'Sân ga', note: 'Giờ đi làm, tàu chạy ngang. Chào đồng nghiệp, hỏi chuyến tàu, mua cơm hộp.',
     people: ['tanaka', 'kiosk', 'guard', 'boss', 'grandpa'],
+  },
+  temple: {
+    title: 'Đường lên chùa', note: 'Mùa thu lá đỏ. Uống trà nóng, nhờ chụp ảnh, giúp một cậu bé tìm mẹ.',
+    people: ['tea', 'camera', 'kid', 'keeper', 'monk'],
   },
 }

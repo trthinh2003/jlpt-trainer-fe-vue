@@ -7,7 +7,7 @@ export const fonts = {
   poster: '"Dela Gothic One", "Yu Gothic", sans-serif',
   brush: '"Yuji Syuku", "Yu Mincho", serif',
 }
-const letters = 'ことりマートおにぎり二個で250円温かいお茶新発売肉まん交番ひばり駅クリーニング喫茶こもれびほんのもりくすりはなやすみれまるみ食堂カラオケ歯科本居酒屋英会話薬花らーめん一番星ラーメン七百円コーヒー四百円3F4F5Fパンこむぎカメラのほしそば処むさし'
+export const letters = 'ことりマートおにぎり二個で250円温かいお茶新発売肉まん交番ひばり駅クリーニング喫茶こもれびほんのもりくすりはなやすみれまるみ食堂カラオケ歯科本居酒屋英会話薬花らーめん一番星ラーメン七百円コーヒー四百円3F4F5Fパンこむぎカメラのほしそば処むさし祭りごあかき氷金魚すくいだんご面わた池樹齢三百年開閉門午前後九五時→↗'
 
 /** Asks only for the letters on the signs. Without them, or after four seconds, the signs use fonts of the device. */
 export async function loadLetters() {

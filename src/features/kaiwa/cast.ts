@@ -5,7 +5,7 @@ import type { Ruby } from '@/shared/ruby'
 interface Voice { name: string; terms: string }
 interface Character { name: Ruby; role: Pair; voice: Voice }
 
-export const personIds = ['clerk', 'florist', 'student', 'granny', 'officer', 'attendant', 'dango', 'masks', 'chef', 'friend', 'patrol', 'tanaka', 'boss', 'guard', 'kiosk', 'grandpa'] as const
+export const personIds = ['clerk', 'florist', 'student', 'granny', 'officer', 'attendant', 'dango', 'masks', 'chef', 'friend', 'patrol', 'tanaka', 'boss', 'guard', 'kiosk', 'grandpa', 'keeper', 'tea', 'kid', 'camera', 'monk'] as const
 export type PersonId = typeof personIds[number]
 export const cast: Record<PersonId, Character> = {
   clerk: { name: '[店員|てんいん]さん', role: ['Nhân viên cửa hàng tiện lợi', 'Convenience store clerk'], voice: { name: 'VOICEVOX:玄野武宏', terms: 'https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84' } },
@@ -24,6 +24,11 @@ export const cast: Record<PersonId, Character> = {
   guard: { name: '[駅員|えきいん]さん', role: ['Nhân viên trực sân ga', 'Platform attendant'], voice: { name: 'VOICEVOX:麒ヶ島宗麟', terms: 'https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84' } },
   kiosk: { name: '[売店|ばいてん]の[人|ひと]', role: ['Người bán ở quầy sân ga', 'Kiosk seller'], voice: { name: 'VOICEVOX:猫使アル', terms: 'https://nekotukarb.wixsite.com/nekonohako/%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84' } },
   grandpa: { name: 'おじいさん', role: ['Ông cụ đi thăm cháu', 'An elderly man visiting his grandchild'], voice: { name: 'VOICEVOX:ちび式じい', terms: 'https://docs.google.com/presentation/d/1AcD8zXkfzKFf2ertHwWRwJuQXjNnijMxhz7AJzEkaI4' } },
+  keeper: { name: '[庭師|にわし]さん', role: ['Ông quét vườn', 'Gardener'], voice: { name: 'VOICEVOX Nemo 男声3', terms: 'https://voicevox.hiroshiba.jp/nemo/term/' } },
+  tea: { name: 'お[茶屋|ちゃや]さん', role: ['Người bán ở quán trà', 'Tea house keeper'], voice: { name: 'VOICEVOX Nemo 女声1', terms: 'https://voicevox.hiroshiba.jp/nemo/term/' } },
+  kid: { name: '[男|おとこ]の[子|こ]', role: ['Cậu bé đi ngắm lá', 'Little boy on a day out'], voice: { name: 'VOICEVOX:春歌ナナ', terms: 'https://nanahira.jp/haruka_nana/guideline.html' } },
+  camera: { name: 'カメラの[人|ひと]', role: ['Khách đi chụp ảnh', 'Visitor with a camera'], voice: { name: 'VOICEVOX Nemo 女声4', terms: 'https://voicevox.hiroshiba.jp/nemo/term/' } },
+  monk: { name: 'お[坊|ぼう]さん', role: ['Nhà sư', 'Monk'], voice: { name: 'VOICEVOX Nemo 男声2', terms: 'https://voicevox.hiroshiba.jp/nemo/term/' } },
 }
 
 /** The learner answers in a voice that fits their character. */

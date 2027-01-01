@@ -33,6 +33,11 @@ The Japanese recordings served at `/voice` were made with [VOICEVOX](https://voi
 | Platform attendant | VOICEVOX:麒ヶ島宗麟 | [Terms](https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
 | Kiosk seller | VOICEVOX:猫使アル | [Terms](https://nekotukarb.wixsite.com/nekonohako/%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
 | Elderly man on the platform | VOICEVOX:ちび式じい | [Terms](https://docs.google.com/presentation/d/1AcD8zXkfzKFf2ertHwWRwJuQXjNnijMxhz7AJzEkaI4) |
+| Gardener of the temple | VOICEVOX Nemo 男声3 | [Terms](https://voicevox.hiroshiba.jp/nemo/term/) |
+| Tea house keeper | VOICEVOX Nemo 女声1 | [Terms](https://voicevox.hiroshiba.jp/nemo/term/) |
+| Little boy | VOICEVOX:春歌ナナ | [Terms](https://nanahira.jp/haruka_nana/guideline.html) |
+| Visitor with a camera | VOICEVOX Nemo 女声4 | [Terms](https://voicevox.hiroshiba.jp/nemo/term/) |
+| Monk | VOICEVOX Nemo 男声2 | [Terms](https://voicevox.hiroshiba.jp/nemo/term/) |
 | The learner, as a girl character | VOICEVOX:小夜/SAYO | [Terms](https://316soramegu.wixsite.com/sayo-official/guideline) |
 | The learner, as a boy character | VOICEVOX:白上虎太郎 | [Terms](https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
 

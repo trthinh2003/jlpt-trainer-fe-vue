@@ -6,7 +6,7 @@ import { personIds, type PlayerId } from './cast'
 import { createConversation, type Conversation } from './conversation'
 import type { Choice, Manner, Talk } from './talks'
 
-const pitch = { clerk: 1.2, florist: 1.05, student: 1.35, granny: .9, officer: .75, attendant: 1.1, dango: 1.3, masks: .85, chef: .7, friend: 1.25, patrol: .8, tanaka: .95, boss: 1, guard: .7, kiosk: 1.25, grandpa: .75, boy: .9 }
+const pitch = { clerk: 1.2, florist: 1.05, student: 1.35, granny: .9, officer: .75, attendant: 1.1, dango: 1.3, masks: .85, chef: .7, friend: 1.25, patrol: .8, tanaka: .95, boss: 1, guard: .7, kiosk: 1.25, grandpa: .75, keeper: .75, tea: 1.05, kid: 1.5, camera: .95, monk: .7, boy: .9 }
 
 interface Hooks {
   player: () => PlayerId

@@ -41,7 +41,7 @@ test('everybody is credited with the voice they were recorded in', async () => {
   const people = Object.entries({ ...yatai.guests, ...cast, ...players })
   assert.equal(new Set(people.map(([, { voice }]) => voice.name)).size, people.length)
   for (const [id, { voice }] of people) {
-    assert.equal(recorder.match(new RegExp(`'${id}': \\(.*'(VOICEVOX:.+)'\\)`))?.[1], voice.name)
+    assert.equal(recorder.match(new RegExp(`'${id}': \\(.*'(VOICEVOX[: ].+)'\\)`))?.[1], voice.name)
     assert.ok(notices.includes(`| ${voice.name} | [Terms](${voice.terms}) |`), id)
   }
 })

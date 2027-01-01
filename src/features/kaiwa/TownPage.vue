@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useSession } from '@/features/auth/store/session'
-import { useAvatar } from '@/features/characters/avatars'
+import { isBoy, useAvatar } from '@/features/characters/avatars'
 import { say } from '@/features/path/text'
 import SoundButtons from '@/shared/audio/SoundButtons.vue'
 import { useGameSound } from '@/shared/audio/useGameSound'
@@ -48,6 +48,7 @@ const tasks = computed(() => [
 const done = computed(() => tasks.value.filter(task => task.done).length)
 
 const talking = useTalking({
+  player: () => isBoy(hero.value) ? 'boy' : 'girl',
   act: (manner, answering) => stage.value?.act(manner, answering),
   judged: natural => sound.play(natural ? 'hit' : 'miss'),
   finish(id, slips) {

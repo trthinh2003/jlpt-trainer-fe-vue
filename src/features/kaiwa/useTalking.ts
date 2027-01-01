@@ -3,11 +3,12 @@ import { findRecordings } from '@/shared/recordings'
 import { plain } from '@/shared/ruby'
 import { usePersonVoice } from '@/shared/usePersonVoice'
 import { createConversation, type Conversation } from './conversation'
-import { personIds, talks, type Choice, type Manner, type PersonId } from './talks'
+import { personIds, talks, type Choice, type Manner, type PersonId, type PlayerId } from './talks'
 
-const pitch = { clerk: 1.2, florist: 1.05, student: 1.35, granny: .9, officer: .75, attendant: 1.1 }
+const pitch = { clerk: 1.2, florist: 1.05, student: 1.35, granny: .9, officer: .75, attendant: 1.1, boy: .9 }
 
 interface Hooks {
+  player: () => PlayerId
   /** What the other person does now, and whether the player is speaking. */
   act?: (manner: Manner, answering: boolean) => void
   judged?: (natural: boolean) => void
@@ -15,8 +16,8 @@ interface Hooks {
 }
 
 /** The conversation on screen: what is said aloud, what is shown and what comes next. */
-export function useTalking({ act, judged, finish }: Hooks) {
-  const { canSpeak, speaking, speak, hush } = usePersonVoice([...personIds, 'player'], { pitch })
+export function useTalking({ player, act, judged, finish }: Hooks) {
+  const { canSpeak, speaking, speak, hush } = usePersonVoice([...personIds, 'girl', 'boy'], { pitch })
   const id = ref<PersonId | null>(null)
   const state = shallowRef<Conversation | null>(null)
   const written = ref(false)
@@ -64,7 +65,7 @@ export function useTalking({ act, judged, finish }: Hooks) {
       const natural = choice.fit === 2
       act?.(natural ? 'agree' : 'puzzled', true)
       judged?.(natural)
-      if (canSpeak('player')) speak('player', plain(choice.ja))
+      if (canSpeak(player())) speak(player(), plain(choice.ja))
       else hush()
     },
     next() {

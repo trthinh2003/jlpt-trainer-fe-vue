@@ -89,13 +89,17 @@ test('an order that cannot be heard is written instead', async ({ page }) => {
   expect(await said()).toEqual([])
 })
 
-test('people in the street say a whole line in their own voice', async ({ page }) => {
+test('people in the street and the learner say whole lines in their own voices', async ({ page }) => {
   await signIn(page)
   await mockApi(page, {})
-  const { clips, said } = await giveRecordings(page, ['lesson', 'florist'])
+  await page.addInitScript(() => localStorage.setItem('kotoba.avatar.v1', JSON.stringify({ hero: 'Ryu' })))
+  const { clips, said } = await giveRecordings(page, ['lesson', 'florist', 'girl', 'boy'])
   await page.goto('/kaiwa/station?view=flat&with=florist')
   const [first] = talks.florist.turns
   await expect.poll(() => clips).toEqual([clipUrl('florist', plain(first!.say!.ja))])
+  await page.locator('.choices button').first().click()
+  await expect.poll(() => clips).toHaveLength(2)
+  expect(first!.choices.map(({ ja }) => clipUrl('boy', plain(ja)))).toContain(clips[1])
   expect(await said()).toEqual([])
 })
 

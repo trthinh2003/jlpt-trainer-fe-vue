@@ -6,6 +6,8 @@ export type PersonId = typeof personIds[number]
 export type Manner = 'rest' | 'serve' | 'talk' | 'guide' | 'agree' | 'puzzled' | 'hello'
 
 interface Line { ja: Ruby; meaning: Pair }
+/** Who spoke the recordings, as their terms ask to be named. */
+interface Voice { name: string; terms: string }
 /** 2 sounds natural, 1 is understood but off, 0 says something else. */
 export type Fit = 0 | 1 | 2
 export interface Choice extends Line { fit: Fit; why: Pair }
@@ -13,8 +15,7 @@ export interface Turn { say?: Line; manner?: Manner; ask: Pair; choices: Choice[
 export interface Talk {
   name: Ruby
   role: Pair
-  /** Who spoke the recordings, as their terms ask to be named. */
-  voice: { name: string; terms: string }
+  voice: Voice
   level: 5 | 4
   task: Pair
   turns: Turn[]
@@ -23,6 +24,13 @@ export interface Talk {
   keep: [Ruby, Pair][]
   /** Something to do in the street with what was heard. */
   errand?: { task: Pair; action: Pair; done: Pair }
+}
+
+/** The learner answers in a voice that fits their character. */
+export type PlayerId = 'girl' | 'boy'
+export const players: Record<PlayerId, { title: Pair; mark: string; voice: Voice }> = {
+  girl: { title: ['Bạn, khi chọn nhân vật nữ', 'You, as a girl character'], mark: '私', voice: { name: 'VOICEVOX:小夜/SAYO', terms: 'https://316soramegu.wixsite.com/sayo-official/guideline' } },
+  boy: { title: ['Bạn, khi chọn nhân vật nam', 'You, as a boy character'], mark: '僕', voice: { name: 'VOICEVOX:白上虎太郎', terms: 'https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84' } },
 }
 
 export const talks: Record<PersonId, Talk> = {

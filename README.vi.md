@@ -58,7 +58,7 @@ Nội dung nằm ở [talks.ts](src/features/kaiwa/talks.ts). Mỗi lượt có 
 
 ## Giọng đọc
 
-Nút loa, các vị khách ở quán đêm và người trong phố phát bản thu làm bằng [VOICEVOX](https://voicevox.hiroshiba.jp/). Bài học xen kẽ hai giọng nữ và một giọng nam của VOICEVOX Nemo, mỗi nhân vật có một giọng riêng. Câu chưa có bản thu được đọc bằng giọng tiếng Nhật trên máy.
+Nút loa, các vị khách ở quán đêm và người trong phố phát bản thu làm bằng [VOICEVOX](https://voicevox.hiroshiba.jp/). Bài học xen kẽ hai giọng nữ và một giọng nam của VOICEVOX Nemo, mỗi nhân vật có một giọng riêng. Trong hội thoại, câu đáp của bạn được đọc bằng giọng nữ hoặc nam theo nhân vật bạn chọn. Câu chưa có bản thu được đọc bằng giọng tiếng Nhật trên máy.
 
 Bản thu không nằm trong repo này. Chúng ở thư mục `voice/`, khi chạy local Vite tự phục vụ thư mục đó. Trên máy chủ, đưa thư mục này ra địa chỉ `/voice`. Cách thu:
 

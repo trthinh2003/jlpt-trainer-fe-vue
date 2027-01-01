@@ -36,9 +36,9 @@ test('cuts a guest’s line into phrases without losing any of it', () => {
 })
 
 test('everybody is credited with the voice they were recorded in', async () => {
-  const { talks } = await vite.ssrLoadModule('/src/features/kaiwa/talks.ts')
+  const { players, talks } = await vite.ssrLoadModule('/src/features/kaiwa/talks.ts')
   const recorder = readFileSync('scripts/voice/record.py', 'utf8'), notices = readFileSync('public/THIRD-PARTY-NOTICES.md', 'utf8')
-  const people = Object.entries({ ...yatai.guests, ...talks })
+  const people = Object.entries({ ...yatai.guests, ...talks, ...players })
   assert.equal(new Set(people.map(([, { voice }]) => voice.name)).size, people.length)
   for (const [id, { voice }] of people) {
     assert.equal(recorder.match(new RegExp(`'${id}': \\(.*'(VOICEVOX:.+)'\\)`))?.[1], voice.name)

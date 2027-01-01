@@ -35,6 +35,8 @@ VOICES = {
     'granny': ('2', (16,), 'VOICEVOX:九州そら'),
     'officer': ('12', (52,), 'VOICEVOX:雀松朱司'),
     'attendant': ('21', (107,), 'VOICEVOX:東北ずん子'),
+    'girl': ('15', (46,), 'VOICEVOX:小夜/SAYO'),
+    'boy': ('9', (12,), 'VOICEVOX:白上虎太郎'),
 }
 SPEED = .92
 # No voice is that of an elderly woman, so hers is lower and slower.

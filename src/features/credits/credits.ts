@@ -46,6 +46,8 @@ export const sections: Section[] = [
       { name: 'Playfair Display', by: 'The Playfair Display Project Authors', url: 'https://fonts.google.com/specimen/Playfair+Display', license: ofl, use: ['Tiêu đề', 'Headings'] },
       { name: 'Shippori Mincho', by: 'The Shippori Mincho Project Authors', url: 'https://fonts.google.com/specimen/Shippori+Mincho', license: ofl, use: ['Tiêu đề tiếng Nhật', 'Japanese headings'] },
       { name: 'Zen Kaku Gothic New', by: 'The Zen Kaku Gothic Project Authors', url: 'https://fonts.google.com/specimen/Zen+Kaku+Gothic+New', license: ofl, use: ['Chữ tiếng Nhật', 'Japanese text'] },
+      { name: 'Dela Gothic One', by: 'The Dela Gothic Project Authors', url: 'https://fonts.google.com/specimen/Dela+Gothic+One', license: ofl, use: ['Biển hiệu trong phố', 'Signs in the street'] },
+      { name: 'Yuji Syuku', by: 'The Yuji Project Authors', url: 'https://fonts.google.com/specimen/Yuji+Syuku', license: ofl, use: ['Biển hiệu viết bút lông', 'Brush lettering on signs'] },
     ],
   },
   {

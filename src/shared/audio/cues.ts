@@ -1,11 +1,11 @@
 import { pitch, type Kit } from './kit'
 
 /** Small bells need more power than drums to be heard equally well. */
-export const levels: Record<World, number> = { versus: .6, climb: .95, lanterns: .85, garden: 1.35, yatai: 1.5, race: .9 }
+export const levels: Record<World, number> = { versus: .6, climb: .95, lanterns: .85, garden: 1.35, yatai: 1.5, race: .9, kaiwa: 1.2 }
 
-export type World = 'versus' | 'climb' | 'lanterns' | 'garden' | 'yatai' | 'race'
+export type World = 'versus' | 'climb' | 'lanterns' | 'garden' | 'yatai' | 'race' | 'kaiwa'
 type Main = 'start' | 'hit' | 'combo' | 'miss' | 'won' | 'lost' | 'timeout'
-type Extra = 'tap' | 'lane' | 'three' | 'go' | 'guest'
+type Extra = 'tap' | 'lane' | 'three' | 'go' | 'guest' | 'step'
 export type Cue = Main | Extra
 type Sound = (kit: Kit, at: number) => void
 
@@ -254,6 +254,21 @@ export const cues: Record<World, Record<Main, Sound> & Partial<Record<Extra, Sou
     },
     // The bell on the curtain.
     guest(kit, at) { run(kit, 'bell', at, 'A6 E6 A6', .1, .035) },
+  },
+  kaiwa: {
+    // The chime of a station.
+    start(kit, at) { run(kit, 'bell', at, 'C6 E6 G6 . E6 C6', .15, .05) },
+    hit(kit, at) { run(kit, 'box', at, 'G5 C6 E6', .08, .12) },
+    combo(kit, at) { run(kit, 'box', at, 'C5 E5 G5 C6 E6', .07, .12) },
+    miss(kit, at) { run(kit, 'marimba', at, 'E5 D5', .15, .16) },
+    won(kit, at) {
+      run(kit, 'box', at, 'C5 E5 G5 C6 . G5 C6 E6', .11, .12)
+      sparkle(kit, at + .9, 'C6 E6 G6', .03)
+    },
+    lost(kit, at) { sad(kit, at, 'box', 'G5 E5 C5', .1) },
+    timeout(kit, at) { sad(kit, at, 'box', 'G5 E5', .1) },
+    // A rubber sole on the pavement.
+    step(kit, at) { kit.hiss({ at, from: 620 + Math.random() * 180, to: 240, q: .7, volume: .055, attack: .004, fade: .07, pan: Math.random() * .2 - .1 }) },
   },
   race: {
     start(kit, at) {

@@ -57,11 +57,13 @@ The browser requests these fonts from Google Fonts. All use the [SIL Open Font L
 - [Playfair Display](https://github.com/google/fonts/blob/main/ofl/playfairdisplay/OFL.txt) © 2017 The Playfair Display Project Authors, with Reserved Font Name "Playfair Display".
 - [Shippori Mincho](https://github.com/google/fonts/blob/main/ofl/shipporimincho/OFL.txt) © 2021 The Shippori Mincho Project Authors.
 - [Zen Kaku Gothic New](https://github.com/google/fonts/blob/main/ofl/zenkakugothicnew/OFL.txt) © 2022 The Zen Kaku Gothic Project Authors.
+- [Dela Gothic One](https://github.com/google/fonts/blob/main/ofl/delagothicone/OFL.txt) © 2020 The Dela Gothic Project Authors. Used on the signs of the conversation street.
+- [Yuji Syuku](https://github.com/google/fonts/blob/main/ofl/yujisyuku/OFL.txt) © 2021 The Yuji Project Authors. Used on the signs of the conversation street.
 
 ## Pictures and sound
 
 - The 3D characters, stages, race tracks, attack effects and game sounds are the project’s own code. The background music was written for this project. All of it is synthesized in the browser, without samples or recordings from others.
-- The dishes, the pictures of the paths, the two pictures of the placement quiz and the pictures prepared for the vocabulary library on 1 January 2027 were generated with OpenAI’s image tool. The portraits of the stall’s guests are rendered from the project’s 3D models.
+- The dishes, the pictures of the paths, the two pictures of the placement quiz and the pictures prepared for the vocabulary library on 1 January 2027 were generated with OpenAI’s image tool. The portraits of the stall’s guests and the pictures of the conversation street and its people are rendered from the project’s 3D models.
 - The Google “G” is a trademark of Google LLC, and the Invertocat is a trademark of GitHub, Inc. They only mark the sign-in buttons. Neither company sponsors or endorses JLPT Trainer.
 
 ## The test and textbooks

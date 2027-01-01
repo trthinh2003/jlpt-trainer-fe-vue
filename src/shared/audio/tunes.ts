@@ -46,6 +46,7 @@ const jungle = 'C|C|F|C|Am|F|G|C'
 const festival = 'G|G|C|G|Em|C|D|G'
 const meadow = 'F|Am|Bb|C|F|Dm|Gm C|F'
 const night = 'Dm|Dm|Gm|Dm|Bb|Am|Gm A|Dm'
+const stroll = 'C|Am|F|G|Em|Am|Dm G|C'
 const speedway = 'A|E|F#m|D|A|E|D E|A|D|E|C#m|F#m|D|E|A|E'
 
 export const tunes: Record<World, Tune> = {
@@ -105,6 +106,19 @@ export const tunes: Record<World, Tune> = {
     { drum: 'shaker', volume: .025, line: beats('x..xx..xx..xx..x') },
     { drum: 'wood', volume: .035, line: beats('....x.......x...') },
     { drum: 'cricket', volume: .011, line: beats('x.......|........|..x.....') },
+  ] },
+  kaiwa: { tempo: 88, swing: .2, level: .7, parts: [
+    { voice: 'marimba', solo: true, volume: .1, line:
+      `G5 . E5 G5 C6 - B5 G5 | A5 - E5 . C5 - - . | F5 . A5 C6 A5 - F5 . | G5 - - . D5 . E5 F5 | G5 . B5 . E6 - D6 B5 | C6 - A5 . E5 - - . | F5 . A5 F5 B4 . D5 . | C5 - - . . . . . |
+       . . E5 G5 E5 - C5 . | A4 - C5 E5 A5 - - . | C6 - A5 . F5 . A5 . | B5 - G5 . D5 - - . | E5 . G5 B5 G5 - E5 . | A5 . C6 . E6 - C6 . | D6 - A5 . B5 - G5 . | C6 - - . . . . . |
+       . | . | . | . | . | . | . | .` },
+    { voice: 'koto', volume: .07, line: arpeggio(stroll, '0 . 2 4 . 2 3 .', 3) },
+    { voice: 'pad', volume: .01, line: arpeggio(stroll, '1 - - -', 4) },
+    { voice: 'pad', volume: .01, line: arpeggio(stroll, '2 - - -', 3) },
+    { voice: 'bass', volume: .13, line: arpeggio(stroll, '0 - . 2 3 - 2 .', 2) },
+    { drum: 'shaker', volume: .02, line: beats('x.x.x.x.x.x.x.xx') },
+    { drum: 'rim', volume: .03, line: beats('....x.......x... | ....x.......x..x') },
+    { drum: 'bird', volume: .012, line: beats('................ | ................ | ......x.x....... | ................') },
   ] },
   race: { tempo: 152, level: .5, parts: [
     { voice: 'lead', solo: true, volume: .055, line:

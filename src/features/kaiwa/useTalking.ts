@@ -1,0 +1,86 @@
+import { computed, nextTick, ref, shallowRef } from 'vue'
+import { plain } from '@/shared/ruby'
+import { usePersonVoice } from '@/shared/usePersonVoice'
+import { createConversation, type Conversation } from './conversation'
+import { personIds, talks, type Choice, type Manner, type PersonId } from './talks'
+
+const pitch = { clerk: 1.2, florist: 1.05, student: 1.35, granny: .9, officer: .75, attendant: 1.1 }
+
+interface Hooks {
+  /** What the other person does now, and whether the player is speaking. */
+  act?: (manner: Manner, answering: boolean) => void
+  judged?: (natural: boolean) => void
+  finish: (id: PersonId, slips: number) => void
+}
+
+/** The conversation on screen: what is said aloud, what is shown and what comes next. */
+export function useTalking({ act, judged, finish }: Hooks) {
+  const { canSpeak, speaking, speak, hush } = usePersonVoice([...personIds, 'player'], pitch)
+  const id = ref<PersonId | null>(null)
+  const state = shallowRef<Conversation | null>(null)
+  const written = ref(false)
+  const explained = ref(false)
+  /** Settled for each line, so text on screen does not disappear once the voices have loaded. */
+  const aloud = ref(false)
+  let conversation: ReturnType<typeof createConversation> | undefined
+
+  const talk = computed(() => id.value && talks[id.value])
+  const line = computed(() => state.value?.phase === 'done' ? talk.value!.end : state.value?.turn.say)
+  const shown = computed(() => written.value || !aloud.value || state.value?.phase !== 'asking')
+
+  function say() {
+    aloud.value = canSpeak(id.value!)
+    if (line.value && aloud.value) speak(id.value!, plain(line.value.ja), problem => {
+      written.value = true
+      // A blocked sound can still play on the next tap. A missing voice cannot.
+      if (problem !== 'failed') aloud.value = false
+    })
+  }
+  function ask() {
+    written.value = explained.value = false
+    const { say: spoken, manner } = state.value!.turn
+    act?.(manner ?? (spoken ? 'talk' : 'rest'), false)
+    say()
+  }
+
+  return {
+    id, talk, state, line, written, shown, explained, aloud, speaking, say,
+    open(next: PersonId) {
+      id.value = next
+      conversation = createConversation(talks[next])
+      state.value = conversation.snapshot()
+      // The stage first turns to this person.
+      void nextTick(ask)
+    },
+    pick(choice: Choice) {
+      const judgement = conversation?.pick(choice)
+      if (!judgement) return
+      state.value = judgement
+      const natural = choice.fit === 2
+      act?.(natural ? 'agree' : 'puzzled', true)
+      judged?.(natural)
+      if (canSpeak('player')) speak('player', plain(choice.ja))
+      else hush()
+    },
+    next() {
+      const step = conversation?.next()
+      if (!step) return
+      const again = step.turn === state.value!.turn && step.phase === 'asking'
+      state.value = step
+      if (step.phase === 'done') {
+        act?.('agree', false)
+        say()
+        finish(id.value!, step.slips)
+      } else if (again) {
+        hush()
+        act?.(step.turn.say ? 'serve' : 'rest', false)
+      } else ask()
+    },
+    close() {
+      hush()
+      conversation = undefined
+      id.value = state.value = null
+    },
+  }
+}
+export type Talking = ReturnType<typeof useTalking>

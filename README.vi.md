@@ -46,6 +46,16 @@ Danh sách buổi nằm ở [outline.ts](src/features/path/outline.ts), nội du
 - **Toàn màn hình** — Nút ở góc trên bên phải phóng to sân đấu và ẩn thanh trình duyệt. Chế độ này được giữ khi bạn chuyển giữa các trò chơi. Trên iPhone, thanh trình duyệt vẫn hiện.
 - **Tùy chỉnh** — Chọn một trong mười hai nhân vật, phối đồ và thử đòn. Saru có bốn bộ trang phục riêng. Trình duyệt lưu lựa chọn riêng cho từng nhân vật. Các kiểu đòn dùng chung luật tính điểm.
 
+## Hội thoại
+
+Đăng nhập, mở **Luyện tập** rồi chọn **Hội thoại** (`/kaiwa`). Bạn đưa nhân vật của mình đi dọc con phố trước nhà ga và nói chuyện với sáu người: nhân viên cửa hàng, chủ tiệm hoa, bạn cùng lớp, bà cụ, cảnh sát khu phố và nhân viên nhà ga. Mỗi cuộc nói chuyện có một việc cần làm, như mua hai nắm cơm hay hỏi đường.
+
+- **Di chuyển** — `W` `A` `S` `D` hoặc phím mũi tên để đi, di chuột để xoay góc nhìn. Lại gần ai thì bấm `E` để nói chuyện. Trên điện thoại, dùng cần điều khiển và vuốt màn hình để nhìn quanh.
+- **Trả lời** — Nghe trước, rồi chọn câu tự nhiên nhất trong ba câu bằng chuột hoặc phím `1` đến `3`. Câu hơi thô hay lệch ý vẫn được đáp lại vui vẻ, kèm lời giải thích ngắn.
+- **Bản 2D** — **Bản 2D nhẹ máy** có đủ các cuộc nói chuyện mà không cần đi lại. Máy không vẽ được phố 3D sẽ tự chuyển sang bản này. Trình duyệt nhớ những cuộc nói chuyện đã xong.
+
+Nội dung nằm ở [talks.ts](src/features/kaiwa/talks.ts). Mỗi lượt có đúng một câu tự nhiên, `npm test` kiểm tra điều này và cách đọc.
+
 ## Giọng đọc
 
 Nút loa và các vị khách ở quán đêm phát bản thu làm bằng [VOICEVOX](https://voicevox.hiroshiba.jp/). Bài học xen kẽ hai giọng nữ và một giọng nam của VOICEVOX Nemo, mỗi vị khách có một giọng riêng. Câu chưa có bản thu được đọc bằng giọng tiếng Nhật trên máy.

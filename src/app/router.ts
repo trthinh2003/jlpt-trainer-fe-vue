@@ -191,6 +191,18 @@ export const router = createRouter({
       meta: { requiresAuth: true, title: 'Tiến độ học', section: 'dashboard' },
     },
     {
+      path: '/kaiwa',
+      name: 'kaiwa',
+      component: () => import('@/features/kaiwa/KaiwaPage.vue'),
+      meta: { requiresAuth: true, title: 'Hội thoại', section: 'practice' },
+    },
+    {
+      path: '/kaiwa/station',
+      name: 'kaiwa-station',
+      component: () => import('@/features/kaiwa/TownPage.vue'),
+      meta: { requiresAuth: true, title: 'Phố trước ga' },
+    },
+    {
       path: '/mock-tests',
       name: 'mock-tests',
       component: () => import('@/features/mock-test/pages/MockTestsPage.vue'),

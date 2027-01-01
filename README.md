@@ -46,6 +46,16 @@ Sign in and open **Games** in the header.
 - **Full screen** — The button in the top right corner enlarges the stage and hides the browser bars. It stays on while you move between games. iPhones keep the browser bars.
 - **Customization** — Choose from twelve characters, try an outfit and preview an attack. Saru has four outfits of its own. Settings stay in this browser. Both players use the same scoring rules.
 
+## Conversations
+
+Sign in and open **Practice**, then **Conversations** (`/kaiwa`). You walk your character along a street in front of a station and talk to six people: a store clerk, a florist, a classmate, an old lady, a police officer and a station attendant. Each conversation has a task, such as buying two rice balls or asking for directions.
+
+- **Moving** — `W` `A` `S` `D` or the arrow keys walk, and moving the mouse turns the camera. Press `E` near somebody to talk. On a phone, use the joystick and swipe to look around.
+- **Answering** — Listen first, then pick the most natural of three replies with the mouse or `1` to `3`. A reply that is rude or slightly off still gets a friendly reaction, and a short note explains why.
+- **2D version** — **Lighter 2D version** has the same conversations without walking. Devices that cannot draw the 3D street switch to it by themselves. Finished conversations are remembered in this browser.
+
+The conversations are in [talks.ts](src/features/kaiwa/talks.ts). Each turn needs one natural answer, and `npm test` checks that and the readings.
+
 ## Voices
 
 The speaker buttons and the guests of the stall play recordings made with [VOICEVOX](https://voicevox.hiroshiba.jp/). Lessons mix two female voices and a male voice of VOICEVOX Nemo, and each guest has a voice of their own. A line without a recording is read by a Japanese voice on the device.

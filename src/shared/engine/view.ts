@@ -5,6 +5,8 @@ export interface View {
   camera: PerspectiveCamera
   /** Draws a single frame. Used when motion is reduced. */
   draw: () => void
+  /** Compiles the shaders in the background, so the first frame does not freeze the page. */
+  prepare: () => Promise<unknown>
   setStill: (still: boolean) => void
   dispose: () => void
 }
@@ -110,6 +112,7 @@ export function createView(canvas: HTMLCanvasElement, { frame, update, transpare
   return {
     scene, camera,
     draw: () => { if (!handle) render(-1) },
+    prepare: () => renderer.compileAsync(scene, camera),
     setStill(value) {
       still = value
       schedule()

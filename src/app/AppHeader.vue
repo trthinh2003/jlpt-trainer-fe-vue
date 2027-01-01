@@ -25,6 +25,7 @@ const tabs = computed(() => {
       { route: 'review', label: tr('Thẻ đến hạn') },
       { route: 'study-cards', label: tr('Bộ ôn cá nhân') },
       { route: 'mock-tests', label: tr('Bài luyện') },
+      { route: 'kaiwa', label: tr('Hội thoại') },
     ] }
   }
   if (route.meta.section === 'catalog') {
@@ -84,7 +85,7 @@ a:focus-visible { outline: 2px solid #1e2a4a; outline-offset: -2px; }
   .main-navigation a:hover { background: none; }
   .main-navigation a.active { background: #fbe9e2; color: #b7282e; }
   .main-navigation svg { display: block; }
-  .section-tabs { padding: 0 20px; }
+  .section-tabs { gap: 6px 18px; padding: 0 16px; }
 }
 @media (max-width: 360px) { .app-header { padding: 12px 14px; gap: 8px; } .brand { gap: 8px; font-size: 16px; } }
 </style>

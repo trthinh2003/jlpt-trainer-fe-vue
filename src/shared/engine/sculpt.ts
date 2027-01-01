@@ -107,6 +107,11 @@ export class Sculpt {
     return this
   }
 
+  /** Takes the last shapes away again, or all of them, so a costume can replace part of another one. */
+  drop(count = this.parts.length) {
+    this.parts.length -= count
+  }
+
   build() {
     if (!this.parts.length) return null
     const count = this.parts.reduce((sum, part) => sum + part.position.length / 3, 0)

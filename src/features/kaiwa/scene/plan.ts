@@ -42,6 +42,17 @@ export function seat({ x, z, facing, side }: Spot): Point {
   return { x: x + Math.sin(facing) * out - Math.cos(facing) * side * 1.42, z: z + Math.cos(facing) * out + Math.sin(facing) * side * 1.42 }
 }
 
+/** `close` stays once it is set, so a bump sends nobody back to the middle. */
+export interface Goal extends Point { close?: boolean }
+/** Where to head now: down the open middle first, then in to the goal. Stalls and people stand at the sides. */
+export function onTheWay(at: Point, goal: Goal, strolls: Plan['strolls']): Point {
+  const left = goal.z - at.z
+  goal.close ||= Math.abs(left) < 1.6
+  if (goal.close) return goal
+  const middle = strolls.reduce((sum, one) => sum + one.x / strolls.length, 0)
+  return { x: middle, z: at.z + Math.sign(left) * 1.5 }
+}
+
 const body = .36, elbow = .85
 /** Moves a walker out of walls, things and other people. */
 export function pushOut(at: Point, bounds: Bounds, solids: readonly Solid[], others: readonly Point[]) {

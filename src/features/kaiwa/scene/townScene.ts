@@ -13,7 +13,7 @@ import type { Manner } from '../talks'
 import { keyLight, lightActor } from './kit'
 import { manners, residentPose } from './manners'
 import { createPerson, type Person } from './people'
-import { gap, pushOut, seat, type Point, type Spot } from './plan'
+import { gap, onTheWay, pushOut, seat, type Goal, type Point, type Spot } from './plan'
 import { loadLetters } from './signs'
 import { stages } from './stages'
 import { createBody } from './walk'
@@ -89,7 +89,7 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
   /** Seconds since the player last turned the camera. */
   let looked = 9
   let time = 0
-  let goal: Point & { target: Target } | undefined
+  let goal: Goal & { target: Target } | undefined
   let stuck = 0
   let partner: Resident | undefined
   let cover: Cover = { below: 0, right: 0 }
@@ -118,9 +118,9 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
       const left = gap(goal, me)
       if (left < .1) arrive()
       else {
-        const k = Math.min(1, left * 1.6 + .18) / left
-        vx = (goal.x - me.x) * k
-        vz = (goal.z - me.z) * k
+        const next = onTheWay(me, goal, strolls), k = Math.min(1, left * 1.6 + .18) / gap(next, me)
+        vx = (next.x - me.x) * k
+        vz = (next.z - me.z) * k
       }
     }
     const push = Math.hypot(vx, vz), want = push * pace
@@ -143,7 +143,7 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
     if (!goal) return
     stuck = me.speed < .3 ? stuck + Math.max(0, dt) : 0
     if (gap(goal, me) < .7 && stuck > .1) arrive()
-    else if (stuck > 1.2) goal = undefined
+    else if (stuck > 2.5) goal = undefined
   }
 
   function pose(one: Actor, dt: number, rest?: Pose, extra?: Partial<Pose>) {
@@ -190,10 +190,12 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
       one.yaw = toward(one.yaw, close ? toward(home, Math.atan2(me.x - one.x, me.z - one.z), .45) : home, ease(3, dt))
     }
     for (const one of passers) {
-      const aside = me.x - one.x, ahead = (me.z - one.z) * one.way
+      const ahead = (me.z - one.z) * one.way, meets = Math.abs(me.x - one.x) < .9 && ahead > 0 && ahead < 1.7
+      // Two people who both wait would stand there for good, so this one turns back.
+      if (meets && goal && stuck > .3) one.way = -one.way
       const aimed = one.way > 0 ? 0 : Math.PI
       one.yaw = toward(one.yaw, aimed, ease(4, dt))
-      const waits = Math.abs(aside) < .9 && ahead > 0 && ahead < 1.7 || Math.abs(wrap(one.yaw - aimed)) > .5
+      const waits = meets || Math.abs(wrap(one.yaw - aimed)) > .5
       one.speed += ((waits ? 0 : stroll) - one.speed) * ease(6, dt)
       if (one.speed < .05) one.speed = 0
       one.z += Math.cos(one.yaw) * one.speed * passed

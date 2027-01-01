@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
+import { Scene } from 'three'
 import { createServer } from 'vite'
 
 let vite, talks, findTalk, choose, cast, places, conversation, plan, stages, keys, progress, guest, ruby
@@ -104,6 +105,30 @@ test('there is room to talk to everybody', () => {
       assert.deepEqual(moved, seat, id)
     }
   }
+})
+
+test('a tap on anybody leads there, whoever the player talked to before', async () => {
+  // The signs are painted on canvases, and only the walls matter here.
+  const pen = new Proxy(() => pen, { get: (_, key) => key === Symbol.toPrimitive ? () => 1 : pen, set: () => true })
+  globalThis.document = { createElement: () => ({ getContext: () => pen }) }
+  for (const { plan: { people, start, bounds, strolls }, load } of Object.values(stages)) {
+    const { solids } = (await load())(new Scene())
+    const others = Object.values(people), seats = Object.entries(people).map(([id, spot]) => [id, plan.seat(spot)])
+    for (const [from, at] of [['start', start], ...seats]) for (const [to, seat] of seats) {
+      if (from === to) continue
+      const me = { x: at.x, z: at.z }, goal = { ...seat }
+      // Half as long again as the straight line. The game gives up on whoever hardly moves.
+      const steps = plan.gap(me, goal) / .08 * 1.5
+      for (let step = 0; step < steps && plan.gap(me, goal) > .1; step++) {
+        const next = plan.onTheWay(me, goal, strolls), k = Math.min(.08 / plan.gap(next, me), 1)
+        me.x += (next.x - me.x) * k
+        me.z += (next.z - me.z) * k
+        plan.pushOut(me, bounds, solids, others)
+      }
+      assert.ok(plan.gap(me, goal) <= .1, `${from} to ${to}`)
+    }
+  }
+  delete globalThis.document
 })
 
 test('walking keys work with a Vietnamese typing tool', () => {

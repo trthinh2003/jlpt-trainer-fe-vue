@@ -279,6 +279,7 @@ export interface components {
             startMs: number;
             text: string;
             links: components["schemas"]["LyricWordLink"][] | null;
+            english: string | null;
         };
         LyricWordLink: {
             /** Format: int32 */
@@ -422,6 +423,7 @@ export interface components {
         PreviewAudioLyrics: {
             lyrics: string;
             vocabIds?: string[] | null;
+            englishLyrics?: string | null;
         };
         ProgressStatsResult: {
             cardProgress: components["schemas"]["CardTypeProgressDto"][];
@@ -536,6 +538,9 @@ export interface components {
             intervalDays: number;
             /** Format: date-time */
             nextReviewDate: string;
+        };
+        TranslationBody: {
+            lyrics?: string | null;
         };
         UpdateGrammarPointContentRequest: {
             meaning: string;
@@ -663,6 +668,7 @@ export type StudyRecommendationDto = components['schemas']['StudyRecommendationD
 export type SubmitAttemptRequest = components['schemas']['SubmitAttemptRequest'];
 export type SubmitReviewRequest = components['schemas']['SubmitReviewRequest'];
 export type SubmitReviewResult = components['schemas']['SubmitReviewResult'];
+export type TranslationBody = components['schemas']['TranslationBody'];
 export type UpdateGrammarPointContentRequest = components['schemas']['UpdateGrammarPointContentRequest'];
 export type UpdateKanjiContentRequest = components['schemas']['UpdateKanjiContentRequest'];
 export type UpdateVocabContentRequest = components['schemas']['UpdateVocabContentRequest'];

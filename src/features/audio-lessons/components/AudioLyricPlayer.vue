@@ -2,6 +2,7 @@
 import { gloss } from '@/shared/i18n/meanings'
 import { tr } from '@/shared/i18n'
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
+import { supportLines } from '../lyrics'
 import type { AudioLessonWord, LyricLine } from '../types'
 import AudioLyricText from './AudioLyricText.vue'
 
@@ -17,10 +18,8 @@ const player = ref<HTMLAudioElement>()
 const lyricBox = ref<HTMLElement>()
 const captionLines = ref<HTMLElement>()
 const lyricProgress = ref<HTMLProgressElement>()
-const lyrics = computed(() => props.lyrics.map(line => {
-  const [text, ...support] = line.text.split('\n')
-  return { startMs: line.startMs, text, support: support.filter(Boolean), links: line.links }
-}))
+const lyrics = computed(() => props.lyrics.map(line =>
+  ({ startMs: line.startMs, text: line.text.split('\n')[0], support: supportLines(line), links: line.links })))
 const failed = ref(false)
 const coverFailed = ref(false)
 const durationMs = ref(0)

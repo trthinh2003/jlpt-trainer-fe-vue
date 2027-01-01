@@ -133,7 +133,7 @@ Vocabulary images appear after you reveal the answer. If an image fails to load,
 
 Open **Video lessons** in the library to browse by JLPT level and play or seek through a lesson. Catalog managers can publish and unpublish MP4 lessons from this page.
 
-Open **Audio lessons** to listen with synchronized Japanese lyrics. Click a line to seek. Vocabulary appears when playback ends, and each word can be added to the review queue.
+Open **Audio lessons** to listen with synchronized Japanese lyrics. Click a line to seek. Vocabulary appears when playback ends, and each word can be added to the review queue. Select **English lyrics** on a lesson to translate it line by line or from an `.lrc` file, which needs the catalog manager permission. Learners who read meanings in English see these lines under the Japanese.
 
 Open **Kanji → Draw kanji** and write one character with a mouse or touch. Suggestions appear when you pause. Select one to open it in the catalog. The browser matches strokes against 658 templates from N5–N3 and the first N2 stage. [KanjiVG attribution](src/features/kanji-drawing/data/NOTICE.md)
 

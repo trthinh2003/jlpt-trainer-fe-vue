@@ -133,7 +133,7 @@ Mở **Luyện tập → Bộ ôn cá nhân** để tìm thẻ đã lưu và xem
 
 Mở **Bài học video** từ thanh điều hướng kho, chọn cấp JLPT và bấm xem để phát hoặc tua MP4. Quản lý kho dùng **Đăng video** để xuất bản và **Gỡ bài** để gỡ khỏi danh sách.
 
-Mở **Học qua audio** để nghe, đọc lời Nhật theo thời gian phát hoặc bấm vào câu để tua. Khi nghe xong, các từ được chọn cho bài nghe hiện lần lượt và có thể thêm vào bộ ôn.
+Mở **Học qua audio** để nghe, đọc lời Nhật theo thời gian phát hoặc bấm vào câu để tua. Khi nghe xong, các từ được chọn cho bài nghe hiện lần lượt và có thể thêm vào bộ ôn. Quản lý kho bấm **Lời tiếng Anh** ở từng bài để dịch từng câu hoặc nạp file `.lrc`. Người xem nghĩa tiếng Anh sẽ thấy lời này dưới câu Nhật.
 
 Mở **Kanji → Vẽ Kanji** và viết một chữ bằng chuột hoặc cảm ứng. Gợi ý tự hiện khi bạn dừng vẽ. Chọn một chữ để mở học liệu trong kho. Trình duyệt so nét với 658 mẫu của N5–N3 và chặng đầu N2. [Ghi công KanjiVG](src/features/kanji-drawing/data/NOTICE.md)
 

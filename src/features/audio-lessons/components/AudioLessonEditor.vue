@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
+import { gloss } from '@/shared/i18n/meanings'
 import { nextTick, onUnmounted, ref, watch } from 'vue'
 import { vocabApi } from '@/features/vocab/api/vocab.api'
 import type { Vocab } from '@/features/vocab/types'
@@ -23,6 +24,7 @@ const levels = [JlptLevel.N5, JlptLevel.N4, JlptLevel.N3, JlptLevel.N2, JlptLeve
 const title = ref('')
 const level = ref(JlptLevel.N5)
 const lyrics = ref('')
+const englishLyrics = ref('')
 const lyricsField = ref<HTMLTextAreaElement>()
 const audio = ref<File>()
 const cover = ref<File>()
@@ -44,7 +46,7 @@ const maxWords = 20
 const maxAudioBytes = 25 * 1024 * 1024
 const maxCoverBytes = 5 * 1024 * 1024
 
-watch([audio, cover, lyrics], closePreview, { flush: 'sync' })
+watch([audio, cover, lyrics, englishLyrics], closePreview, { flush: 'sync' })
 watch(() => selected.value.map(word => word.id), (ids) => {
   if (!ids.includes(markWordId.value)) markWordId.value = ids[0] ?? ''
   markError.value = ''
@@ -114,7 +116,7 @@ function removeWord(index: number): void {
     id === target.toLowerCase() ? text : marker)
 }
 
-async function importLyrics(event: Event): Promise<void> {
+async function importLyrics(event: Event, target: 'japanese' | 'english'): Promise<void> {
   cancelLyricsRead()
   const file = fileFrom(event)
   if (!file) return
@@ -126,7 +128,8 @@ async function importLyrics(event: Event): Promise<void> {
     const text = await file.text()
     if (version !== lyricReadVersion) return
     if (text.length > maxLyrics) throw new Error()
-    lyrics.value = text
+    if (target === 'english') englishLyrics.value = text
+    else lyrics.value = text
   } catch {
     if (version === lyricReadVersion) {
       lyricsError.value = tr('Không đọc được file LRC hoặc lời vượt quá 28.000 ký tự.')
@@ -158,7 +161,7 @@ async function showPreview(): Promise<void> {
     return
   }
 
-  await check.run((signal) => audioLessonsApi.previewLyrics(lyrics.value, selected.value.map(word => word.id), signal), (timeline) => {
+  await check.run((signal) => audioLessonsApi.previewLyrics(lyrics.value, englishLyrics.value, selected.value.map(word => word.id), signal), (timeline) => {
     preview.value = {
       audioUrl: URL.createObjectURL(audioFile),
       coverUrl: coverFile ? URL.createObjectURL(coverFile) : undefined,
@@ -183,6 +186,7 @@ async function publish(): Promise<void> {
   body.set('title', title.value.trim())
   body.set('level', String(level.value))
   body.set('lyrics', lyrics.value)
+  body.set('englishLyrics', englishLyrics.value)
   body.set('audio', audio.value)
   body.set('cover', cover.value)
   selected.value.forEach(word => body.append('vocabIds', word.id))
@@ -229,13 +233,19 @@ onUnmounted(() => {
       </div>
       <div class="field">
         <label for="audio-lrc">{{ tr('Nạp lời từ file .lrc') }}</label>
-        <input id="audio-lrc" type="file" accept=".lrc,.txt,text/plain" @change="importLyrics" />
+        <input id="audio-lrc" type="file" accept=".lrc,.txt,text/plain" @change="importLyrics($event, 'japanese')" />
         <label for="audio-lyrics">{{ tr('Lời Nhật có mốc thời gian') }}</label>
         <textarea id="audio-lyrics" ref="lyricsField" v-model="lyrics" rows="5" :maxlength="maxLyrics" required @input="cancelLyricsRead"
           placeholder="[00:05.20]おはよう。" />
         <small class="muted">{{ tr('Đặt dòng tiếng Nhật trước. Romaji và bản dịch có thể dùng cùng mốc thời gian ở các dòng kế tiếp.') }}</small>
         <p v-if="readingLyrics" class="muted" role="status">{{ tr('Đang đọc file LRC…') }}</p>
         <p v-if="lyricsError" class="error" role="alert">{{ lyricsError }}</p>
+        <label for="audio-english-lrc">{{ tr('Nạp lời Anh từ file .lrc') }}</label>
+        <input id="audio-english-lrc" type="file" accept=".lrc,.txt,text/plain" @change="importLyrics($event, 'english')" />
+        <label for="audio-english">{{ tr('Lời tiếng Anh, không bắt buộc') }}</label>
+        <textarea id="audio-english" v-model="englishLyrics" rows="3" :maxlength="maxLyrics" @input="cancelLyricsRead"
+          placeholder="[00:05.20]Good morning." />
+        <small class="muted">{{ tr('Dùng đúng mốc thời gian của lời Nhật. Người đọc nghĩa tiếng Anh sẽ thấy lời này thay cho bản dịch tiếng Việt.') }}</small>
         <div v-if="selected.length" class="mark-lyric">
           <small class="muted">{{ tr('Bôi đen chữ trong một dòng lời Nhật, rồi gắn với từ đã chọn.') }}</small>
           <div class="mark-lyric-actions">
@@ -270,7 +280,7 @@ onUnmounted(() => {
         <p v-else-if="query.trim() && !results.length" class="muted">{{ tr('Không tìm thấy từ.') }}</p>
         <ul v-if="results.length" class="word-picker">
           <li v-for="word in results" :key="word.id">
-            <span><b lang="ja">{{ word.word }}</b> · {{ word.meaning }}</span>
+            <span><b lang="ja">{{ word.word }}</b> · {{ gloss(word.meaning, word.word) }}</span>
             <button type="button" class="text-button" :aria-label="tr('Chọn {0}', [word.word])"
               :disabled="selected.length === maxWords || selected.some(item => item.id === word.id)" @click="selected.push(word)">{{ tr('Chọn') }}</button>
           </li>

@@ -32,7 +32,8 @@ function isLyricTimeline(value: unknown): value is LyricLine[] {
     if (typeof line !== 'object' || line === null ||
         !('startMs' in line) || typeof line.startMs !== 'number' ||
         !Number.isSafeInteger(line.startMs) || line.startMs <= previous ||
-        !('text' in line) || typeof line.text !== 'string') return false
+        !('text' in line) || typeof line.text !== 'string' ||
+        ('english' in line && line.english !== null && typeof line.english !== 'string')) return false
     const firstBreak = line.text.indexOf('\n')
     if ('links' in line && !hasValidLinks(line.links, firstBreak < 0 ? line.text.length : firstBreak)) return false
     previous = line.startMs

@@ -10,6 +10,7 @@ import { audioLessonsApi } from '../api/audio-lessons.api'
 import type { AudioLesson, AudioLessonPage } from '../types'
 import AudioLessonEditor from '../components/AudioLessonEditor.vue'
 import AudioLessonPlayer from '../components/AudioLessonPlayer.vue'
+import AudioTranslationEditor from '../components/AudioTranslationEditor.vue'
 
 const levels = [JlptLevel.N5, JlptLevel.N4, JlptLevel.N3, JlptLevel.N2, JlptLevel.N1]
 const { canManageCatalog, refreshAfterForbidden } = useCatalogPermission()
@@ -17,6 +18,8 @@ const filter = ref<JlptLevel | ''>('')
 const result = ref<AudioLessonPage>()
 const totalPages = computed(() => result.value ? Math.max(1, Math.ceil(result.value.totalCount / result.value.pageSize)) : 1)
 const selected = ref<AudioLesson>()
+const translating = ref<AudioLesson>()
+const revision = ref(0)
 const list = useRequest()
 const removal = useRequest()
 const feedback = ref('')
@@ -33,6 +36,7 @@ function load(page = 1): Promise<void> {
 
 function forbidden(): void {
   showEditor.value = false
+  translating.value = undefined
   removal.error = 'Bạn không có quyền thay đổi kho học liệu.'
   refreshAfterForbidden()
 }
@@ -44,11 +48,18 @@ function published(level: JlptLevel): void {
   void load()
 }
 
+function translated(): void {
+  translating.value = undefined
+  feedback.value = tr('Đã lưu lời tiếng Anh.')
+  revision.value++
+}
+
 async function unpublish(lesson: AudioLesson): Promise<void> {
   if (removal.loading || uploading.value || !window.confirm(tr('Gỡ bài nghe “{0}”?', [lesson.title]))) return
   feedback.value = ''
   await removal.run((signal) => audioLessonsApi.unpublish(lesson.id, signal), () => {
     if (selected.value?.id === lesson.id) selected.value = undefined
+    if (translating.value?.id === lesson.id) translating.value = undefined
     feedback.value = tr('Đã gỡ bài nghe.')
     return load(result.value?.pageNumber)
   }, (cause) => { if (hasStatus(cause, 403)) forbidden() })
@@ -70,7 +81,9 @@ void load()
       @busy="uploading = $event" />
     <p v-if="removal.error" class="error" role="alert">{{ removal.error }}</p>
     <p v-if="feedback" class="muted" role="status">{{ feedback }}</p>
-    <AudioLessonPlayer v-if="selected" :key="selected.id" :lesson="selected" />
+    <AudioTranslationEditor v-if="translating && canManageCatalog" :key="translating.id" :lesson="translating"
+      @saved="translated" @closed="translating = undefined" @forbidden="forbidden" />
+    <AudioLessonPlayer v-if="selected" :key="`${selected.id}-${revision}`" :lesson="selected" />
     <div class="toolbar">
       <label for="audio-filter">{{ tr('Cấp JLPT') }}</label>
       <select id="audio-filter" v-model.number="filter" @change="load()">
@@ -88,8 +101,10 @@ void load()
       <article v-for="lesson in result.items" :key="lesson.id" class="vocab-card lesson">
         <div class="word-line"><h2>{{ lesson.title }}</h2><span class="level-badge">N{{ lesson.level }}</span></div>
         <div class="actions">
-          <button type="button" class="primary-button" :aria-label="`Nghe ${lesson.title}`"
+          <button type="button" class="primary-button" :aria-label="tr('Nghe {0}', [lesson.title])"
             :disabled="selected?.id === lesson.id" @click="selected = lesson">{{ tr('Nghe bài') }}</button>
+          <button v-if="canManageCatalog" type="button" class="text-button" :aria-label="tr('Lời tiếng Anh của {0}', [lesson.title])"
+            :aria-expanded="translating?.id === lesson.id" @click="translating = lesson; feedback = ''">{{ tr('Lời tiếng Anh') }}</button>
           <button v-if="canManageCatalog" type="button" class="text-button danger" :aria-label="tr('Gỡ {0}', [lesson.title])"
             :disabled="uploading || removal.loading" @click="unpublish(lesson)">{{ tr('Gỡ bài') }}</button>
         </div>

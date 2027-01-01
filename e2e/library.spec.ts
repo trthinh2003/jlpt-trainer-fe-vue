@@ -67,6 +67,8 @@ test('publishes an audio lesson after checking its lyrics and words', async ({ p
   await page.getByLabel('Audio MP3 hoặc WAV').setInputFiles({ name: 'a.wav', mimeType: 'audio/wav', buffer: silence() })
   await page.getByLabel('Ảnh bìa').setInputFiles(picture)
   await page.getByLabel('Lời Nhật có mốc thời gian').fill('[00:00.00]犬がいる。')
+  await page.locator('#audio-english-lrc').setInputFiles({ name: 'en.lrc', mimeType: 'text/plain', buffer: Buffer.from('[00:00.00]There is a dog.') })
+  await expect(page.getByLabel('Lời tiếng Anh, không bắt buộc')).toHaveValue('[00:00.00]There is a dog.')
 
   await page.getByRole('button', { name: 'Xem trước lời' }).click()
   await expect(alert).toHaveText('Kho đang bận.')
@@ -98,6 +100,44 @@ test('publishes an audio lesson after checking its lyrics and words', async ({ p
   await expect(page.getByText('Đã đăng bài nghe.')).toBeVisible()
   await expect(page.getByLabel('Tiêu đề')).toHaveCount(0)
   await expect(toggle).toBeEnabled()
+  expect(unexpected).toEqual([])
+})
+
+test('adds English lyrics to a published lesson', async ({ page }) => {
+  const saved: unknown[] = []
+  const playback = (english: string | null) => ({ body: { audioUrl: 'https://media.example.invalid/a.wav', coverUrl: 'https://media.example.invalid/a.png',
+    lyrics: [{ startMs: 0, text: '犬がいる。\ninu ga iru\nCó một con chó.', english }, { startMs: 100, text: '♪' }, { startMs: 200, text: '歩こう。' }] } })
+  const unexpected = await manage(page, '/audio-lessons', {
+    'GET /audio-lessons': () => paged([lesson]),
+    'GET /audio-lessons/lesson-1/playback': () => playback(saved.length > 1 ? 'There is a dog.' : null),
+    'PUT /audio-lessons/lesson-1/english-lyrics': (request) => {
+      saved.push(request.postDataJSON())
+      return saved.length === 1 ? busy : { status: 204 }
+    },
+  })
+  await page.getByRole('button', { name: 'Nghe Bài 1' }).click()
+  await page.getByRole('button', { name: 'Lời tiếng Anh của Bài 1' }).click()
+  const form = page.getByRole('form', { name: 'Lời tiếng Anh của Bài 1' })
+  await expect(form.getByRole('heading')).toBeFocused()
+  await expect(form.getByRole('textbox')).toHaveCount(2)
+  await form.getByLabel('Nạp lời Anh từ file .lrc').setInputFiles({ name: 'en.lrc', mimeType: 'text/plain',
+    buffer: Buffer.from('[00:00.00]There is a dog.\n[00:09.00]Not in this song.') })
+  await expect(form.getByRole('status')).toHaveText('Đã nạp 1 / 2 câu theo mốc thời gian. Bấm Lưu để áp dụng.')
+  await form.getByLabel('歩こう。').fill("Let's walk.")
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(form.getByRole('alert')).toHaveText('Kho đang bận.')
+  await form.getByRole('button', { name: 'Lưu' }).click()
+  await expect(page.getByText('Đã lưu lời tiếng Anh.')).toBeVisible()
+  await expect(form).toHaveCount(0)
+  expect(saved[1]).toEqual({ lyrics: "[00:00.000]There is a dog.\n[00:00.200]Let's walk." })
+
+  const player = page.getByRole('region', { name: 'Trình phát bài nghe' })
+  await expect(player.getByText('Có một con chó.')).toBeVisible()
+  await page.getByRole('button', { name: 'Tùy chọn ngôn ngữ' }).click()
+  await page.getByRole('combobox', { name: 'Nghĩa thẻ' }).selectOption('en')
+  await expect(player.getByText('There is a dog.')).toBeVisible()
+  await expect(player.getByText('inu ga iru')).toBeVisible()
+  await expect(player.getByText('Có một con chó.')).toHaveCount(0)
   expect(unexpected).toEqual([])
 })
 

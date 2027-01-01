@@ -46,7 +46,7 @@ interface Passer extends Actor { from: number; to: number; way: number }
 export async function createTownScene(canvas: HTMLCanvasElement, hero: Hero, look: Look, hooks: Hooks) {
   await loadLetters()
   let ready = false
-  const view = createView(canvas, { frame: { width: 4.6, height: 4.1, distance: 5.4 }, update: dt => { if (ready) update(dt) }, relieve, lost: hooks.lost })
+  const view = createView(canvas, { frame: { width: 4.6, height: 4.1, distance: 5.4 }, stride: 1, update: dt => { if (ready) update(dt) }, relieve, lost: hooks.lost })
   const { scene, camera } = view
   scene.visible = false
   camera.near = .25

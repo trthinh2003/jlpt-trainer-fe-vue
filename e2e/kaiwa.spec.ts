@@ -19,6 +19,8 @@ async function answer(page: Page, ja: string) {
 }
 
 test('a walk through the street leads to a conversation by mouse and keyboard', async ({ page }) => {
+  // The whole street is drawn without a GPU on CI.
+  test.slow()
   await signIn(page)
   await mockApi(page, {})
   await page.goto('/kaiwa')

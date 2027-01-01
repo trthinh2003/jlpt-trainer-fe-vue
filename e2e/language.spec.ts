@@ -79,3 +79,35 @@ test('English game labels send the original selected answer', async ({ page }) =
   await expect(page.getByText(`${prompt} · ${words[prompt]}`)).toBeVisible()
   await expect(page.getByText('Combo ×1')).toBeVisible()
 })
+
+test('the libraries show English meanings and examples, and Vietnamese readers download neither', async ({ page }) => {
+  await signIn(page)
+  await page.addInitScript(() => { localStorage.setItem('jlpt_placement_seen:user-1', '1') })
+  const downloads: string[] = []
+  page.on('request', request => { if (/glossary|examples\.en/.test(request.url())) downloads.push(request.url()) })
+  const paged = (item: object) => ({ body: { items: [item], totalCount: 1, pageNumber: 1, pageSize: 20, totalPages: 1 } })
+  const unexpected = await mockApi(page, {
+    'GET /auth/me': () => ({ body: { canManageCatalog: false } }),
+    'GET /vocabs': () => paged({ id: 'v1', word: '挨拶', reading: 'あいさつ', meaning: 'lời chào', level: 3, hasImage: false,
+      exampleSentence: '彼女はにっこり挨拶をした。', exampleSentenceMeaning: 'Cô ấy mỉm cười chào đón chúng tôi.' }),
+    'GET /grammarpoints': () => paged({ id: 'g1', pattern: '〜こと（chỉ dẫn）', level: 3,
+      meaning: 'Phải làm V hoặc không được làm V. Dùng Vる hoặc Vない + こと trong nội quy và hướng dẫn viết.',
+      exampleSentence: 'りんごを一つだけ買いました。', exampleSentenceMeaning: 'Tôi chỉ mua một quả táo.' }),
+  })
+  await page.goto('/vocabs')
+  await expect(page.getByText('greeting; salutation')).toBeVisible()
+  await expect(page.getByText('She greeted us with a smile.')).toBeVisible()
+  await page.goto('/grammar')
+  await expect(page.getByRole('heading', { name: '〜こと (instruction)' })).toBeVisible()
+  await expect(page.getByText('Use Vる or Vない + こと in written rules and instructions.')).toBeVisible()
+  await expect(page.getByText('I bought just one apple.')).toBeVisible()
+  await page.getByRole('button', { name: 'Language settings' }).click()
+  await page.getByRole('combobox', { name: 'Interface' }).selectOption('vi')
+  await expect(page.getByText('Tôi chỉ mua một quả táo.')).toBeVisible()
+
+  downloads.length = 0
+  await page.goto('/vocabs')
+  await expect(page.getByText('Cô ấy mỉm cười chào đón chúng tôi.')).toBeVisible()
+  expect(downloads).toEqual([])
+  expect(unexpected).toEqual([])
+})

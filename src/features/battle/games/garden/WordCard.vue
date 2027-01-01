@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { gloss } from '@/shared/i18n/meanings'
+import { computed } from 'vue'
+import { exampleMeaning, gloss } from '@/shared/i18n/meanings'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
 import type { Word } from './garden'
 
-defineProps<{ word: Word }>()
+const props = defineProps<{ word: Word }>()
+const example = computed(() => exampleMeaning(props.word.exampleSentence ?? '', props.word.exampleSentenceMeaning))
 </script>
 
 <template>
@@ -16,7 +18,7 @@ defineProps<{ word: Word }>()
     <div class="meaning">{{ gloss(word.meaning, word.word) }}</div>
     <div v-if="word.exampleSentence" class="example">
       <span lang="ja">{{ word.exampleSentence }}</span>
-      <small v-if="word.exampleSentenceMeaning">{{ word.exampleSentenceMeaning }}</small>
+      <small v-if="example">{{ example }}</small>
     </div>
   </div>
 </template>
@@ -27,6 +29,6 @@ defineProps<{ word: Word }>()
 strong { font-size:clamp(28px,4.4vh,44px); line-height:1.2 }
 .reading { color:#a0415c; font-size:17px }
 .meaning { font-weight:700; font-size:clamp(16px,2.4vh,22px); color:#126251; margin-top:2px }
-.example { margin-top:8px; padding-top:8px; border-top:1px dashed #dccdbb; font-size:15px; line-height:1.45 }
+.example { white-space:pre-line; margin-top:8px; padding-top:8px; border-top:1px dashed #dccdbb; font-size:15px; line-height:1.45 }
 small { display:block; color:#694e50; font-size:13px }
 </style>

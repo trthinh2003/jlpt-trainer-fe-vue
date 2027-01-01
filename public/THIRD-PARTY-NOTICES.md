@@ -35,12 +35,12 @@ The Japanese recordings served at `/voice` were made with [VOICEVOX](https://voi
 
 ## Study library
 
-The vocabulary, kanji and grammar catalogs are adapted from the sources below. Changes include Vietnamese meanings and translations, a new selection of examples, and corrections. The derived catalogs keep the [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) license.
+The vocabulary, kanji and grammar catalogs are adapted from the sources below. Changes include Vietnamese meanings and translations, a new selection of examples, and corrections. The English meanings and sentence translations in `src/shared/i18n/glossary.json` and `src/shared/i18n/examples.en.json` come from the same sources. Claude by Anthropic wrote the English grammar notes and the meanings and translations the sources do not have. The derived catalogs and both files keep the [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) license.
 
 - [OpenJLPT](https://github.com/evanclan/OpenJLPT) by evanclan and contributors, revision `0d1d341`, CC BY-SA 4.0. Lists of words, kanji and grammar points, and the N3 grammar examples.
 - [JLPT Resources](https://www.tanos.co.uk/jlpt/) by Jonathan Waller, CC BY. Level of each word and kanji, and English glosses.
 - [JMdict](https://www.edrdg.org/wiki/index.php/JMdict-EDICT_Dictionary_Project) and [KANJIDIC2](https://www.edrdg.org/wiki/index.php/KANJIDIC_Project), property of the Electronic Dictionary Research and Development Group and used in conformance with the Group’s [licence](https://www.edrdg.org/edrdg/licence.html). Readings, meanings and stroke counts.
-- [Tatoeba](https://tatoeba.org/), [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). Most example sentences of the vocabulary. [tatoeba-sentences.tsv](tatoeba-sentences.tsv) lists each sentence number with its contributor.
+- [Tatoeba](https://tatoeba.org/), [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). Most example sentences of the vocabulary and their English translations. [tatoeba-sentences.tsv](tatoeba-sentences.tsv) lists each Japanese sentence number with its contributor. The page of a sentence on Tatoeba names the contributors of its translations.
 - [Jisho](https://jisho.org/about) by Kim Ahlström, Miwa Ahlström and Andrew Plummer. The backend looks up a word there when one is added.
 
 Keep the source of every workbook you import, and add it here.
@@ -61,7 +61,7 @@ The browser requests these fonts from Google Fonts. All use the [SIL Open Font L
 ## Pictures and sound
 
 - The 3D characters, stages, race tracks, attack effects and game sounds are the project’s own code. The background music was written for this project. All of it is synthesized in the browser, without samples or recordings from others.
-- The dishes, the pictures of the paths and the two pictures of the placement quiz were generated with OpenAI’s image tool. The portraits of the stall’s guests are rendered from the project’s 3D models.
+- The dishes, the pictures of the paths, the two pictures of the placement quiz and the pictures prepared for the vocabulary library on 1 January 2027 were generated with OpenAI’s image tool. The portraits of the stall’s guests are rendered from the project’s 3D models.
 - The Google “G” is a trademark of Google LLC, and the Invertocat is a trademark of GitHub, Inc. They only mark the sign-in buttons. Neither company sponsors or endorses JLPT Trainer.
 
 ## The test and textbooks

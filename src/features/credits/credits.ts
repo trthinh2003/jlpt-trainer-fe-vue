@@ -32,7 +32,7 @@ export const sections: Section[] = [
       { name: 'JMdict · KANJIDIC2', by: 'Electronic Dictionary Research and Development Group', url: 'https://www.edrdg.org/', license: ['CC BY-SA 4.0', 'https://www.edrdg.org/edrdg/licence.html'],
         use: ['Cách đọc, nghĩa gốc và số nét', 'Readings, original meanings and stroke counts'] },
       { name: 'Tatoeba', url: 'https://tatoeba.org/', license: ['CC BY 2.0 FR', 'https://creativecommons.org/licenses/by/2.0/fr/'],
-        use: ['Phần lớn câu ví dụ của từ vựng', 'Most example sentences of the vocabulary'] },
+        use: ['Phần lớn câu ví dụ của từ vựng và bản dịch tiếng Anh', 'Most example sentences of the vocabulary and their English translations'] },
       { name: 'Jisho', by: 'Kim Ahlström, Miwa Ahlström, Andrew Plummer', url: 'https://jisho.org/about',
         use: ['Tra từ khi thêm từ mới', 'Looks up a word when one is added'] },
       { name: 'KanjiVG', by: 'Ulrich Apel et al.', url: 'https://kanjivg.tagaini.net/', license: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],

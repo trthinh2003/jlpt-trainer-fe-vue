@@ -16,9 +16,9 @@ The screenshots use sample data. Select an image to enlarge it.
 
 Use the globe on the sign-in screen or in the header to choose English or Vietnamese. The app starts with the first supported browser language and remembers your choice on this device. Under **Card meanings**, follow the interface, choose either language, or show both.
 
-The bundled glossary covers selected N5 and N4 vocabulary, kanji and grammar. Unmatched definitions and examples keep their original text. A quiz keeps all its original choices if a translation is missing or ambiguous. Search and editing use the original catalog text.
+The bundled glossary covers the vocabulary, kanji, grammar and example sentences of the study catalog, and loads only when you show English meanings. Entries you add or edit keep their original text until the glossary has them. If two quiz choices share an English meaning, each one also shows its original. A quiz keeps all its original choices if any of them has no translation. Search and editing use the original catalog text.
 
-When adding UI text, add its Vietnamese source and English translation to [en.json](src/shared/i18n/en.json) and call `tr` where the text is displayed. Keep the Japanese prompt, original meaning and English translation together in [glossary.json](src/shared/i18n/glossary.json). Run `npm test` and `npx playwright test e2e/language.spec.ts` to verify switching and scoring.
+When adding UI text, add its Vietnamese source and English translation to [en.json](src/shared/i18n/en.json) and call `tr` where the text is displayed. Keep the Japanese prompt, original meaning and English translation together in [glossary.json](src/shared/i18n/glossary.json), and translations of example sentences in [examples.en.json](src/shared/i18n/examples.en.json). Run `npm test` and `npx playwright test e2e/language.spec.ts` to verify switching and scoring.
 
 ## Study paths from N5 to N2
 

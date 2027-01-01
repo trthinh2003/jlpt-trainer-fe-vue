@@ -16,7 +16,7 @@
   "Bài học và thẻ từ": "Lessons and cards",
   "Giọng thu sẵn được tạo bằng phần mềm này. Không dùng các bản thu để huấn luyện máy học. Câu chưa có bản thu được đọc bằng giọng có sẵn trên máy bạn.": "The recorded voices were made with this software. Do not use the recordings to train machine learning models. Lines without a recording are read by a voice on your device.",
   "Hình ảnh và âm thanh": "Pictures and sound",
-  "Nhân vật và cảnh 3D trong game được làm riêng cho JLPT Trainer. Nhạc nền do dự án tự soạn, tiếng động và nhạc cụ được tổng hợp ngay trong trình duyệt, không dùng file thu sẵn của bên khác. Tranh món ăn, tranh trong lộ trình và quiz đầu vào được tạo bằng công cụ sinh ảnh của OpenAI.": "The 3D characters and scenes were made for JLPT Trainer. The background music was written for this project, and all effects and instruments are synthesized in your browser without any recordings from others. The pictures of dishes, the path and the placement quiz were generated with OpenAI’s image tool.",
+  "Nhân vật và cảnh 3D trong game được làm riêng cho JLPT Trainer. Nhạc nền do dự án tự soạn, tiếng động và nhạc cụ được tổng hợp ngay trong trình duyệt, không dùng file thu sẵn của bên khác. Tranh món ăn, tranh trong lộ trình, quiz đầu vào và phần lớn tranh từ vựng được tạo bằng công cụ sinh ảnh của OpenAI.": "The 3D characters and scenes were made for JLPT Trainer. The background music was written for this project, and all effects and instruments are synthesized in your browser without any recordings from others. The pictures of dishes, the path, the placement quiz and most vocabulary words were generated with OpenAI’s image tool.",
   "Kỳ thi và giáo trình": "The test and textbooks",
   "JLPT do Quỹ Giao lưu Quốc tế Nhật Bản (Japan Foundation) và Japan Educational Exchanges and Services tổ chức. Lộ trình N5 và N4 theo thứ tự bài của Minna no Nihongo, sách của 3A Corporation. Câu ví dụ và bài tập trong lộ trình là tự soạn. JLPT Trainer là dự án độc lập, không liên kết với các đơn vị này.": "The JLPT is run by the Japan Foundation and Japan Educational Exchanges and Services. The N5 and N4 paths follow the lesson order of Minna no Nihongo, published by 3A Corporation. The example sentences and exercises of the paths are original. JLPT Trainer is an independent project and is not affiliated with these organizations.",
   "Tài liệu chi tiết": "Full documents",
@@ -939,5 +939,11 @@
   "Núi lá đỏ": "Autumn mountains",
   "Chọn đường đua": "Choose a track",
   "Nhạc nền": "Music",
-  "Chặng {0}/{1}": "Stage {0}/{1}"
+  "Chặng {0}/{1}": "Stage {0}/{1}",
+  "〜とか（nghe nói）": "〜とか (hearsay)",
+  "〜らしい（đặc trưng của）": "〜らしい (typical of)",
+  "〜こと（chỉ dẫn）": "〜こと (instruction)",
+  "〜ような / 〜ように（so sánh）": "〜ような / 〜ように (comparison)",
+  "〜くらい / 〜ぐらい（mức độ）": "〜くらい / 〜ぐらい (degree)",
+  "〜まで（ngay cả）": "〜まで (even)"
 }

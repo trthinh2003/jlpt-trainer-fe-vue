@@ -16,9 +16,9 @@ Frontend Vue 3 (Composition API), TypeScript và Vite cho JLPT Trainer. Ứng d�
 
 Bấm hình địa cầu ở trang đăng nhập hoặc trên thanh điều hướng để chọn tiếng Việt hoặc tiếng Anh. Lần đầu mở, ứng dụng chọn ngôn ngữ hỗ trợ đầu tiên trong danh sách của trình duyệt. Trình duyệt sẽ nhớ lựa chọn của bạn. Mục **Nghĩa thẻ** cho phép dùng ngôn ngữ giao diện, chọn riêng tiếng Việt, tiếng Anh hoặc xem song ngữ.
 
-Từ điển đi kèm hỗ trợ một phần từ vựng, kanji và ngữ pháp N5, N4. Nghĩa chưa khớp và câu ví dụ giữ nguyên văn. Nếu có đáp án chưa dịch được hoặc hai đáp án dịch giống nhau, toàn bộ lựa chọn của câu đó sẽ hiện theo bản gốc. Tìm kiếm và chỉnh sửa vẫn dùng dữ liệu gốc trong kho.
+Từ điển đi kèm phủ từ vựng, kanji, ngữ pháp và câu ví dụ của kho học liệu, chỉ tải khi bạn xem nghĩa tiếng Anh. Mục bạn tự thêm hoặc sửa giữ nguyên văn cho tới khi có trong từ điển. Hai đáp án dịch giống nhau thì hiện kèm nghĩa gốc để phân biệt. Nếu có đáp án chưa dịch được, toàn bộ lựa chọn của câu đó hiện theo bản gốc. Tìm kiếm và chỉnh sửa vẫn dùng dữ liệu gốc trong kho.
 
-Khi thêm nội dung giao diện, thêm khóa tiếng Việt và bản tiếng Anh vào [en.json](src/shared/i18n/en.json), gọi `tr` ở nơi hiển thị. Mỗi mục trong [glossary.json](src/shared/i18n/glossary.json) gồm chữ Nhật, nghĩa gốc và nghĩa tiếng Anh. Kiểm tra đổi ngôn ngữ và chấm điểm bằng `npm test` và `npx playwright test e2e/language.spec.ts`.
+Khi thêm nội dung giao diện, thêm khóa tiếng Việt và bản tiếng Anh vào [en.json](src/shared/i18n/en.json), gọi `tr` ở nơi hiển thị. Mỗi mục trong [glossary.json](src/shared/i18n/glossary.json) gồm chữ Nhật, nghĩa gốc và nghĩa tiếng Anh. Bản dịch câu ví dụ nằm ở [examples.en.json](src/shared/i18n/examples.en.json). Kiểm tra đổi ngôn ngữ và chấm điểm bằng `npm test` và `npx playwright test e2e/language.spec.ts`.
 
 ## Lộ trình từ N5 đến N2
 

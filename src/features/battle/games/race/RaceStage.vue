@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { choiceLabels } from '@/shared/i18n/meanings'
+import { choiceLabels, meaningsReady } from '@/shared/i18n/meanings'
 import { tr } from '@/shared/i18n'
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import type { Cue } from '../../audio/cues'
@@ -111,7 +111,7 @@ onMounted(async () => {
   // Before the number keys of the other games, which answer without driving.
   window.addEventListener('keydown', key, true)
   try {
-    const { createRaceScene } = await import('./raceScene')
+    const [{ createRaceScene }] = await Promise.all([import('./raceScene'), meaningsReady()])
     if (!canvas.value) return
     scene = createRaceScene(canvas.value, props.hero, props.looks[props.hero], props.looks, props.rivals, props.track,
       { pass, speed, lost, count: countdown, lane: changeLane })

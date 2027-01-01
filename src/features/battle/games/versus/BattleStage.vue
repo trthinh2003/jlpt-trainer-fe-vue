@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import type { Phase } from '../../shared/battle'
 import type { Strike } from './strikes'
-import Fighter from '../../characters/flat/Fighter.vue'
+import Fighter from '@/features/characters/flat/Fighter.vue'
 import Projectile from './Projectile.vue'
-import HeroSprite from '../../characters/flat/HeroSprite.vue'
-import type { Hero, Avatar } from '../../characters/avatars'
+import HeroSprite from '@/features/characters/flat/HeroSprite.vue'
+import type { Hero, Avatar } from '@/features/characters/avatars'
 
 defineProps<{
   hero: Hero

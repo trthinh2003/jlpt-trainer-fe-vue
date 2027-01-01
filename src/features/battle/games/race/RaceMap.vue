@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
 import { computed } from 'vue'
-import { presets, type Hero } from '../../characters/avatars'
+import { presets, type Hero } from '@/features/characters/avatars'
 import { topStep } from '../../shared/battle'
 
 const props = defineProps<{ hero: Hero; rivals: Hero[]; steps: number; others: number[] }>()

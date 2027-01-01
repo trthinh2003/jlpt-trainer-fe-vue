@@ -2,7 +2,7 @@
 import { tr } from '@/shared/i18n'
 import { defineAsyncComponent, ref } from 'vue'
 import { cutsFor, fabrics, isBoy, pins, prints, type Avatar, type Fashion } from './avatars'
-import { useStage } from '../shared/stage'
+import { useStage } from '@/shared/engine/stage'
 import HeroSprite from './flat/HeroSprite.vue'
 
 const DollMirror = defineAsyncComponent({

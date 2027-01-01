@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { pieces, type Ruby } from './dishes'
+import { pieces, type Ruby } from '../ruby'
 
 withDefaults(defineProps<{ text: Ruby; kana?: boolean }>(), { kana: true })
 </script>

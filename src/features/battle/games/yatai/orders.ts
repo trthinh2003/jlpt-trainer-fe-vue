@@ -1,5 +1,6 @@
 import type { Pair } from '@/features/path/outline'
-import { amount, called, count, dishes, familyNames, familyOf, type DishId, type Ruby, type Tray } from './dishes'
+import type { Ruby } from '@/shared/ruby'
+import { amount, called, count, dishes, familyNames, familyOf, type DishId, type Tray } from './dishes'
 
 export interface Order {
   text: Ruby

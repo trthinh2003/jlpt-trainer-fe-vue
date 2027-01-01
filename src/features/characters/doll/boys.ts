@@ -4,7 +4,7 @@ import type { Joint } from './doll'
 import { drape, flower, gold } from './parts'
 import {
   ball, fade, heart, leaf, lock, mirror, plate, Sculpt, star, surface, turned, type P3, type Paint,
-} from '../../engine/sculpt'
+} from '@/shared/engine/sculpt'
 
 /** Trim along both front edges of an open sheet. */
 function edges(sculpt: Sculpt, profile: [number, number][], spread: number, width: number, paint: Paint, finish: number = surface.matte) {

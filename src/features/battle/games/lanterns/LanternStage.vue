@@ -2,7 +2,7 @@
 import { choiceLabels } from '@/shared/i18n/meanings'
 import { tr } from '@/shared/i18n'
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
-import type { Hero, Look } from '../../characters/avatars'
+import type { Hero, Look } from '@/features/characters/avatars'
 import type { BattleAnswer, Phase } from '../../shared/battle'
 import type { createLanternScene } from './lanternScene'
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
-import type { Avatar, Hero } from '../../characters/avatars'
+import type { Avatar, Hero } from '@/features/characters/avatars'
 import type { Phase } from '../../shared/battle'
 import type { Strike } from './strikes'
 import { createBattleScene } from './battleScene'

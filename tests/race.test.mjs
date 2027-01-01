@@ -8,9 +8,9 @@ before(async () => {
     server: { middlewareMode: true, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true, include: [] },
   })
-  const load = path => vite.ssrLoadModule(`/src/features/battle/${path}`)
+  const load = path => vite.ssrLoadModule(`/src/${path}`)
   ;[race, road, gate, tunes, { cues }, { pitch }] = await Promise.all([
-    load('games/race/race.ts'), load('games/race/road.ts'), load('games/race/gate.ts'), load('audio/tunes.ts'), load('audio/cues.ts'), load('audio/kit.ts')])
+    load('features/battle/games/race/race.ts'), load('features/battle/games/race/road.ts'), load('features/battle/games/race/gate.ts'), load('shared/audio/tunes.ts'), load('shared/audio/cues.ts'), load('shared/audio/kit.ts')])
 })
 after(() => vite.close())
 

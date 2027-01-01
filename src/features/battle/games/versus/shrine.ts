@@ -1,9 +1,9 @@
 import {
   CanvasTexture, DoubleSide, Group, InstancedMesh, MeshBasicMaterial, Object3D, type Scene,
 } from 'three'
-import { ball, fade, lock, petal, plate, releaseTree, Sculpt, turned, type P3 } from '../../engine/sculpt'
-import { createInk, inked } from '../../engine/toon'
-import { cloud, gradient, outline, ridge, scatter } from '../../engine/scenery'
+import { ball, fade, lock, petal, plate, releaseTree, Sculpt, turned, type P3 } from '@/shared/engine/sculpt'
+import { createInk, inked } from '@/shared/engine/toon'
+import { cloud, gradient, outline, ridge, scatter } from '@/shared/engine/scenery'
 
 function cherryTree(sculpt: Sculpt, side: number, random: () => number) {
   const x = side * 3.75

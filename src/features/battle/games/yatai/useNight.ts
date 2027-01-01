@@ -1,10 +1,9 @@
-import { computed, onScopeDispose, ref, shallowRef } from 'vue'
+import { ref, shallowRef } from 'vue'
 import { dashboardApi } from '@/features/dashboard/api/dashboard.api'
-import { recordedVoices } from '@/shared/recordings'
-import { japaneseVoices, type Problem, readAloud, watchVoices } from '@/shared/speech'
+import { usePersonVoice } from '@/shared/usePersonVoice'
 import { newId } from '@/shared/uuid'
 import type { DishId } from './dishes'
-import { type GuestName, guestNames } from './guests'
+import { guestNames } from './guests'
 import { createNight, type NightState } from './night'
 
 export function useNight() {
@@ -47,27 +46,4 @@ export function useNight() {
   }
 }
 
-/** Guests speak with their own recorded voice, or with a Japanese voice of the device. */
-export function useGuestVoice() {
-  const device = ref(false)
-  const speaking = ref(false)
-  let hush = () => {}
-  const canSpeak = (guest: GuestName) => device.value || recordedVoices.value.has(guest)
-
-  onScopeDispose(watchVoices(() => { device.value = japaneseVoices().length > 0 }))
-  onScopeDispose(() => hush())
-  return {
-    voiced: computed(() => guestNames.some(canSpeak)),
-    canSpeak,
-    speaking,
-    speak(guest: GuestName, text: string, failed?: (problem: Problem) => void) {
-      hush()
-      speaking.value = true
-      hush = readAloud({ text, guest }, (problem) => {
-        speaking.value = false
-        if (problem) failed?.(problem)
-      })
-    },
-    hush: () => hush(),
-  }
-}
+export const useGuestVoice = () => usePersonVoice(guestNames)

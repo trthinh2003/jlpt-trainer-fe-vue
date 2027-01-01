@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useId } from 'vue'
-import type { Attack } from '../../characters/avatars'
+import type { Attack } from '@/features/characters/avatars'
 const props = defineProps<{ attack:Attack; special:boolean; fast:boolean; serial:number }>()
 const id = useId()
 const accents = ['#ff86bd','#6fe3ff','#ffd95e','#b397ff','#7ceab4']

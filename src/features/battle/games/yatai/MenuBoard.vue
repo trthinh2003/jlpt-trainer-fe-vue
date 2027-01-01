@@ -2,9 +2,10 @@
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
 import { tr } from '@/shared/i18n'
 import { meaningOf } from '@/features/path/text'
-import { called, count, dishes, kana, plain, type DishId } from './dishes'
+import { kana, plain } from '@/shared/ruby'
+import { called, count, dishes, type DishId } from './dishes'
 import DishPicture from './DishPicture.vue'
-import RubyText from './RubyText.vue'
+import RubyText from '@/shared/components/RubyText.vue'
 
 defineProps<{ menu: DishId[] }>()
 </script>

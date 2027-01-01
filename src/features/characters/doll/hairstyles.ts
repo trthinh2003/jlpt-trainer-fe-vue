@@ -1,4 +1,4 @@
-import { ball, fade, lock, surface, turned, type P3, type Paint, type Sculpt } from '../../engine/sculpt'
+import { ball, fade, lock, surface, turned, type P3, type Paint, type Sculpt } from '@/shared/engine/sculpt'
 import type { Design, DollName } from './designs'
 import { bow, flower } from './parts'
 import { bangs, crown, dye, ease, flick, glow, hang, strand, tuft, type Bang, type Hang, type Section } from './strands'

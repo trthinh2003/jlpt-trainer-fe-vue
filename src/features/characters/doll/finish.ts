@@ -1,5 +1,5 @@
 import { Color } from 'three'
-import type { Ink } from '../../engine/toon'
+import type { Ink } from '@/shared/engine/toon'
 import type { Hair } from './designs'
 
 /** Soft figure-like shading. Shadows on the hair keep its own hue. */

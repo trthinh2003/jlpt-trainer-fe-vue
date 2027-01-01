@@ -1,4 +1,4 @@
-import { scatter } from '../engine/scenery'
+import { scatter } from '@/shared/engine/scenery'
 import type { Stat } from '../shared/battle'
 
 export type PosterScene = 'shrine' | 'jungle' | 'festival' | 'garden' | 'stall' | 'race'

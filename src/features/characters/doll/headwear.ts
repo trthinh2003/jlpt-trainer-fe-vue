@@ -1,5 +1,5 @@
 import { fabrics, type Look } from '../avatars'
-import { ball, fade, leaf, lock, mirror, moon, petal, plate, star, surface, turned, type P3, type Sculpt } from '../../engine/sculpt'
+import { ball, fade, leaf, lock, mirror, moon, petal, plate, star, surface, turned, type P3, type Sculpt } from '@/shared/engine/sculpt'
 import type { Design } from './designs'
 import { bow, flower, gold } from './parts'
 import { shell } from './strands'

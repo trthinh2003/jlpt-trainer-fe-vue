@@ -1,10 +1,10 @@
 import {
   BackSide, CanvasTexture, Color, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, ShaderMaterial, SphereGeometry, Vector3,
 } from 'three'
-import { Sculpt } from '../../engine/sculpt'
-import { createInk, inked } from '../../engine/toon'
-import { coarsen } from '../../engine/coarse'
-import { smooth } from '../../engine/math'
+import { Sculpt } from '@/shared/engine/sculpt'
+import { createInk, inked } from '@/shared/engine/toon'
+import { coarsen } from '@/shared/engine/coarse'
+import { smooth } from '@/shared/engine/math'
 import { heading, roadPoint } from './road'
 import { lap, type Track } from './tracks'
 

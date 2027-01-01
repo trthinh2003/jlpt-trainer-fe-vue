@@ -5,7 +5,7 @@ import { createServer } from 'vite'
 let vite, createHand, handShapes
 before(async () => {
   vite = await createServer({ server: { middlewareMode: true, watch: null }, appType: 'custom', logLevel: 'error' })
-  ;({ createHand, handShapes } = await vite.ssrLoadModule('/src/features/battle/characters/doll/hands.ts'))
+  ;({ createHand, handShapes } = await vite.ssrLoadModule('/src/features/characters/doll/hands.ts'))
 })
 after(() => vite.close())
 
@@ -63,7 +63,7 @@ test('steps too small for one frame still add up', () => {
 })
 
 test('in the light kart a hand is one piece with its arm until it lets go', async () => {
-  const { createDetail } = await vite.ssrLoadModule('/src/features/battle/engine/coarse.ts')
+  const { createDetail } = await vite.ssrLoadModule('/src/shared/engine/coarse.ts')
   const { Group, Mesh } = await import('three')
   const held = createHand(1, '#ffe1d0')
   held.reach(handShapes.grip)

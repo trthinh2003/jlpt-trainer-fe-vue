@@ -3,8 +3,8 @@ import type { Attack } from '../avatars'
 import { jointNames, type Joint, type Puppet } from './doll'
 import { handShapes, type HandShape, type HandShapeName } from './hands'
 import type { Mood } from './face'
-import type { P3 } from '../../engine/sculpt'
-import { clamp, pulse, smooth } from '../../engine/math'
+import type { P3 } from '@/shared/engine/sculpt'
+import { clamp, pulse, smooth } from '@/shared/engine/math'
 
 export type Pose = Partial<Record<Joint, P3>> & { lift?: number; forward?: number; squash?: number; spin?: number; lean?: number
   /** Without them the fingers go back to rest. */

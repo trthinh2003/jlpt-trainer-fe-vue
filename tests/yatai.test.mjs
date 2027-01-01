@@ -8,7 +8,8 @@ before(async () => {
   const load = name => vite.ssrLoadModule(`/src/features/battle/games/yatai/${name}.ts`)
   ;({ createNight, mostCoins } = await load('night'))
   ;({ complain, matches, recipes } = await load('orders'))
-  ;({ dishes, plain, kana, pieces, count } = await load('dishes'))
+  ;({ dishes, count } = await load('dishes'))
+  ;({ plain, kana, pieces } = await vite.ssrLoadModule('/src/shared/ruby.ts'))
 })
 after(() => vite.close())
 

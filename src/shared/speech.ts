@@ -9,8 +9,10 @@ interface Line {
   text: string
   /** Kana for a single word, so a word with two readings is read the right way. */
   reading?: string
-  /** A guest of the stall. Their lines are recorded phrase by phrase. */
+  /** Somebody with an own voice. Their lines are recorded phrase by phrase. */
   guest?: string
+  /** Only for a voice of the device. */
+  pitch?: number
 }
 
 /** Android names the language ja_JP, other systems ja-JP. */
@@ -28,7 +30,7 @@ const lost = new Set<string>()
 let stopActive: (() => void) | undefined
 
 /** Reads a line with a recording, or with a voice of the device. Returns a way to stop. */
-export function readAloud({ text, reading, guest }: Line, finish: (problem?: Problem) => void): () => void {
+export function readAloud({ text, reading, guest, pitch = 1 }: Line, finish: (problem?: Problem) => void): () => void {
   stopActive?.()
   let silence: ReturnType<typeof setTimeout> | undefined
   let over = false
@@ -55,6 +57,7 @@ export function readAloud({ text, reading, guest }: Line, finish: (problem?: Pro
     if (voice) utterance.voice = voice
     utterance.lang = 'ja-JP'
     utterance.rate = .92
+    utterance.pitch = pitch
     // An empty list may still be loading. Try anyway, and give up when nothing is heard.
     if (!voice) {
       silence = setTimeout(() => {

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { defineAsyncComponent, h } from 'vue'
-import type { Avatar, Hero } from '../../characters/avatars'
+import type { Avatar, Hero } from '@/features/characters/avatars'
 import type { Phase } from '../../shared/battle'
 import type { Strike } from './strikes'
-import { useStage } from '../../shared/stage'
+import { useStage } from '@/shared/engine/stage'
 import BattleStage from './BattleStage.vue'
 
 defineProps<{

@@ -1,10 +1,5 @@
 import type { Pair } from '@/features/path/outline'
-
-/** Japanese with its readings written as [漢字|かな]. */
-export type Ruby = string
-export const plain = (text: Ruby) => text.replace(/\[([^|\]]+)\|[^\]]+\]/g, '$1')
-export const kana = (text: Ruby) => text.replace(/\[[^|\]]+\|([^\]]+)\]/g, '$1')
-export const pieces = (text: Ruby) => [...text.matchAll(/\[([^|\]]+)\|([^\]]+)\]|[^[]+/g)].map(([whole, base = whole, reading]) => ({ base, reading }))
+import { type Ruby } from '@/shared/ruby'
 
 const counters = {
   本: ['いっぽん', 'にほん', 'さんぼん', 'よんほん', 'ごほん', 'ろっぽん'],

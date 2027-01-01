@@ -1,6 +1,6 @@
 import { Color, Group, type Vector3 } from 'three'
-import { inked, type Ink } from '../../engine/toon'
-import { ball, fade, lock, Sculpt, turned, type P3, type Paint } from '../../engine/sculpt'
+import { inked, type Ink } from '@/shared/engine/toon'
+import { ball, fade, lock, Sculpt, turned, type P3, type Paint } from '@/shared/engine/sculpt'
 
 interface Species {
   height: number

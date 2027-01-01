@@ -1,10 +1,10 @@
 import {
   BackSide, Color, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry, ShaderMaterial, type Scene,
 } from 'three'
-import { ball, fade, heart, leaf, lock, petal, plate, releaseTree, Sculpt, star, surface, turned, type P3 } from '../../engine/sculpt'
-import { createInk, inked } from '../../engine/toon'
-import { clamp } from '../../engine/math'
-import { scatter } from '../../engine/scenery'
+import { ball, fade, heart, leaf, lock, petal, plate, releaseTree, Sculpt, star, surface, turned, type P3 } from '@/shared/engine/sculpt'
+import { createInk, inked } from '@/shared/engine/toon'
+import { clamp } from '@/shared/engine/math'
+import { scatter } from '@/shared/engine/scenery'
 import { topStep } from '../../shared/battle'
 
 export const step = 1.25

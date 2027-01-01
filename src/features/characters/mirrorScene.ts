@@ -1,9 +1,9 @@
 import type { Look } from './avatars'
 import { designs, type DollName } from './doll/designs'
 import { createDoll, type Puppet } from './doll/doll'
-import { createShadow } from '../engine/effects'
+import { createShadow } from '@/shared/engine/effects'
 import { blinking, cheer, idle, settle, triumph, type Stance } from './doll/poses'
-import { createView } from '../engine/view'
+import { createView } from '@/shared/engine/view'
 
 /** The fitting room: one doll that turns slowly and hops when it changes clothes. */
 export function createMirrorScene(canvas: HTMLCanvasElement, lost: () => void) {

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { picture, sizeOf } from './art'
-import { dishes, plain, type DishId } from './dishes'
+import { plain } from '@/shared/ruby'
+import { dishes, type DishId } from './dishes'
 
 const props = defineProps<{ dish: DishId }>()
 const source = computed(() => picture(props.dish))

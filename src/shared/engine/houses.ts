@@ -1,6 +1,6 @@
 import { BoxGeometry, BufferAttribute, BufferGeometry, Color, CylinderGeometry, Shape } from 'three'
-import { scatter } from '../../engine/scenery'
-import { ball, fade, heart, lock, plate, Sculpt, smoothNormals, star, surface, turned, type Paint } from '../../engine/sculpt'
+import { scatter } from './scenery'
+import { ball, fade, heart, lock, plate, Sculpt, smoothNormals, star, surface, turned, type Paint } from './sculpt'
 
 const box = (x: number, y: number, z: number) => new BoxGeometry(x, y, z)
 

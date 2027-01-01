@@ -1,9 +1,9 @@
 import { onUnmounted } from 'vue'
-import type { World } from '../audio/cues'
-import type { Voice } from '../audio/tunes'
-import { useGameSound } from '../audio/useGameSound'
+import type { World } from '@/shared/audio/cues'
+import type { Voice } from '@/shared/audio/tunes'
+import { useGameSound } from '@/shared/audio/useGameSound'
 import type { BattleAnswer } from './battle'
-import { enterOnTouch } from './fullscreen'
+import { enterOnTouch } from '@/shared/fullscreen'
 import { useBattleSession } from './useBattleSession'
 
 interface Hooks {

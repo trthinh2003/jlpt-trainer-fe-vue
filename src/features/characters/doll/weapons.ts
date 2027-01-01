@@ -1,6 +1,6 @@
 import { Color, Shape, type BufferGeometry } from 'three'
 import { fabrics, type Attack, type Look } from '../avatars'
-import { ball, fade, heart, leaf, lock, moon, plate, star, surface, turned, type P3, type Paint, type Sculpt } from '../../engine/sculpt'
+import { ball, fade, heart, leaf, lock, moon, plate, star, surface, turned, type P3, type Paint, type Sculpt } from '@/shared/engine/sculpt'
 import type { Design } from './designs'
 import { gold } from './parts'
 

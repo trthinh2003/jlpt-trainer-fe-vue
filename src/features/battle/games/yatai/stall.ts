@@ -1,7 +1,7 @@
 import { AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, DoubleSide, Group, Mesh, MeshBasicMaterial, PlaneGeometry, Points, PointsMaterial, Sprite, SpriteMaterial, SRGBColorSpace, Vector3, type Scene } from 'three'
-import { gradient, ridge, scatter } from '../../engine/scenery'
-import { ball, fade, lock, releaseTree, Sculpt, surface, turned, type P3 } from '../../engine/sculpt'
-import { createInk, inked } from '../../engine/toon'
+import { gradient, ridge, scatter } from '@/shared/engine/scenery'
+import { ball, fade, lock, releaseTree, Sculpt, surface, turned, type P3 } from '@/shared/engine/sculpt'
+import { createInk, inked } from '@/shared/engine/toon'
 
 /** Height of the counter where the dishes stand. */
 export const counterTop = .84

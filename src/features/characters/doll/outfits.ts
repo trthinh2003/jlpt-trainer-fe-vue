@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { fabrics, type Look } from '../avatars'
 import {
   ball, fade, heart, lock, mirror, plate, smoothNormals, star, surface, turned, type Paint, type Sculpt,
-} from '../../engine/sculpt'
+} from '@/shared/engine/sculpt'
 import type { Design, Outfit } from './designs'
 import type { Joint } from './doll'
 import { bow, drape, gold } from './parts'

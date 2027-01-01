@@ -1,4 +1,4 @@
-import type { Hero, Look } from '../../characters/avatars'
+import type { Hero, Look } from '@/features/characters/avatars'
 import { photograph } from '../../poster/photograph'
 import { cheer, createRacer, drive } from './kart'
 

@@ -1,5 +1,6 @@
 import type { Pair } from '@/features/path/outline'
-import type { DishId, Ruby } from './dishes'
+import type { Ruby } from '@/shared/ruby'
+import type { DishId } from './dishes'
 
 export const guestNames = ['kappa', 'kitsune', 'tanuki', 'nekomata', 'yukionna', 'karakasa', 'oni', 'zashiki'] as const
 export type GuestName = typeof guestNames[number]

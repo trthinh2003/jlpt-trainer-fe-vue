@@ -1,9 +1,9 @@
 import { PerspectiveCamera, Scene, WebGLRenderer } from 'three'
-import type { Hero, Look } from '../characters/avatars'
-import { designs } from '../characters/doll/designs'
-import { createDoll, type Puppet } from '../characters/doll/doll'
-import type { Mood } from '../characters/doll/face'
-import { cheer, idle, settle, triumph, type Pose } from '../characters/doll/poses'
+import type { Hero, Look } from '@/features/characters/avatars'
+import { designs } from '@/features/characters/doll/designs'
+import { createDoll, type Puppet } from '@/features/characters/doll/doll'
+import type { Mood } from '@/features/characters/doll/face'
+import { cheer, idle, settle, triumph, type Pose } from '@/features/characters/doll/poses'
 
 /** One full-body picture on a clear background. Disposes the puppet. */
 export function photograph(puppet: Puppet, pose: Pose, mood: Mood, turn = 0): HTMLCanvasElement {

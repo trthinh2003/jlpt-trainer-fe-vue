@@ -1,5 +1,5 @@
 import { BufferAttribute, CatmullRomCurve3, Color, Vector3, type BufferGeometry } from 'three'
-import type { Paint } from '../../engine/sculpt'
+import type { Paint } from '@/shared/engine/sculpt'
 import { bell, ease, rings } from './strands'
 
 let made: { head: BufferGeometry; patch: BufferGeometry } | undefined

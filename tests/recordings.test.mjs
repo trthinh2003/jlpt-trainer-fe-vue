@@ -3,7 +3,7 @@ import { after, before, test } from 'node:test'
 import { createServer } from 'vite'
 import { effectScope } from 'vue'
 
-let vite, recordings, yatai, dishes
+let vite, recordings, yatai, ruby
 
 before(async () => {
   vite = await createServer({
@@ -12,7 +12,7 @@ before(async () => {
   })
   recordings = await vite.ssrLoadModule('/src/shared/recordings.ts')
   yatai = await vite.ssrLoadModule('/src/features/battle/games/yatai/guests.ts')
-  dishes = await vite.ssrLoadModule('/src/features/battle/games/yatai/dishes.ts')
+  ruby = await vite.ssrLoadModule('/src/shared/ruby.ts')
 })
 after(async () => { await vite?.close() })
 
@@ -29,7 +29,7 @@ test('cuts a guest’s line into phrases without losing any of it', () => {
   assert.deepEqual(recordings.phrases('だんごを三本と、お茶を二杯ください。'), ['だんごを三本と、', 'お茶を二杯ください。'])
   for (const name of yatai.guestNames) {
     const { hello, thanks, voice } = yatai.guests[name]
-    for (const line of [hello, thanks].map(dishes.plain)) assert.equal(recordings.phrases(line).join(''), line)
+    for (const line of [hello, thanks].map(ruby.plain)) assert.equal(recordings.phrases(line).join(''), line)
     assert.match(voice.name, /^VOICEVOX:./)
   }
 })

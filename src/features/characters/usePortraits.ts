@@ -1,7 +1,7 @@
 import { nextTick, onScopeDispose, reactive, watch } from 'vue'
 import { heroes, type Avatar, type Hero } from './avatars'
 import type { Portrait } from './portraits'
-import { useStage } from '../shared/stage'
+import { useStage } from '@/shared/engine/stage'
 
 const signature = (avatar: Avatar, name: Hero) => {
   const { cut, fabric, pin, print } = avatar.styles[name]

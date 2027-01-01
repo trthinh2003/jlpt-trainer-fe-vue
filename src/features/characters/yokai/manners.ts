@@ -1,5 +1,5 @@
-import type { P3 } from '../../engine/sculpt'
-import { smooth } from '../../engine/math'
+import type { P3 } from '@/shared/engine/sculpt'
+import { smooth } from '@/shared/engine/math'
 import { cheer, idle, type Pose } from '../doll/poses'
 import type { Yokai } from './index'
 

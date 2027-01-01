@@ -1,12 +1,12 @@
 import {
   AdditiveBlending, BoxGeometry, Color, DoubleSide, Group, InstancedMesh, MeshBasicMaterial, Object3D, PlaneGeometry, Vector3, type BufferGeometry,
 } from 'three'
-import type { Hero, Look } from '../../characters/avatars'
-import { blinking, settle, type Pose } from '../../characters/doll/poses'
-import { createEffects, createShadow } from '../../engine/effects'
-import { clamp, smooth } from '../../engine/math'
-import { leaf, petal, plate, star } from '../../engine/sculpt'
-import { createView } from '../../engine/view'
+import type { Hero, Look } from '@/features/characters/avatars'
+import { blinking, settle, type Pose } from '@/features/characters/doll/poses'
+import { createEffects, createShadow } from '@/shared/engine/effects'
+import { clamp, smooth } from '@/shared/engine/math'
+import { leaf, petal, plate, star } from '@/shared/engine/sculpt'
+import { createView } from '@/shared/engine/view'
 import { topStep, type Phase } from '../../shared/battle'
 import { createArch, createGate } from './gate'
 import { cheer, createRacer, drive, type Racer } from './kart'

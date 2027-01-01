@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
-import type { Hero, Look } from '../../characters/avatars'
+import type { Hero, Look } from '@/features/characters/avatars'
 import { picture } from './art'
 import type { DishId } from './dishes'
 import DishPicture from './DishPicture.vue'
 import { guests } from './guests'
 import type { NightState } from './night'
-import RubyText from './RubyText.vue'
+import RubyText from '@/shared/components/RubyText.vue'
 import type { createStallScene } from './stallScene'
 
 const props = defineProps<{ hero: Hero; look: Look; state: NightState | null; open: boolean; speaking: boolean; reduced: boolean }>()

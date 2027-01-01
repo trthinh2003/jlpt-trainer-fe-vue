@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue
 import type { Outfit } from './outfits'
 import { heartsOf } from './climb'
 import type { Phase } from '../../shared/battle'
-import { useStage } from '../../shared/stage'
+import { useStage } from '@/shared/engine/stage'
 import { stepOf, topStep } from '../../shared/battle'
 
 const props = defineProps<{

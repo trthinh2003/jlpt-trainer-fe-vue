@@ -1,6 +1,6 @@
-import { bow, flower, gold } from '../../characters/doll/parts'
-import type { Joint } from '../../characters/doll/doll'
-import { ball, fade, leaf, lock, mirror, plate, star, surface, turned, type P3, type Sculpt } from '../../engine/sculpt'
+import { bow, flower, gold } from '@/features/characters/doll/parts'
+import type { Joint } from '@/features/characters/doll/doll'
+import { ball, fade, leaf, lock, mirror, plate, star, surface, turned, type P3, type Sculpt } from '@/shared/engine/sculpt'
 import { onHead } from './monkeyHead'
 import type { Outfit } from './outfits'
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
-import ToolButton from '../shared/ToolButton.vue'
+import ToolButton from '@/shared/components/ToolButton.vue'
 import type { GameSound } from './useGameSound'
 
 const props = defineProps<{ sound: GameSound }>()

@@ -1,7 +1,7 @@
 import { Group, type Scene } from 'three'
-import { smooth } from '../../engine/math'
-import { ball, fade, lock, releaseTree, Sculpt, surface } from '../../engine/sculpt'
-import { inked, type Ink } from '../../engine/toon'
+import { smooth } from '@/shared/engine/math'
+import { ball, fade, lock, releaseTree, Sculpt, surface } from '@/shared/engine/sculpt'
+import { inked, type Ink } from '@/shared/engine/toon'
 
 function face(art: Sculpt, y: number, z: number, gap: number, size: number) {
   for (const side of [-1, 1]) {

@@ -9,11 +9,11 @@ before(async () => {
     server: { middlewareMode: true, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true, include: [] },
   })
-  const load = path => vite.ssrLoadModule('/src/features/battle/' + path + '.ts')
-  motion = await load('characters/doll/poses')
-  jointNames = (await load('characters/doll/doll')).jointNames
-  drive = (await load('games/race/kart')).drive
-  order = (await load('characters/yokai/manners')).order
+  const load = path => vite.ssrLoadModule('/src/' + path + '.ts')
+  motion = await load('features/characters/doll/poses')
+  jointNames = (await load('features/characters/doll/doll')).jointNames
+  drive = (await load('features/battle/games/race/kart')).drive
+  order = (await load('features/characters/yokai/manners')).order
 })
 after(async () => { await vite?.close() })
 

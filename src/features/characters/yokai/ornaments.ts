@@ -1,5 +1,5 @@
 import { Shape, TorusGeometry } from 'three'
-import { ball, fade, leaf, lock, mirror, plate, star, surface, turned, type P3, type Sculpt } from '../../engine/sculpt'
+import { ball, fade, leaf, lock, mirror, plate, star, surface, turned, type P3, type Sculpt } from '@/shared/engine/sculpt'
 import type { Joint } from '../doll/doll'
 import { bow, flower, gold } from '../doll/parts'
 import type { Yokai } from './index'

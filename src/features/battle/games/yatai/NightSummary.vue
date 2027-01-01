@@ -4,10 +4,10 @@ import { meaningOf, say } from '@/features/path/text'
 import { tr } from '@/shared/i18n'
 import { recordedVoices } from '@/shared/recordings'
 import { picture } from './art'
-import { plain } from './dishes'
+import { plain } from '@/shared/ruby'
 import { guests } from './guests'
 import type { Visit } from './night'
-import RubyText from './RubyText.vue'
+import RubyText from '@/shared/components/RubyText.vue'
 
 defineProps<{ visits: Visit[] }>()
 </script>

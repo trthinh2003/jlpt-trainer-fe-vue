@@ -1,4 +1,4 @@
-import { ball, lock, petal, plate, smoothNormals, surface, turned, type P3, type Sculpt } from '../../engine/sculpt'
+import { ball, lock, petal, plate, smoothNormals, surface, turned, type P3, type Sculpt } from '@/shared/engine/sculpt'
 
 export const gold = '#ffcf55'
 

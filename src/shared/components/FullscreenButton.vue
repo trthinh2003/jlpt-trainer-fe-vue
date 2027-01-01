@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
-import { useFullscreen } from './fullscreen'
+import { useFullscreen } from '@/shared/fullscreen'
 
 const { full, toggle } = useFullscreen()
 </script>

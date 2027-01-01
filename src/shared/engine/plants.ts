@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, CylinderGeometry } from 'three'
-import { scatter } from '../../engine/scenery'
-import { ball, fade, lock, plate, Sculpt, smoothNormals, star, turned, type P3 } from '../../engine/sculpt'
+import { scatter } from './scenery'
+import { ball, fade, lock, plate, Sculpt, smoothNormals, star, turned, type P3 } from './sculpt'
 
 type Random = () => number
 export type Leaves = [light: string, dark: string]

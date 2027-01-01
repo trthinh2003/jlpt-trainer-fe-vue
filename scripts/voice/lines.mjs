@@ -14,6 +14,7 @@ const { createNight } = await load('features/battle/games/yatai/night.ts')
 const { complain, matches } = await load('features/battle/games/yatai/orders.ts')
 const { guests, guestNames } = await load('features/battle/games/yatai/guests.ts')
 const dishes = await load('features/battle/games/yatai/dishes.ts')
+const { kana, plain } = await load('shared/ruby.ts')
 const lines = new Map
 // `kana` is what the line should sound like, when the content says so.
 function add(voice, text, { reading, kana = reading, from, letter, word } = {}) {
@@ -46,9 +47,9 @@ if (library) {
   for (const [, example] of grammar) lesson(example, { from: 'library' })
 }
 for (const [vowel] of ['あ', 'い', 'う', 'え', 'お']) lesson(vowel, { from: 'quiz', letter: true })
-for (const id of dishes.dishIds) lesson(dishes.plain(dishes.dishes[id].name), { kana: dishes.kana(dishes.dishes[id].name), from: 'stall' })
+for (const id of dishes.dishIds) lesson(plain(dishes.dishes[id].name), { kana: kana(dishes.dishes[id].name), from: 'stall' })
 // The night summary reads whole orders. They fall back to the phrases, so only phrases are recorded.
-const say = (guest, ruby) => { const text = phrases(dishes.plain(ruby)), kana = phrases(dishes.kana(ruby)); text.forEach((part, i) => add(guest, part, { kana: kana[i], from: 'stall' })) }
+const say = (guest, ruby) => { const text = phrases(plain(ruby)), sounds = phrases(kana(ruby)); text.forEach((part, i) => add(guest, part, { kana: sounds[i], from: 'stall' })) }
 for (const guest of guestNames) { say(guest, guests[guest].hello); say(guest, guests[guest].thanks) }
 const until = Date.now() + 14000
 while (Date.now() < until) for (const level of [5, 4, 3]) {

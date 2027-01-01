@@ -21,7 +21,7 @@ before(async () => {
 after(() => vite.close())
 
 test('attack choices survive reload, preserve outfits and upgrade legacy settings', async () => {
-  const { presets, readAvatar } = await vite.ssrLoadModule('/src/features/battle/characters/avatars.ts')
+  const { presets, readAvatar } = await vite.ssrLoadModule('/src/features/characters/avatars.ts')
   const avatar = readAvatar(JSON.stringify({styles:{ Noa:{cut:'cape'}, Hina:{attack:'constructor'} }}))
   assert.equal(avatar.styles.Noa.attack, 'staff')
   assert.equal(avatar.styles.Lyra.attack, 'sound')
@@ -35,7 +35,7 @@ test('attack choices survive reload, preserve outfits and upgrade legacy setting
 })
 
 test('wardrobe preserves existing motion settings and isolates outfits for each hero', async () => {
-  const { readAvatar } = await vite.ssrLoadModule('/src/features/battle/characters/avatars.ts')
+  const { readAvatar } = await vite.ssrLoadModule('/src/features/characters/avatars.ts')
   const avatar = readAvatar(JSON.stringify({hero:'Hina', styles:{ Hina:{ jump:17 }, Lyra:{ pin:'__proto__', cut:42 } }}))
   assert.equal(avatar.styles.Hina.jump, 17)
   assert.equal(avatar.styles.Hina.cut, 'original')
@@ -47,7 +47,7 @@ test('wardrobe preserves existing motion settings and isolates outfits for each 
 })
 
 test('the boys join saved settings and wear their own version of each cut', async () => {
-  const { cuts, cutsFor, heroes, isBoy, presets, readAvatar } = await vite.ssrLoadModule('/src/features/battle/characters/avatars.ts')
+  const { cuts, cutsFor, heroes, isBoy, presets, readAvatar } = await vite.ssrLoadModule('/src/features/characters/avatars.ts')
   const boys = heroes.filter(isBoy)
   assert.deepEqual(boys, ['Ryu', 'Kuro', 'Hayate', 'Shion'])
   // Settings saved before the boys were added.
@@ -64,7 +64,7 @@ test('the boys join saved settings and wear their own version of each cut', asyn
 })
 
 test('avatar settings round-trip per hero and reject invalid browser data', async () => {
-  const { readAvatar, presets, colors } = await vite.ssrLoadModule('/src/features/battle/characters/avatars.ts')
+  const { readAvatar, presets, colors } = await vite.ssrLoadModule('/src/features/characters/avatars.ts')
   const edited = readAvatar(null)
   edited.hero = 'Momo'
   edited.styles.Momo.jump = 0

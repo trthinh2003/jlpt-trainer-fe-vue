@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Color } from 'three'
-import { smooth } from '../../engine/math'
-import { surface, type P3 } from '../../engine/sculpt'
+import { smooth } from '@/shared/engine/math'
+import { surface, type P3 } from '@/shared/engine/sculpt'
 
 /** Bend of the three joints in radians, then the sideways angle. Positive leans to the little finger.
  *  The first joint of the thumb swings it in front of the palm instead, and its angle is positive away from the hand. */

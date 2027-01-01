@@ -1,6 +1,6 @@
 import { CanvasTexture, CylinderGeometry, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, type Texture } from 'three'
-import { ball, fade, lock, releaseTree, Sculpt, star, plate, surface } from '../../engine/sculpt'
-import { createInk, inked } from '../../engine/toon'
+import { ball, fade, lock, releaseTree, Sculpt, star, plate, surface } from '@/shared/engine/sculpt'
+import { createInk, inked } from '@/shared/engine/toon'
 import { laneAt, laneColors, laneCount, laneWidth } from './race'
 
 const font = '"Nunito", "Zen Kaku Gothic New", system-ui, sans-serif'

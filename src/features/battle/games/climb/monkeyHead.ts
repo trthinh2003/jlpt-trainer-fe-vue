@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry } from 'three'
-import { browArea, faceArea } from '../../characters/doll/face'
-import { ball, type P3 } from '../../engine/sculpt'
+import { browArea, faceArea } from '@/features/characters/doll/face'
+import { ball, type P3 } from '@/shared/engine/sculpt'
 
 /** Half sizes of the toy-like rounded head, then how square its parts are. Everything on the head is placed with `onHead`. */
 export const skull = { x: .54, y: .525, z: .54, square: 2.3, low: .488, front: 2.75, jaw: 2.08 }

@@ -1,7 +1,7 @@
 import { CanvasTexture, Group, type Scene } from 'three'
-import { cloud, gradient, ridge, scatter } from '../../engine/scenery'
-import { ball, fade, heart, lock, plate, releaseTree, Sculpt, surface, turned, type P3 } from '../../engine/sculpt'
-import { createInk, inked } from '../../engine/toon'
+import { cloud, gradient, ridge, scatter } from '@/shared/engine/scenery'
+import { ball, fade, heart, lock, plate, releaseTree, Sculpt, surface, turned, type P3 } from '@/shared/engine/sculpt'
+import { createInk, inked } from '@/shared/engine/toon'
 
 /** Six beds around the middle, from the front left to the front right. */
 export const plots: [number, number][] = [[-1.75, 1.3], [-3.05, -.95], [-1.15, -1.75], [1.15, -1.75], [3.05, -.95], [1.75, 1.3]]

@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, Vector3 } from 'three'
-import { smoothNormals, surface, type P3, type Paint, type Sculpt } from '../../engine/sculpt'
+import { smoothNormals, surface, type P3, type Paint, type Sculpt } from '@/shared/engine/sculpt'
 import type { Hair } from './designs'
 
 const tau = Math.PI * 2

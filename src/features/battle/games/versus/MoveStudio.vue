@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
 import { computed, onUnmounted, ref } from 'vue'
-import { attacks, colors, presets, type Avatar } from '../../characters/avatars'
+import { attacks, colors, presets, type Avatar } from '@/features/characters/avatars'
 import BattleArena from './BattleArena.vue'
 
 const avatar = defineModel<Avatar>({ required:true })

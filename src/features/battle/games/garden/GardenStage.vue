@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
-import type { Hero, Look } from '../../characters/avatars'
+import type { Hero, Look } from '@/features/characters/avatars'
 import type { GardenState } from './garden'
 import type { createGardenScene } from './gardenScene'
 import WordCard from './WordCard.vue'

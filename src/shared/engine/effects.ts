@@ -2,7 +2,7 @@ import {
   AdditiveBlending, CanvasTexture, Color, DoubleSide, Group, InstancedMesh, Mesh, MeshBasicMaterial, Object3D, PlaneGeometry,
   RingGeometry, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, Texture, TorusGeometry, Vector3, type BufferGeometry, type Scene,
 } from 'three'
-import type { Attack } from '../characters/avatars'
+import type { Attack } from '@/features/characters/avatars'
 import { heart, leaf, moon, petal, plate, star, turned } from './sculpt'
 import { clamp, smooth } from './math'
 

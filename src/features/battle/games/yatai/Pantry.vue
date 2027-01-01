@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
-import { dishes, most, plain, type DishId, type Tray } from './dishes'
+import { plain } from '@/shared/ruby'
+import { dishes, most, type DishId, type Tray } from './dishes'
 import DishPicture from './DishPicture.vue'
 
 defineProps<{ menu: DishId[]; tray: Tray; named: boolean }>()

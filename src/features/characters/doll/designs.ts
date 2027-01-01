@@ -1,7 +1,7 @@
 import type { Hero } from '../avatars'
-import type { Motif } from '../../engine/effects'
+import type { Motif } from '@/shared/engine/effects'
 import type { FaceStyle } from './face'
-import type { Paint } from '../../engine/sculpt'
+import type { Paint } from '@/shared/engine/sculpt'
 import type { Stance } from './poses'
 
 export type DollName = Hero | 'Yuki'

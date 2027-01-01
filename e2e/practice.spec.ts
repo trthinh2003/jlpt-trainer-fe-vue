@@ -155,7 +155,7 @@ test('keeps the account page usable when its sign-in methods fail to load', asyn
 test('pages through the battle history', async ({ page }) => {
   let online = false
   const battle = (id: number) => ({
-    id: `battle-${id}`, level: 5, dueOnly: false, startedAt: '2026-12-20T00:00:00Z', remainingMs: 0, phase: 'won', health: [5, 0], combo: 0, question: null, answers: [],
+    id: `battle-${id}`, level: 5, dueOnly: false, startedAt: '2026-12-20T00:00:00Z', phase: 'won',
   })
   await mockApi(page, {
     'GET /battles': (request) => {

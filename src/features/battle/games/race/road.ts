@@ -128,7 +128,6 @@ const fragmentShader = /* glsl */`
 
 const columns = [-150, -90, -55, -36, -26, -20, -16, -13, -10, -8, -6, -5.2, -2.6, 0, 2.6, 5.2, 6, 8, 10, 13, 16, 20, 26, 36, 55, 90, 150]
 const rows = Array.from({ length: 84 }, (_, i) => -14 + 14 * i / 12 + (i > 24 ? .02 * (i - 24) ** 2 : 0))
-export const horizon = rows[rows.length - 1]
 
 export function createRoad(ground: Ground) {
   const geometry = new BufferGeometry()

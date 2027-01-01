@@ -2,12 +2,12 @@
 import { formatLocale, tr } from '@/shared/i18n'
 import { ref } from 'vue'
 import { useRequest } from '@/shared/api/useRequest'
-import { battleApi, type ServerBattle } from './battle.api'
+import { battleApi, type PastBattle } from './battle.api'
 
 defineProps<{ disabled: boolean }>()
 defineEmits<{ open: [id: string] }>()
 const list = useRequest()
-const rows = ref<ServerBattle[]>([])
+const rows = ref<PastBattle[]>([])
 const page = ref(1)
 const labels = { get won() { return tr('Thắng') }, get lost() { return tr('Thua') }, get timeout() { return tr('Hết giờ') }, get playing() { return tr('Chơi tiếp') }, get completed() { return tr('Hoàn thành') } }
 

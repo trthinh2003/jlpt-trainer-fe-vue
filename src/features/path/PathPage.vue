@@ -101,7 +101,7 @@ function receive() {
 
 const hasDue = ref(false)
 const due = useRequest()
-if (!guest) void due.run(signal => reviewApi.getDue({}, signal), rows => { hasDue.value = rows.length > 0 })
+if (!guest) void due.run(signal => reviewApi.getDue({ maxCards: 1 }, signal), rows => { hasDue.value = rows.length > 0 })
 
 function save() {
   touched = true

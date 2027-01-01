@@ -6,9 +6,6 @@ export interface components {
         AccountCapabilities: {
             canManageCatalog: boolean;
         };
-        AddKanjiBatchRequest: {
-            referenceIds: string[];
-        };
         AddReviewCardsBatchRequest: {
             cardType: components["schemas"]["CardType"];
             referenceIds: string[];
@@ -80,6 +77,15 @@ export interface components {
             combo: number;
             question: components["schemas"]["QuestionDto"] | null;
             answers: components["schemas"]["AnswerDto"][];
+        };
+        BattleSummary: {
+            /** Format: uuid */
+            id: string;
+            level: components["schemas"]["JlptLevel"];
+            dueOnly: boolean;
+            phase: string;
+            /** Format: date-time */
+            startedAt: string;
         };
         /**
          * Format: int32
@@ -324,13 +330,6 @@ export interface components {
             duration: string;
             /** Format: date-time */
             takenAt: string;
-        };
-        MockTestQuestionDto: {
-            /** Format: uuid */
-            vocabId: string;
-            word: string;
-            reading: string;
-            choices: string[];
         };
         MockTestReviewDto: {
             /** Format: uuid */
@@ -612,7 +611,6 @@ export interface components {
     pathItems: never;
 }
 export type AccountCapabilities = components['schemas']['AccountCapabilities'];
-export type AddKanjiBatchRequest = components['schemas']['AddKanjiBatchRequest'];
 export type AddReviewCardsBatchRequest = components['schemas']['AddReviewCardsBatchRequest'];
 export type AddToReviewCommand = components['schemas']['AddToReviewCommand'];
 export type AnswerDto = components['schemas']['AnswerDto'];
@@ -622,6 +620,7 @@ export type AudioLessonPlayback = components['schemas']['AudioLessonPlayback'];
 export type AudioLessonVocab = components['schemas']['AudioLessonVocab'];
 export type AuthResult = components['schemas']['AuthResult'];
 export type BattleDto = components['schemas']['BattleDto'];
+export type BattleSummary = components['schemas']['BattleSummary'];
 export type CardTypeProgressDto = components['schemas']['CardTypeProgressDto'];
 export type CatalogImportPreviewResponse = components['schemas']['CatalogImportPreviewResponse'];
 export type CatalogImportResponse = components['schemas']['CatalogImportResponse'];
@@ -652,7 +651,6 @@ export type LyricWordLink = components['schemas']['LyricWordLink'];
 export type MockTestAttemptDto = components['schemas']['MockTestAttemptDto'];
 export type MockTestAttemptQuestionDto = components['schemas']['MockTestAttemptQuestionDto'];
 export type MockTestHistoryItemDto = components['schemas']['MockTestHistoryItemDto'];
-export type MockTestQuestionDto = components['schemas']['MockTestQuestionDto'];
 export type MockTestReviewDto = components['schemas']['MockTestReviewDto'];
 export type MockTestReviewQuestionDto = components['schemas']['MockTestReviewQuestionDto'];
 export type MockTestTrendDto = components['schemas']['MockTestTrendDto'];

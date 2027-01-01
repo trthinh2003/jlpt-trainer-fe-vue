@@ -19,6 +19,8 @@ export interface ReviewContent {
 export interface DueCardFilters {
   cardType?: CardType
   level?: JlptLevel
+  /** The server sends 20 unless asked for fewer. */
+  maxCards?: number
 }
 
 const path = '/reviewcards'
@@ -47,6 +49,7 @@ export const reviewApi = {
     const params = new URLSearchParams()
     if (filters.cardType !== undefined) params.set('cardType', String(filters.cardType))
     if (filters.level !== undefined) params.set('level', String(filters.level))
+    if (filters.maxCards !== undefined) params.set('maxCards', String(filters.maxCards))
     const query = params.size ? `?${params}` : ''
     return request(`${path}/due${query}`, { signal })
   },

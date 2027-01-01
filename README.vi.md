@@ -54,7 +54,8 @@ Mở **Luyện tập** rồi chọn **Hội thoại** (`/kaiwa`). Ai cũng nói 
 
 - **Cảnh** — **Phố trước ga** vào ban ngày có nhân viên cửa hàng, chủ tiệm hoa, bạn cùng lớp, bà cụ, cảnh sát khu phố và nhân viên nhà ga. **Đêm lễ hội** có cô bán dango, anh bán mặt nạ, chủ quán ramen, cô bạn mặc yukata và cảnh sát trực lễ hội. **Sân ga** vào giờ đi làm có đồng nghiệp, trưởng phòng, người bán ở quầy, nhân viên trực sân ga và ông cụ đi thăm cháu. **Đường lên chùa** mùa lá đỏ có cô bán trà, khách đi chụp ảnh, cậu bé lạc mẹ, ông quét vườn và nhà sư.
 - **Cấp độ** — Mỗi người có một cuộc nói chuyện N5 và một cuộc N4. Bạn chọn cấp hoặc **Trộn**. Lúc đầu, cấp đi theo lộ trình bạn đang học.
-- **Di chuyển** — `W` `A` `S` `D` hoặc phím mũi tên để đi, di chuột để xoay góc nhìn. Lại gần ai thì bấm `E` để nói chuyện. Trên điện thoại, dùng cần điều khiển và vuốt màn hình để nhìn quanh.
+- **Di chuyển** — `W` `A` `S` `D` hoặc phím mũi tên để chạy, giữ `Shift` để chạy nhanh, bấm `C` để đổi sang đi bộ, di chuột để xoay góc nhìn và lăn chuột để lại gần hay lùi xa. Lại gần ai thì bấm `E` để nói chuyện. Trên điện thoại, ngón cái trái đặt đâu thì cần điều khiển hiện ở đó: đẩy nhẹ là đi, đẩy hết là chạy. Vuốt chỗ khác để nhìn quanh, chụm hai ngón để phóng to.
+- **Bản đồ mini** — cho thấy con phố từ trên cao, hướng bạn đang nhìn và ai còn đang chờ bạn.
 - **Trả lời** — Nghe trước, rồi chọn câu tự nhiên nhất trong ba câu bằng chuột hoặc phím `1` đến `3`. Câu hơi thô hay lệch ý vẫn được đáp lại vui vẻ, kèm lời giải thích ngắn.
 - **Bản 2D** — **Bản 2D nhẹ máy** có đủ các cuộc nói chuyện mà không cần đi lại. Máy không vẽ được cảnh 3D sẽ tự chuyển sang bản này. Cuộc nói chuyện đã xong lưu vào tài khoản, được tính là ngày học, và thêm được từ trong đó vào bộ ôn.
 

@@ -8,10 +8,12 @@ import { createShadow } from '@/shared/engine/effects'
 import { clamp } from '@/shared/engine/math'
 import { createView } from '@/shared/engine/view'
 import type { PersonId } from '../cast'
+import type { Tempo } from '../fingers'
 import type { PlaceId } from '../places'
 import type { Manner } from '../talks'
 import { keyLight, lightActor } from './kit'
 import { manners, residentPose } from './manners'
+import { farthest, nearest, room, tight, usual } from './orbit'
 import { createPerson, type Person } from './people'
 import { gap, onTheWay, pushOut, seat, type Goal, type Point, type Spot } from './plan'
 import { loadLetters } from './signs'
@@ -29,12 +31,15 @@ interface Hooks {
   near: (target: Target | null) => void
   arrive: (target: Target) => void
   step: () => void
+  /** Where the player stands, which way they face and which way the camera looks. */
+  moved: (at: Point, facing: number, view: number) => void
   /** How loud a passing train is now, from 0 to 1. */
   rumble: (level: number) => void
   lost: () => void
 }
 
-const pace = 2.3, stroll = 1.3, reach = 2.6
+/** Standing, walking, running and dashing. */
+const paces = [0, 2.1, 3.6, 5], stroll = 1.3, reach = 2.6
 const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
 const toward = (from: number, to: number, k: number) => from + wrap(to - from) * k
 /** A negative `dt` is a still frame, which jumps to its target. */
@@ -44,7 +49,7 @@ const pause = () => new Promise(resolve => setTimeout(resolve))
 /** From here on, the light copy of a figure looks the same. */
 const afar = 7.5
 
-interface Actor extends Point { detail?: ReturnType<typeof createDetail>; body: ReturnType<typeof createBody>; shadow: ReturnType<typeof createShadow>; yaw: number; speed: number; clock: number }
+interface Actor extends Point { detail?: ReturnType<typeof createDetail>; body: ReturnType<typeof createBody>; shadow: ReturnType<typeof createShadow>; yaw: number; speed: number; clock: number; owed: number }
 interface Resident extends Actor { id: PersonId; spot: Spot; manner: Manner; since: number }
 interface Passer extends Actor { from: number; to: number; way: number }
 
@@ -53,7 +58,7 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
   const [build] = await Promise.all([load(), loadLetters()])
   let ready = false
   const view = createView(canvas, { frame: { width: 4.6, height: 4.1, distance: 5.4 }, stride: 1, update: dt => { if (ready) update(dt) }, relieve, lost: hooks.lost })
-  const { scene, camera } = view
+  const { scene, camera, size } = view
   scene.visible = false
   camera.near = .25
   camera.far = 170
@@ -65,7 +70,7 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
     street.light?.(doll.ink)
     const shadow = createShadow(1.25)
     scene.add(doll.root, shadow.mesh)
-    return { body: createBody(doll, stance, gait, carries), shadow, x: at.x, z: at.z, yaw: at.yaw, speed: 0, clock: Math.random() * 9 }
+    return { body: createBody(doll, stance, gait, carries), shadow, x: at.x, z: at.z, yaw: at.yaw, speed: 0, clock: Math.random() * 9, owed: Math.random() * .04 }
   }
   async function person(who: Person, at: Point & { yaw: number }) {
     await pause()
@@ -82,12 +87,20 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
   for (const { who, x, from, to } of strolls) passers.push({ ...await person(who, { x, z: from, yaw: to > from ? 0 : Math.PI }), from, to, way: Math.sign(to - from) })
   const crowd: Actor[] = [...residents, ...passers]
 
-  const input = { x: 0, y: 0 }
-  const eye = { yaw: 0, pitch: .2, lift: 0, shift: 0 }
+  const input: { x: number; y: number; tempo: Tempo } = { x: 0, y: 0, tempo: 0 }
+  const eye = { yaw: 0, pitch: .2, far: usual, lift: 0, shift: 0 }
+  /** What the camera shows now. It follows `eye` a moment later. */
+  const seen = { yaw: 0, pitch: .2, far: usual, x: start.x, z: start.z }
+  /** The view before a conversation, which comes back afterwards. */
+  let kept = { yaw: 0, pitch: .2 }
+  /** 1 while the camera shows a conversation. */
+  let staged = 0
   let calm = false
   /** A slow device gets light figures nearby as well. */
   let near = afar
   let mouse = false
+  /** A finger rests on the view. */
+  let holding = false
   /** Seconds since the player last turned the camera. */
   let looked = 9
   let time = 0
@@ -100,7 +113,7 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
   let nearby: Target | null = null
   let steps = me.body.steps
 
-  const from = new Vector3(), focus = new Vector3(), aim = new Vector3(start.x, 1.42, start.z), spot = new Vector3()
+  const from = new Vector3(), focus = new Vector3(), stageFrom = new Vector3(), stageFocus = new Vector3(), aim = new Vector3(), spot = new Vector3()
 
   function arrive() {
     const target = goal!.target
@@ -109,30 +122,34 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
   }
 
   function walk(dt: number) {
-    let vx = 0, vz = 0
-    const size = Math.hypot(input.x, input.y)
-    if (!partner && size > .12) {
+    let vx = 0, vz = 0, pace = paces[1]
+    const tilt = Math.hypot(input.x, input.y)
+    if (!partner && input.tempo && tilt > .01) {
       goal = undefined
-      const k = Math.min(1, size) / size, ahead = [-Math.sin(eye.yaw), -Math.cos(eye.yaw)]
-      vx = (ahead[0] * input.y - ahead[1] * input.x) * k
-      vz = (ahead[1] * input.y + ahead[0] * input.x) * k
+      pace = paces[input.tempo]
+      const ahead = [-Math.sin(eye.yaw), -Math.cos(eye.yaw)]
+      vx = (ahead[0] * input.y - ahead[1] * input.x) / tilt
+      vz = (ahead[1] * input.y + ahead[0] * input.x) / tilt
+      // Walking sideways slowly brings the camera along, unless the player holds the view.
+      if (!mouse && !holding && looked > .6) eye.yaw = wrap(eye.yaw - input.x / tilt * .42 * me.speed / paces[2] * Math.max(0, dt))
     } else if (!partner && goal) {
       const left = gap(goal, me)
       if (left < .1) arrive()
       else {
+        if (left > 3) pace = paces[2]
         const next = onTheWay(me, goal, strolls), k = Math.min(1, left * 1.6 + .18) / gap(next, me)
         vx = (next.x - me.x) * k
         vz = (next.z - me.z) * k
       }
     }
     const push = Math.hypot(vx, vz), want = push * pace
-    me.speed += (want - me.speed) * ease(want > me.speed ? 7 : 11, dt)
+    me.speed += (want - me.speed) * ease(want > me.speed ? 8 : 12, dt)
     const before = { x: me.x, z: me.z }
     if (want > .02) {
-      me.yaw = toward(me.yaw, Math.atan2(vx, vz), ease(9, dt))
-      // Without a mouse, the camera comes around by itself.
+      me.yaw = toward(me.yaw, Math.atan2(vx, vz), ease(12, dt))
+      // On the way to somebody, the camera comes around by itself.
       const behind = wrap(me.yaw + Math.PI)
-      if (!mouse && looked > 2) eye.yaw = toward(eye.yaw, behind, ease(.15 + .9 * Math.abs(Math.sin(behind - eye.yaw)), dt))
+      if (goal && !goal.close && !mouse && !holding && looked > 1) eye.yaw = toward(eye.yaw, behind, ease(.3 + 1.2 * Math.abs(Math.sin(behind - eye.yaw)), dt))
       if (dt > 0) {
         me.x += vx / push * me.speed * dt
         me.z += vz / push * me.speed * dt
@@ -148,14 +165,26 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
     else if (stuck > 2.5) goal = undefined
   }
 
+  function put({ body: { doll: { root } }, shadow, x, z, yaw }: Actor) {
+    root.position.x = x
+    root.position.z = z
+    root.rotation.y = yaw
+    shadow.follow(x, 0, z, 0)
+  }
+  /** The time this person's limbs have to catch up with, or 0. Far away and behind the camera they move in fewer steps. */
+  function due(one: Actor, dt: number) {
+    if (dt <= 0) return dt
+    one.owed += dt
+    const away = lens(one), behind = (one.x - camera.position.x) * (aim.x - camera.position.x) + (one.z - camera.position.z) * (aim.z - camera.position.z) < 0
+    if (one !== partner && one.owed < (behind ? .15 : away > 14 ? .045 : away > afar ? .03 : 0)) return 0
+    const owed = one.owed
+    one.owed = 0
+    return owed
+  }
   function pose(one: Actor, dt: number, rest?: Pose, extra?: Partial<Pose>) {
     const { doll } = one.body
-    doll.root.position.x = one.x
-    doll.root.position.z = one.z
-    doll.root.rotation.y = one.yaw
     const { mood } = one.body.step(one.clock, dt, one.speed, rest, extra)
     doll.express(blinking(one.clock) ?? mood ?? 'calm')
-    one.shadow.follow(one.x, 0, one.z, 0)
   }
   /** Eyes that turn to somebody before the head does. */
   function glance(one: Actor, at: Point): [number, number] {
@@ -179,6 +208,7 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
       partner.yaw = toward(partner.yaw, toward(across, viewer!, .395), ease(7, dt))
       me.yaw = toward(me.yaw, toward(across + Math.PI, viewer!, .395), ease(7, dt))
     }
+    put(me)
     pose(me, dt, partner && manners[speaking ? 'talk' : 'rest'](me.clock), partner && { viewer, eyes: glance(me, partner) })
     if (me.body.steps !== steps) {
       steps = me.body.steps
@@ -187,7 +217,9 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
     for (const one of residents) {
       const close = gap(one, me) < 4.2
       const shy = one !== partner && one.manner === 'hello' && !close
-      pose(one, dt, residentPose(one.spot.waits, shy ? 'serve' : one.manner, one.clock - one.since, one === partner), one === partner ? { viewer, eyes: glance(one, me) } : close ? { eyes: glance(one, me) } : undefined)
+      put(one)
+      const spent = due(one, dt)
+      if (spent) pose(one, spent, residentPose(one.spot.waits, shy ? 'serve' : one.manner, one.clock - one.since, one === partner), one === partner ? { viewer, eyes: glance(one, me) } : close ? { eyes: glance(one, me) } : undefined)
       if (one === partner) continue
       const home = one.spot.facing
       one.yaw = toward(one.yaw, close ? toward(home, Math.atan2(me.x - one.x, me.z - one.z), .45) : home, ease(3, dt))
@@ -205,7 +237,9 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
       const [low, high] = one.from < one.to ? [one.from, one.to] : [one.to, one.from]
       if (one.z > high) one.way = -1
       else if (one.z < low) one.way = 1
-      pose(one, dt)
+      put(one)
+      const spent = due(one, dt)
+      if (spent) pose(one, spent)
     }
     film(dt)
     for (const one of crowd) {
@@ -215,7 +249,9 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
       one.body.doll.root.visible = one.shadow.mesh.visible = !inWay
       one.detail?.show(one === partner || lens(one) < near)
     }
+    me.body.doll.root.visible = staged > .5 || Math.cos(seen.pitch) * seen.far > tight - .1
     notice()
+    hooks.moved(me, me.yaw, seen.yaw)
   }
 
   function film(dt: number) {
@@ -227,24 +263,32 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
       const far = clamp(Math.max(2.12 / ((1 - hidden.below) * slope), 2.9 / ((1 - hidden.right) * camera.aspect * slope)), 3.9, 6.3)
       const outX = Math.sin(facing), outZ = Math.cos(facing)
       const midX = (partner.x + me.x) / 2, midZ = (partner.z + me.z) / 2
-      from.set(midX + outX * far - outZ * side * .25, 1.72, midZ + outZ * far + outX * side * .25)
-      focus.set(midX, 1.33, midZ)
-    } else {
-      const far = 5.1, flat = Math.cos(eye.pitch) * far
-      focus.set(me.x, 1.42, me.z)
-      from.set(me.x + Math.sin(eye.yaw) * flat, 1.55 + Math.sin(eye.pitch) * far, me.z + Math.cos(eye.yaw) * flat)
-      const wall = bounds.x - .7
-      from.x = clamp(from.x, -wall, wall)
-      from.z = Math.max(bounds.far + .3, from.z)
+      stageFrom.set(midX + outX * far - outZ * side * .25, 1.72, midZ + outZ * far + outX * side * .25)
+      stageFocus.set(midX, 1.33, midZ)
     }
-    // The camera follows a mouse at once and glides to a conversation.
-    const k = calm ? 1 : ease(partner ? 5 : mouse ? 22 : 9, dt)
-    camera.position.lerp(from, k)
-    aim.lerp(focus, k)
+    const soon = (rate: number) => calm ? 1 : ease(rate, dt)
+    const turning = soon(mouse ? 26 : 18), following = soon(14)
+    seen.yaw = toward(seen.yaw, eye.yaw, turning)
+    seen.pitch += (eye.pitch - seen.pitch) * turning
+    seen.x += (me.x - seen.x) * following
+    seen.z += (me.z - seen.z) * following
+    // A wall brings the camera closer at once. It moves away again slowly.
+    const want = room(seen, seen.yaw, Math.cos(seen.pitch) * eye.far, bounds) / Math.cos(seen.pitch)
+    seen.far += (want - seen.far) * soon(want < seen.far ? 24 : 5)
+    const flat = Math.cos(seen.pitch) * seen.far, dx = Math.sin(seen.yaw), dz = Math.cos(seen.yaw)
+    const past = Math.max(0, tight - flat)
+    from.set(seen.x + dx * flat, 1.55 + Math.sin(seen.pitch) * seen.far, seen.z + dz * flat)
+    // From there a steep look would only show the ground.
+    focus.set(seen.x - dx * past, 1.42 - Math.tan(seen.pitch * .4) * past, seen.z - dz * past)
+    staged += ((partner ? 1 : 0) - staged) * soon(partner ? 5 : 7)
+    if (!partner && staged < .002) staged = 0
+    camera.position.lerpVectors(from, stageFrom, staged)
+    aim.lerpVectors(focus, stageFocus, staged)
     camera.lookAt(aim)
+    const k = soon(partner ? 5 : 9)
     eye.lift += (hidden.below / 2 - eye.lift) * k
     eye.shift += (hidden.right / 2 - eye.shift) * k
-    const { clientWidth: w, clientHeight: h } = canvas
+    const { width: w, height: h } = size
     if (eye.lift + eye.shift > .002) camera.setViewOffset(w, h, Math.round(eye.shift * w), Math.round(eye.lift * h), w, h)
     else if (camera.view?.enabled) camera.clearViewOffset()
     const turn = Math.atan2(camera.position.x - aim.x, camera.position.z - aim.z) + .45
@@ -278,10 +322,10 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
     const shown: [x: number, y: number][] = []
     for (const one of [...residents].sort((a, b) => lens(a) - lens(b))) {
       spot.set(one.x, 2.32, one.z).project(camera)
-      const x = (spot.x + 1) / 2, y = (1 - spot.y) / 2
+      const x = (spot.x + 1) / 2 * size.width, y = (1 - spot.y) / 2 * size.height
       const hidden = partner || spot.z > 1 || Math.abs(spot.x) > 1.05 || Math.abs(spot.y) > 1.1
         // A name behind a nearer name only makes both hard to read.
-        || shown.some(other => Math.abs(other[0] - x) * canvas.clientWidth < 84 && Math.abs(other[1] - y) * canvas.clientHeight < 40)
+        || shown.some(other => Math.abs(other[0] - x) < 84 && Math.abs(other[1] - y) < 40)
       if (hidden) {
         hooks.tag(one.id, null)
         continue
@@ -296,10 +340,11 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
   scene.visible = ready = true
   view.draw()
   return {
-    /** Right and ahead, each from -1 to 1. */
-    walk(x: number, y: number) {
+    /** Right and ahead, as seen by the camera. */
+    walk(x: number, y: number, tempo: Tempo) {
       input.x = x
       input.y = y
+      input.tempo = tempo
     },
     turn(yaw: number, pitch: number) {
       if (partner) return
@@ -307,12 +352,14 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
       eye.pitch = clamp(eye.pitch + pitch, -.2, .75)
       looked = 0
     },
+    zoom(ratio: number) { if (!partner) eye.far = clamp(eye.far * ratio, nearest, farthest) },
+    hold(on: boolean) { holding = on },
     /** A mouse turns the camera all the time, so it never turns by itself. */
     setMouse(on: boolean) { mouse = on },
     setCalm(on: boolean) { calm = on },
     setErrand(on: boolean) { errand = on },
     goTo(target: Target) {
-      stuck = 0
+      stuck = input.tempo = 0
       const to = target === 'errand' ? errandAt && { x: errandAt.x - Math.sign(errandAt.x) * .72, z: errandAt.z } : people[target] && seat(people[target])
       if (to) goal = { ...to, target }
     },
@@ -323,10 +370,11 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
       if (partner) {
         partner.manner = partner.spot.waits === 'hello' ? 'serve' : partner.spot.waits
         partner.since = partner.clock
-        eye.yaw = wrap(me.yaw + Math.PI)
-      }
+        eye.yaw = kept.yaw
+        eye.pitch = kept.pitch
+      } else kept = { yaw: eye.yaw, pitch: eye.pitch }
       partner = residents.find(one => one.id === id)
-      input.x = input.y = 0
+      input.tempo = 0
       goal = undefined
     },
     act(manner: Manner, answering: boolean) {

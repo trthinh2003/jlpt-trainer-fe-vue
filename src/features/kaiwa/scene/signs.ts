@@ -9,17 +9,25 @@ export const fonts = {
 }
 export const letters = 'ことりマートおにぎり二個で250円温かいお茶新発売肉まん交番ひばり駅クリーニング喫茶こもれびほんのもりくすりはなやすみれまるみ食堂カラオケ歯科本居酒屋英会話薬花らーめん一番星ラーメン七百円コーヒー四百円3F4F5Fパンこむぎカメラのほしそば処むさし祭りごあかき氷金魚すくいだんご面わた池樹齢三百年開閉門午前後九五時→↗'
 
-/** Asks only for the letters on the signs. Without them, or after four seconds, the signs use fonts of the device. */
-export async function loadLetters() {
+let fetching: Promise<void> | undefined
+function fetchLetters() {
   const sheet = document.createElement('link')
   sheet.rel = 'stylesheet'
   sheet.href = `https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Yuji+Syuku&text=${encodeURIComponent(letters)}`
-  const fetched = new Promise<void>(done => {
+  return new Promise<void>(done => {
     sheet.onload = () => void Promise.allSettled([fonts.poster, fonts.brush].map(font => document.fonts.load(`40px ${font}`, letters))).then(() => done())
-    sheet.onerror = () => done()
+    sheet.onerror = () => {
+      // The next visit asks again.
+      sheet.remove()
+      fetching = undefined
+      done()
+    }
+    document.head.append(sheet)
   })
-  document.head.append(sheet)
-  await Promise.race([fetched, new Promise(done => setTimeout(done, 4000))])
+}
+/** Asks once, and only for the letters on the signs. Without them, or after four seconds, the signs use fonts of the device. */
+export async function loadLetters() {
+  await Promise.race([fetching ??= fetchLetters(), new Promise(done => setTimeout(done, 4000))])
 }
 
 type Draw = (pen: CanvasRenderingContext2D, w: number, h: number) => void

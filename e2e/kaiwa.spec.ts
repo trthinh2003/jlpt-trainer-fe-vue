@@ -53,6 +53,70 @@ test('a walk through the street leads to a conversation by mouse and keyboard', 
   await expect(panel(page).getByRole('status')).toContainText('Rất tự nhiên')
 })
 
+test.describe('on a phone', () => {
+  test.use({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 800 } })
+
+  test('fingers walk and look around before and after a conversation', async ({ page }) => {
+    test.slow()
+    // A phone with a stylus claims to have a mouse as well.
+    await page.addInitScript(() => {
+      const real = window.matchMedia.bind(window)
+      window.matchMedia = query => query === '(any-pointer: fine)' ? real('all') : real(query)
+    })
+    await signIn(page)
+    await mockApi(page, {})
+    await page.goto('/kaiwa/station')
+    const map = page.locator('.map')
+    await expect(map).toBeVisible({ timeout: 30_000 })
+
+    type Finger = { id: number; x: number; y: number }
+    const cdp = await page.context().newCDPSession(page)
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', ...touchPoints: Finger[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints })
+    const at = (part: string) => map.locator(part).getAttribute('transform')
+    async function swipe() {
+      const before = await at('.view'), from = page.viewportSize()!.width * .6
+      await touch('touchStart', { id: 1, x: from, y: 250 })
+      for (const far of [20, 50, 80]) await touch('touchMove', { id: 1, x: from + far, y: 250 })
+      await touch('touchEnd')
+      await expect.poll(() => at('.view')).not.toBe(before)
+    }
+    await swipe()
+    await page.locator('summary').tap()
+    await page.getByRole('button', { name: 'Mua hai nắm cơm cá hồi', exact: true }).tap()
+    await expect(panel(page)).toContainText('さん', { timeout: 30_000 })
+    await panel(page).locator('.leave').tap()
+    await expect(panel(page)).toHaveCount(0)
+    expect(await page.evaluate(() => document.pointerLockElement)).toBeNull()
+    await swipe()
+
+    await page.setViewportSize({ width: 800, height: 390 })
+    await swipe()
+
+    // The left thumb still pushes while the right one taps on the button.
+    const thumb = { id: 1, x: 120, y: 250 }, button = (await page.locator('.prompt').boundingBox())!
+    const tap = { id: 2, x: button.x + button.width / 2, y: button.y + button.height / 2 }
+    await touch('touchStart', thumb)
+    await touch('touchMove', { ...thumb, y: 230 })
+    await touch('touchStart', { ...thumb, y: 230 }, tap)
+    await touch('touchEnd', tap)
+    await expect(panel(page)).toBeVisible()
+    await touch('touchEnd')
+    await panel(page).locator('.leave').tap()
+    await expect(panel(page)).toHaveCount(0)
+
+    const view = await at('.view')
+    await touch('touchStart', thumb)
+    await touch('touchMove', { ...thumb, y: 290 })
+    const ground = await at('image')
+    await expect.poll(() => at('image')).not.toBe(ground)
+    await touch('touchStart', { ...thumb, y: 290 }, { id: 2, x: 560, y: 200 })
+    await touch('touchMove', { ...thumb, y: 290 }, { id: 2, x: 620, y: 200 })
+    await expect.poll(() => at('.view')).not.toBe(view)
+    await touch('touchEnd')
+    await expect(page.locator('.held')).toHaveCount(0)
+  })
+})
+
 test('the 2D version plays a whole conversation and keeps it in the account', async ({ page }) => {
   await signIn(page)
   const sent: unknown[] = []

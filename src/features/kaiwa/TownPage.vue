@@ -40,7 +40,8 @@ const single = asked && people.includes(asked.who) ? asked : undefined
 const failed = ref(false)
 const ready = ref(flat.value)
 const calm = ref(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-const listed = ref(window.matchMedia('(min-width: 900px) and (min-height: 600px)').matches)
+const wide = window.matchMedia('(min-width: 900px) and (min-height: 600px)')
+const listed = ref(wide.matches)
 const posted = ref(false)
 const cover = ref<Cover>({ below: 0, right: 0 })
 const stage = useTemplateRef('stage')
@@ -85,6 +86,11 @@ function reach(target: Target) {
   post()
   posted.value = true
   sound.play('won')
+}
+/** On a small screen the list would lie where the thumb walks. */
+function go(target: Target) {
+  if (!wide.matches) listed.value = false
+  stage.value?.approach(target)
 }
 const lobby = { name: 'kaiwa', query: { place: props.place } }
 function leaveTalk() {
@@ -156,7 +162,7 @@ onUnmounted(() => {
       <summary>{{ tr('Việc ở đây') }} <b>{{ done }}/{{ tasks.length }}</b></summary>
       <ul>
         <li v-for="task in tasks" :key="task.id">
-          <button v-if="task.id !== 'errand'" type="button" :class="{ done: task.done }" @click="stage?.approach(task.id)">{{ task.label }}</button>
+          <button v-if="task.id !== 'errand'" type="button" :class="{ done: task.done }" @click="go(task.id)">{{ task.label }}</button>
           <span v-else :class="{ done: task.done }">{{ task.label }}</span>
         </li>
       </ul>

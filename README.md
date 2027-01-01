@@ -54,7 +54,8 @@ Open **Practice**, then **Conversations** (`/kaiwa`). The store clerk talks to e
 
 - **Places** — **Station street** by day has a store clerk, a florist, a classmate, an old lady, a police officer and a station attendant. **Festival night** has a dango seller, a mask seller, a ramen cook, a friend in yukata and an officer on duty. **Station platform** in the morning rush has a colleague, your manager, a kiosk seller, a platform attendant and an elderly man on his way to his grandchild. **Temple path** in autumn has a tea house, a visitor with a camera, a lost little boy, a gardener and a monk.
 - **Level** — Everybody has one conversation for N5 and one for N4. Choose a level or **Mixed**. At first it follows the level of your learning path.
-- **Moving** — `W` `A` `S` `D` or the arrow keys walk, and moving the mouse turns the camera. Press `E` near somebody to talk. On a phone, use the joystick and swipe to look around.
+- **Moving** — `W` `A` `S` `D` or the arrow keys run, `Shift` dashes, `C` switches to walking, the mouse turns the camera and its wheel zooms. Press `E` near somebody to talk. On a phone, the left thumb walks from wherever it lands: a small push walks, a full push runs. Swipe anywhere else to look around and pinch to zoom.
+- **Mini map** — shows the street from above, where you look, and who is still waiting for you.
 - **Answering** — Listen first, then pick the most natural of three replies with the mouse or `1` to `3`. A reply that is rude or slightly off still gets a friendly reaction, and a short note explains why.
 - **2D version** — **Lighter 2D version** has the same conversations without walking. Devices that cannot draw the 3D scene switch to it by themselves. Finished conversations are saved to your account, count as a study day, and their words can go straight into your review queue.
 

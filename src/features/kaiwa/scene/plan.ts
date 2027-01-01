@@ -60,7 +60,8 @@ const body = .36, elbow = .85
 export function pushOut(at: Point, bounds: Bounds, solids: readonly Solid[], others: readonly Point[]) {
   at.x = Math.min(bounds.x, Math.max(-bounds.x, at.x))
   at.z = Math.min(bounds.near, Math.max(bounds.far, at.z))
-  for (const [left, right, back, front] of solids) {
+  for (const solid of solids) {
+    const left = solid[0], right = solid[1], back = solid[2], front = solid[3]
     const x = Math.min(right, Math.max(left, at.x)), z = Math.min(front, Math.max(back, at.z))
     const away = Math.hypot(at.x - x, at.z - z)
     if (away >= body) continue

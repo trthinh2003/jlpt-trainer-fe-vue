@@ -3,6 +3,8 @@ import { PerspectiveCamera, Scene, WebGLRenderer } from 'three'
 export interface View {
   scene: Scene
   camera: PerspectiveCamera
+  /** In CSS pixels. Asking the canvas instead makes the browser lay out the page in the middle of a frame. */
+  size: { width: number; height: number }
   /** Draws a single frame. Used when motion is reduced. */
   draw: () => void
   /** Compiles the shaders in the background, so the first frame does not freeze the page. */
@@ -32,6 +34,7 @@ export function createView(canvas: HTMLCanvasElement, { frame, update, transpare
   renderer.debug.checkShaderErrors = import.meta.env.DEV
   const scene = new Scene()
   const camera = new PerspectiveCamera(24, 2, .5, 60)
+  const size = { width: 1, height: 1 }
   let ratio = Math.min(window.devicePixelRatio || 1, 2)
   let still = false
   let onScreen = true
@@ -48,6 +51,8 @@ export function createView(canvas: HTMLCanvasElement, { frame, update, transpare
   function resize() {
     const { clientWidth, clientHeight } = canvas.parentElement!
     if (!clientWidth || !clientHeight) return
+    size.width = clientWidth
+    size.height = clientHeight
     renderer.setPixelRatio(ratio)
     renderer.setSize(clientWidth, clientHeight, false)
     camera.aspect = clientWidth / clientHeight
@@ -100,8 +105,9 @@ export function createView(canvas: HTMLCanvasElement, { frame, update, transpare
 
   const sizes = new ResizeObserver(resize)
   sizes.observe(canvas.parentElement!)
-  const visibility = new IntersectionObserver(([entry]) => {
-    onScreen = entry.isIntersecting
+  // While the phone turns, several changes can arrive at once. Only the last one counts.
+  const visibility = new IntersectionObserver((entries) => {
+    onScreen = entries.at(-1)!.isIntersecting
     schedule()
   })
   visibility.observe(canvas)
@@ -110,7 +116,7 @@ export function createView(canvas: HTMLCanvasElement, { frame, update, transpare
   schedule()
 
   return {
-    scene, camera,
+    scene, camera, size,
     draw: () => { if (!handle) render(-1) },
     prepare: () => renderer.compileAsync(scene, camera),
     setStill(value) {

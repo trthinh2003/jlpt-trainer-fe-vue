@@ -106,8 +106,13 @@ export function idle(t: number, stance: Stance = 'calm', focus?: [number, number
     ...stances[stance](t),
   }
   const add = (joint: Joint, x: number, y: number, z: number) => {
-    const [a, b, c] = pose[joint] ?? [0, 0, 0]
-    pose[joint] = [a + x, b + y, c + z]
+    const at = pose[joint]
+    if (!at) pose[joint] = [x, y, z]
+    else {
+      at[0] += x
+      at[1] += y
+      at[2] += z
+    }
   }
   add('hips', 0, .02 * drift, .014 * drift)
   // Feet stay planted while the hips tilt above them.
@@ -319,9 +324,17 @@ function moveHand(puppet: Puppet, side: 'L' | 'R', pose: Pose, last: Vector3, dt
   const x = arm.rotation.x + fore.rotation.x, z = arm.rotation.z + fore.rotation.z
   const sign = side === 'L' ? 1 : -1
   const grips = hand?.holds && !pose[`fingers${side}`]
-  let [flex, twist, lean] = pose[`hand${side}`] ?? (!hand || grips ? neutral : [.1, palmTurn(arm.quaternion, fore.quaternion, sign, dt > 0 ? rotation.y + (hand.holds ? sign * Math.PI / 2 : 0) : undefined), 0])
+  const to = pose[side === 'L' ? 'handL' : 'handR']
+  const own = !to && hand && !grips
+  let flex = to ? to[0] : own ? .1 : neutral[0], lean = to ? to[2] : own ? 0 : neutral[2]
+  let twist = to ? to[1] : own ? palmTurn(arm.quaternion, fore.quaternion, sign, dt > 0 ? rotation.y + (hand.holds ? sign * Math.PI / 2 : 0) : undefined) : neutral[1]
   // A hand made to hold things sits a quarter turn around the wrist.
-  if (hand?.holds && !grips) [flex, twist, lean] = [sign * lean, twist - sign * Math.PI / 2, -sign * flex]
+  if (hand?.holds && !grips) {
+    const before = flex
+    flex = sign * lean
+    lean = -sign * before
+    twist -= sign * Math.PI / 2
+  }
   let bend = flex, tilt = lean
   if (dt > 0) {
     const drag = hand?.holds ? .03 : .075
@@ -367,7 +380,8 @@ export function settle(puppet: Puppet, pose: Pose, dt: number, speed: number) {
 
   for (const name of jointNames) {
     if (name === 'handL' || name === 'handR') continue
-    const [x, y, z] = pose[name] ?? neutral
+    // Taking a list apart costs memory, and this runs hundreds of times per frame.
+    const to = pose[name] ?? neutral, x = to[0], y = to[1], z = to[2]
     const { rotation } = joints[name]
     if (!springy.has(name)) {
       const blend = name === 'hips' ? hips : name === 'head' ? neckTurn

@@ -3,15 +3,16 @@ import { after, before, test } from 'node:test'
 import { Scene } from 'three'
 import { createServer } from 'vite'
 
-let vite, talks, findTalk, choose, cast, places, conversation, plan, stages, keys, progress, guest, ruby
+let vite, talks, findTalk, choose, cast, places, conversation, plan, stages, keys, progress, guest, ruby, fingers, orbit, pictures
 before(async () => {
   vite = await createServer({
     server: { middlewareMode: true, ws: false, watch: null },
     optimizeDeps: { noDiscovery: true, include: [] },
   })
   const load = path => vite.ssrLoadModule(`/src/${path}`)
-  ;[{ talks, findTalk, choose }, { cast }, { places }, conversation, plan, { stages }, keys, progress, guest, ruby] = await Promise.all([
-    load('features/kaiwa/talks/index.ts'), load('features/kaiwa/cast.ts'), load('features/kaiwa/places.ts'), load('features/kaiwa/conversation.ts'), load('features/kaiwa/scene/plan.ts'), load('features/kaiwa/scene/stages.ts'), load('features/kaiwa/keys.ts'), load('features/kaiwa/progress.ts'), load('features/kaiwa/guest.ts'), load('shared/ruby.ts')])
+  ;[{ talks, findTalk, choose }, { cast }, { places }, conversation, plan, { stages }, keys, progress, guest, ruby, fingers, orbit, pictures] = await Promise.all([
+    load('features/kaiwa/talks/index.ts'), load('features/kaiwa/cast.ts'), load('features/kaiwa/places.ts'), load('features/kaiwa/conversation.ts'), load('features/kaiwa/scene/plan.ts'), load('features/kaiwa/scene/stages.ts'), load('features/kaiwa/keys.ts'), load('features/kaiwa/progress.ts'), load('features/kaiwa/guest.ts'), load('shared/ruby.ts'),
+    load('features/kaiwa/fingers.ts'), load('features/kaiwa/scene/orbit.ts'), load('features/kaiwa/pictures.ts')])
 })
 after(() => vite.close())
 
@@ -158,9 +159,66 @@ test('walking keys work with a Vietnamese typing tool', () => {
   walking.press({ code: 'KeyD', key: 'đ' }, 0)
   walking.press({ code: 'ArrowUp', key: 'ArrowUp' }, 0)
   assert.deepEqual(walking.direction(60_000), [1, 1])
-  walking.release({ code: 'KeyD' })
+  walking.release({ code: '', key: 'đ' })
   assert.deepEqual(walking.direction(60_000), [0, 1])
   assert.equal(walking.press({ code: 'KeyQ', key: 'q' }, 0), false)
+})
+
+test('one finger walks while the others look around', () => {
+  const phone = { width: 400, height: 800 }, turns = [], zooms = []
+  const held = fingers.createFingers((dx, dy) => turns.push([dx, dy]), ratio => zooms.push(ratio))
+  held.press(1, 90, 600, phone)
+  held.press(2, 300, 300, phone)
+  held.move(1, 90, 575, phone)
+  assert.equal(held.stick.tempo, 1)
+  held.move(1, 90, 400, phone)
+  assert.deepEqual([held.stick.dx, held.stick.dy, held.stick.tempo], [0, -fingers.ring, 3])
+  held.move(2, 320, 305, phone)
+  assert.deepEqual(turns, [[20, 5]])
+  // A third finger comes and goes, and the second one still turns the camera.
+  held.press(3, 320, 405, phone)
+  held.move(3, 320, 505, phone)
+  assert.deepEqual(zooms, [.5])
+  // Neither of the two was a tap, not even the one that held still.
+  assert.ok(held.moved(2) > 100 && held.moved(3) > 100)
+  held.lift(3)
+  held.move(2, 330, 305, phone)
+  assert.deepEqual(turns, [[20, 5], [10, 0]])
+  assert.ok(held.stick)
+  // On the way to somebody the thumb may stay where it is.
+  held.stay()
+  held.move(1, 90, 380, phone)
+  assert.equal(held.stick, undefined)
+
+  // The phone turned: nobody walks on, and the finger that still rests there starts anew.
+  held.clear()
+  assert.equal(held.stick, undefined)
+  held.move(2, 700, 200, { width: 800, height: 400 })
+  held.move(2, 690, 200, { width: 800, height: 400 })
+  assert.deepEqual(turns.at(-1), [-10, 0])
+  held.clear()
+  // A mouse has no side for walking.
+  held.press(4, 90, 600, { width: 0, height: 0 })
+  assert.equal(held.stick, undefined)
+})
+
+test('the camera turns all the way around wherever the player stands', () => {
+  for (const { plan: { people, start, bounds } } of Object.values(stages)) {
+    const corners = [-1, 1].flatMap(side => [bounds.near, bounds.far].map(z => ({ x: side * bounds.x, z })))
+    for (const at of [start, ...corners, ...Object.values(people).map(plan.seat)]) {
+      for (let yaw = -3.1; yaw < 3.2; yaw += .1) {
+        const away = orbit.room(at, yaw, orbit.usual, bounds)
+        assert.ok(away >= 0 && away <= orbit.usual)
+        if (!away) continue
+        // Only ever closer on the same line, so every swipe shows.
+        assert.ok(Math.abs(at.x + Math.sin(yaw) * away) < bounds.x + 1e-6 && at.z + Math.cos(yaw) * away > bounds.far - 1e-6)
+      }
+    }
+  }
+})
+
+test('every place has its picture from above', () => {
+  for (const place of Object.keys(places)) assert.ok(pictures.picture(`${place}-map`), place)
 })
 
 test('odd saved progress is ignored', () => {

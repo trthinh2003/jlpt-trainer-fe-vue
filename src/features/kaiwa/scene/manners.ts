@@ -15,9 +15,40 @@ const clasped = both([-.42, 0, .14], [-.95, 0, -.62])
 const upright: Partial<Pose> = { legL: [0, .05, 0], legR: [0, -.05, 0], shinL: [0, 0, 0], shinR: [0, 0, 0], hips: [0, 0, 0] }
 
 const rest = (t: number): Pose => ({ ...idle(t, 'aloof'), ...loose, fingersL: 'relax', fingersR: 'relax', eyes: undefined })
+const phoneGrip: Pose['fingersR'] = [
+  [.52, .6, .45, 1.42], [.1, .44, .69, -.07], [.07, .49, .81, 0], [.16, .56, .84, .016], [.02, .12, .27, .11],
+]
+const luggage: Pose = {
+  ...upright, torso: [0, 0, 0], armR: [-.28, 0, -.4], foreR: [-.31, 0, .06],
+  handR: [.32, -1.696, -.607], fingersR: handle,
+}
+const phone = (raise: number): Pose => ({
+  armR: [-.73, 0, -.23], foreR: [-.72 - .52 * raise, 0, .29],
+  handR: between([.81, -2.06, -.21], [.476, -2.5, -.683], raise), fingersR: phoneGrip,
+})
 /** `t` counts from the moment the manner began. */
 export const manners: Record<Manner, (t: number) => Pose> = {
   rest,
+  watch(t) {
+    const k = smooth(-.78, .14, Math.cos(t * 1.21))
+    return {
+      ...rest(t), ...upright, head: [.04 + .29 * k, .14 * k, -.048], torso: [.048 * k, -.12 * k, 0],
+      armL: between([-.05, 0, .23], [-.87, 0, .21], k), foreL: between([-.25, 0, -.08], [-1.36, 0, -1.05], k),
+      handL: [.04, 1.42, -.08], fingersL: 'soft', armR: [-.04, 0, -.49], foreR: [-.39, 0, .09],
+    }
+  },
+  phone(t) {
+    const k = smooth(-.92, -.16, Math.cos(.86 * t))
+    return { ...rest(t), ...upright, ...phone(k), torso: [.02, .08, -.02], head: [.04 + k * .26, -.15 * k, -.05], eyes: [0, -.02 * k] }
+  },
+  check(t) {
+    const k = smooth(-.65, .42, Math.cos(1.38 * t))
+    return {
+      ...rest(t), ...upright, fingersR: 'point', torso: [0, -.28 - .52 * k, 0], head: [.09 - .14 * k, -.54 * k, 0],
+      armR: between([-.18, 0, -.35], [-1.49, -.68, -.28], k), foreR: between([-.84, 0, .19], [-.14, 0, .04], k),
+    }
+  },
+  luggage: t => ({ ...rest(t), ...luggage, head: [.1 + .033 * Math.sin(t * 1.7), .12 * Math.cos(t), -.06] }),
   grill(t) {
     const lift = smooth(-.45, .5, Math.sin(t * 2.2))
     return {
@@ -70,7 +101,7 @@ export const manners: Record<Manner, (t: number) => Pose> = {
 /** Keep the tool in the right hand and gesture with the free one. */
 export function residentPose(waits: Manner, action: Manner, t: number, speaking: boolean): Pose {
   const pose = manners[action](t)
-  if (!speaking || (waits !== 'grill' && waits !== 'stir' && waits !== 'fan')) return pose
+  if (!speaking || (waits !== 'grill' && waits !== 'stir' && waits !== 'fan' && waits !== 'phone' && waits !== 'luggage')) return pose
   const wave = action === 'hello' || action === 'guide'
   const hand: Pose = waits === 'fan' ? manners.fan(t) : {}
   if (wave) {
@@ -79,6 +110,8 @@ export function residentPose(waits: Manner, action: Manner, t: number, speaking:
     pose.handL = pose.handR && mirror(pose.handR)
     pose.fingersL = pose.fingersR
   }
+  if (waits === 'luggage') return { ...pose, ...luggage }
+  if (waits === 'phone') return { ...pose, ...phone(0) }
   if (waits === 'grill') {
     hand.armR = [-.58, 0, -.33]
     hand.foreR = [-1.24, 0, .09]

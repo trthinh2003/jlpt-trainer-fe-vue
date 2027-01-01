@@ -15,7 +15,7 @@ const props = defineProps<{
   /** What is left to do in the street, if anything. */
   errand?: Talk['errand']
 }>()
-const emit = defineEmits<{ reach: [target: Target]; step: []; ready: []; lost: [] }>()
+const emit = defineEmits<{ reach: [target: Target]; step: []; rumble: [level: number]; ready: []; lost: [] }>()
 const canvas = useTemplateRef('canvas')
 const ring = useTemplateRef('ring')
 const tags = useTemplateRef<HTMLButtonElement[]>('tags')
@@ -132,7 +132,7 @@ onMounted(async () => {
     const { createTownScene } = await import('./scene/townScene')
     if (closed) return
     const built = await createTownScene(canvas.value!, props.place, props.hero, props.look, {
-      tag, near: target => { near.value = target }, arrive: target => emit('reach', target), step: () => emit('step'), lost: () => emit('lost'),
+      tag, near: target => { near.value = target }, arrive: target => emit('reach', target), step: () => emit('step'), rumble: level => emit('rumble', level), lost: () => emit('lost'),
     })
     if (closed) return built.dispose()
     scene = built
@@ -148,6 +148,7 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => {
   closed = true
+  emit('rumble', 0)
   cancelAnimationFrame(walking)
   release()
   document.removeEventListener('pointerlockchange', lockChanged)

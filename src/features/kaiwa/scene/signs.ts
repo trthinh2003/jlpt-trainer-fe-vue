@@ -34,16 +34,16 @@ export function painted(wide: number, high: number, draw: Draw, density = 150) {
 export const board = (wide: number, high: number, draw: Draw, density?: number) =>
   new Mesh(new PlaneGeometry(wide, high), new MeshBasicMaterial({ map: painted(wide, high, draw, density) }))
 
-interface Lettering { bg: string; fg: string; font?: string; vertical?: boolean; small?: string; size?: number }
+interface Lettering { bg: string; fg: string; font?: string; vertical?: boolean; small?: string; size?: number; weight?: number }
 /** Text that shrinks to fit its sign. */
-export function lettering(text: string, { bg, fg, font = fonts.poster, vertical = false, small, size = .74 }: Lettering) {
+export function lettering(text: string, { bg, fg, font = fonts.poster, vertical = false, small, size = .74, weight = 400 }: Lettering) {
   return (pen: CanvasRenderingContext2D, w: number, h: number) => {
     pen.fillStyle = bg; pen.fillRect(0, 0, w, h)
     pen.fillStyle = fg; pen.textAlign = 'center'; pen.textBaseline = 'middle'
     const room = small ? .74 : 1
     if (vertical) {
       const chars = [...text], step = Math.min(h * room * .94 / chars.length, w * .98), px = Math.min(step * .96, w * size)
-      pen.font = `${px}px ${font}`
+      pen.font = `${weight} ${px}px ${font}`
       chars.forEach((c, i) => {
         const x = w / 2, y = h * room / 2 + (i - (chars.length - 1) / 2) * step
         if (c === 'ー') { pen.save(); pen.translate(x, y); pen.rotate(Math.PI / 2); pen.scale(1, -1); pen.fillText(c, 0, 0); pen.restore() } else pen.fillText(c, x, y)
@@ -51,9 +51,9 @@ export function lettering(text: string, { bg, fg, font = fonts.poster, vertical 
       if (small) { pen.font = `700 ${w * .26}px ${fonts.gothic}`; pen.fillText(small, w / 2, h * .88, w * .9) }
     } else {
       let px = h * size * (small ? .72 : 1)
-      pen.font = `${px}px ${font}`
+      pen.font = `${weight} ${px}px ${font}`
       const wide = pen.measureText(text).width
-      if (wide > w * .88) { px *= w * .88 / wide; pen.font = `${px}px ${font}` }
+      if (wide > w * .88) { px *= w * .88 / wide; pen.font = `${weight} ${px}px ${font}` }
       pen.fillText(text, w / 2, h * (small ? .42 : .53))
       if (small) { pen.font = `700 ${h * .17}px ${fonts.gothic}`; pen.fillText(small, w / 2, h * .84, w * .9) }
     }

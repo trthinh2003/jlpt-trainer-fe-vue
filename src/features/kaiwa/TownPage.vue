@@ -140,7 +140,7 @@ onUnmounted(() => {
     <h1 class="sr">{{ tr(title) }}</h1>
     <FlatTown v-if="flat" :place="place" :talks="visit" :talking="partner" :met="met" @reach="reach" />
     <TownStage v-else ref="stage" :place="place" :talks="visit" :hero="hero" :look="look" :talking="partner" :met="met" :errand="errand" :calm="calm" :cover="cover"
-      @ready="ready = true" @reach="reach" @step="sound.play('step')" @lost="fall" />
+      @ready="ready = true" @reach="reach" @step="sound.play('step')" @rumble="sound.rumble" @lost="fall" />
     <div v-if="!ready" class="wait"><AppLoading :label="tr('Đang dựng cảnh…')" /></div>
 
     <div class="bar">

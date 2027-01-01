@@ -52,7 +52,7 @@ Sign in and open **Games** in the header.
 
 Open **Practice**, then **Conversations** (`/kaiwa`). The store clerk talks to everyone, the others after signing in. You walk your character through a place and talk to the people there. Each conversation has a task, such as buying two rice balls or asking for directions.
 
-- **Places** — **Station street** by day has a store clerk, a florist, a classmate, an old lady, a police officer and a station attendant. **Festival night** has a dango seller, a mask seller, a ramen cook, a friend in yukata and an officer on duty.
+- **Places** — **Station street** by day has a store clerk, a florist, a classmate, an old lady, a police officer and a station attendant. **Festival night** has a dango seller, a mask seller, a ramen cook, a friend in yukata and an officer on duty. **Station platform** in the morning rush has a colleague, your manager, a kiosk seller, a platform attendant and an elderly man on his way to his grandchild.
 - **Level** — Everybody has one conversation for N5 and one for N4. Choose a level or **Mixed**. At first it follows the level of your learning path.
 - **Moving** — `W` `A` `S` `D` or the arrow keys walk, and moving the mouse turns the camera. Press `E` near somebody to talk. On a phone, use the joystick and swipe to look around.
 - **Answering** — Listen first, then pick the most natural of three replies with the mouse or `1` to `3`. A reply that is rude or slightly off still gets a friendly reaction, and a short note explains why.

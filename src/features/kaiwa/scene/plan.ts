@@ -32,6 +32,8 @@ export interface Stage {
   solids: Solid[]
   /** What moves by itself, such as petals or smoke. */
   drift: (t: number) => void
+  /** How loud a passing train is now, from 0 to 1. */
+  rumble?: () => number
   /** How the light of this place falls on people. */
   light?: (ink: Ink) => void
 }

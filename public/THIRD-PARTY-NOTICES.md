@@ -28,6 +28,11 @@ The Japanese recordings served at `/voice` were made with [VOICEVOX](https://voi
 | Ramen cook | VOICEVOX:青山龍星 | [Terms](https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
 | Schoolmate at the festival | VOICEVOX:波音リツ | [Terms](https://www.canon-voice.com/terms) |
 | Police officer on festival duty | VOICEVOX:黒沢冴白 | [Terms](https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
+| Colleague on the platform | VOICEVOX:離途 | [Terms](https://litmus9.com/#/voicebank#rules) |
+| Manager on the platform | VOICEVOX:中部つるぎ | [Terms](https://zunko.jp/con_ongen_kiyaku.html) |
+| Platform attendant | VOICEVOX:麒ヶ島宗麟 | [Terms](https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
+| Kiosk seller | VOICEVOX:猫使アル | [Terms](https://nekotukarb.wixsite.com/nekonohako/%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
+| Elderly man on the platform | VOICEVOX:ちび式じい | [Terms](https://docs.google.com/presentation/d/1AcD8zXkfzKFf2ertHwWRwJuQXjNnijMxhz7AJzEkaI4) |
 | The learner, as a girl character | VOICEVOX:小夜/SAYO | [Terms](https://316soramegu.wixsite.com/sayo-official/guideline) |
 | The learner, as a boy character | VOICEVOX:白上虎太郎 | [Terms](https://www.virvoxproject.com/voicevox%E3%81%AE%E5%88%A9%E7%94%A8%E8%A6%8F%E7%B4%84) |
 

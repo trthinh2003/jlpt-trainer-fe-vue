@@ -29,6 +29,8 @@ interface Hooks {
   near: (target: Target | null) => void
   arrive: (target: Target) => void
   step: () => void
+  /** How loud a passing train is now, from 0 to 1. */
+  rumble: (level: number) => void
   lost: () => void
 }
 
@@ -168,6 +170,7 @@ export async function createTownScene(canvas: HTMLCanvasElement, place: PlaceId,
     for (const one of [me, ...crowd]) one.clock += passed
     walk(dt)
     if (!calm) street.drift(time)
+    if (street.rumble) hooks.rumble(calm ? 0 : street.rumble())
 
     const viewer = partner?.spot.facing
     if (partner) {

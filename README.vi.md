@@ -52,7 +52,7 @@ Danh sách buổi nằm ở [outline.ts](src/features/path/outline.ts), nội du
 
 Mở **Luyện tập** rồi chọn **Hội thoại** (`/kaiwa`). Ai cũng nói thử được với nhân viên cửa hàng, những người còn lại cần đăng nhập. Bạn đưa nhân vật của mình đi dạo trong một cảnh và nói chuyện với người ở đó. Mỗi cuộc nói chuyện có một việc cần làm, như mua hai nắm cơm hay hỏi đường.
 
-- **Cảnh** — **Phố trước ga** vào ban ngày có nhân viên cửa hàng, chủ tiệm hoa, bạn cùng lớp, bà cụ, cảnh sát khu phố và nhân viên nhà ga. **Đêm lễ hội** có cô bán dango, anh bán mặt nạ, chủ quán ramen, cô bạn mặc yukata và cảnh sát trực lễ hội.
+- **Cảnh** — **Phố trước ga** vào ban ngày có nhân viên cửa hàng, chủ tiệm hoa, bạn cùng lớp, bà cụ, cảnh sát khu phố và nhân viên nhà ga. **Đêm lễ hội** có cô bán dango, anh bán mặt nạ, chủ quán ramen, cô bạn mặc yukata và cảnh sát trực lễ hội. **Sân ga** vào giờ đi làm có đồng nghiệp, trưởng phòng, người bán ở quầy, nhân viên trực sân ga và ông cụ đi thăm cháu.
 - **Cấp độ** — Mỗi người có một cuộc nói chuyện N5 và một cuộc N4. Bạn chọn cấp hoặc **Trộn**. Lúc đầu, cấp đi theo lộ trình bạn đang học.
 - **Di chuyển** — `W` `A` `S` `D` hoặc phím mũi tên để đi, di chuột để xoay góc nhìn. Lại gần ai thì bấm `E` để nói chuyện. Trên điện thoại, dùng cần điều khiển và vuốt màn hình để nhìn quanh.
 - **Trả lời** — Nghe trước, rồi chọn câu tự nhiên nhất trong ba câu bằng chuột hoặc phím `1` đến `3`. Câu hơi thô hay lệch ý vẫn được đáp lại vui vẻ, kèm lời giải thích ngắn.

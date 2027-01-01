@@ -2,6 +2,7 @@ import { onScopeDispose, ref } from 'vue'
 import { cues, levels, type Cue, type World } from './cues'
 import { createHall, createKit, type Kit } from './kit'
 import { createMotor } from './motor'
+import { createTrain } from './train'
 import { createPlayer, record, tunes, type Recording, type Voice } from './tunes'
 
 const read = (key: string) => {
@@ -24,6 +25,7 @@ export function useGameSound(world: World) {
   let hall: AudioNode | undefined
   let kit: Kit | undefined
   let motor: ReturnType<typeof createMotor> | undefined
+  let train: ReturnType<typeof createTrain> | undefined
   let band: { kit: Kit; timer: number } | undefined
   let tape: { solo?: Voice; recording: Promise<Recording> } | undefined
   let wanted: { solo?: Voice } | null = null
@@ -83,7 +85,8 @@ export function useGameSound(world: World) {
 
   function silence() {
     motor?.stop()
-    motor = undefined
+    train?.stop()
+    motor = train = undefined
     kit?.close()
     kit = undefined
   }
@@ -128,6 +131,17 @@ export function useGameSound(world: World) {
       kit ??= createKit(ctx, master!, levels[world], hall)
       motor ??= createMotor(kit)
       motor.speed(speed)
+    },
+    /** A train that passes, from 0 to 1. It steps back for voices as well. */
+    rumble(level: number) {
+      if (level < .01 || !effects.value || !ctx || document.hidden) {
+        train?.stop()
+        train = undefined
+        return
+      }
+      kit ??= createKit(ctx, master!, levels[world], hall)
+      train ??= createTrain(kit)
+      train.pass(level * (quiet ? hushed : 1))
     },
     toggleEffects() {
       effects.value = !effects.value

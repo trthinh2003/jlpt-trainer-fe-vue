@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
 import { reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { authApi } from '../api/auth.api'
 import AuthLayout from '../components/AuthLayout.vue'
 import ExternalSignIn from '../components/ExternalSignIn.vue'
+import { returnPath } from '../external'
 import { setSession } from '../store/session'
 import { isValidDisplayName, isValidEmail, isValidNewPassword, newPasswordHelp } from '../validation'
 import { getErrorSource } from '@/shared/api/http'
 
 const router = useRouter()
+const route = useRoute()
 const form = reactive({ displayName: '', email: '', password: '' })
 const submitted = ref(false)
 const isSubmitting = ref(false)
@@ -29,7 +31,7 @@ async function onSubmit(): Promise<void> {
       password: form.password,
     })
     setSession(result)
-    await router.replace({ name: 'vocabs' })
+    await router.replace(returnPath(route.query.redirect))
   } catch (error) {
     errorMessage.value = getErrorSource(error)
   } finally {

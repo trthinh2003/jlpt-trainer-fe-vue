@@ -1,3 +1,5 @@
+import { guestId } from '@/shared/guest'
+
 const seenInSession = new Set<string>()
 
 function storageKey(userId: string): string {
@@ -18,4 +20,11 @@ export function markPlacementSeen(userId: string): void {
   } catch {
     seenInSession.add(userId)
   }
+}
+
+export function adoptGuestVisit(userId: string): void {
+  if (!hasSeenPlacement(guestId)) return
+  markPlacementSeen(userId)
+  seenInSession.delete(guestId)
+  try { localStorage.removeItem(storageKey(guestId)) } catch { /* Nothing was stored. */ }
 }

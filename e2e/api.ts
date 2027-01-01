@@ -3,19 +3,22 @@ import type { Page, Request } from '@playwright/test'
 type Reply = { status?: number; body?: unknown }
 type Handler = (request: Request) => Reply
 
-export const account = { userId: 'user-1', email: 'learner@example.invalid', displayName: 'Learner', token: 'token-1' }
+export const account = { userId: 'user-1', email: 'learner@example.invalid', displayName: 'Learner' }
 
-/** Lessons are kept on the device in most tests, beside an account that has none. */
-const emptyPath: Record<string, Handler> = {
+/** Lessons and conversations are kept on the device in most tests, beside an account that has none. */
+const emptyAccount: Record<string, Handler> = {
   'GET /path-progress': () => ({ body: [] }),
   'PUT /path-progress/5': () => ({ status: 204 }),
   'PUT /path-progress/4': () => ({ status: 204 }),
   'PUT /path-progress/3': () => ({ status: 204 }),
   'PUT /path-progress/2': () => ({ status: 204 }),
+  'GET /talk-results': () => ({ body: [] }),
+  'PUT /talk-results': () => ({ status: 204 }),
+  'PUT /dashboard/talk-plays/:id': () => ({ status: 204 }),
 }
 
 export async function mockApi(page: Page, own: Record<string, Handler>): Promise<string[]> {
-  const handlers = { ...emptyPath, ...own }
+  const handlers = { ...emptyAccount, ...own }
   const unexpected: string[] = []
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort())
   await page.route((url) => url.pathname.startsWith('/api/'), async (route) => {
@@ -33,8 +36,7 @@ export async function signIn(page: Page): Promise<void> {
   await page.addInitScript((user) => {
     if (sessionStorage.getItem('e2e_signed_in')) return
     sessionStorage.setItem('e2e_signed_in', '1')
-    localStorage.setItem('jlpt_token', user.token)
-    localStorage.setItem('jlpt_user', JSON.stringify(user))
+    localStorage.setItem('jlpt_user', JSON.stringify({ ...user, signIn: 'first' }))
   }, account)
 }
 

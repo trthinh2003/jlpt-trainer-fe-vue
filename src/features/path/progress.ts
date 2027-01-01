@@ -1,4 +1,5 @@
 import { readStudyPlan } from '@/features/onboarding/studyPlan'
+import { guestId } from '@/shared/guest'
 import { lessonLinks, pathLevels, type PathLevel } from './outline'
 
 export interface LessonState {
@@ -132,6 +133,22 @@ export function currentLevel(userId: string): PathLevel {
   try { saved = localStorage.getItem(levelKey(userId)) } catch { /* Use the quiz result. */ }
   const planned = `n${readStudyPlan(userId)?.primary.level}`
   return pathLevels.find(level => level === saved) ?? pathLevels.find(level => level === planned) ?? 'n5'
+}
+
+/** Progress made here without an account joins what the account already has. */
+export function adoptGuestPath(userId: string) {
+  for (const level of pathLevels) {
+    const key = keyFor(level, guestId)
+    const progress = loadProgress(level, guestId)
+    if (isStarted(progress)) receiveProgress(level, userId, progress)
+    inMemory.delete(key)
+    try { localStorage.removeItem(key) } catch { /* Nothing was stored. */ }
+  }
+  try {
+    const opened = pathLevels.find(level => level === localStorage.getItem(levelKey(guestId)))
+    if (opened && localStorage.getItem(levelKey(userId)) === null) rememberLevel(opened, userId)
+    localStorage.removeItem(levelKey(guestId))
+  } catch { /* The next visit starts from the quiz result. */ }
 }
 
 export const isStarted = ({ lessons }: PathProgress) => Object.values(lessons).some(state => state.completed || state.step >= 0)

@@ -14,6 +14,10 @@ export interface LessonLink {
   title: Pair
 }
 
+const guestLessons: Record<PathLevel, string[]> = { n5: ['vowels', 'k', 'intro'], n4: ['explain'], n3: ['while'], n2: ['bookChoice'] }
+/** What can be tried without an account. */
+export const isOpenToGuests = (level: PathLevel, id: string) => guestLessons[level].includes(id)
+
 const link = (id: string, vi: string, en: string): LessonLink => ({ id, title: [vi, en] })
 
 export const outlines: Record<PathLevel, Unit[]> = {

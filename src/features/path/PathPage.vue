@@ -2,10 +2,12 @@
 import { computed, nextTick, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSession } from '@/features/auth/store/session'
+import { useSignInLink } from '@/features/auth/useSignInLink'
 import { markPlacementSeen } from '@/features/onboarding/visit'
 import { reviewApi } from '@/features/review/api/review.api'
 import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
+import { guestId } from '@/shared/guest'
 import { tr } from '@/shared/i18n'
 import type { JlptLevel } from '@/shared/types/api'
 import { lessonCards } from './cards'
@@ -15,7 +17,7 @@ import LessonQuestion from './components/LessonQuestion.vue'
 import PathOutline from './components/PathOutline.vue'
 import { loadLesson } from './content'
 import type { Content } from './content/kit'
-import { lessonLinks, outlines, pathLevels, type PathLevel } from './outline'
+import { isOpenToGuests, lessonLinks, outlines, pathLevels, type PathLevel } from './outline'
 import { loadProgress, newLesson, nextLesson, recordAnswer, rememberLevel, saveProgress } from './progress'
 import { buildQuestions, type Question } from './questions'
 import { say } from './text'
@@ -23,7 +25,10 @@ import { useProgressSync } from './useProgressSync'
 
 const { level } = defineProps<{ level: PathLevel }>()
 const { currentUser } = useSession()
-const userId = currentUser.value!.userId
+const userId = currentUser.value?.userId ?? guestId
+const guest = userId === guestId
+const signIn = useSignInLink()
+const isLocked = (id: string) => guest && !isOpenToGuests(level, id)
 markPlacementSeen(userId)
 rememberLevel(level, userId)
 const route = useRoute()
@@ -39,7 +44,7 @@ let touched = false
 const sync = useProgressSync(userId, receive)
 const unsynced = sync.failed
 progress.value.lessons[progress.value.active] ??= newLesson()
-if (route.query.resume === '1') {
+if (route.query.resume === '1' && !guest) {
   select(nextLesson(level, progress.value) ?? progress.value.active)
   void router.replace({ name: 'path', params: { level } })
   save()
@@ -96,7 +101,7 @@ function receive() {
 
 const hasDue = ref(false)
 const due = useRequest()
-void due.run(signal => reviewApi.getDue({}, signal), rows => { hasDue.value = rows.length > 0 })
+if (!guest) void due.run(signal => reviewApi.getDue({}, signal), rows => { hasDue.value = rows.length > 0 })
 
 function save() {
   touched = true
@@ -116,6 +121,7 @@ function select(id: string) {
   progress.value.active = id
 }
 function openLesson(id: string) {
+  if (isLocked(id)) return void router.push(signIn.value)
   if (id === active.value) return
   progress.value = loadProgress(level, userId)
   select(id)
@@ -155,11 +161,11 @@ function rightAnswer({ options, answer, order, hint }: Question) {
         <progress :value="completed" :max="links.length" :aria-label="tr('Tiến độ lộ trình')" />
       </div>
     </header>
-    <p v-if="localOnly && unsynced" class="error" role="alert">{{ tr('Không lưu được trên thiết bị. Tiến độ chỉ giữ trong phiên này.') }}</p>
+    <p v-if="localOnly && (guest || unsynced)" class="error" role="alert">{{ tr('Không lưu được trên thiết bị. Tiến độ chỉ giữ trong phiên này.') }}</p>
     <RouterLink v-if="hasDue" class="due" :to="{ name: 'review' }">{{ tr('Có thẻ đến hạn · Ôn ngay') }} →</RouterLink>
 
     <div class="layout">
-      <PathOutline :units="units" :progress="progress" @open="openLesson" />
+      <PathOutline :units="units" :progress="progress" :is-locked="isLocked" @open="openLesson" />
       <section class="workspace" aria-labelledby="lesson-title">
         <div class="topline">
           <strong>{{ tr('Buổi {0}', [number(active)]) }} · {{ say(unit.title) }}</strong>
@@ -213,13 +219,14 @@ function rightAnswer({ options, answer, order, hint }: Question) {
           </section>
           <AddCards v-if="cards.length" :key="active" class="spaced" :cards="cards" />
           <div class="actions">
-            <button v-if="following" class="forward" type="button" @click="openLesson(following)">
+            <RouterLink v-if="following && isLocked(following)" class="forward" :to="signIn">{{ tr('Đăng nhập để học tiếp') }} →</RouterLink>
+            <button v-else-if="following" class="forward" type="button" @click="openLesson(following)">
               {{ tr('Học buổi {0}', [number(following)]) }} →
             </button>
             <RouterLink v-else-if="higher" class="forward" :to="{ name: 'path', params: { level: higher } }">{{ tr('Học theo lộ trình {0}', [higher.toUpperCase()]) }} →</RouterLink>
             <RouterLink v-else class="forward" :to="{ name: 'mock-tests' }">{{ tr('Sang Bài luyện') }} →</RouterLink>
             <button type="button" class="link" @click="replay">{{ tr('Học lại buổi này') }}</button>
-            <RouterLink class="link" :to="{ name: 'garden' }">{{ tr('Chơi Vườn từ vựng') }}</RouterLink>
+            <RouterLink v-if="!guest" class="link" :to="{ name: 'garden' }">{{ tr('Chơi Vườn từ vựng') }}</RouterLink>
           </div>
         </template>
 
@@ -244,7 +251,8 @@ function rightAnswer({ options, answer, order, hint }: Question) {
       </section>
     </div>
     <footer>
-      <span v-if="!(localOnly && unsynced)" role="status">{{ unsynced
+      <span v-if="guest">{{ tr('Bạn đang học thử. Kết quả nằm trên trình duyệt này, khi đăng nhập sẽ được chuyển vào tài khoản.') }}</span>
+      <span v-else-if="!(localOnly && unsynced)" role="status">{{ unsynced
         ? tr('Chưa đồng bộ được với tài khoản. Bài vẫn được lưu trên trình duyệt này, bạn cứ học tiếp.')
         : tr('Tiến độ được lưu vào tài khoản. Đăng nhập ở máy khác vẫn học tiếp được.') }}</span>
       <button v-if="unsynced" type="button" class="link" @click="sync.retry">{{ tr('Thử lại') }}</button>

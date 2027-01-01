@@ -13,12 +13,12 @@ before(async () => {
   sync = await vite.ssrLoadModule('/src/features/path/sync.ts')
   session = await vite.ssrLoadModule('/src/features/auth/store/session.ts')
   const http = await vite.ssrLoadModule('/src/shared/api/http.ts')
-  http.configureHttpSession({ getToken: session.getToken, onUnauthorized: () => { server.kicked = true } })
+  http.configureHttpSession({ current: session.currentAccount, onUnauthorized: () => { server.kicked = true } })
 })
 afterEach(() => { globalThis.fetch = realFetch; delete globalThis.localStorage })
 after(async () => { await vite?.close() })
 
-const signIn = (userId) => session.setSession({ token: userId, userId, email: '', displayName: '' })
+const signIn = (userId) => session.setSession({ userId, email: '', displayName: '' })
 const lesson = (step, more = {}) => ({ ...path.newLesson(), step, ...more })
 
 /** An account that merges like the real one. */
@@ -26,7 +26,7 @@ function start() {
   server = { paths: {}, calls: [], reply: undefined }
   globalThis.fetch = async (url, { method = 'GET', headers, body }) => {
     const level = url.split('/').pop()
-    server.calls.push(`${headers.get('Authorization').slice(7)} ${method} ${level}`)
+    server.calls.push(`${headers.get('X-Account-Id')} ${method} ${level}`)
     const status = await server.reply?.(method, level)
     if (status) return new Response(null, { status })
     if (method === 'GET') return Response.json(Object.values(server.paths).reverse())
@@ -152,4 +152,21 @@ test('progress never goes to the account that signed in meanwhile', async () => 
   await sync.syncProgress('e')
   assert.deepEqual(server.calls, ['e GET path-progress'])
   assert.deepEqual(server.paths, {})
+})
+
+test('what a guest tried moves into the account once and never undoes what it has', async () => {
+  newDevice(); start()
+  study('n5', 'guest', 'vowels', lesson(4, { completed: true }))
+  path.adoptGuestPath('a')
+  signIn('a')
+  await sync.syncProgress('a', pull)
+  assert.deepEqual(server.calls, ['a GET path-progress', 'a PUT 5'])
+  assert.equal(path.loadProgress('n5', 'a').lessons.vowels.completed, true)
+  assert.deepEqual(path.loadProgress('n5', 'guest').lessons, {})
+
+  study('n5', 'guest', 'vowels', lesson(1))
+  path.adoptGuestPath('a')
+  assert.equal(path.loadProgress('n5', 'a').lessons.vowels.step, 4)
+  path.adoptGuestPath('b')
+  assert.deepEqual(path.loadProgress('n5', 'b').lessons, {})
 })

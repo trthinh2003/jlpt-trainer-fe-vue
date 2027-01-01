@@ -1,23 +1,26 @@
 import { computed, ref } from 'vue'
 import { authApi } from '@/features/auth/api/auth.api'
+import { useSession } from '@/features/auth/store/session'
 import { useRequest } from '@/shared/api/useRequest'
 
 export function useCatalogPermission() {
-  const canManageCatalog = ref(false)
+  const { isAuthenticated } = useSession()
+  const granted = ref(false)
+  const canManageCatalog = computed(() => isAuthenticated.value && granted.value)
   const account = useRequest()
   const permissionError = computed(() => account.error !== '')
 
   function loadCatalogPermission(): Promise<void> {
     return account.run((signal) => authApi.getCurrentAccount(signal),
-      (found) => { canManageCatalog.value = found.canManageCatalog },
-      () => { canManageCatalog.value = false })
+      (found) => { granted.value = found.canManageCatalog },
+      () => { granted.value = false })
   }
 
   function refreshAfterForbidden(): void {
-    canManageCatalog.value = false
+    granted.value = false
     void loadCatalogPermission()
   }
 
-  void loadCatalogPermission()
+  if (isAuthenticated.value) void loadCatalogPermission()
   return { canManageCatalog, permissionError, loadCatalogPermission, refreshAfterForbidden }
 }

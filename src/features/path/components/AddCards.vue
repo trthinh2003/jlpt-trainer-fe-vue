@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useSession } from '@/features/auth/store/session'
 import { useRequest } from '@/shared/api/useRequest'
 import { tr } from '@/shared/i18n'
 import { addCards, type Addition, type StudyCard } from '../cards'
 
 const { cards, compact } = defineProps<{ cards: StudyCard[]; compact?: boolean }>()
+const { isAuthenticated } = useSession()
 const request = useRequest()
 const result = ref<Addition>()
 
@@ -26,13 +28,13 @@ function add() {
 </script>
 
 <template>
-  <span v-if="compact" class="add">
+  <span v-if="isAuthenticated && compact" class="add">
     <span v-if="result" class="mark" role="status" :aria-label="tr('Đã có trong bộ ôn')" :title="tr('Đã có trong bộ ôn')">✓</span>
     <button v-else type="button" class="mark" :disabled="request.loading"
       :aria-label="tr('Thêm {0} vào bộ ôn', [cards[0].text])" :title="tr('Thêm vào bộ ôn')" @click="add">{{ request.loading ? '…' : '+' }}</button>
     <span v-if="request.error" class="error" role="alert">{{ request.error }}</span>
   </span>
-  <div v-else class="whole">
+  <div v-else-if="isAuthenticated" class="whole">
     <p v-if="result" role="status">✓ {{ summary(result) }}</p>
     <button v-else type="button" :disabled="request.loading" @click="add">
       {{ request.loading ? tr('Đang thêm thẻ…') : '+ ' + tr('Thêm cả bài vào bộ ôn') + ' (' + cards.length + ')' }}

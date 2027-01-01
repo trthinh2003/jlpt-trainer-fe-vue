@@ -4,6 +4,7 @@ import { tr } from '@/shared/i18n'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSession } from '@/features/auth/store/session'
+import { guestId } from '@/shared/guest'
 import { JlptLevel } from '@/shared/types/api'
 import KanaVowels from '../components/KanaVowels.vue'
 import type { PlacementAnswer } from '../placement'
@@ -17,7 +18,8 @@ import { markPlacementSeen } from '../visit'
 type Step = 'welcome' | 'level' | 'quiz' | 'result'
 
 const router = useRouter()
-const { currentUser } = useSession()
+const { currentUser, isAuthenticated } = useSession()
+const userId = () => currentUser.value?.userId ?? guestId
 const step = ref<Step>('welcome')
 const quizOrigin = ref<'welcome' | 'level'>('welcome')
 const quizLevel = ref<PlacementLevel>(JlptLevel.N5)
@@ -32,8 +34,7 @@ onMounted(() => heading.value?.focus())
 watch([step, questionIndex], () => heading.value?.focus(), { flush: 'post' })
 
 function recordVisit(): void {
-  const userId = currentUser.value?.userId
-  if (userId) markPlacementSeen(userId)
+  markPlacementSeen(userId())
 }
 
 function startQuiz(level: PlacementLevel): void {
@@ -51,8 +52,7 @@ function advance(): void {
     return
   }
   recordVisit()
-  const userId = currentUser.value?.userId
-  if (userId) saveStudyPlan(userId, recommendation.value)
+  saveStudyPlan(userId(), recommendation.value)
   step.value = 'result'
 }
 
@@ -165,7 +165,7 @@ function openCatalog(name: PlacementCatalogRoute = 'vocabs', level?: JlptLevel):
             {{ tr('Học theo lộ trình {0}', [`N${quizLevel}`]) }} →
           </RouterLink>
           <button type="button" class="text-button" @click="startQuiz(quizLevel)">{{ tr('Làm lại quiz') }}</button>
-          <RouterLink class="text-button" :to="{ name: 'dashboard' }">{{ tr('Xem trên Tiến độ') }}</RouterLink>
+          <RouterLink v-if="isAuthenticated" class="text-button" :to="{ name: 'dashboard' }">{{ tr('Xem trên Tiến độ') }}</RouterLink>
         </div>
       </section>
     </div>

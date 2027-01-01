@@ -12,6 +12,10 @@ export const authApi = {
   register(payload: RegisterRequest): Promise<AuthResult> {
     return request('/auth/register', { method: 'POST', body: JSON.stringify(payload), handleUnauthorized: false })
   },
+  /** Only the server can remove the cookie. */
+  logout(): Promise<void> {
+    return request('/auth/logout', { method: 'POST', handleUnauthorized: false })
+  },
   externalOptions(signal?: AbortSignal): Promise<ExternalOption[]> {
     return request('/auth/external', { signal })
   },

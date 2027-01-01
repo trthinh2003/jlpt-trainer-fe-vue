@@ -1,21 +1,28 @@
 <script setup lang="ts">
 import { computed, useTemplateRef, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
+import { authApi } from '@/features/auth/api/auth.api'
 import { clearSession, useSession } from '@/features/auth/store/session'
+import { hasStatus } from '@/shared/api/http'
+import { useRequest } from '@/shared/api/useRequest'
 import { useDropdown } from '@/shared/components/useDropdown'
 import { tr } from '@/shared/i18n'
 
 const { open, escape } = useDropdown(useTemplateRef<HTMLElement>('root'), useTemplateRef<HTMLElement>('button'))
 const { currentUser } = useSession()
 const name = computed(() => currentUser.value?.displayName ?? '')
-const router = useRouter()
 const route = useRoute()
 watch(() => route.fullPath, () => { open.value = false })
 
-async function logout(): Promise<void> {
+const leaving = useRequest()
+async function leave(): Promise<void> {
+  // The cookie stays until the server removes it, so nobody is told they are signed out before that.
+  await authApi.logout().catch((cause) => { if (!hasStatus(cause, 401)) throw cause })
   clearSession()
-  await router.replace({ name: 'login' })
+  // A new page load leaves nothing of this account in memory.
+  window.location.assign('/')
 }
+const logout = () => void leaving.run(leave, () => {})
 </script>
 
 <template>
@@ -30,7 +37,8 @@ async function logout(): Promise<void> {
       <RouterLink :to="{ name: 'onboarding' }">{{ tr('Quiz đầu vào') }}</RouterLink>
       <RouterLink :to="{ name: 'change-password' }">{{ tr('Đổi mật khẩu') }}</RouterLink>
       <RouterLink :to="{ name: 'credits' }">{{ tr('Ghi công') }}</RouterLink>
-      <button type="button" @click="logout">{{ tr('Đăng xuất') }}</button>
+      <button type="button" :disabled="leaving.loading" @click="logout">{{ leaving.loading ? tr('Đang đăng xuất…') : tr('Đăng xuất') }}</button>
+      <p v-if="leaving.error" class="error" role="alert">{{ tr('Chưa đăng xuất được.') }} {{ leaving.error }}</p>
     </div>
   </div>
 </template>
@@ -47,6 +55,7 @@ button { border: 0; background: none; color: inherit; font-weight: 700; }
 .panel :is(a, button) { display: flex; align-items: center; min-height: 44px; padding: 8px 12px; border-radius: 8px; text-align: left; text-decoration: none; }
 .panel :is(a, button):hover { background: #f3eee4; }
 .panel button { color: #b7282e; }
+.panel .error { margin: 0; padding: 4px 12px 8px; font-weight: 400; }
 :is(a, button):focus-visible { outline: 2px solid #1e2a4a; outline-offset: 1px; }
 @media (max-width: 1040px) { .name, .arrow { display: none; } .toggle { padding: 3px 4px; } }
 </style>

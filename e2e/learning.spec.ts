@@ -264,10 +264,10 @@ test('shows a study streak that is still open today', async ({ page }) => {
   })
   await page.goto('/dashboard')
   await expect(page.getByText('3 ngày liên tiếp')).toBeVisible()
-  await expect(page.getByText('Ôn một thẻ hoặc chơi một trận hôm nay để giữ chuỗi.')).toBeVisible()
+  await expect(page.getByText('Ôn thẻ, chơi một trận hoặc nói xong một cuộc hội thoại hôm nay để giữ chuỗi.')).toBeVisible()
   // The calendar covers 84 days, so the review in January is left out of its total.
   await expect(page.getByText('6 lượt ôn trong 84 ngày gần nhất')).toBeVisible()
-  await expect(page.getByRole('button', { name: '25/12/26 · 2 lượt ôn · 3 trận' })).toBeVisible()
+  await expect(page.getByRole('button', { name: '25/12/26 · 2 lượt ôn · 3 lượt chơi, hội thoại' })).toBeVisible()
   await expect(page.getByRole('meter', { name: 'Điểm trung bình Từ vựng N5 ngày 25/12/26' })).toHaveJSProperty('value', 75)
   await expect(page.getByRole('meter', { name: 'Điểm trung bình Kanji N5 ngày 25/12/26' })).toHaveJSProperty('value', 20)
   await expect(page.getByRole('link', { name: 'Chơi một trận' })).toHaveAttribute('href', '/battle')

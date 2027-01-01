@@ -1,5 +1,5 @@
 import { HubConnectionBuilder, HttpTransportType, LogLevel } from '@microsoft/signalr'
-import { baseUrl, getSessionToken, request } from '@/shared/api/http'
+import { accountHeaders, baseUrl, request } from '@/shared/api/http'
 import type { DuelCommand, DuelView } from '@/shared/api/schema'
 import type { Narrow } from '@/shared/types/api'
 
@@ -11,7 +11,7 @@ export type Duel = Narrow<DuelView, {
 export function connectDuel(receive: (value: Duel) => void) {
   const hub = new HubConnectionBuilder()
     .withUrl(baseUrl + '/duels/live', {
-      transport: HttpTransportType.LongPolling, accessTokenFactory: getSessionToken, withCredentials: false,
+      transport: HttpTransportType.LongPolling, headers: accountHeaders(),
     })
     .configureLogging(LogLevel.None)
     .withAutomaticReconnect([0, 1000, 2000, 3000])

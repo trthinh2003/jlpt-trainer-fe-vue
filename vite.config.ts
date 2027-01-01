@@ -1,15 +1,14 @@
 import { fileURLToPath, URL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
-import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 
-function contentSecurityPolicy(apiBaseUrl: string | undefined): Plugin {
-  const apiOrigin = apiBaseUrl && URL.canParse(apiBaseUrl) ? ` ${new URL(apiBaseUrl).origin}` : ''
+function contentSecurityPolicy(): Plugin {
   const content = [
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
-    `connect-src 'self'${apiOrigin}`,
+    "connect-src 'self'",
     // Lesson media comes from signed HTTPS links, previews use blob URLs.
     "img-src 'self' data: blob: https:",
     "media-src 'self' blob: https:",
@@ -26,8 +25,8 @@ function contentSecurityPolicy(apiBaseUrl: string | undefined): Plugin {
   }
 }
 
-export default defineConfig(({ mode }) => ({
-  plugins: [vue(), contentSecurityPolicy(loadEnv(mode, process.cwd(), 'VITE_').VITE_API_BASE_URL)],
+export default defineConfig({
+  plugins: [vue(), contentSecurityPolicy()],
   build: {
     license: { fileName: 'dependency-licenses.md' },
     // Three.js is one chunk that only the battle pages load.
@@ -49,4 +48,4 @@ export default defineConfig(({ mode }) => ({
   },
   // Browser tests answer the API themselves. A page that closes can still send its last progress.
   preview: process.env.E2E ? { proxy: {} } : {},
-}))
+})

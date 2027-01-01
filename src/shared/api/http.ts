@@ -1,12 +1,12 @@
 import { tr } from '@/shared/i18n'
 import { fetchWithProgress } from './upload'
-export const baseUrl = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '')
-export const getSessionToken = () => session?.getToken() ?? ''
+/** The same address as the pages, or the browser would not send the sign-in cookie. */
+export const baseUrl = '/api'
 const defaultTimeoutMs = 15_000
 let session: HttpSession | undefined
 
 interface HttpSession {
-  getToken: () => string | null
+  current: () => { userId: string } | null
   onUnauthorized: () => void
 }
 
@@ -30,6 +30,12 @@ export class ApiError extends Error {
   }
 }
 
+/** Says whose page is asking. The server refuses when the cookie belongs to someone else by now. */
+export function accountHeaders(): Record<string, string> {
+  const account = session?.current()
+  return account ? { 'X-Account-Id': account.userId } : {}
+}
+
 export function hasStatus(error: unknown, status: number): boolean {
   return error instanceof ApiError && error.status === status
 }
@@ -48,10 +54,8 @@ export async function request<T>(
     throw new RangeError(tr('timeoutMs nằm ngoài khoảng hỗ trợ.'))
   }
 
-  const headers = new Headers(requestOptions.headers)
-  const token = session?.getToken()
-
-  if (token) headers.set('Authorization', `Bearer ${token}`)
+  const account = session?.current()
+  const headers = new Headers({ ...accountHeaders(), ...requestOptions.headers })
   if (requestOptions.body && !(requestOptions.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json')
   }
@@ -73,7 +77,7 @@ export async function request<T>(
     controller.signal.throwIfAborted()
 
     if (!response.ok) {
-      if (response.status === 401 && handleUnauthorized && token && session?.getToken() === token) {
+      if (response.status === 401 && handleUnauthorized && account && session?.current() === account) {
         session.onUnauthorized()
       }
 

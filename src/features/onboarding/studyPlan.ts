@@ -1,3 +1,4 @@
+import { guestId } from '@/shared/guest'
 import { JlptLevel } from '@/shared/types/api'
 import type { PlacementStudyPlan, StudyDestination } from './types'
 
@@ -48,4 +49,13 @@ export function saveStudyPlan(userId: string, { primary, review, practiceKana }:
   } catch {
     plansInSession.set(userId, plan)
   }
+}
+
+/** A plan the account already has on this device stays. */
+export function adoptGuestPlan(userId: string): void {
+  const plan = readStudyPlan(guestId)
+  if (!plan) return
+  if (!readStudyPlan(userId)) saveStudyPlan(userId, plan)
+  plansInSession.delete(guestId)
+  try { localStorage.removeItem(storageKey(guestId)) } catch { /* Nothing was stored. */ }
 }

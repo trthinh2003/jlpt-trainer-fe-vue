@@ -44,13 +44,14 @@ function waitForAbort(signal) {
   })
 }
 
-function signIn(token) {
-  session.setSession({ userId: token, email: 'test@example.invalid', displayName: 'Test', token })
+function signIn(userId) {
+  session.setSession({ userId, email: 'test@example.invalid', displayName: 'Test' })
 }
+const signedIn = (from = session) => from.currentAccount()?.userId ?? null
 
 function configureSession(onUnauthorized = () => {}) {
   http.configureHttpSession({
-    getToken: session.getToken,
+    current: session.currentAccount,
     onUnauthorized: () => {
       session.clearSession()
       onUnauthorized()
@@ -59,9 +60,9 @@ function configureSession(onUnauthorized = () => {}) {
 }
 
 test('restores a stored session after reloading the module', async () => {
-  signIn('persisted-token')
+  signIn('persisted')
   const reloaded = await vite.ssrLoadModule(`${sessionModule}?reload`)
-  assert.equal(reloaded.getToken(), 'persisted-token')
+  assert.equal(signedIn(reloaded), 'persisted')
 })
 
 test('starts, signs in and signs out when browser storage is blocked', async () => {
@@ -73,8 +74,8 @@ test('starts, signs in and signs out when browser storage is blocked', async () 
   try {
     const blockedSession = await vite.ssrLoadModule(`${sessionModule}?blocked`)
     assert.equal(blockedSession.isAuthenticated.value, false)
-    blockedSession.setSession({ userId: 'user', email: 'test@example.invalid', displayName: 'Test', token: 'token' })
-    assert.equal(blockedSession.getToken(), 'token')
+    blockedSession.setSession({ userId: 'user', email: 'test@example.invalid', displayName: 'Test' })
+    assert.equal(signedIn(blockedSession), 'user')
     blockedSession.clearSession()
     assert.equal(blockedSession.isAuthenticated.value, false)
   } finally {
@@ -112,22 +113,23 @@ test('skips dispatch when the caller already cancelled', async t => {
   assert.equal(mockedFetch.mock.callCount(), 0)
 })
 
-test('keeps a new session when the old token receives 401', async t => {
+test('keeps a new session when a request of the old one receives 401', async t => {
   let respond
   let redirects = 0
   const response = new Promise(resolve => { respond = resolve })
   t.mock.method(globalThis, 'fetch', (_url, { headers }) => {
-    assert.equal(headers.get('Authorization'), 'Bearer old-token')
+    assert.equal(headers.get('X-Account-Id'), 'same-user')
+    assert.equal(headers.has('Authorization'), false)
     return response
   })
   configureSession(() => { redirects++ })
-  signIn('old-token')
+  signIn('same-user')
   const pending = http.request('/vocabs')
-  signIn('new-token')
+  signIn('same-user')
   respond(new Response(null, { status: 401 }))
 
   await assert.rejects(pending, { kind: 'http', status: 401 })
-  assert.equal(session.getToken(), 'new-token')
+  assert.equal(signedIn(), 'same-user')
   assert.equal(redirects, 0)
 })
 
@@ -135,18 +137,18 @@ test('preserves the session on login failure and clears it on a protected 401', 
   let redirects = 0
   t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 401 }))
   configureSession(() => { redirects++ })
-  signIn('current-token')
+  signIn('current')
 
   await assert.rejects(authApi.login({ email: 'test@example.invalid', password: 'wrong' }), { status: 401 })
-  assert.equal(session.getToken(), 'current-token')
+  assert.equal(signedIn(), 'current')
   assert.equal(redirects, 0)
 
   await assert.rejects(http.request('/auth/me'), { status: 401 })
-  assert.equal(session.getToken(), null)
+  assert.equal(signedIn(), null)
   assert.equal(redirects, 1)
 })
 
-test('uploads with progress keep the token, messages, cancellation and timeout', { timeout: 10_000 }, async t => {
+test('uploads with progress keep the account, messages, cancellation and timeout', { timeout: 10_000 }, async t => {
   const uploads = []
   globalThis.XMLHttpRequest = class {
     upload = {}
@@ -159,7 +161,7 @@ test('uploads with progress keep the token, messages, cancellation and timeout',
   }
   t.after(() => { delete globalThis.XMLHttpRequest })
   t.mock.method(globalThis, 'fetch', () => assert.fail('sent without progress'))
-  signIn('upload-token')
+  signIn('uploader')
   const shares = []
   const body = new FormData()
   const send = options => http.request('/video-lessons', { method: 'POST', body, onProgress: share => shares.push(share), ...options })
@@ -167,7 +169,7 @@ test('uploads with progress keep the token, messages, cancellation and timeout',
   const saved = send()
   const [upload] = uploads
   assert.deepEqual(upload.target, ['POST', '/api/video-lessons'])
-  assert.equal(upload.headers.get('Authorization'), 'Bearer upload-token')
+  assert.equal(upload.headers.get('X-Account-Id'), 'uploader')
   assert.equal(upload.headers.has('Content-Type'), false)
   assert.equal(upload.body, body)
   upload.upload.onprogress({ loaded: 5, total: 20 })

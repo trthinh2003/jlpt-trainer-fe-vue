@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSession } from '@/features/auth/store/session'
 import { tr } from '@/shared/i18n'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import { reviewSelectionLimit, type CatalogReview } from '../composables/useCatalogReview'
@@ -10,10 +11,11 @@ const {
   selecting, selected, addingBatch, batchResult, error, pageSelected, canTogglePage,
   toggleSelection, togglePage, addSelected,
 } = props.review
+const { isAuthenticated } = useSession()
 </script>
 
 <template>
-  <div class="review-selection">
+  <div v-if="isAuthenticated" class="review-selection">
     <button class="text-button" type="button" :aria-expanded="selecting" :disabled="addingBatch"
       @click="toggleSelection">
       {{ selecting ? tr('Đóng chọn nhiều') : tr('Chọn nhiều {0}', [kind === 'kanji' ? catalog[kind].label : catalog[kind].label.toLowerCase()]) }}

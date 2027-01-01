@@ -1,92 +1,92 @@
 import { computed, readonly, shallowRef } from 'vue'
+import { newId } from '@/shared/uuid'
 import type { AuthResult } from '../types'
 
-const TOKEN_KEY = 'jlpt_token'
 const USER_KEY = 'jlpt_user'
 
-function clearStoredSession(): void {
+/** Who is signed in. The token itself is in a cookie that scripts cannot read. */
+export interface Account extends AuthResult {
+  /** Tells apart two times the same person signed in. */
+  signIn: string
+}
+
+function forgetStored(): void {
   try {
-    localStorage.removeItem(TOKEN_KEY)
     localStorage.removeItem(USER_KEY)
   } catch {
     // The current session is managed in memory when storage is unavailable.
   }
 }
 
-function parseUser(raw: string): AuthResult | null {
+function parseAccount(raw: string): Account | null {
   const user: unknown = JSON.parse(raw)
   return typeof user === 'object' && user !== null &&
-    'token' in user && typeof user.token === 'string' &&
-    'userId' in user && 'email' in user && 'displayName' in user
-    ? user as AuthResult : null
+    'signIn' in user && 'userId' in user && 'email' in user && 'displayName' in user
+    ? user as Account : null
 }
 
-function readSession(): AuthResult | null {
+function readStored(): Account | null {
   try {
-    const token = localStorage.getItem(TOKEN_KEY)
+    // Earlier versions kept the token here, where any script on the page could read it.
+    localStorage.removeItem('jlpt_token')
     const raw = localStorage.getItem(USER_KEY)
-    if (!token || !raw) return null
-
-    const user = parseUser(raw)
-    if (user?.token !== token) {
-      clearStoredSession()
-      return null
-    }
-    return user
+    const account = raw ? parseAccount(raw) : null
+    if (raw && !account) forgetStored()
+    return account
   } catch {
-    clearStoredSession()
+    forgetStored()
     return null
   }
 }
 
-const currentUser = shallowRef<AuthResult | null>(readSession())
+const currentUser = shallowRef<Account | null>(readStored())
 export const isAuthenticated = computed(() => currentUser.value !== null)
 
 export function useSession() {
   return { currentUser: readonly(currentUser), isAuthenticated }
 }
 
-export function getToken(): string | null {
-  return currentUser.value?.token ?? null
-}
+export const currentAccount = () => currentUser.value
 
-export function setSession(result: AuthResult): void {
-  currentUser.value = result
+export function setSession({ userId, email, displayName }: AuthResult): void {
+  currentUser.value = { userId, email, displayName, signIn: newId() }
   try {
-    localStorage.setItem(TOKEN_KEY, result.token)
-    localStorage.setItem(USER_KEY, JSON.stringify(result))
+    localStorage.setItem(USER_KEY, JSON.stringify(currentUser.value))
   } catch {
-    clearStoredSession()
+    forgetStored()
   }
 }
 
 export function clearSession(): void {
-  const token = getToken()
+  const account = currentUser.value
   currentUser.value = null
   try {
     // Another tab may already have saved a newer session.
-    const stored = localStorage.getItem(TOKEN_KEY)
-    if (stored && token && stored !== token) return
+    const stored = localStorage.getItem(USER_KEY)
+    if (stored && account && parseAccount(stored)?.signIn !== account.signIn) return
   } catch {
     return
   }
-  clearStoredSession()
+  forgetStored()
 }
 
-/** Applies a session change made by another tab. The user entry is written last, so it carries the whole session. */
+/** Notices another tab signing in or out. Until this page loads again, it may not act for the new person. */
 export function applyStoredSession(
   { key, newValue }: Pick<StorageEvent, 'key' | 'newValue'>,
-): 'signed-out' | 'switched' | undefined {
+): 'signed-in' | 'signed-out' | 'switched' | undefined {
   if (key !== null && key !== USER_KEY) return
   const previous = currentUser.value
-  let user: AuthResult | null = null
+  let account: Account | null = null
   try {
-    user = newValue ? parseUser(newValue) : null
+    account = newValue ? parseAccount(newValue) : null
   } catch {
     // An unreadable entry cannot keep this tab signed in.
   }
-  currentUser.value = user
-  if (!previous) return
-  if (!user) return 'signed-out'
-  return user.userId === previous.userId ? undefined : 'switched'
+  if (account && account.userId === previous?.userId) {
+    currentUser.value = account
+    return
+  }
+  currentUser.value = null
+  if (account) return previous ? 'switched' : 'signed-in'
+  return previous ? 'signed-out' : undefined
 }

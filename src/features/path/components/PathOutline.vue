@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import LockIcon from '@/shared/components/LockIcon.vue'
 import { tr } from '@/shared/i18n'
 import type { Unit } from '../outline'
 import type { PathProgress } from '../progress'
 import { say } from '../text'
 
-const { units, progress } = defineProps<{ units: Unit[]; progress: PathProgress }>()
+const { units, progress } = defineProps<{ units: Unit[]; progress: PathProgress; isLocked: (id: string) => boolean }>()
 const emit = defineEmits<{ open: [id: string] }>()
 
 const current = computed(() => units.find(unit => unit.lessons.some(({ id }) => id === progress.active))!)
@@ -48,10 +49,10 @@ function choose(id: string) {
         <ul v-if="opened.has(unit.id)">
           <li v-for="link in unit.lessons" :key="link.id">
             <button type="button" :aria-current="link.id === progress.active ? 'step' : undefined"
-              :aria-label="tr('Buổi {0}', [numbers.get(link.id)]) + ' · ' + say(link.title) + (isDone(link.id) ? ' · ' + tr('Hoàn thành') : '')"
+              :aria-label="tr('Buổi {0}', [numbers.get(link.id)]) + ' · ' + say(link.title) + (isLocked(link.id) ? ' · ' + tr('cần đăng nhập') : isDone(link.id) ? ' · ' + tr('Hoàn thành') : '')"
               @click="choose(link.id)">
               <span class="tick" :class="{ done: isDone(link.id) }" aria-hidden="true">{{ isDone(link.id) ? '✓' : numbers.get(link.id) }}</span>
-              {{ say(link.title) }}
+              {{ say(link.title) }} <LockIcon v-if="isLocked(link.id)" class="lock" />
             </button>
           </li>
         </ul>
@@ -82,6 +83,7 @@ ul button:hover { background: #f4ecdc; }
 ul [aria-current] { background: #135b51; color: #fff; font-weight: 700; }
 ul [aria-current]:hover { background: #135b51; }
 .tick { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #eee6d6; color: #594939; font-size: .75rem; font-weight: 700; }
+.lock { margin-left: auto; }
 .tick.done { background: #c6f0de; color: #13554b; }
 button:focus-visible { outline: 3px solid #a63337; outline-offset: 1px; }
 .picker { display: none; }

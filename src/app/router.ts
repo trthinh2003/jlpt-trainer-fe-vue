@@ -1,22 +1,31 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 import { useSession } from '@/features/auth/store/session'
+import { isGuestTalk } from '@/features/kaiwa/guest'
 import { hasSeenPlacement } from '@/features/onboarding/visit'
 import { pathLevels } from '@/features/path/outline'
 import { currentLevel } from '@/features/path/progress'
 import { firstSync } from '@/features/path/sync'
+import { guestId } from '@/shared/guest'
 
 declare module 'vue-router' {
   interface RouteMeta {
     title?: string
     /** Marks the page in the main navigation. Pages without a section hide the shared header. */
-    section?: 'path' | 'catalog' | 'practice' | 'games' | 'dashboard'
+    section?: 'home' | 'path' | 'catalog' | 'practice' | 'games' | 'dashboard'
     requiresAuth?: boolean
+    /** Open to everyone. Someone whose session ends here signs in again, so their work keeps going to the account. */
+    savesProgress?: boolean
     guestOnly?: boolean
   }
 }
 
 const { currentUser, isAuthenticated } = useSession()
 const pathPage = () => import('@/features/path/PathPage.vue')
+/** The street needs an account, apart from one conversation anybody can try. */
+const needsAccount = ({ meta, name, query }: Pick<RouteLocationNormalized, 'meta' | 'query'> & { name?: unknown }) =>
+  meta.requiresAuth === true && !(name === 'kaiwa-station' && isGuestTalk(query))
+export const isLocked = (to: Parameters<typeof router.resolve>[0]) => !isAuthenticated.value && needsAccount(router.resolve(to))
+
 async function bringProgress(): Promise<void> {
   if (currentUser.value) await firstSync(currentUser.value.userId)
 }
@@ -24,7 +33,12 @@ async function bringProgress(): Promise<void> {
 export const router = createRouter({
   history: createWebHistory(),
   routes: [
-    { path: '/', redirect: { name: 'vocabs' } },
+    {
+      path: '/',
+      name: 'home',
+      component: () => import('./HomePage.vue'),
+      meta: { guestOnly: true, section: 'home' },
+    },
     {
       path: '/credits',
       name: 'credits',
@@ -72,7 +86,7 @@ export const router = createRouter({
       path: '/onboarding',
       name: 'onboarding',
       component: () => import('@/features/onboarding/pages/PlacementPage.vue'),
-      meta: { requiresAuth: true, title: 'Quiz đầu vào' },
+      meta: { title: 'Quiz đầu vào' },
     },
     {
       path: '/path',
@@ -80,7 +94,7 @@ export const router = createRouter({
       component: pathPage,
       beforeEnter: async () => {
         await bringProgress()
-        return { name: 'path', params: { level: currentLevel(currentUser.value?.userId ?? '') } }
+        return { name: 'path', params: { level: currentLevel(currentUser.value?.userId ?? guestId) } }
       },
     },
     {
@@ -90,7 +104,7 @@ export const router = createRouter({
       beforeEnter: bringProgress,
       // The key starts the page afresh for each level.
       props: ({ params: { level } }) => ({ level, key: level }),
-      meta: { requiresAuth: true, title: 'Lộ trình học', section: 'path' },
+      meta: { savesProgress: true, title: 'Lộ trình học', section: 'path' },
     },
     {
       path: '/battle',
@@ -138,21 +152,21 @@ export const router = createRouter({
       path: '/vocabs',
       name: 'vocabs',
       component: () => import('@/features/vocab/pages/VocabPage.vue'),
-      meta: { requiresAuth: true, title: 'Kho từ vựng', section: 'catalog' },
+      meta: { title: 'Kho từ vựng', section: 'catalog' },
     },
     {
       path: '/kanjis',
       name: 'kanjis',
       component: () => import('@/features/catalog/pages/CatalogBrowsePage.vue'),
       props: { kind: 'kanji' },
-      meta: { requiresAuth: true, title: 'Kho kanji', section: 'catalog' },
+      meta: { title: 'Kho kanji', section: 'catalog' },
     },
     {
       path: '/grammar',
       name: 'grammar',
       component: () => import('@/features/catalog/pages/CatalogBrowsePage.vue'),
       props: { kind: 'grammar' },
-      meta: { requiresAuth: true, title: 'Kho ngữ pháp', section: 'catalog' },
+      meta: { title: 'Kho ngữ pháp', section: 'catalog' },
     },
     {
       path: '/audio-lessons',
@@ -194,13 +208,13 @@ export const router = createRouter({
       path: '/kaiwa',
       name: 'kaiwa',
       component: () => import('@/features/kaiwa/KaiwaPage.vue'),
-      meta: { requiresAuth: true, title: 'Hội thoại', section: 'practice' },
+      meta: { savesProgress: true, title: 'Hội thoại', section: 'practice' },
     },
     {
       path: '/kaiwa/station',
       name: 'kaiwa-station',
       component: () => import('@/features/kaiwa/TownPage.vue'),
-      meta: { requiresAuth: true, title: 'Phố trước ga' },
+      meta: { requiresAuth: true, savesProgress: true, title: 'Phố trước ga' },
     },
     {
       path: '/mock-tests',
@@ -232,7 +246,7 @@ export const router = createRouter({
 })
 
 router.beforeEach((to) => {
-  if (to.meta.requiresAuth && !isAuthenticated.value) {
+  if (needsAccount(to) && !isAuthenticated.value) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
 

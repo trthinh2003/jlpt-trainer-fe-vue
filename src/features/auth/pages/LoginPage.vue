@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { tr } from '@/shared/i18n'
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { authApi } from '../api/auth.api'
 import AuthLayout from '../components/AuthLayout.vue'
@@ -16,6 +16,8 @@ const form = reactive({ email: '', password: '' })
 const submitted = ref(false)
 const isSubmitting = ref(false)
 const errorMessage = ref('')
+/** The page that was asked for, when it needs an account. */
+const wanted = computed(() => typeof route.query.redirect === 'string' ? router.resolve(returnPath(route.query.redirect)).meta.title : undefined)
 
 async function onSubmit(): Promise<void> {
   if (isSubmitting.value) return
@@ -41,6 +43,7 @@ async function onSubmit(): Promise<void> {
     <p v-if="route.query.passwordChanged === '1'" class="muted" role="status">
       {{ tr('Đã đổi mật khẩu. Vui lòng đăng nhập lại bằng mật khẩu mới.') }}
     </p>
+    <p v-else-if="wanted" class="muted">{{ tr('Đăng nhập để mở hết phần “{0}” và lưu kết quả học. Tạo tài khoản không mất phí.', [tr(wanted)]) }}</p>
     <form novalidate @submit.prevent="onSubmit">
       <div class="field">
         <label for="email">Email</label>
@@ -59,6 +62,6 @@ async function onSubmit(): Promise<void> {
       </button>
     </form>
     <ExternalSignIn />
-    <p class="switch-link">{{ tr('Chưa có tài khoản?') }} <RouterLink to="/register">{{ tr('Đăng ký ngay') }}</RouterLink></p>
+    <p class="switch-link">{{ tr('Chưa có tài khoản?') }} <RouterLink :to="{ name: 'register', query: route.query.redirect ? { redirect: route.query.redirect } : {} }">{{ tr('Đăng ký ngay') }}</RouterLink></p>
   </AuthLayout>
 </template>

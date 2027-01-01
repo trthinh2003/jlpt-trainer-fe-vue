@@ -61,7 +61,6 @@ export interface components {
             userId: string;
             email: string;
             displayName: string;
-            token: string;
         };
         BattleDto: {
             /** Format: uuid */
@@ -463,6 +462,9 @@ export interface components {
             active: string;
             lessons: components["schemas"]["LessonProgress"][];
         };
+        SaveTalkResults: {
+            results: components["schemas"]["TalkResult"][];
+        };
         SetReviewReminder: {
             /** Format: int32 */
             hour?: number | null;
@@ -538,6 +540,11 @@ export interface components {
             intervalDays: number;
             /** Format: date-time */
             nextReviewDate: string;
+        };
+        TalkResult: {
+            id: string;
+            /** Format: int32 */
+            slips: number;
         };
         TranslationBody: {
             lyrics?: string | null;
@@ -657,6 +664,7 @@ export type ResetPasswordCommand = components['schemas']['ResetPasswordCommand']
 export type ReviewCardAddition = components['schemas']['ReviewCardAddition'];
 export type ReviewReminderDto = components['schemas']['ReviewReminderDto'];
 export type SavePathProgressRequest = components['schemas']['SavePathProgressRequest'];
+export type SaveTalkResults = components['schemas']['SaveTalkResults'];
 export type SetReviewReminder = components['schemas']['SetReviewReminder'];
 export type SignInMethodsResponse = components['schemas']['SignInMethodsResponse'];
 export type StartBattle = components['schemas']['StartBattle'];
@@ -668,6 +676,7 @@ export type StudyRecommendationDto = components['schemas']['StudyRecommendationD
 export type SubmitAttemptRequest = components['schemas']['SubmitAttemptRequest'];
 export type SubmitReviewRequest = components['schemas']['SubmitReviewRequest'];
 export type SubmitReviewResult = components['schemas']['SubmitReviewResult'];
+export type TalkResult = components['schemas']['TalkResult'];
 export type TranslationBody = components['schemas']['TranslationBody'];
 export type UpdateGrammarPointContentRequest = components['schemas']['UpdateGrammarPointContentRequest'];
 export type UpdateKanjiContentRequest = components['schemas']['UpdateKanjiContentRequest'];

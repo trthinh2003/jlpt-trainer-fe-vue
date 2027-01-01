@@ -28,7 +28,7 @@ const streak = computed(() => studyStreak(
 ))
 const streakHint = computed(() => {
   if (streak.value.studiedToday) return tr('Hôm nay bạn đã học. Mai quay lại nhé!')
-  return streak.value.current ? tr('Ôn một thẻ hoặc chơi một trận hôm nay để giữ chuỗi.') : tr('Ôn một thẻ hoặc chơi một trận để bắt đầu.')
+  return streak.value.current ? tr('Ôn thẻ, chơi một trận hoặc nói xong một cuộc hội thoại hôm nay để giữ chuỗi.') : tr('Ôn thẻ, chơi một trận hoặc nói xong một cuộc hội thoại để bắt đầu.')
 })
 const mastery = computed(() => reviewCardTypes.map((value) => {
   const stats = progress.value?.cardProgress.find((row) => row.cardType === value)
@@ -45,7 +45,7 @@ const days = computed(() => {
       count,
       games,
       intensity: count === 0 ? 0 : count < 3 ? 1 : count < 6 ? 2 : 3,
-      label: tr('{0} · {1} lượt ôn{2}', [dates.value.format(date), numbers.value.format(count), games ? ' · ' + tr('{0} trận', [numbers.value.format(games)]) : '']),
+      label: tr('{0} · {1} lượt ôn{2}', [dates.value.format(date), numbers.value.format(count), games ? ' · ' + tr('{0} lượt chơi, hội thoại', [numbers.value.format(games)]) : '']),
     }
   })
 })

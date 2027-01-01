@@ -8,6 +8,7 @@ import AppLoading from '@/shared/components/AppLoading.vue'
 import FullscreenButton from '@/shared/components/FullscreenButton.vue'
 import ToolButton from '@/shared/components/ToolButton.vue'
 import { useFullscreen } from '@/shared/fullscreen'
+import { guestId } from '@/shared/guest'
 import { tr } from '@/shared/i18n'
 import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -23,7 +24,7 @@ const route = useRoute()
 const router = useRouter()
 const { currentUser } = useSession()
 const { hero, look } = useAvatar()
-const { progress, finish, post } = useProgress(currentUser.value!.userId)
+const { progress, finish, post } = useProgress(currentUser.value?.userId ?? guestId)
 const sound = useGameSound('kaiwa')
 useFullscreen()
 

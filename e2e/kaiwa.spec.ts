@@ -9,6 +9,7 @@ const answers = (id: PersonId, turn: number) => [...talks[id].turns[turn]!.choic
 const bare = (ja: string) => ja.replace(/\[([^|\]]+)\|[^\]]+\]/g, '$1')
 const panel = (page: Page) => page.getByRole('region', { name: 'Hội thoại' })
 async function answer(page: Page, ja: string) {
+  await expect(panel(page).locator('.choices button')).toHaveCount(3)
   const shown = await panel(page).locator('.choices button').evaluateAll(buttons => buttons.map((button) => {
     const copy = button.cloneNode(true) as HTMLElement
     copy.querySelectorAll('rt, i').forEach(extra => extra.remove())
@@ -52,9 +53,27 @@ test('a walk through the street leads to a conversation by mouse and keyboard', 
   await expect(panel(page).getByRole('status')).toContainText('Rất tự nhiên')
 })
 
-test('the 2D version plays a whole conversation and remembers it', async ({ page }) => {
+test('the 2D version plays a whole conversation and keeps it in the account', async ({ page }) => {
   await signIn(page)
-  await mockApi(page, {})
+  const sent: unknown[] = []
+  let online = false
+  let secondsAgo = ''
+  const unexpected = await mockApi(page, {
+    'GET /talk-results': () => ({ body: [{ id: 'clerk', slips: 2 }] }),
+    'PUT /talk-results': (request) => {
+      if (!online) return { status: 503 }
+      sent.push(request.postDataJSON())
+      return { status: 204 }
+    },
+    'PUT /dashboard/talk-plays/:id': (request) => {
+      secondsAgo = new URL(request.url()).searchParams.get('secondsAgo')!
+      sent.push('study day')
+      return { status: 204 }
+    },
+    'GET /vocabs': () => ({ body: { items: [{ id: 'bridge', word: '橋', reading: 'はし' }], totalPages: 1 } }),
+    'GET /grammarpoints': () => ({ body: { items: [], totalPages: 1 } }),
+    'POST /reviewcards/batch': () => ({ body: { addedIds: ['bridge'], alreadyAddedIds: [], missingIds: [] } }),
+  })
   await page.goto('/kaiwa')
   await page.getByRole('link', { name: 'Chỉ đường cho bà cụ' }).click()
   for (const turn of talks.granny.turns.keys()) {
@@ -62,8 +81,20 @@ test('the 2D version plays a whole conversation and remembers it', async ({ page
     await page.keyboard.press('Enter')
   }
   await expect(panel(page)).toContainText('Bạn trả lời tự nhiên ngay từ đầu')
+  await panel(page).getByRole('button', { name: 'Thêm cả bài vào bộ ôn' }).click()
+  await expect(panel(page)).toContainText('Đã thêm 1 thẻ vào bộ ôn.')
   await page.getByRole('button', { name: 'Chào tạm biệt' }).click()
   await expect(page.getByRole('link', { name: 'Chỉ đường cho bà cụ' })).toContainText('Đã xong, tự nhiên cả bài')
+  await expect(page.getByRole('link', { name: 'Mua hai nắm cơm cá hồi' })).toContainText('Đã xong, thử lại 2 lần')
+  await expect(page.getByRole('alert')).toContainText('Kết quả vẫn nằm trên máy này.')
+  await page.reload()
+  await expect(page.getByRole('alert')).toContainText('Kết quả vẫn nằm trên máy này.')
+  online = true
+  await page.getByRole('button', { name: 'Thử lại' }).click()
+  await expect(page.getByRole('alert')).toHaveCount(0)
+  await expect.poll(() => sent).toEqual([{ results: [{ id: 'granny', slips: 0 }] }, 'study day'])
+  expect(secondsAgo).toMatch(/^\d{1,2}$/)
+  expect(unexpected).toEqual([])
 })
 
 test('a device without WebGL goes on in 2D', async ({ page }) => {

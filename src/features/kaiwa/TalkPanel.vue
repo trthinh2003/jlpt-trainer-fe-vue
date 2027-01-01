@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import { useSession } from '@/features/auth/store/session'
+import { wordCard, type StudyCard } from '@/features/path/cards'
+import AddCards from '@/features/path/components/AddCards.vue'
 import { meaningOf, say } from '@/features/path/text'
 import RubyText from '@/shared/components/RubyText.vue'
 import { tr } from '@/shared/i18n'
-import { nextTick, onUnmounted, useTemplateRef, watch } from 'vue'
+import { CardType } from '@/shared/types/api'
+import { computed, nextTick, onUnmounted, useTemplateRef, watch } from 'vue'
 import { codeOf } from './keys'
 import type { Talking } from './useTalking'
 
@@ -11,6 +15,11 @@ const emit = defineEmits<{ leave: [] }>()
 const { talk, state, line, written, shown, explained, aloud, speaking, say: repeat, pick, next } = props.talking
 const panel = useTemplateRef('panel')
 const onward = useTemplateRef('onward')
+const { isAuthenticated } = useSession()
+const cards = computed<StudyCard[]>(() => talk.value ? [
+  ...talk.value.cards.words.map(wordCard),
+  ...talk.value.cards.points.map(([text, level]) => ({ type: CardType.Grammar, text, level })),
+] : [])
 const verdicts = () => [tr('Chưa đúng'), tr('Hiểu được, nhưng chưa tự nhiên'), tr('Rất tự nhiên')]
 
 function proceed() {
@@ -86,6 +95,10 @@ onUnmounted(() => window.removeEventListener('keydown', keydown))
         <ul class="keep">
           <li v-for="[ja, meaning] in talk.keep" :key="ja"><RubyText :text="ja" /><span>{{ meaningOf(meaning) }}</span></li>
         </ul>
+        <section v-if="isAuthenticated" class="cards">
+          <p>{{ tr('Từ và mẫu câu trong cuộc này:') }} <span lang="ja">{{ cards.map(({ text }) => text).join('、') }}</span></p>
+          <AddCards :cards="cards" />
+        </section>
       </template>
       <button ref="onward" type="button" class="onward" @click="proceed">
         {{ state.phase === 'done' ? tr('Chào tạm biệt') : state.picked?.fit === 2 ? tr('Nói tiếp') : tr('Thử câu khác') }} <kbd>E</kbd>
@@ -104,6 +117,8 @@ p { margin:0 }
 button { border:1.5px solid #ddd0c0; border-radius:14px; background:white; color:inherit; min-height:44px; touch-action:manipulation }
 button:focus-visible { outline:3px solid #137876; outline-offset:2px }
 .leave { flex:none; margin-left:auto; padding:0 6px; border:0; background:none; color:#665d78; text-decoration:underline }
+.cards { margin:12px 0 0 }
+.cards p { margin-bottom:6px; font-size:15px; line-height:1.5 }
 .said { font-size:clamp(18px,2vw,23px); font-weight:700; line-height:1.9 }
 .hidden { padding:7px 0 7px 30px; color:#665d78; background:radial-gradient(circle at 11px 50%,#b7282e 0 5px,#0000 5.5px) }
 .speaking { animation:listen 1s infinite alternate }

@@ -1,4 +1,5 @@
 import type { Pair } from '@/features/path/outline'
+import type { Word } from '@/features/path/content/kit'
 import type { Ruby } from '@/shared/ruby'
 
 export const personIds = ['clerk', 'florist', 'student', 'granny', 'officer', 'attendant'] as const
@@ -22,6 +23,8 @@ export interface Talk {
   end: Line
   /** Phrases worth remembering. */
   keep: [Ruby, Pair][]
+  /** From the talk, as the catalog writes them. */
+  cards: { words: Word[]; points: [pattern: string, level: 5 | 4][] }
   /** Something to do in the street with what was heard. */
   errand?: { task: Pair; action: Pair; done: Pair }
 }
@@ -69,6 +72,7 @@ export const talks: Record<PersonId, Talk> = {
     ],
     end: { ja: 'ありがとうございました。またお[越|こ]しくださいませ。', meaning: ['Cảm ơn bạn. Mời bạn lại đến ạ.', 'Thank you very much. Please come again.'] },
     keep: [['〜を[二|ふた]つください', ['Cho tôi hai cái …', 'Two …, please']], ['そのままで[大丈夫|だいじょうぶ]です', ['Để vậy được rồi ạ', 'It is fine as it is']]],
+    cards: { words: [['味', 'あじ', 'vị', 'flavor'], ['袋', 'ふくろ', 'túi', 'bag'], ['二つ', 'ふたつ', 'hai cái', 'two (things)'], ['大丈夫', 'だいじょうぶ', 'ổn, không sao', 'all right']], points: [['〜をください', 5]] },
   },
   florist: {
     name: '[花屋|はなや]さん', role: ['Chủ tiệm hoa', 'Florist'], level: 5,
@@ -105,6 +109,7 @@ export const talks: Record<PersonId, Talk> = {
     ],
     end: { ja: 'ありがとうございます。お[母|かあ]さん、きっと[喜|よろこ]びますよ。', meaning: ['Cảm ơn bạn. Mẹ bạn chắc chắn sẽ vui lắm.', 'Thank you. Your mother will surely be happy.'] },
     keep: [['〜に〜をあげたいんです', ['Tôi muốn tặng … cho …', 'I want to give … to …']], ['それをください', ['Cho tôi cái đó', 'I will take that one']]],
+    cards: { words: [['花', 'はな', 'hoa', 'flower'], ['色', 'いろ', 'màu', 'color'], ['探す', 'さがす', 'tìm', 'to look for'], ['喜ぶ', 'よろこぶ', 'vui mừng', 'to be pleased']], points: [['〜たい', 5], ['〜んです／〜のです', 4]] },
   },
   student: {
     name: 'ゆいちゃん', role: ['Bạn cùng lớp', 'Classmate'], level: 4,
@@ -141,6 +146,7 @@ export const talks: Record<PersonId, Talk> = {
     ],
     end: { ja: 'オッケー！[楽|たの]しみにしてるね。', meaning: ['OK! Tớ mong đến hôm đó lắm.', 'Okay! I am looking forward to it.'] },
     keep: [['〜はちょっと…', ['… thì hơi kẹt (từ chối khéo)', '… is a bit difficult (a gentle no)']], ['〜に〜で[会|あ]おう', ['Gặp nhau lúc … ở … nhé', 'Let us meet at … in …']]],
+    cards: { words: [['映画', 'えいが', 'phim', 'movie'], ['会う', 'あう', 'gặp', 'to meet'], ['土曜日', 'どようび', 'thứ Bảy', 'Saturday'], ['日曜日', 'にちようび', 'Chủ nhật', 'Sunday'], ['楽しみ', 'たのしみ', 'niềm mong đợi', 'something to look forward to']], points: [['〜おう／〜よう', 4]] },
   },
   granny: {
     name: 'おばあさん', role: ['Bà cụ đang tìm nhà ga', 'An elderly lady looking for the station'], level: 4,
@@ -168,6 +174,7 @@ export const talks: Record<PersonId, Talk> = {
     ],
     end: { ja: 'では、[行|い]ってみますね。', meaning: ['Vậy bà đi thử nhé.', 'Then I will go that way.'] },
     keep: [['まっすぐ[行|い]って、〜を[渡|わた]る', ['Đi thẳng rồi băng qua …', 'Go straight and cross …']], ['お[気|き]をつけて', ['Đi cẩn thận nhé', 'Take care on your way']]],
+    cards: { words: [['まっすぐ', 'まっすぐ', 'đi thẳng', 'straight'], ['渡る', 'わたる', 'băng qua', 'to cross'], ['橋', 'はし', 'cầu', 'bridge'], ['駅', 'えき', 'nhà ga', 'station']], points: [['〜てください', 5], ['〜ば', 4], ['〜てみる', 4]] },
   },
   officer: {
     name: 'お[巡|まわ]りさん', role: ['Cảnh sát khu phố', 'Neighborhood police officer'], level: 4,
@@ -194,6 +201,7 @@ export const talks: Record<PersonId, Talk> = {
     ],
     end: { ja: 'どういたしまして。[気|き]をつけて。', meaning: ['Không có gì. Đi cẩn thận nhé.', 'You are welcome. Take care.'] },
     keep: [['この[近|ちか]くに〜はありますか', ['Gần đây có … không?', 'Is there a … near here?']], ['〜と〜の[間|あいだ]', ['ở giữa … và …', 'between … and …']]],
+    cards: { words: [['ポスト', 'ポスト', 'hòm thư', 'postbox'], ['近く', 'ちかく', 'ở gần', 'nearby'], ['赤い', 'あかい', 'đỏ', 'red'], ['すぐ', 'すぐ', 'ngay', 'right away']], points: [['〜がある／〜がいる', 5]] },
     errand: {
       task: ['Tự tìm hòm thư theo lời chỉ', 'Find the postbox from what you heard'],
       action: ['Gửi thư', 'Post the letter'],
@@ -234,5 +242,6 @@ export const talks: Record<PersonId, Talk> = {
     ],
     end: { ja: 'はい。[行|い]ってらっしゃいませ。', meaning: ['Vâng. Chúc bạn đi vui vẻ.', 'That is right. Have a good trip.'] },
     keep: [['〜に[行|い]きたいんですが…', ['Tôi muốn đến … (nhờ giúp)', 'I would like to go to … (asking for help)']], ['どのくらい[時間|じかん]がかかりますか', ['Mất khoảng bao lâu?', 'How long does it take?']]],
+    cards: { words: [['電車', 'でんしゃ', 'tàu điện', 'train'], ['乗る', 'のる', 'lên tàu, xe', 'to get on'], ['時間', 'じかん', 'thời gian', 'time'], ['かかる', 'かかる', 'mất (thời gian)', 'to take (time)'], ['次', 'つぎ', 'tiếp theo', 'next']], points: [['〜たい', 5], ['〜んです／〜のです', 4]] },
   },
 }

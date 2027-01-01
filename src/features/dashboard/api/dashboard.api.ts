@@ -18,6 +18,10 @@ export const dashboardApi = {
   recordStall(id: string): Promise<void> {
     return request(`/dashboard/stall-plays/${id}`, { method: 'PUT' })
   },
+  /** The same for a finished conversation, on the day it ended. */
+  recordTalk(id: string, secondsAgo: number): Promise<void> {
+    return request(`/dashboard/talk-plays/${id}?secondsAgo=${secondsAgo}`, { method: 'PUT' })
+  },
   offerRecommendations(cardType: CardType, level: JlptLevel, signal: AbortSignal): Promise<StudyRecommendation[]> {
     return request('/dashboard/study-recommendations', {
       method: 'POST', body: JSON.stringify({ cardType, level } satisfies OfferStudyRecommendationsRequest), signal,

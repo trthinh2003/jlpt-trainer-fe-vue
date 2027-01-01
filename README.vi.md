@@ -143,7 +143,7 @@ Mở **Luyện tập → Bộ ôn cá nhân** để tìm thẻ đã lưu và xem
 
 Ảnh minh họa từ vựng xuất hiện sau khi lật thẻ. Khi ảnh tải lỗi, chọn **Tải lại ảnh** hoặc tiếp tục chấm thẻ. Quản lý kho có thể tải hoặc gỡ ảnh trong phần sửa từ.
 
-Mở **Bài học video** từ thanh điều hướng kho, chọn cấp JLPT và bấm xem để phát hoặc tua MP4. Quản lý kho dùng **Đăng video** để xuất bản và **Gỡ bài** để gỡ khỏi danh sách.
+Mở **Bài học video** từ thanh điều hướng kho, chọn cấp JLPT và bấm xem để phát hoặc tua MP4. Quản lý kho dùng **Đăng video** để xuất bản và **Gỡ bài** để gỡ khỏi danh sách. **Ẩn bài** giấu một bài video hoặc audio khỏi người học, **Hiện bài** cho họ xem lại.
 
 Mở **Học qua audio** để nghe, đọc lời Nhật theo thời gian phát hoặc bấm vào câu để tua. Khi nghe xong, các từ được chọn cho bài nghe hiện lần lượt và có thể thêm vào bộ ôn. Quản lý kho bấm **Lời tiếng Anh** ở từng bài để dịch từng câu hoặc nạp file `.lrc`. Người xem nghĩa tiếng Anh sẽ thấy lời này dưới câu Nhật.
 

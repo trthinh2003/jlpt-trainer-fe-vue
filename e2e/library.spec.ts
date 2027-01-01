@@ -7,7 +7,7 @@ const noPermission = 'Bạn không có quyền thay đổi kho học liệu.'
 const dog = {
   id: 'vocab-1', word: '犬', reading: 'いぬ', meaning: 'chó cưng', exampleSentence: null, exampleSentenceMeaning: null, level: 5, hasImage: true,
 }
-const lesson = { id: 'lesson-1', title: 'Bài 1', description: null, level: 5 }
+const lesson = { id: 'lesson-1', title: 'Bài 1', description: null, level: 5, isHidden: false }
 const workbook = { name: 'words.xlsx', mimeType: 'application/vnd.ms-excel', buffer: Buffer.from('demo') }
 const picture = { name: 'dog.png', mimeType: 'image/png', buffer: Buffer.from('demo') }
 
@@ -178,16 +178,63 @@ test('reloads an audio lesson and offers its words at the end', async ({ page })
   expect(unexpected).toEqual([])
 })
 
-test('tells a removed video from one that can be reloaded', async ({ page }) => {
+for (const path of ['/audio-lessons', '/video-lessons']) {
+  test(`hides a lesson from learners and shows it again on ${path}`, async ({ page }) => {
+    const sent: unknown[] = []
+    const replies = inTurn(busy, { status: 204 }, { status: 204 }, forbidden)
+    const hidden = new Map([['lesson-2', 'Bài 2'], ['lesson-3', 'Bài 3']])
+    page.on('response', (response) => {
+      if (response.status() === 404) hidden.delete('lesson-2')
+      if (response.status() === 403) hidden.clear()
+    })
+    const unexpected = await manage(page, path, {
+      [`GET ${path}`]: () => paged([lesson, ...[...hidden].map(([id, title]) => ({ ...lesson, id, title, isHidden: true }))]),
+      [`PUT ${path}/lesson-2/visibility`]: () => ({ status: 404 }),
+      [`GET ${path}/lesson-3/playback`]: () => busy,
+      [`PUT ${path}/lesson-1/visibility`]: (request) => {
+        sent.push(request.postDataJSON())
+        return replies(request)
+      },
+    })
+    const marks = page.getByText('Đang ẩn', { exact: true })
+    await expect(marks).toHaveCount(2)
+    await page.getByRole('button', { name: 'Hiện Bài 2' }).click()
+    await expect(page.getByRole('heading', { name: 'Bài 2' })).toHaveCount(0)
+    await page.getByRole('button', { name: /^(Nghe|Xem) Bài 3$/ }).click()
+    const player = page.getByRole('region', { name: /^Trình phát/ })
+    await expect(player).toBeVisible()
+    await page.getByLabel('Cấp JLPT').selectOption('5')
+    await page.getByRole('button', { name: 'Ẩn Bài 1' }).click()
+    await expect(page.getByRole('alert')).toHaveText('Kho đang bận.')
+    await expect(marks).toHaveCount(1)
+    await page.getByRole('button', { name: 'Ẩn Bài 1' }).click()
+    await expect(page.getByText('Đã ẩn “Bài 1” với người học.')).toBeVisible()
+    await expect(marks).toHaveCount(2)
+    await page.getByRole('button', { name: 'Hiện Bài 1' }).click()
+    await expect(page.getByText('Người học đã thấy lại “Bài 1”.')).toBeVisible()
+    await expect(marks).toHaveCount(1)
+    await page.getByRole('button', { name: 'Ẩn Bài 1' }).click()
+    await expect(page.getByRole('alert')).toHaveText(noPermission)
+    await expect(page.getByRole('button', { name: 'Ẩn Bài 1' })).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Bài 1' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Bài 3' })).toHaveCount(0)
+    await expect(player).toHaveCount(0)
+    expect(sent).toEqual([{ isHidden: true }, { isHidden: true }, { isHidden: false }, { isHidden: true }])
+    expect(unexpected).toEqual([])
+  })
+}
+
+test('reloads a video that was hidden or failed', async ({ page }) => {
   await manage(page, '/video-lessons', {
     'GET /video-lessons': () => paged([lesson, { ...lesson, id: 'lesson-2', title: 'Bài 2' }]),
-    'GET /video-lessons/lesson-1/playback': () => ({ status: 404 }),
+    'GET /video-lessons/lesson-1/playback': inTurn({ status: 404 }, { body: { url: 'https://media.example.invalid/a.wav', expiresAt: '' } }),
     'GET /video-lessons/lesson-2/playback': inTurn(busy, { body: { url: 'https://media.example.invalid/a.wav', expiresAt: '' } }),
   })
   await page.getByRole('button', { name: 'Xem Bài 1' }).click()
   const player = page.getByRole('region', { name: 'Trình phát bài học' })
-  await expect(player.getByRole('status')).toHaveText('Bài học đã được gỡ.')
-  await expect(player.getByRole('button', { name: 'Tải lại video' })).toHaveCount(0)
+  await expect(player.getByRole('status')).toHaveText('Bài này đang ẩn hoặc đã gỡ.')
+  await player.getByRole('button', { name: 'Tải lại video' }).click()
+  await expect(player.locator('video')).toBeVisible()
 
   await page.getByRole('button', { name: 'Xem Bài 2' }).click()
   await expect(player.getByRole('status')).toHaveText('Kho đang bận.')

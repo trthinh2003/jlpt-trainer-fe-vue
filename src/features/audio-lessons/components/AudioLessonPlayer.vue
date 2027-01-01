@@ -4,6 +4,7 @@ import { tr } from '@/shared/i18n'
 import { onMounted, ref } from 'vue'
 import CatalogReviewAction from '@/features/catalog/components/CatalogReviewAction.vue'
 import { useCatalogReview } from '@/features/catalog/composables/useCatalogReview'
+import { hasStatus } from '@/shared/api/http'
 import { useRequest } from '@/shared/api/useRequest'
 import AppLoading from '@/shared/components/AppLoading.vue'
 import PronunciationButton from '@/shared/components/PronunciationButton.vue'
@@ -30,7 +31,8 @@ const { error: reviewError } = review
 
 function loadPlayback(): Promise<void> {
   playback.value = undefined
-  return media.run((signal) => audioLessonsApi.playback(props.lesson.id, signal), (found) => { playback.value = found })
+  return media.run((signal) => audioLessonsApi.playback(props.lesson.id, signal), (found) => { playback.value = found },
+    (cause) => { if (hasStatus(cause, 404)) media.error = 'Bài này đang ẩn hoặc đã gỡ.' })
 }
 
 function audioError(positionMs: number): void {

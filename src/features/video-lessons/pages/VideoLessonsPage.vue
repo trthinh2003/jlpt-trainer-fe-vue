@@ -39,11 +39,20 @@ function selectFile(event: Event): void {
   file.value = write.error ? undefined : next
 }
 
-function writeFailed(cause: unknown): void {
+function removed(lesson: VideoLesson): Promise<void> {
+  if (selected.value?.id === lesson.id) selected.value = undefined
+  return load(result.value?.pageNumber)
+}
+
+function writeFailed(cause: unknown, lesson?: VideoLesson): void {
+  if (lesson && hasStatus(cause, 404)) void removed(lesson)
   if (!hasStatus(cause, 403)) return
   showEditor.value = false
   write.error = 'Bạn không có quyền thay đổi kho học liệu.'
   refreshAfterForbidden()
+  // Hidden lessons are only for managers.
+  if (selected.value?.isHidden) selected.value = undefined
+  void load(result.value?.pageNumber)
 }
 
 async function publish(): Promise<void> {
@@ -63,14 +72,24 @@ async function publish(): Promise<void> {
   sent.value = undefined
 }
 
+async function toggle(lesson: VideoLesson): Promise<void> {
+  if (write.loading) return
+  const isHidden = !lesson.isHidden
+  feedback.value = ''
+  await write.run((signal) => videoLessonsApi.setVisibility(lesson.id, isHidden, signal), () => {
+    // The list may have been read again since.
+    for (const shown of [selected.value, ...result.value?.items ?? []]) if (shown?.id === lesson.id) shown.isHidden = isHidden
+    feedback.value = isHidden ? tr('Đã ẩn “{0}” với người học.', [lesson.title]) : tr('Người học đã thấy lại “{0}”.', [lesson.title])
+  }, (cause) => writeFailed(cause, lesson))
+}
+
 async function unpublish(lesson: VideoLesson): Promise<void> {
   if (write.loading || !window.confirm(tr('Gỡ bài học “{0}”?', [lesson.title]))) return
   feedback.value = ''
   await write.run((signal) => videoLessonsApi.unpublish(lesson.id, signal), () => {
-    if (selected.value?.id === lesson.id) selected.value = undefined
     feedback.value = tr('Đã gỡ bài học.')
-    return load(result.value?.pageNumber)
-  }, writeFailed)
+    return removed(lesson)
+  }, (cause) => writeFailed(cause, lesson))
 }
 
 void load()
@@ -118,7 +137,7 @@ void load()
 
     <div class="toolbar">
       <label for="lessons-filter">{{ tr('Cấp JLPT') }}</label>
-      <select id="lessons-filter" v-model.number="filter" @change="load()">
+      <select id="lessons-filter" v-model.number="filter" :disabled="write.loading" @change="load()">
         <option value="">{{ tr('Tất cả') }}</option>
         <option v-for="level in levels" :key="level" :value="level">N{{ level }}</option>
       </select>
@@ -132,20 +151,22 @@ void load()
     <div v-else-if="result" class="vocab-list">
       <article v-for="lesson in result.items" :key="lesson.id" class="vocab-card lesson-item">
         <div>
-          <div class="word-line"><h2>{{ lesson.title }}</h2><span class="level-badge">N{{ lesson.level }}</span></div>
+          <div class="word-line"><h2>{{ lesson.title }}</h2><span class="level-badge">N{{ lesson.level }}</span><span v-if="lesson.isHidden" class="level-badge hidden-lesson">{{ tr('Đang ẩn') }}</span></div>
           <p v-if="lesson.description" class="muted lesson-description">{{ lesson.description }}</p>
         </div>
         <div class="lesson-actions">
           <button class="primary-button" type="button" :aria-label="`Xem ${lesson.title}`"
             :disabled="selected?.id === lesson.id" @click="selected = lesson">{{ tr('Xem video') }}</button>
+          <button v-if="canManageCatalog" class="text-button" type="button" :disabled="write.loading"
+            :aria-label="lesson.isHidden ? tr('Hiện {0}', [lesson.title]) : tr('Ẩn {0}', [lesson.title])" @click="toggle(lesson)">{{ lesson.isHidden ? tr('Hiện bài') : tr('Ẩn bài') }}</button>
           <button v-if="canManageCatalog" class="text-button danger" type="button" :disabled="write.loading"
             :aria-label="tr('Gỡ {0}', [lesson.title])" @click="unpublish(lesson)">{{ tr('Gỡ bài') }}</button>
         </div>
       </article>
       <nav v-if="totalPages > 1" class="pagination" :aria-label="tr('Phân trang bài học')">
-        <button type="button" :disabled="result.pageNumber === 1" @click="load(result.pageNumber - 1)">{{ tr('Trước') }}</button>
+        <button type="button" :disabled="write.loading || result.pageNumber === 1" @click="load(result.pageNumber - 1)">{{ tr('Trước') }}</button>
         <span>{{ tr('Trang') }} {{ result.pageNumber }} / {{ totalPages }}</span>
-        <button type="button" :disabled="result.pageNumber === totalPages" @click="load(result.pageNumber + 1)">{{ tr('Sau') }}</button>
+        <button type="button" :disabled="write.loading || result.pageNumber === totalPages" @click="load(result.pageNumber + 1)">{{ tr('Sau') }}</button>
       </nav>
     </div>
   </main>

@@ -298,6 +298,7 @@ h2 {
   font-size: 12px;
   font-weight: 700;
 }
+.level-badge.hidden-lesson { background: #f8ddd8; color: #8c2620; }
 .reading {
   margin: 4px 0 10px;
   font-size: 13px;

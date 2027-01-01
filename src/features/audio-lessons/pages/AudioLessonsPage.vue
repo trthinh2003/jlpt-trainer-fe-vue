@@ -39,6 +39,20 @@ function forbidden(): void {
   translating.value = undefined
   removal.error = 'Bạn không có quyền thay đổi kho học liệu.'
   refreshAfterForbidden()
+  // Hidden lessons are only for managers.
+  if (selected.value?.isHidden) selected.value = undefined
+  void load(result.value?.pageNumber)
+}
+
+function removed(lesson: AudioLesson): Promise<void> {
+  if (selected.value?.id === lesson.id) selected.value = undefined
+  if (translating.value?.id === lesson.id) translating.value = undefined
+  return load(result.value?.pageNumber)
+}
+
+function writeFailed(cause: unknown, lesson: AudioLesson): void {
+  if (hasStatus(cause, 403)) forbidden()
+  else if (hasStatus(cause, 404)) void removed(lesson)
 }
 
 function published(level: JlptLevel): void {
@@ -54,15 +68,24 @@ function translated(): void {
   revision.value++
 }
 
+async function toggle(lesson: AudioLesson): Promise<void> {
+  if (removal.loading || uploading.value) return
+  const isHidden = !lesson.isHidden
+  feedback.value = ''
+  await removal.run((signal) => audioLessonsApi.setVisibility(lesson.id, isHidden, signal), () => {
+    // The list may have been read again since.
+    for (const shown of [selected.value, ...result.value?.items ?? []]) if (shown?.id === lesson.id) shown.isHidden = isHidden
+    feedback.value = isHidden ? tr('Đã ẩn “{0}” với người học.', [lesson.title]) : tr('Người học đã thấy lại “{0}”.', [lesson.title])
+  }, (cause) => writeFailed(cause, lesson))
+}
+
 async function unpublish(lesson: AudioLesson): Promise<void> {
   if (removal.loading || uploading.value || !window.confirm(tr('Gỡ bài nghe “{0}”?', [lesson.title]))) return
   feedback.value = ''
   await removal.run((signal) => audioLessonsApi.unpublish(lesson.id, signal), () => {
-    if (selected.value?.id === lesson.id) selected.value = undefined
-    if (translating.value?.id === lesson.id) translating.value = undefined
     feedback.value = tr('Đã gỡ bài nghe.')
-    return load(result.value?.pageNumber)
-  }, (cause) => { if (hasStatus(cause, 403)) forbidden() })
+    return removed(lesson)
+  }, (cause) => writeFailed(cause, lesson))
 }
 
 void load()
@@ -86,7 +109,7 @@ void load()
     <AudioLessonPlayer v-if="selected" :key="`${selected.id}-${revision}`" :lesson="selected" />
     <div class="toolbar">
       <label for="audio-filter">{{ tr('Cấp JLPT') }}</label>
-      <select id="audio-filter" v-model.number="filter" @change="load()">
+      <select id="audio-filter" v-model.number="filter" :disabled="removal.loading" @change="load()">
         <option value="">{{ tr('Tất cả') }}</option>
         <option v-for="level in levels" :key="level" :value="level">N{{ level }}</option>
       </select>
@@ -99,20 +122,22 @@ void load()
     <p v-else-if="result?.items.length === 0" class="muted status">{{ tr('Chưa có bài nghe ở cấp này.') }}</p>
     <div v-else-if="result" class="vocab-list">
       <article v-for="lesson in result.items" :key="lesson.id" class="vocab-card lesson">
-        <div class="word-line"><h2>{{ lesson.title }}</h2><span class="level-badge">N{{ lesson.level }}</span></div>
+        <div class="word-line"><h2>{{ lesson.title }}</h2><span class="level-badge">N{{ lesson.level }}</span><span v-if="lesson.isHidden" class="level-badge hidden-lesson">{{ tr('Đang ẩn') }}</span></div>
         <div class="actions">
           <button type="button" class="primary-button" :aria-label="tr('Nghe {0}', [lesson.title])"
             :disabled="selected?.id === lesson.id" @click="selected = lesson">{{ tr('Nghe bài') }}</button>
           <button v-if="canManageCatalog" type="button" class="text-button" :aria-label="tr('Lời tiếng Anh của {0}', [lesson.title])"
             :aria-expanded="translating?.id === lesson.id" @click="translating = lesson; feedback = ''">{{ tr('Lời tiếng Anh') }}</button>
+          <button v-if="canManageCatalog" type="button" class="text-button" :aria-label="lesson.isHidden ? tr('Hiện {0}', [lesson.title]) : tr('Ẩn {0}', [lesson.title])"
+            :disabled="uploading || removal.loading" @click="toggle(lesson)">{{ lesson.isHidden ? tr('Hiện bài') : tr('Ẩn bài') }}</button>
           <button v-if="canManageCatalog" type="button" class="text-button danger" :aria-label="tr('Gỡ {0}', [lesson.title])"
             :disabled="uploading || removal.loading" @click="unpublish(lesson)">{{ tr('Gỡ bài') }}</button>
         </div>
       </article>
       <nav v-if="totalPages > 1" class="pagination" :aria-label="tr('Phân trang bài nghe')">
-        <button type="button" :disabled="result.pageNumber === 1" @click="load(result.pageNumber - 1)">{{ tr('Trước') }}</button>
+        <button type="button" :disabled="removal.loading || result.pageNumber === 1" @click="load(result.pageNumber - 1)">{{ tr('Trước') }}</button>
         <span>{{ tr('Trang') }} {{ result.pageNumber }} / {{ totalPages }}</span>
-        <button type="button" :disabled="result.pageNumber === totalPages" @click="load(result.pageNumber + 1)">{{ tr('Sau') }}</button>
+        <button type="button" :disabled="removal.loading || result.pageNumber === totalPages" @click="load(result.pageNumber + 1)">{{ tr('Sau') }}</button>
       </nav>
     </div>
   </main>

@@ -10,14 +10,12 @@ const props = defineProps<{ lesson: VideoLesson }>()
 const player = ref<HTMLVideoElement>()
 const url = ref('')
 const video = useRequest()
-const unavailable = ref(false)
 let position = 0
 
 function loadVideo(): Promise<void> {
   url.value = ''
   return video.run((signal) => videoLessonsApi.playback(props.lesson.id, signal), (playback) => { url.value = playback.url }, (cause) => {
-    unavailable.value = hasStatus(cause, 404)
-    if (unavailable.value) video.error = 'Bài học đã được gỡ.'
+    if (hasStatus(cause, 404)) video.error = 'Bài này đang ẩn hoặc đã gỡ.'
   })
 }
 
@@ -46,7 +44,7 @@ void loadVideo()
     <AppLoading v-if="video.loading" compact :label="tr('Đang tải video…')" />
     <div v-else-if="video.error">
       <p class="error" role="status">{{ video.error }}</p>
-      <button v-if="!unavailable" class="text-button" type="button" @click="loadVideo">{{ tr('Tải lại video') }}</button>
+      <button class="text-button" type="button" @click="loadVideo">{{ tr('Tải lại video') }}</button>
     </div>
     <video v-else-if="url" ref="player" :src="url" :aria-label="lesson.title"
       controls playsinline preload="metadata" @error="playbackError"

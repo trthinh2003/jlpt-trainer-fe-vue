@@ -34,6 +34,7 @@ export interface components {
             id: string;
             title: string;
             level: components["schemas"]["JlptLevel"];
+            isHidden: boolean;
         };
         AudioLessonPage: {
             items: components["schemas"]["AudioLessonItem"][];
@@ -258,6 +259,9 @@ export interface components {
             round: number;
             recap: boolean;
             completed: boolean;
+        };
+        LessonVisibility: {
+            isHidden: boolean;
         };
         LinkExternalLoginCommand: {
             ticket: string;
@@ -570,6 +574,7 @@ export interface components {
             title: string;
             description: string | null;
             level: components["schemas"]["JlptLevel"];
+            isHidden: boolean;
         };
         VideoLessonPage: {
             items: components["schemas"]["VideoLessonItem"][];
@@ -638,6 +643,7 @@ export type GrammarPointDto = components['schemas']['GrammarPointDto'];
 export type HeatmapEntryDto = components['schemas']['HeatmapEntryDto'];
 export type KanjiDto = components['schemas']['KanjiDto'];
 export type LessonProgress = components['schemas']['LessonProgress'];
+export type LessonVisibility = components['schemas']['LessonVisibility'];
 export type LinkExternalLoginCommand = components['schemas']['LinkExternalLoginCommand'];
 export type LoginCommand = components['schemas']['LoginCommand'];
 export type LookupWordResultDto = components['schemas']['LookupWordResultDto'];

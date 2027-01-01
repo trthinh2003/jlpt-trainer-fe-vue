@@ -1,5 +1,5 @@
 import { request } from '@/shared/api/http'
-import type { PreviewAudioLyrics, TranslationBody } from '@/shared/api/schema'
+import type { LessonVisibility, PreviewAudioLyrics, TranslationBody } from '@/shared/api/schema'
 import type { JlptLevel } from '@/shared/types/api'
 import type { AudioLessonPage, AudioLessonWord, AudioPlayback, LyricLine } from '../types'
 import { readAudioPlayback, readLyricTimeline } from './audio-lessons.responses'
@@ -29,6 +29,9 @@ export const audioLessonsApi = {
   },
   translate(id: string, lyrics: string, signal: AbortSignal): Promise<void> {
     return request(`${path(id)}/english-lyrics`, { method: 'PUT', body: JSON.stringify({ lyrics } satisfies TranslationBody), signal })
+  },
+  setVisibility(id: string, isHidden: boolean, signal: AbortSignal): Promise<void> {
+    return request(`${path(id)}/visibility`, { method: 'PUT', body: JSON.stringify({ isHidden } satisfies LessonVisibility), signal })
   },
   unpublish(id: string, signal: AbortSignal): Promise<void> {
     return request(path(id), { method: 'DELETE', signal })

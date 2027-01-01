@@ -12,9 +12,11 @@ The JLPT Trainer learning interface, built with Vue 3, the Composition API, Type
 
 The screenshots use sample data. Select an image to enlarge it.
 
+No account is needed to browse vocabulary, kanji and grammar, take the placement quiz, try the first lessons of each path and hold one conversation. Everything else opens after signing in, and what was tried moves into the account.
+
 ## Language settings
 
-Use the globe on the sign-in screen or in the header to choose English or Vietnamese. The app starts with the first supported browser language and remembers your choice on this device. Under **Card meanings**, follow the interface, choose either language, or show both.
+Use the globe in the header or on the sign-in screen to choose English or Vietnamese. The app starts with the first supported browser language and remembers your choice on this device. Under **Card meanings**, follow the interface, choose either language, or show both.
 
 The bundled glossary covers the vocabulary, kanji, grammar and example sentences of the study catalog, and loads only when you show English meanings. Entries you add or edit keep their original text until the glossary has them. If two quiz choices share an English meaning, each one also shows its original. A quiz keeps all its original choices if any of them has no translation. Search and editing use the original catalog text.
 
@@ -48,11 +50,11 @@ Sign in and open **Games** in the header.
 
 ## Conversations
 
-Sign in and open **Practice**, then **Conversations** (`/kaiwa`). You walk your character along a street in front of a station and talk to six people: a store clerk, a florist, a classmate, an old lady, a police officer and a station attendant. Each conversation has a task, such as buying two rice balls or asking for directions.
+Open **Practice**, then **Conversations** (`/kaiwa`). The store clerk talks to everyone, the other five after signing in. You walk your character along a street in front of a station and talk to six people: a store clerk, a florist, a classmate, an old lady, a police officer and a station attendant. Each conversation has a task, such as buying two rice balls or asking for directions.
 
 - **Moving** — `W` `A` `S` `D` or the arrow keys walk, and moving the mouse turns the camera. Press `E` near somebody to talk. On a phone, use the joystick and swipe to look around.
 - **Answering** — Listen first, then pick the most natural of three replies with the mouse or `1` to `3`. A reply that is rude or slightly off still gets a friendly reaction, and a short note explains why.
-- **2D version** — **Lighter 2D version** has the same conversations without walking. Devices that cannot draw the 3D street switch to it by themselves. Finished conversations are remembered in this browser.
+- **2D version** — **Lighter 2D version** has the same conversations without walking. Devices that cannot draw the 3D street switch to it by themselves. Finished conversations are saved to your account, count as a study day, and their words can go straight into your review queue.
 
 The conversations are in [talks.ts](src/features/kaiwa/talks.ts). Each turn needs one natural answer, and `npm test` checks that and the readings.
 
@@ -167,6 +169,6 @@ Open **Practice → Quizzes** to choose vocabulary, kanji or grammar and a JLPT 
 
 Open **Progress** in the header to see 84 days of review activity in Vietnam time, card mastery by type, and recent quiz scores. Run the backend's `AddReviewEvents` migration first.
 
-`VITE_API_BASE_URL` defaults to `/api`. For deployment, configure a reverse proxy for `/api` or set the variable to the API URL before building. See `.env.example` for the configuration format. Keep tokens and secrets out of Vite environment variables.
+The app always calls the API at `/api` on its own origin, so a deployment needs a reverse proxy for `/api`. Keep tokens and secrets out of Vite environment variables.
 
-The app keeps the existing `jlpt_token` and `jlpt_user` keys in localStorage. If a protected request returns `401`, the app clears the session and opens the sign-in page.
+The session lives in an `HttpOnly` cookie that the app cannot read. localStorage only holds the account's name, email and ID under `jlpt_user`, and the ID goes out with each request as `X-Account-Id`. If a protected request returns `401`, the app clears the session and opens the sign-in page.

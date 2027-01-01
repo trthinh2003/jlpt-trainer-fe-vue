@@ -12,9 +12,11 @@ Frontend Vue 3 (Composition API), TypeScript và Vite cho JLPT Trainer. Ứng d�
 
 Ảnh dùng dữ liệu mẫu. Chọn ảnh để xem kích thước đầy đủ.
 
+Chưa có tài khoản vẫn xem được từ vựng, kanji, ngữ pháp, làm quiz đầu vào, học thử những buổi đầu của từng lộ trình và nói thử một cuộc hội thoại. Các phần khác mở sau khi đăng nhập, kết quả học thử được chuyển vào tài khoản.
+
 ## Ngôn ngữ
 
-Bấm hình địa cầu ở trang đăng nhập hoặc trên thanh điều hướng để chọn tiếng Việt hoặc tiếng Anh. Lần đầu mở, ứng dụng chọn ngôn ngữ hỗ trợ đầu tiên trong danh sách của trình duyệt. Trình duyệt sẽ nhớ lựa chọn của bạn. Mục **Nghĩa thẻ** cho phép dùng ngôn ngữ giao diện, chọn riêng tiếng Việt, tiếng Anh hoặc xem song ngữ.
+Bấm hình địa cầu trên thanh điều hướng hoặc ở trang đăng nhập để chọn tiếng Việt hoặc tiếng Anh. Lần đầu mở, ứng dụng chọn ngôn ngữ hỗ trợ đầu tiên trong danh sách của trình duyệt. Trình duyệt sẽ nhớ lựa chọn của bạn. Mục **Nghĩa thẻ** cho phép dùng ngôn ngữ giao diện, chọn riêng tiếng Việt, tiếng Anh hoặc xem song ngữ.
 
 Từ điển đi kèm phủ từ vựng, kanji, ngữ pháp và câu ví dụ của kho học liệu, chỉ tải khi bạn xem nghĩa tiếng Anh. Mục bạn tự thêm hoặc sửa giữ nguyên văn cho tới khi có trong từ điển. Hai đáp án dịch giống nhau thì hiện kèm nghĩa gốc để phân biệt. Nếu có đáp án chưa dịch được, toàn bộ lựa chọn của câu đó hiện theo bản gốc. Tìm kiếm và chỉnh sửa vẫn dùng dữ liệu gốc trong kho.
 
@@ -48,11 +50,11 @@ Danh sách buổi nằm ở [outline.ts](src/features/path/outline.ts), nội du
 
 ## Hội thoại
 
-Đăng nhập, mở **Luyện tập** rồi chọn **Hội thoại** (`/kaiwa`). Bạn đưa nhân vật của mình đi dọc con phố trước nhà ga và nói chuyện với sáu người: nhân viên cửa hàng, chủ tiệm hoa, bạn cùng lớp, bà cụ, cảnh sát khu phố và nhân viên nhà ga. Mỗi cuộc nói chuyện có một việc cần làm, như mua hai nắm cơm hay hỏi đường.
+Mở **Luyện tập** rồi chọn **Hội thoại** (`/kaiwa`). Ai cũng nói thử được với nhân viên cửa hàng, năm người còn lại cần đăng nhập. Bạn đưa nhân vật của mình đi dọc con phố trước nhà ga và nói chuyện với sáu người: nhân viên cửa hàng, chủ tiệm hoa, bạn cùng lớp, bà cụ, cảnh sát khu phố và nhân viên nhà ga. Mỗi cuộc nói chuyện có một việc cần làm, như mua hai nắm cơm hay hỏi đường.
 
 - **Di chuyển** — `W` `A` `S` `D` hoặc phím mũi tên để đi, di chuột để xoay góc nhìn. Lại gần ai thì bấm `E` để nói chuyện. Trên điện thoại, dùng cần điều khiển và vuốt màn hình để nhìn quanh.
 - **Trả lời** — Nghe trước, rồi chọn câu tự nhiên nhất trong ba câu bằng chuột hoặc phím `1` đến `3`. Câu hơi thô hay lệch ý vẫn được đáp lại vui vẻ, kèm lời giải thích ngắn.
-- **Bản 2D** — **Bản 2D nhẹ máy** có đủ các cuộc nói chuyện mà không cần đi lại. Máy không vẽ được phố 3D sẽ tự chuyển sang bản này. Trình duyệt nhớ những cuộc nói chuyện đã xong.
+- **Bản 2D** — **Bản 2D nhẹ máy** có đủ các cuộc nói chuyện mà không cần đi lại. Máy không vẽ được phố 3D sẽ tự chuyển sang bản này. Cuộc nói chuyện đã xong lưu vào tài khoản, được tính là ngày học, và thêm được từ trong đó vào bộ ôn.
 
 Nội dung nằm ở [talks.ts](src/features/kaiwa/talks.ts). Mỗi lượt có đúng một câu tự nhiên, `npm test` kiểm tra điều này và cách đọc.
 
@@ -167,6 +169,6 @@ Mở **Luyện tập → Bài luyện** để chọn từ vựng, Kanji hoặc n
 
 Mở **Tiến độ** trên thanh menu để xem lịch ôn trong 84 ngày theo giờ Việt Nam, mức độ ghi nhớ theo loại thẻ và điểm bài luyện gần đây. Áp dụng migration `AddReviewEvents` ở backend trước.
 
-`VITE_API_BASE_URL` mặc định là `/api`. Với bản triển khai, cấu hình reverse proxy cho `/api` hoặc đặt biến này thành URL API phù hợp trước khi build. Xem `.env.example` để biết định dạng cấu hình. Giữ token và secret ngoài các biến Vite.
+Ứng dụng luôn gọi API ở `/api` trên cùng tên miền, nên khi triển khai cần reverse proxy cho `/api`. Giữ token và secret ngoài các biến Vite.
 
-Phiên đăng nhập giữ khóa localStorage `jlpt_token` và `jlpt_user` từ frontend cũ. Khi API trả 401 ở một request cần xác thực, ứng dụng xóa phiên và chuyển về trang đăng nhập.
+Phiên đăng nhập nằm trong cookie `HttpOnly` mà ứng dụng không đọc được. localStorage chỉ giữ tên, email và mã tài khoản ở khóa `jlpt_user`, mã này được gửi kèm mỗi request trong header `X-Account-Id`. Khi API trả 401 ở một request cần xác thực, ứng dụng xóa phiên và chuyển về trang đăng nhập.
